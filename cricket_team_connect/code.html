@@ -475,6 +475,7 @@
           <div class="mt-2 flex flex-col items-start gap-1">
             <button type="button" onclick="openPolicyModal('about')" class="font-body text-body-sm text-primary hover:underline">About Us</button>
             <button type="button" onclick="openPolicyModal('contact')" class="font-body text-body-sm text-primary hover:underline">Contact Us</button>
+            <p class="mt-1 font-body text-body-sm text-on-surface-variant">Support: <a id="ctc-footer-contact" href="tel:+916382210379" class="font-mono text-primary hover:underline">+91 63822 10379</a></p>
           </div>
         </div>
         <div>
@@ -1011,8 +1012,8 @@
         matchDashboardTab: 'upcoming',
         editingMyTeam: false,
         userProfile: {
-          name: '', initials: '', role: '', gender: '', age: '', preferredOpponentMinAge: '',
-          preferredOpponentMaxAge: '', avatarCharacter: '', phone: '', email: '', experience: '', bio: ''
+          name: '', initials: '', role: '', gender: '', age: '',
+          avatarCharacter: '', phone: '', email: '', experience: '', bio: ''
         },
         myTeam: {
           id: null, teamSlot: null, name: '', short: '', captain: '', contact: '', location: '', logoPath: '',
@@ -1066,11 +1067,11 @@
       past: 'Past',
       booked: 'Booked',
       cooldown: 'Cooldown active',
-      age_restricted: 'Age preference',
+      daily_limit: 'Daily limit reached',
       date_unavailable: 'Date unavailable',
       team_unavailable: 'Team unavailable',
-      source_no_availability: 'No window from your team',
-      target_no_availability: 'No window from opponent',
+      source_no_availability: 'Outside your saved window',
+      target_no_availability: 'Outside opponent’s saved window',
       invalid: 'Past 7 PM'
     };
     let myTeamSlotDraft = { teamId: null, date: '', startTime: '', durationMinutes: 120, confirmOpen: false, initialized: false };
@@ -1328,6 +1329,15 @@
       return ranges;
     }
 
+    function confirmedMatchCountForTeamOnDate(teamId, date) {
+      if (!teamId || !date) return 0;
+      return (state.matches || []).filter(match =>
+        match.status === 'Match Confirmed'
+        && match.date === date
+        && (match.homeTeamId === teamId || match.awayTeamId === teamId)
+      ).length;
+    }
+
     function myTeamSlotStatus(team, date, startTime, durationMinutes) {
       if (!date) return { status: 'no-date', label: 'Choose a date' };
       if (!MATCH_SLOT_DURATIONS.includes(Number(durationMinutes))) return { status: 'invalid', label: 'Invalid duration' };
@@ -1379,11 +1389,16 @@
     function hasSharedSlotForDate(sourceWindows, targetWindows, date, durationMinutes) {
       const duration = Number(durationMinutes);
       if (!MATCH_SLOT_DURATIONS.includes(duration)) return false;
-      const covers = (windows, startMinutes, endMinutes) => windows.some(window =>
-        window.match_date === date
-        && timeToMinutes(String(window.start_time).slice(0, 5)) <= startMinutes
-        && endMinutes <= timeToMinutes(String(window.end_time).slice(0, 5))
-      );
+      // A team with no saved window for this date is treated as available for
+      // the whole 4:00 AM-7:00 PM window, matching the backend fallback.
+      const covers = (windows, startMinutes, endMinutes) => {
+        const dayWindows = windows.filter(window => window.match_date === date);
+        if (!dayWindows.length) return true;
+        return dayWindows.some(window =>
+          timeToMinutes(String(window.start_time).slice(0, 5)) <= startMinutes
+          && endMinutes <= timeToMinutes(String(window.end_time).slice(0, 5))
+        );
+      };
       return MATCH_SLOT_START_TIMES.some(start => {
         const startMinutes = timeToMinutes(start);
         const endMinutes = startMinutes + duration;
@@ -1677,8 +1692,6 @@
         role: profile.role || '',
         gender: profile.gender === 'man' ? 'male' : profile.gender === 'woman' ? 'female' : (profile.gender || ''),
         age: profile.age == null ? '' : String(profile.age),
-        preferredOpponentMinAge: profile.preferred_opponent_min_age == null ? '' : String(profile.preferred_opponent_min_age),
-        preferredOpponentMaxAge: profile.preferred_opponent_max_age == null ? '' : String(profile.preferred_opponent_max_age),
         avatarCharacter: profile.preferences?.avatarCharacter || '',
         phone: profile.phone || '',
         email: user.email || '',
@@ -2302,6 +2315,21 @@
       }
     }
 
+    // Single source of truth for the public support contact. Update these two
+    // values (and the footer fallback markup) when the number changes.
+    const CTC_SUPPORT_CONTACT = {
+      phone: '+91 63822 10379',
+      telHref: 'tel:+916382210379',
+      hours: '9:00 AM to 8:00 PM India time, every day'
+    };
+
+    (function syncSupportContactLinks() {
+      const link = document.getElementById('ctc-footer-contact');
+      if (!link) return;
+      link.textContent = CTC_SUPPORT_CONTACT.phone;
+      link.href = CTC_SUPPORT_CONTACT.telHref;
+    })();
+
     const CTC_POLICY_CONTENT = {
       terms: {
         title: 'Terms and Conditions',
@@ -2314,7 +2342,7 @@
       privacy: {
         title: 'Privacy Policy',
         paragraphs: [
-          'Your profile and private age preferences are linked to your authenticated account. Age data is used only by the backend to determine whether account owners meet each other’s saved match preferences; it is not shown in public team listings.',
+          'Your profile and private age are linked to your authenticated account. Your age is never shown in public team listings and is not used to filter matches.',
           'Team discovery displays team details intended for other users. Captain contact information is stored separately and is not shared unless you choose to share it.',
           'Team messages and call-request status are stored in Supabase for participants. Team chat is not end-to-end encrypted; do not send passwords, payment details, or sensitive personal information.'
         ]
@@ -2347,15 +2375,19 @@
         title: 'About Cricket Team Connect',
         paragraphs: [
           'Cricket Team Connect helps local cricket teams discover opponents, coordinate match requests, manage team profiles, and continue conversations after a fixture is accepted.',
-          'The platform is designed to keep team availability and match coordination in one place while preserving each account’s private information.'
+          'The platform is designed to keep team availability and match coordination in one place while preserving each account’s private information.',
+          'This project is Open Source.'
         ]
       },
       contact: {
         title: 'Contact Us',
         paragraphs: [
-          'No public support email or contact address is configured in this project yet. Please contact the site administrator who provided access to this app and ask them to add the official support contact.',
+          'For help with accounts, teams, match requests, or bookings, contact the Cricket Team Connect support desk.',
+          `Support hours: ${CTC_SUPPORT_CONTACT.hours}.`,
           'Never send passwords, API keys, or other secrets through team chat or a support message.'
-        ]
+        ],
+        phone: CTC_SUPPORT_CONTACT.phone,
+        telHref: CTC_SUPPORT_CONTACT.telHref
       }
     };
 
@@ -2366,9 +2398,12 @@
         return;
       }
       document.getElementById('ctc-policy-title').textContent = policy.title;
+      const contactLink = policy.phone
+        ? `<p class="mt-1"><a href="${escapeHtml(policy.telHref || '')}" class="inline-flex items-center gap-2 font-label text-primary underline"><span class="material-symbols-outlined text-title-md">call</span>Call ${escapeHtml(policy.phone)}</a></p>`
+        : '';
       document.getElementById('ctc-policy-content').innerHTML = policy.paragraphs
         .map(paragraph => `<p>${escapeHtml(paragraph)}</p>`)
-        .join('');
+        .join('') + contactLink;
       openModal('ctc-policy-modal');
     }
 
@@ -2582,8 +2617,7 @@
       if (message.includes('MATCH_DURATION_DOES_NOT_MATCH_OVERS')) return 'The match duration must match the selected overs. Refresh and choose the slot again.';
       if (message.includes('CANCELLATION_DEADLINE_PASSED')) return 'Cancellation is disabled within 30 minutes of the match start.';
       if (message.includes('MATCH_REQUEST_NOT_PENDING')) return 'This request has already been handled. Refresh and try again.';
-      if (message.includes('OPPONENT_AGE_OUTSIDE_PREFERRED_RANGE')) return 'This match does not meet the age preferences set by one of the team account owners.';
-      if (message.includes('AGE_REQUIRED_FOR_MATCH')) return 'A team account owner must add their age before this age-restricted match can be requested.';
+      if (message.includes('TEAM_DAILY_BOOKING_LIMIT_REACHED')) return 'Each team can have at most 2 confirmed matches on the same date. Choose another date.';
       if (message.includes('CALL_REQUEST_ALREADY_PENDING')) return 'A call request is already waiting in this conversation.';
       if (message.includes('CALL_REQUEST_NOT_PENDING')) return 'This call request has already been handled. Refresh the conversation.';
       return message || 'The match action could not be completed. Please retry.';
@@ -2718,6 +2752,10 @@
         showToast('Playing XI size must be between 2 and 15.', 'error');
         return;
       }
+      if (confirmedMatchCountForTeamOnDate(state.myTeam.id, date) >= 2) {
+        showToast('Your team already has 2 confirmed matches on that date. Choose another date.', 'error');
+        return;
+      }
 
       matchRequestSubmitting = true;
       const submitBtn = document.getElementById('req-submit-btn');
@@ -2792,6 +2830,10 @@
         const cooldown = activeAccountCooldown();
         if (cooldown) {
           showToast(`You cannot accept a match request for ${formatRemainingCooldown(cooldown.expiresAt)}.`, 'error');
+          return;
+        }
+        if (confirmedMatchCountForTeamOnDate(req.targetTeamId, req.date) >= 2) {
+          showToast('This team already has 2 confirmed matches on that date. Choose another date for the next booking.', 'error');
           return;
         }
       }
@@ -4204,12 +4246,12 @@
         booked: 'Fully Booked',
         past: 'Past',
         cooldown: 'Cooldown active',
-        age_restricted: 'Age preference',
+        daily_limit: 'Daily limit reached',
         date_unavailable: 'Date unavailable',
         unavailable: 'Team unavailable',
         team_unavailable: 'Team unavailable',
-        source_no_availability: 'No window from your team',
-        target_no_availability: 'No window from opponent',
+        source_no_availability: 'Outside your saved window',
+        target_no_availability: 'Outside opponent’s saved window',
         invalid: 'Past 7 PM'
       })[status] || 'Unavailable';
     }
@@ -5844,13 +5886,6 @@
       };
       try {
         state.userProfile.age = readOptionalAge('up-age');
-        state.userProfile.preferredOpponentMinAge = readOptionalAge('up-opponent-min-age');
-        state.userProfile.preferredOpponentMaxAge = readOptionalAge('up-opponent-max-age');
-        const minAge = state.userProfile.preferredOpponentMinAge;
-        const maxAge = state.userProfile.preferredOpponentMaxAge;
-        if (minAge !== null && maxAge !== null && minAge > maxAge) {
-          throw new Error('Minimum opponent age cannot be greater than maximum opponent age.');
-        }
       } catch (error) {
         showToast(error.message, 'error');
         return;
@@ -5872,8 +5907,6 @@
           role: state.userProfile.role,
           gender: state.userProfile.gender,
           age: state.userProfile.age,
-          preferred_opponent_min_age: state.userProfile.preferredOpponentMinAge,
-          preferred_opponent_max_age: state.userProfile.preferredOpponentMaxAge,
           experience: state.userProfile.experience,
           bio: state.userProfile.bio
         }, state.settings, activeUser.id);
@@ -5938,12 +5971,8 @@
             <label class="flex flex-col gap-1"><span class="font-label text-label-md">Full Name</span><input id="up-name" type="text" value="${escapeHtml(p.name)}" class="rounded-lg border-outline-variant" /></label>
             <label class="flex flex-col gap-1"><span class="font-label text-label-md">Role</span><input id="up-role" type="text" value="${escapeHtml(p.role)}" class="rounded-lg border-outline-variant" /></label>
             <label class="flex flex-col gap-1"><span class="font-label text-label-md">Gender (optional)</span><select id="up-gender" class="rounded-lg border-outline-variant"><option value="" ${!p.gender ? 'selected' : ''}>Prefer not to say</option><option value="male" ${p.gender === 'male' || p.gender === 'man' ? 'selected' : ''}>Male</option><option value="female" ${p.gender === 'female' || p.gender === 'woman' ? 'selected' : ''}>Female</option><option value="nonbinary" ${p.gender === 'nonbinary' ? 'selected' : ''}>Non-binary</option><option value="self_described" ${p.gender === 'self_described' ? 'selected' : ''}>Self-described</option></select></label>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
-              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Age (optional)</span><input id="up-age" type="number" min="1" max="120" step="1" value="${escapeHtml(p.age)}" class="rounded-lg border-outline-variant" /></label>
-              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Minimum opponent age</span><input id="up-opponent-min-age" type="number" min="1" max="120" step="1" value="${escapeHtml(p.preferredOpponentMinAge)}" class="rounded-lg border-outline-variant" /></label>
-              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Maximum opponent age</span><input id="up-opponent-max-age" type="number" min="1" max="120" step="1" value="${escapeHtml(p.preferredOpponentMaxAge)}" class="rounded-lg border-outline-variant" /></label>
-            </div>
-            <p class="font-body text-label-sm text-on-surface-variant">Age and opponent age preferences are private to your account. Match eligibility compares team account owners, not individual roster players.</p>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Age (optional)</span><input id="up-age" type="number" min="1" max="120" step="1" value="${escapeHtml(p.age)}" class="rounded-lg border-outline-variant" /></label>
+            <p class="font-body text-label-sm text-on-surface-variant">Your age is private to your account. It is not shown in public team listings and does not restrict match requests.</p>
             <section class="rounded-lg border border-outline-variant/60 bg-surface-container-low p-gutter-md">
               <div class="flex items-center justify-between gap-3">
                 <div>
@@ -6501,11 +6530,9 @@
     let robotChatTimer = null;
     let lastSpokenView = null;
 
-    const SECTION_SPEECH = {
-      'requests': 'You have match requests to check! 🏏',
-      'upcoming': "Let's see your upcoming matches! 📅",
-      'settings': "Let's check your settings! ⚙️"
-    };
+    // Navigation is intentionally silent: the robot keeps its visual reactions
+    // but no longer speaks status messages such as "Let's check your settings".
+    const SECTION_SPEECH = {};
 
     const SECTION_CONFIG = {
       'home':          { mood: 'happy',     badge: null,  lookX: 0,    lookY: 0 },
@@ -6905,11 +6932,7 @@
       robotState.lookTargetY = -1.2;
       setRobotExpression('thinking');
       showRobotBadge('💭', 900);
-      setTimeout(() => {
-        if (state.currentView !== 'chat') return;
-        const preview = (msgText || '').length > 26 ? 'Got it! Nice message 💬' : 'Message sent! 🏏';
-        speakAsRobot(preview);
-      }, 450);
+      // No spoken "Message sent" notification: the visual badge and status suffice.
     }
 
     function lookRobotTowardPoint(clientX, clientY) {

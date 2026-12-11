@@ -336,7 +336,7 @@
 
     let { data: profile, error } = await client
       .from("profiles")
-      .select("id, email, display_name, phone, role, gender, age, preferred_opponent_min_age, preferred_opponent_max_age, experience, bio, preferences, app_state")
+      .select("id, email, display_name, phone, role, gender, age, experience, bio, preferences, app_state")
       .eq("id", user.id)
       .maybeSingle();
     if (error) throw error;
@@ -351,7 +351,7 @@
 
       const result = await client
         .from("profiles")
-        .select("id, email, display_name, phone, role, gender, age, preferred_opponent_min_age, preferred_opponent_max_age, experience, bio, preferences, app_state")
+        .select("id, email, display_name, phone, role, gender, age, experience, bio, preferences, app_state")
         .eq("id", user.id)
         .maybeSingle();
       if (result.error) throw result.error;
@@ -394,12 +394,6 @@
       return age;
     };
     const age = optionalAge(profile.age);
-    const preferredOpponentMinAge = optionalAge(profile.preferred_opponent_min_age);
-    const preferredOpponentMaxAge = optionalAge(profile.preferred_opponent_max_age);
-    if (preferredOpponentMinAge !== null && preferredOpponentMaxAge !== null
-      && preferredOpponentMinAge > preferredOpponentMaxAge) {
-      throw new Error("Minimum opponent age cannot be greater than maximum opponent age.");
-    }
     const { data, error } = await client
       .from("profiles")
       .update({
@@ -408,8 +402,6 @@
         role: String(profile.role || "").trim(),
         gender: String(profile.gender || "").trim(),
         age,
-        preferred_opponent_min_age: preferredOpponentMinAge,
-        preferred_opponent_max_age: preferredOpponentMaxAge,
         experience: String(profile.experience || "").trim(),
         bio: String(profile.bio || "").trim(),
         preferences: preferences || {},
