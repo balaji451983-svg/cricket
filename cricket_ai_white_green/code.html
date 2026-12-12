@@ -2012,13 +2012,19 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
     }
 
     async function wgCopyMessage(text) {
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text || '');
-        else {
-          const area = document.createElement('textarea'); area.value = text || ''; document.body.appendChild(area); area.select(); document.execCommand('copy'); area.remove();
-        }
-        wgAnnounce('Response copied.');
-      } catch (e) { wgAnnounce('Could not copy response.'); }
+      let copied = false;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try { await navigator.clipboard.writeText(text || ''); copied = true; } catch (e) { /* try legacy fallback */ }
+      }
+      if (!copied) {
+        let area;
+        try {
+          area = document.createElement('textarea'); area.value = text || ''; document.body.appendChild(area); area.select();
+          copied = document.execCommand('copy');
+        } catch (e) { copied = false; }
+        if (area) area.remove();
+      }
+      wgAnnounce(copied ? 'Response copied.' : 'Could not copy response.');
     }
 
     async function wgShareMessage(text) {
