@@ -7809,7 +7809,7 @@ function renderOwnedTeamsPanel() {
           { heading: 'C. No Harassment or Threats', allowed: ['Asking respectfully about availability or match arrangements.'], prohibited: ['Threats, intimidation, bullying, stalking, blackmail, repeated unwanted contact.', 'Threats of violence, harm or punishment toward a person.'], after: ['Message blocked. Serious threats are escalated for immediate human review. Longer suspensions or permanent restriction follow.'], warning: 'If anyone is in real danger right now, contact local emergency services.' },
           { heading: 'D. No Spam or Repeated Disturbance', allowed: ['One relevant reminder about a confirmed match.'], prohibited: ['Repeated messages, ads, chain messages, fake invitations, link spam, scams, malicious links.', 'Flooding a conversation with repeated identical or irrelevant content.'], after: ['Rate limits apply. Warnings escalate; repeated violations cause temporary suspension.'], example: 'One “Match at 6 PM?” message is fine. Sending it repeatedly to get attention is not.' },
           { heading: 'E. No Fake Team or Player Information', allowed: ['Accurate team name, captain, ground, roster and availability.'], prohibited: ['Fake teams, fake players, false roster, misleading contact details, impersonation.', 'Claiming a match result or score that did not happen.'], after: ['Report review. Verified incidents can trigger warnings and suspension.'] },
-          { heading: 'F. No Match Commitment Violations', allowed: ['Cancel a confirmed match properly before the deadline when you cannot attend.'], prohibited: ['No-shows without notice, reneging on confirmed matches, double booking.', 'Using a match request without intention to play or hijacking a slot.'], after: ['Verified no-shows can lead to warnings, match restrictions and account suspension.'] },
+          { heading: 'F. No Match Commitment Violations', allowed: ['Cancel a confirmed match properly before the deadline when you cannot attend.'], prohibited: ['No-shows without notice, reneging on confirmed matches, double booking.', 'Fraudulent booking activity, fake confirmations, or using a match request without intention to play or hijacking a slot.'], after: ['Verified no-shows can lead to warnings, match restrictions and account suspension.'] },
           { heading: 'G. No Cheating or Unfair Practices', allowed: ['Friendly competitive play inside agreed match rules.'], prohibited: ['Cheating, match fixing, deliberately wrong scoring, tampering with scoreboards.', 'Bypassing suspensions, rate limits, verification or reports.'], after: ['Cheating can cause immediate restriction after Supervisor review.'] },
           { heading: 'H. Protect Personal Information', allowed: ['Sharing match venue, time and cricket logistics that are safe to share.'], prohibited: ['Publishing phone numbers, emails, home addresses or private contacts.', 'Scams, phishing, sharing another person’s private data, “personal information misuse”.'], after: ['Content blocked or removed. Repeated violations escalate.'] },
           { heading: 'I. Safe Chat and Gemini AI Usage', allowed: ['Cricket rules, match planning, team formation, training, bookings, harmless conversation.'], prohibited: ['Abusive, threatening, harassing or sexual requests.', 'Asking AI to insult a team, reveal private data, bypass security, or help illegal activity.'], after: ['Message refused. Violations are recorded privately and progressive suspension rules apply.'] },
@@ -9124,10 +9124,11 @@ function renderOwnedTeamsPanel() {
     }
 
     // ----------------------------- Supervisor -------------------------------
-    let supervisorSection = 'team-reports';
+    let supervisorSection = 'overview';
     let supervisorLoading = false;
     let supervisorLoaded = false;
     const SUPERVISOR_SECTIONS = [
+      { key: 'overview', title: 'Overview' },
       { key: 'team-reports', title: 'Team Reports' },
       { key: 'player-reports', title: 'Player Reports' },
       { key: 'chat-violations', title: 'Chat Violations' },
@@ -9158,7 +9159,32 @@ function renderOwnedTeamsPanel() {
           safe(client.from('cooldown_settings').select('*').order('key')),
           safe(client.from('moderation_email_logs').select('*').order('created_at', { ascending: false }).limit(200))
         ]);
-        state.supervisorData = { teamReports, playerReports, chatViolations, suspensions, appeals, warnings, audit, cooldowns, emailLogs };
+        const countOf = async (query) => {
+          try { const result = await query; return result.error ? 0 : (result.count || 0); }
+          catch (e) { return 0; }
+        };
+        const [registeredUsers, totalTeams, totalMatches, totalMatchRequests, pendingTeamReports, resolvedTeamReports, pendingPlayerReports, resolvedPlayerReports, totalChatViolations, totalAudit] = await Promise.all([
+          countOf(client.from('profiles').select('id', { count: 'exact', head: true })),
+          countOf(client.from('teams').select('id', { count: 'exact', head: true }).is('archived_at', null)),
+          countOf(client.from('matches').select('id', { count: 'exact', head: true })),
+          countOf(client.from('match_requests').select('id', { count: 'exact', head: true })),
+          countOf(client.from('team_reports').select('id', { count: 'exact', head: true }).eq('status', 'pending')),
+          countOf(client.from('team_reports').select('id', { count: 'exact', head: true }).in('status', ['verified', 'rejected'])),
+          countOf(client.from('player_reports').select('id', { count: 'exact', head: true }).eq('status', 'pending')),
+          countOf(client.from('player_reports').select('id', { count: 'exact', head: true }).in('status', ['verified', 'rejected'])),
+          countOf(client.from('chat_violations').select('id', { count: 'exact', head: true })),
+          countOf(client.from('moderation_audit_logs').select('id', { count: 'exact', head: true }))
+        ]);
+        const moderationRows = await safe(client.from('account_moderation').select('status').limit(1000));
+        const moderationTally = { Active: 0, 'Under Review': 0, 'Temporarily Suspended': 0, 'Permanently Suspended': 0 };
+        moderationRows.forEach(row => { if (Object.prototype.hasOwnProperty.call(moderationTally, row.status)) moderationTally[row.status]++; });
+        const stats = {
+          registeredUsers, totalTeams, totalMatches, totalMatchRequests,
+          pendingReports: pendingTeamReports + pendingPlayerReports,
+          resolvedReports: resolvedTeamReports + resolvedPlayerReports,
+          totalChatViolations, totalAudit, moderationTally
+        };
+        state.supervisorData = { teamReports, playerReports, chatViolations, suspensions, appeals, warnings, audit, cooldowns, emailLogs, stats };
       } finally { supervisorLoading = false; supervisorLoaded = true; renderCurrentView(); }
     }
 
@@ -9172,7 +9198,32 @@ function renderOwnedTeamsPanel() {
       const tabs = SUPERVISOR_SECTIONS.map(item => `<button type="button" class="${item.key === section ? 'is-active' : ''}" onclick="supervisorGo('${item.key}')">${escapeHtml(item.title)}</button>`).join('');
       const row = (cells) => `<tr class="border-t border-outline-variant/50 align-top">${cells.map(cell => `<td class="px-3 py-2 font-body text-label-md">${cell}</td>`).join('')}</tr>`;
       let panel = '';
-      if (section === 'team-reports') {
+      if (section === 'overview') {
+        const stats = data.stats || {};
+        const tally = stats.moderationTally || {};
+        const overviewCards = [
+          ['Registered users', stats.registeredUsers || 0, 'Profiles in Supabase'],
+          ['Active accounts', tally['Active'] || 0, 'Moderation records marked Active'],
+          ['Under Review', tally['Under Review'] || 0, 'Accounts under moderation review'],
+          ['Temporarily Suspended', tally['Temporarily Suspended'] || 0, 'Moderation records currently suspended'],
+          ['Permanently Suspended', tally['Permanently Suspended'] || 0, 'Moderation records permanently suspended'],
+          ['Teams', stats.totalTeams || 0, 'Non-archived teams'],
+          ['Bookings (matches)', stats.totalMatches || 0, 'Confirmed/full match records'],
+          ['Match requests', stats.totalMatchRequests || 0, 'All match request records'],
+          ['Pending reports', stats.pendingReports || 0, 'Team + player reports awaiting review'],
+          ['Resolved reports', stats.resolvedReports || 0, 'Verified or rejected reports'],
+          ['Chat violations', stats.totalChatViolations || 0, 'Recorded moderation violations'],
+          ['Audit records', stats.totalAudit || 0, 'Moderation audit log entries']
+        ];
+        panel = `<div class="flex flex-col gap-4">
+          <section class="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Moderation overview statistics">
+            ${overviewCards.map(([label, value, hint]) => `<div class="rounded-xl border border-outline-variant/60 bg-surface-container-low p-3"><p class="font-label text-label-sm text-on-surface-variant">${escapeHtml(label)}</p><p class="mt-1 font-display text-headline-md tabular-nums">${escapeHtml(value)}</p><p class="mt-1 font-body text-label-sm text-on-surface-variant">${escapeHtml(hint)}</p></div>`).join('')}
+          </section>
+          <section class="rounded-xl border border-outline-variant/60 p-3"><h3 class="font-title text-title-md">Recent admin activities</h3><div class="mt-2 flex flex-col gap-2">
+            ${(data.audit || []).slice(0, 5).map(item => `<article class="rounded-lg border border-outline-variant/60 p-3"><p class="font-title text-title-md">${escapeHtml(item.action)}</p><p class="mt-1 font-body text-label-sm text-on-surface-variant break-all">actor ${escapeHtml(item.actor_id || 'system')} · target ${escapeHtml(item.target_user_id || '—')} · ${escapeHtml(item.created_at || '')}</p></article>`).join('') || '<p class="font-body text-body-sm text-on-surface-variant">No recent admin activities.</p>'}
+          </div></section>
+        </div>`;
+      } else if (section === 'team-reports') {
         panel = `<table class="w-full text-left"><thead><tr class="text-on-surface-variant"><th class="px-3 py-2">Reported team</th><th class="px-3 py-2">Reason</th><th class="px-3 py-2">Status</th><th class="px-3 py-2">Evidence</th><th class="px-3 py-2">Actions</th></tr></thead><tbody>
           ${(data.teamReports || []).map(item => {
             const teamName = escapeHtml(item.reported_team_name || item.reported_team_id || 'team');
