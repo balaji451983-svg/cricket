@@ -2826,12 +2826,15 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       const priorSuspension = state && state.suspensionLogin
         ? state.suspensionLogin
         : (suspensionActive() ? (state.moderation && state.moderation.suspension) : null);
+      const previousAgreementUserId = activeUser?.id || null;
       activeUser = null;
       state = freshAccountState();
       policyConsentGrantedThisSession = false;
       policyConsentGrantedVersion = '';
       policyConsentCheckInFlight = false;
       policyConsentSaving = false;
+      policyConsentRequiredForSession = false;
+      if (previousAgreementUserId) clearSessionAgreement(previousAgreementUserId);
       if (priorSuspension && Date.parse(priorSuspension.expires_at) > serverNow()) {
         state.suspensionLogin = priorSuspension;
       } else if (priorSuspension) {
@@ -3051,8 +3054,11 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
 
     async function signOutCtc() {
       closeAccountMenu();
+      const signingOutUserId = activeUser?.id || null;
       try {
         await window.CricSupabaseIntegration.signOut();
+        if (signingOutUserId) clearSessionAgreement(signingOutUserId);
+        policyConsentRequiredForSession = false;
         if (state.suspensionLogin) renderSuspendedLoginOverlay();
         else openCtcSignIn();
       } catch (error) {
@@ -3233,6 +3239,37 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     let policyConsentGrantedVersion = '';
     let policyConsentCheckInFlight = false;
     let policyConsentSaving = false;
+    // True only for an explicit fresh sign-in in this page runtime. Session
+    // restore / refresh / token refresh must NOT set this, so they never
+    // behave like a new login.
+    let policyConsentRequiredForSession = false;
+
+    function agreementSessionKey(userId, version) {
+      return `batzilo.agreementAccepted.${userId}.${version}`;
+    }
+
+    function hasSessionAgreement(userId, version) {
+      if (!userId || !version) return false;
+      try { return sessionStorage.getItem(agreementSessionKey(userId, version)) === '1'; }
+      catch (e) { return false; }
+    }
+
+    function markSessionAgreement(userId, version) {
+      if (!userId || !version) return;
+      try { sessionStorage.setItem(agreementSessionKey(userId, version), '1'); }
+      catch (e) { /* module flags still guard this page runtime */ }
+    }
+
+    function clearSessionAgreement(userId) {
+      if (!userId) return;
+      try {
+        const prefix = `batzilo.agreementAccepted.${userId}.`;
+        for (let i = sessionStorage.length - 1; i >= 0; i--) {
+          const key = sessionStorage.key(i);
+          if (key && key.startsWith(prefix)) sessionStorage.removeItem(key);
+        }
+      } catch (e) { /* nothing to clear */ }
+    }
 
     function renderConsentSummary() {
       const container = document.getElementById('ctc-consent-content');
@@ -3280,8 +3317,11 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     }
 
     async function disagreePolicyConsent() {
+      const disagreeUserId = activeUser?.id || null;
       policyConsentGrantedThisSession = false;
       policyConsentGrantedVersion = '';
+      policyConsentRequiredForSession = false;
+      if (disagreeUserId) clearSessionAgreement(disagreeUserId);
       closeModal('ctc-consent-modal');
       await signOutCtc();
     }
@@ -3297,27 +3337,44 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       if (!user || policyConsentCheckInFlight || policyConsentSaving) return;
       const modal = document.getElementById('ctc-consent-modal');
       if (modal && !modal.classList.contains('hidden')) return;
+      const explicitNewLogin = policyConsentRequiredForSession;
+      // Fast path, no DB/network: already accepted in this login session.
+      if (!explicitNewLogin && policyConsentGrantedThisSession && policyConsentGrantedVersion
+        && hasSessionAgreement(user.id, policyConsentGrantedVersion)) return;
       policyConsentCheckInFlight = true;
       try {
         const version = await requiredPolicyVersion('terms');
         window.ctcRequiredPolicyVersion = version;
-        if (policyConsentGrantedThisSession && policyConsentGrantedVersion === version) return;
-        const { data, error } = await window.CRIC_SUPABASE_CLIENT
-          .from('user_policy_consents')
-          .select('policy_version')
-          .eq('user_id', user.id)
-          .eq('policy_version', version)
-          .maybeSingle();
-        if (error) { console.error('Could not verify policy consent.', error); showPolicyConsentModal(); return; }
-        if (data) {
+        if (!explicitNewLogin && hasSessionAgreement(user.id, version)) {
           policyConsentGrantedThisSession = true;
           policyConsentGrantedVersion = version;
           return;
         }
+        if (!explicitNewLogin) {
+          if (policyConsentGrantedThisSession && policyConsentGrantedVersion === version) return;
+          const { data, error } = await window.CRIC_SUPABASE_CLIENT
+            .from('user_policy_consents')
+            .select('policy_version')
+            .eq('user_id', user.id)
+            .eq('policy_version', version)
+            .maybeSingle();
+          if (error) { console.error('Could not verify policy consent.', error); showPolicyConsentModal(); return; }
+          if (data) {
+            markSessionAgreement(user.id, version);
+            policyConsentGrantedThisSession = true;
+            policyConsentGrantedVersion = version;
+            return;
+          }
+        }
+        // Explicit new login (or no acceptance on record): show exactly once
+        // for this session. Consume the flag so polls/renders cannot re-fire.
+        policyConsentRequiredForSession = false;
         showPolicyConsentModal();
       } catch (error) {
         console.error('Could not verify policy consent.', error);
-        showPolicyConsentModal();
+        if (!hasSessionAgreement(user.id, window.ctcRequiredPolicyVersion || policyConsentGrantedVersion || '')) {
+          showPolicyConsentModal();
+        }
       } finally {
         policyConsentCheckInFlight = false;
       }
@@ -3357,8 +3414,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           { user_id: activeUser.id, policy_slug: 'community-guidelines', policy_version: policyVersion, accepted_at: acceptedAt }
         ], { onConflict: 'user_id,policy_slug,policy_version', ignoreDuplicates: true }));
         if (acceptanceError) throw acceptanceError;
+        markSessionAgreement(activeUser.id, policyVersion);
         policyConsentGrantedThisSession = true;
         policyConsentGrantedVersion = policyVersion;
+        policyConsentRequiredForSession = false;
         succeeded = true;
         closeModal('ctc-consent-modal');
         showToast('Thanks. Your policy agreement has been recorded.', 'verified');
@@ -9887,12 +9946,22 @@ function renderOwnedTeamsPanel() {
       loadingAccountUserId = user.id;
       ctcAuthReady = false;
       stopRealtimeSubscriptions();
+      const previousAgreementUserId = activeUser?.id || null;
       activeUser = null;
       state = freshAccountState();
       policyConsentGrantedThisSession = false;
       policyConsentGrantedVersion = '';
       policyConsentCheckInFlight = false;
       policyConsentSaving = false;
+      policyConsentRequiredForSession = false;
+      if (previousAgreementUserId) clearSessionAgreement(previousAgreementUserId);
+      if (authEventType === 'SIGNED_IN') {
+        // Explicit fresh login: this session must show the agreement once,
+        // even if a previous login accepted the same version in the DB.
+        // Refresh / INITIAL_SESSION restores must NOT set this.
+        policyConsentRequiredForSession = true;
+        clearSessionAgreement(user.id);
+      }
       updateAccountMenu(null);
       applyCtcTheme(preferredCtcTheme(), false);
       renderCurrentView();
