@@ -23,32 +23,32 @@
       <section role="dialog" aria-modal="true" aria-labelledby="cric-auth-title" class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
         <div class="flex items-start justify-between gap-4">
           <div>
-            <h2 id="cric-auth-title" class="text-xl font-bold text-slate-900">Sign in to Cricket Connect</h2>
-            <p data-auth-description class="mt-1 text-sm text-slate-600">Use the same account on Cricket Connect and Cricket AI Assistant.</p>
+            <h2 id="cric-auth-title" class="text-xl font-bold text-slate-900">Sign in to BATZILO</h2>
+            <p data-auth-description class="mt-1 text-sm text-slate-600">Use the same account on BATZILO and Cricket AI Assistant.</p>
           </div>
-          <button type="button" data-auth-close aria-label="Close sign in" class="rounded-full px-3 py-1 text-slate-500 hover:bg-slate-100">×</button>
+          <button type="button" data-auth-close aria-label="Close sign in" class="inline-flex h-10 w-10 items-center justify-center rounded-full text-lg text-slate-500 hover:bg-slate-100">×</button>
         </div>
         <form data-auth-form class="mt-5 flex flex-col gap-3">
           <label for="cric-auth-email" class="text-sm font-semibold text-slate-700">Email address</label>
-          <input id="cric-auth-email" type="email" required autocomplete="email" class="rounded-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100" placeholder="you@example.com">
+          <input id="cric-auth-email" type="email" required autocomplete="email" class="rounded-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="you@example.com">
           <label data-auth-phone-field class="hidden text-sm font-semibold text-slate-700" for="cric-auth-phone">Phone number</label>
-          <input data-auth-phone-field id="cric-auth-phone" type="tel" autocomplete="tel" class="hidden rounded-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100" placeholder="+91 98765 43210">
+          <input data-auth-phone-field id="cric-auth-phone" type="tel" autocomplete="tel" class="hidden rounded-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="Phone number with country code">
           <label for="cric-auth-password" class="text-sm font-semibold text-slate-700">Password</label>
           <div class="relative">
-            <input id="cric-auth-password" type="password" required autocomplete="current-password" class="w-full rounded-xl border border-slate-300 px-4 py-3 pr-12 text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100" placeholder="At least 8 characters">
-            <button type="button" data-password-toggle data-password-target="cric-auth-password" aria-label="Show password" aria-pressed="false" class="absolute inset-y-0 right-2 inline-flex w-9 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-emerald-800">
+            <input id="cric-auth-password" type="password" required autocomplete="current-password" class="w-full rounded-xl border border-slate-300 px-4 py-3 pr-12 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="At least 8 characters">
+            <button type="button" data-password-toggle data-password-target="cric-auth-password" aria-label="Show password" aria-pressed="false" class="absolute inset-y-0 right-2 inline-flex w-9 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-[#211832]">
               <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
             </button>
           </div>
           <label data-auth-confirm-field class="hidden text-sm font-semibold text-slate-700" for="cric-auth-confirm-password">Confirm password</label>
           <div data-auth-confirm-field class="relative hidden">
-            <input id="cric-auth-confirm-password" type="password" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 px-4 py-3 pr-12 text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-100" placeholder="Re-enter your password">
-            <button type="button" data-password-toggle data-password-target="cric-auth-confirm-password" aria-label="Show confirm password" aria-pressed="false" class="absolute inset-y-0 right-2 inline-flex w-9 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-emerald-800">
+            <input id="cric-auth-confirm-password" type="password" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 px-4 py-3 pr-12 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="Re-enter your password">
+            <button type="button" data-password-toggle data-password-target="cric-auth-confirm-password" aria-label="Show confirm password" aria-pressed="false" class="absolute inset-y-0 right-2 inline-flex w-9 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-[#211832]">
               <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
             </button>
           </div>
-          <button data-auth-submit type="submit" class="rounded-xl bg-emerald-700 px-4 py-3 font-semibold text-white hover:bg-emerald-800">Sign in</button>
-          <button data-auth-toggle type="button" class="text-sm font-semibold text-emerald-800 hover:underline">Create an account</button>
+          <button data-auth-submit type="submit" class="rounded-xl bg-[#3F5F86] px-4 py-3 font-semibold text-white hover:bg-[#526F96]">Sign in</button>
+          <button data-auth-toggle type="button" class="text-sm font-semibold text-[#3F5F86] hover:underline">Create an account</button>
           <button data-auth-magic type="button" class="text-sm text-slate-600 hover:underline">Email me a sign-in link instead</button>
           <p data-auth-message role="status" aria-live="polite" class="min-h-5 text-sm text-slate-600"></p>
         </form>
@@ -83,10 +83,10 @@
     authMode = mode;
     const root = ensureModal();
     const signup = mode === "signup";
-    root.querySelector("#cric-auth-title").textContent = signup ? "Create your Cricket Connect account" : "Sign in to Cricket Connect";
+    root.querySelector("#cric-auth-title").textContent = signup ? "Create your BATZILO account" : "Sign in to BATZILO";
     root.querySelector("[data-auth-description]").textContent = signup
-      ? "Your account works across Cricket Connect and Cricket AI Assistant."
-      : "Use the same account on Cricket Connect and Cricket AI Assistant.";
+      ? "Your account works across BATZILO and Cricket AI Assistant."
+      : "Use the same account on BATZILO and Cricket AI Assistant.";
     root.querySelector("#cric-auth-password").autocomplete = signup ? "new-password" : "current-password";
     root.querySelector("#cric-auth-password").minLength = signup ? 8 : 1;
     root.querySelectorAll("[data-password-toggle]").forEach((toggle) => {
@@ -358,7 +358,7 @@
       profile = result.data;
     }
 
-    if (!profile) throw new Error("Your Cricket Connect profile could not be loaded.");
+    if (!profile) throw new Error("Your BATZILO profile could not be loaded.");
     return { user, profile };
   }
 
@@ -375,7 +375,7 @@
       .select("id")
       .maybeSingle();
     if (error) throw error;
-    if (!data) throw new Error("Your Cricket Connect state was not saved.");
+    if (!data) throw new Error("Your BATZILO state was not saved.");
     return true;
   }
 

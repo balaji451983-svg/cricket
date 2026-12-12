@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="BATZILO">
+  <defs>
+    <linearGradient id="bz-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#417FEC"></stop>
+      <stop offset="0.55" stop-color="#2A5CC4"></stop>
+      <stop offset="1" stop-color="#173585"></stop>
+    </linearGradient>
+    <radialGradient id="bz-glow" cx="0.3" cy="0.16" r="0.95">
+      <stop offset="0" stop-color="#A6C6FF" stop-opacity="0.38"></stop>
+      <stop offset="1" stop-color="#A6C6FF" stop-opacity="0"></stop>
+    </radialGradient>
+    <radialGradient id="bz-ball" cx="0.34" cy="0.26" r="0.9">
+      <stop offset="0" stop-color="#FF715C"></stop>
+      <stop offset="0.45" stop-color="#E03424"></stop>
+      <stop offset="1" stop-color="#960D06"></stop>
+    </radialGradient>
+    <linearGradient id="bz-wood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#CE9A5D"></stop>
+      <stop offset="0.45" stop-color="#EDC793"></stop>
+      <stop offset="1" stop-color="#BC8750"></stop>
+    </linearGradient>
+    <linearGradient id="bz-orange" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#FF7B36"></stop>
+      <stop offset="1" stop-color="#DB4408"></stop>
+    </linearGradient>
+    <linearGradient id="bz-cyan" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#5ACBEF"></stop>
+      <stop offset="1" stop-color="#1B84C4"></stop>
+    </linearGradient>
+
+    <g id="bz-bat">
+      <rect x="-2.1" y="-14" width="4.2" height="14" rx="2" fill="#6E3B22"></rect>
+      <rect x="-2.1" y="-12" width="4.2" height="2.2" rx="1" fill="#8C5233"></rect>
+      <rect x="-2.1" y="-8" width="4.2" height="2.2" rx="1" fill="#8C5233"></rect>
+      <rect x="-2.1" y="-4" width="4.2" height="2.2" rx="1" fill="#8C5233"></rect>
+      <path d="M-6 -13 L-2.1 -16 L2.1 -16 L6 -13 Z" fill="#B8834B"></path>
+      <path d="M-6 -13 L6 -13 L6 -42 Q6 -47 0 -47 Q-6 -47 -6 -42 Z" fill="url(#bz-wood)"></path>
+      <path d="M-3 -18 L-3 -40" stroke="#AE7A42" stroke-width="1.1" stroke-linecap="round" opacity="0.7"></path>
+      <path d="M3 -18 L3 -40" stroke="#AE7A42" stroke-width="1.1" stroke-linecap="round" opacity="0.7"></path>
+      <path d="M-4.3 -20 L-4.3 -38" stroke="#F7E0BC" stroke-width="1" stroke-linecap="round" opacity="0.75"></path>
+    </g>
+  </defs>
+
+  <!-- App tile -->
+  <rect x="2" y="2" width="156" height="156" rx="34" fill="#0E1526"></rect>
+  <rect x="8" y="8" width="144" height="144" rx="29" fill="url(#bz-bg)"></rect>
+  <rect x="8" y="8" width="144" height="144" rx="29" fill="url(#bz-glow)"></rect>
+  <rect x="17" y="17" width="126" height="126" rx="23" fill="none" stroke="#7CB0FF" stroke-opacity="0.55" stroke-width="2"></rect>
+
+  <!-- Orbit arcs -->
+  <g fill="none" stroke="#C9DEFF" stroke-linecap="round" stroke-width="1.7" stroke-opacity="0.5">
+    <path d="M31 92C27 73 40 54 60 46"></path>
+    <path d="M129 92C133 73 120 54 100 46"></path>
+    <path d="M29 104C34 122 52 134 80 134C108 134 126 122 131 104" stroke="#9EC7FF" stroke-opacity="0.4"></path>
+  </g>
+  <circle cx="35" cy="70" r="2.7" fill="#EAF3FF"></circle>
+  <circle cx="125" cy="70" r="2.7" fill="#EAF3FF"></circle>
+
+  <!-- Bats -->
+  <use href="#bz-bat" transform="translate(59 75) rotate(-32)"></use>
+  <use href="#bz-bat" transform="translate(101 75) rotate(32)"></use>
+
+  <!-- Left figure -->
+  <g stroke="url(#bz-orange)" fill="url(#bz-orange)" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="46" cy="86" r="7.4" stroke="none"></circle>
+    <path d="M46 95 V117" stroke-width="11.5" fill="none"></path>
+    <path d="M43 101 L40 109 L38 117" stroke-width="6.5" fill="none"></path>
+    <path d="M49 99 L54 89 L57 77" stroke-width="6.5" fill="none"></path>
+    <path d="M46 116 L39 136" stroke-width="8.5" fill="none"></path>
+    <path d="M46 116 L53 136" stroke-width="8.5" fill="none"></path>
+  </g>
+
+  <!-- Right figure -->
+  <g stroke="url(#bz-cyan)" fill="url(#bz-cyan)" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="114" cy="86" r="7.4" stroke="none"></circle>
+    <path d="M114 95 V117" stroke-width="11.5" fill="none"></path>
+    <path d="M117 101 L120 109 L122 117" stroke-width="6.5" fill="none"></path>
+    <path d="M111 99 L106 89 L103 77" stroke-width="6.5" fill="none"></path>
+    <path d="M114 116 L107 136" stroke-width="8.5" fill="none"></path>
+    <path d="M114 116 L121 136" stroke-width="8.5" fill="none"></path>
+  </g>
+
+  <!-- Centre figure -->
+  <g stroke="#FFFFFF" fill="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="80" cy="78.5" r="7.2" stroke="none"></circle>
+    <path d="M80 91.5 V109" stroke-width="12" fill="none"></path>
+    <path d="M80 97 L73 90 L69 80.5" stroke-width="6.8" fill="none"></path>
+    <path d="M80 97 L87 90 L91 80.5" stroke-width="6.8" fill="none"></path>
+    <path d="M80 109 L72.5 136" stroke-width="9" fill="none"></path>
+    <path d="M80 109 L87.5 136" stroke-width="9" fill="none"></path>
+  </g>
+
+  <!-- Cricket ball -->
+  <circle cx="80" cy="40" r="13.5" fill="url(#bz-ball)"></circle>
+  <g fill="none" stroke="#FFF7F2" stroke-linecap="round" stroke-width="1.15" stroke-dasharray="2 1.7" stroke-opacity="0.92">
+    <path d="M73 30.5C78.5 36.5 78.5 43.5 73 49.5"></path>
+    <path d="M87 30.5C81.5 36.5 81.5 43.5 87 49.5"></path>
+  </g>
+  <ellipse cx="74.5" cy="34" rx="3.6" ry="2.3" fill="#FFFFFF" opacity="0.32" transform="rotate(-24 74.5 34)"></ellipse>
+</svg>

@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cricket AI Assistant (White &amp; Green) — CricPulse AI</title>
+  <title>AI Assistant — BATZILO</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../shared/supabase-config.js"></script>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -10,25 +10,25 @@
       theme: {
         extend: {
           colors: {
-            'primary': '#15803D',
+            'primary': '#6E8FB5',
             'on-primary': '#FFFFFF',
-            'primary-container': '#DCFCE7',
-            'on-primary-container': '#14532D',
-            'secondary': '#059669',
-            'on-secondary': '#FFFFFF',
-            'accent-glow': '#22C55E',
-            'surface': '#FFFFFF',
-            'surface-container-lowest': '#FFFFFF',
-            'surface-container-low': '#F8FAFC',
-            'surface-container': '#F1F5F9',
-            'surface-container-high': '#E2E8F0',
-            'on-surface': '#0F172A',
-            'on-surface-variant': '#475569',
-            'outline': '#64748B',
-            'outline-variant': '#CBD5E1',
-            'error': '#DC2626',
-            'success': '#16A34A',
-            'scrim': '#0F172A',
+            'primary-container': '#58779D',
+            'on-primary-container': '#FFFFFF',
+            'secondary': '#829BB9',
+            'on-secondary': '#211832',
+            'accent-glow': '#F07836',
+            'surface': '#526F96',
+            'surface-container-lowest': '#5E7CA0',
+            'surface-container-low': '#607FA6',
+            'surface-container': '#6886AA',
+            'surface-container-high': '#7290B3',
+            'on-surface': '#FFFFFF',
+            'on-surface-variant': '#E9F1FA',
+            'outline': '#C6D8EB',
+            'outline-variant': '#829BB9',
+            'error': '#FF8293',
+            'success': '#50B9A5',
+            'scrim': '#211832',
           },
           borderRadius: {
             'sm': '8px',
@@ -220,10 +220,10 @@
       100% { transform: translateX(220%); opacity: 0; }
     }
     .wg-input-wrap { position: relative; overflow: hidden; transition: border-color 220ms ease, box-shadow 240ms ease, transform 220ms ease; }
-    .wg-input-wrap:focus-within { box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22), 0 6px 20px rgba(21, 128, 61, 0.16); transform: translateY(-1px); }
-    .wg-input-shimmer { position: absolute; inset: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(34, 197, 94, 0.14), transparent); pointer-events: none; opacity: 0; }
+    .wg-input-wrap:focus-within { box-shadow: 0 0 0 3px rgba(110, 143, 181, 0.22), 0 6px 20px rgba(78, 110, 150, 0.16); transform: translateY(-1px); }
+    .wg-input-shimmer { position: absolute; inset: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(110, 143, 181, 0.14), transparent); pointer-events: none; opacity: 0; }
     .wg-input-wrap:focus-within .wg-input-shimmer { animation: wgInputShimmer 2.8s ease-in-out infinite; }
-    .wg-input-wrap:focus-within .wg-search-spark { transform: rotate(90deg) scale(1.12); color: #16A34A; }
+    .wg-input-wrap:focus-within .wg-search-spark { transform: rotate(90deg) scale(1.12); color: #5C82AC; }
     .wg-search-spark { transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), color 220ms ease; }
     @keyframes wgSendRipple {
       0% { transform: scale(0.85); opacity: 0.65; }
@@ -235,7 +235,7 @@
       100% { opacity: 1; transform: translateY(0); }
     }
     .wg-card-enter { animation: wgCardEnter 380ms cubic-bezier(0.2, 0, 0, 1) both; }
-    .wg-card-selected { border-color: #16A34A !important; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.24), 0 10px 24px rgba(21, 128, 61, 0.18) !important; transform: scale(0.985) !important; }
+    .wg-card-selected { border-color: #5C82AC !important; box-shadow: 0 0 0 3px rgba(110, 143, 181, 0.24), 0 10px 24px rgba(78, 110, 150, 0.18) !important; transform: scale(0.985) !important; }
     @keyframes wgAmbientFloat {
       0%, 100% { transform: translateY(0px) translateX(0px); opacity: 0.35; }
       50% { transform: translateY(-14px) translateX(6px); opacity: 0.7; }
@@ -247,15 +247,15 @@
       100% { opacity: 1; transform: translateY(0); }
     }
     .wg-line-reveal { display: inline-block; animation: wgLineReveal 260ms cubic-bezier(0.2, 0, 0, 1) both; }
-    .wg-central-bg { background: linear-gradient(180deg, #E8F3E9 0%, #D6ECDA 52%, #C3E3C9 100%); transition: background 500ms ease; }
-    .wg-card-surface { background-color: rgba(255, 255, 255, 0.96); box-shadow: 0 3px 10px rgba(20, 83, 45, 0.07); transition: background-color 300ms ease, border-color 300ms ease, box-shadow 300ms ease, transform 220ms cubic-bezier(0.2, 0, 0, 1); }
-    .wg-card-surface:hover { box-shadow: 0 10px 24px rgba(21, 128, 61, 0.16); }
+    .wg-central-bg { background: linear-gradient(180deg, #E8F0F9 0%, #DCE8F5 52%, #C3D6E9 100%); transition: background 500ms ease; }
+    .wg-card-surface { background-color: rgba(255, 255, 255, 0.96); box-shadow: 0 3px 10px rgba(33, 58, 94, 0.07); transition: background-color 300ms ease, border-color 300ms ease, box-shadow 300ms ease, transform 220ms cubic-bezier(0.2, 0, 0, 1); }
+    .wg-card-surface:hover { box-shadow: 0 10px 24px rgba(78, 110, 150, 0.16); }
     .wg-chat-surface {
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 253, 244, 0.94) 55%, rgba(220, 252, 231, 0.9) 100%);
-      box-shadow: 0 10px 30px rgba(20, 83, 45, 0.10);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(238, 244, 252, 0.94) 55%, rgba(220, 232, 247, 0.9) 100%);
+      box-shadow: 0 10px 30px rgba(33, 58, 94, 0.10);
       transition: background 400ms ease, border-color 400ms ease, box-shadow 400ms ease, opacity 450ms ease;
     }
-    .wg-composer-pill { background-color: rgba(255, 255, 255, 0.97); box-shadow: 0 4px 16px rgba(20, 83, 45, 0.10); transition: background-color 350ms ease, border-color 350ms ease, box-shadow 350ms ease, transform 220ms ease; }
+    .wg-composer-pill { background-color: rgba(255, 255, 255, 0.97); box-shadow: 0 4px 16px rgba(33, 58, 94, 0.10); transition: background-color 350ms ease, border-color 350ms ease, box-shadow 350ms ease, transform 220ms ease; }
     @keyframes wgStarTwinkle {
       0%, 100% { opacity: 0.35; transform: scale(0.85); }
       50% { opacity: 1; transform: scale(1.2); }
@@ -313,7 +313,7 @@
     .wg-neon-aura {
       opacity: 0;
       visibility: hidden;
-      background: radial-gradient(circle at 50% 50%, rgba(52, 211, 153, 0.32) 0%, rgba(56, 189, 248, 0.2) 45%, rgba(255, 255, 255, 0.1) 70%, transparent 85%);
+      background: radial-gradient(circle at 50% 50%, rgba(143, 180, 214, 0.32) 0%, rgba(56, 189, 248, 0.2) 45%, rgba(255, 255, 255, 0.1) 70%, transparent 85%);
       animation: wgNeonAuraPulse 4.6s ease-in-out infinite;
       animation-play-state: paused;
       transition: opacity 420ms ease, visibility 420ms ease;
@@ -338,8 +338,8 @@
     .wg-holo-ring-outer {
       width: 236px;
       height: 236px;
-      border: 1.5px dashed rgba(74, 222, 128, 0.55);
-      box-shadow: 0 0 22px rgba(74, 222, 128, 0.28), 0 0 12px rgba(255, 255, 255, 0.18), inset 0 0 16px rgba(56, 189, 248, 0.16);
+      border: 1.5px dashed rgba(157, 187, 219, 0.55);
+      box-shadow: 0 0 22px rgba(157, 187, 219, 0.28), 0 0 12px rgba(255, 255, 255, 0.18), inset 0 0 16px rgba(56, 189, 248, 0.16);
       animation: wgHoloRingSpin 22s linear infinite;
       animation-play-state: paused;
     }
@@ -362,7 +362,7 @@
       transition: text-shadow 380ms ease;
     }
     body.wg-dark .wg-welcome-title {
-      text-shadow: 0 0 18px rgba(74, 222, 128, 0.4), 0 0 34px rgba(56, 189, 248, 0.26);
+      text-shadow: 0 0 18px rgba(157, 187, 219, 0.4), 0 0 34px rgba(56, 189, 248, 0.26);
     }
     @keyframes wgBotBounce {
       0%, 100% { transform: translateY(0px) rotate(-2deg); }
@@ -400,35 +400,35 @@
     .pet-sleeping { animation: petSleepBreathe 3.4s ease-in-out infinite !important; }
     .pet-waking { animation: petWakeStretch 900ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
     .wg-zzz-float { animation: wgZzzFloat 2.6s ease-in-out infinite; }
-    /* Emerald night mode */
-    body.wg-dark { background-color: #07140E !important; color: #ECFDF3 !important; }
-    body.wg-dark .bg-surface { background-color: #0A1D13 !important; }
-    body.wg-dark .bg-surface\/90, body.wg-dark .bg-surface\/95 { background-color: rgba(10, 29, 19, 0.94) !important; }
-    body.wg-dark .bg-surface-container { background-color: #10251A !important; }
-    body.wg-dark .bg-surface-container-low { background-color: #0B1E14 !important; }
-    body.wg-dark .bg-primary-container, body.wg-dark .bg-primary-container\/90, body.wg-dark .bg-primary-container\/70 { background-color: rgba(34, 197, 94, 0.18) !important; }
-    body.wg-dark .text-on-surface { color: #ECFDF3 !important; }
-    body.wg-dark .text-on-surface-variant { color: #B7D5C2 !important; }
-    body.wg-dark .text-on-primary-container { color: #BBF7D0 !important; }
-    body.wg-dark .text-outline { color: #A7C9B3 !important; }
-    body.wg-dark .border-outline-variant, body.wg-dark .border-outline-variant\/80 { border-color: rgba(167, 201, 179, 0.22) !important; }
-    body.wg-dark .wg-central-bg { background: linear-gradient(180deg, #07140E 0%, #0A1D13 54%, #0B2416 100%) !important; }
-    body.wg-dark .wg-card-surface { background-color: rgba(10, 29, 19, 0.94) !important; box-shadow: 0 6px 18px rgba(3, 12, 7, 0.45) !important; }
-    body.wg-dark .wg-card-surface:hover { background-color: rgba(16, 43, 27, 0.98) !important; border-color: rgba(74, 222, 128, 0.45) !important; }
-    body.wg-dark .wg-card-selected { border-color: #4ADE80 !important; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.24), 0 10px 24px rgba(3, 12, 7, 0.5) !important; }
+    /* Night mode */
+    body.wg-dark { background-color: #0D1524 !important; color: #EFF5FC !important; }
+    body.wg-dark .bg-surface { background-color: #131E31 !important; }
+    body.wg-dark .bg-surface\/90, body.wg-dark .bg-surface\/95 { background-color: rgba(16, 26, 44, 0.94) !important; }
+    body.wg-dark .bg-surface-container { background-color: #1A2739 !important; }
+    body.wg-dark .bg-surface-container-low { background-color: #16233A !important; }
+    body.wg-dark .bg-primary-container, body.wg-dark .bg-primary-container\/90, body.wg-dark .bg-primary-container\/70 { background-color: rgba(110, 143, 181, 0.18) !important; }
+    body.wg-dark .text-on-surface { color: #EFF5FC !important; }
+    body.wg-dark .text-on-surface-variant { color: #D8E5F3 !important; }
+    body.wg-dark .text-on-primary-container { color: #E4EEF9 !important; }
+    body.wg-dark .text-outline { color: #AFC7E0 !important; }
+    body.wg-dark .border-outline-variant, body.wg-dark .border-outline-variant\/80 { border-color: rgba(175, 199, 224, 0.22) !important; }
+    body.wg-dark .wg-central-bg { background: linear-gradient(180deg, #0D1524 0%, #131E31 54%, #182740 100%) !important; }
+    body.wg-dark .wg-card-surface { background-color: rgba(16, 26, 44, 0.94) !important; box-shadow: 0 6px 18px rgba(8, 14, 26, 0.45) !important; }
+    body.wg-dark .wg-card-surface:hover { background-color: rgba(28, 44, 68, 0.98) !important; border-color: rgba(157, 187, 219, 0.45) !important; }
+    body.wg-dark .wg-card-selected { border-color: #9DBBDB !important; box-shadow: 0 0 0 3px rgba(110, 143, 181, 0.24), 0 10px 24px rgba(8, 14, 26, 0.5) !important; }
     body.wg-dark .wg-chat-surface {
-      background: linear-gradient(160deg, rgba(10, 29, 19, 0.96) 0%, rgba(13, 39, 24, 0.94) 55%, rgba(11, 36, 22, 0.92) 100%) !important;
-      border-color: rgba(74, 222, 128, 0.24) !important;
-      box-shadow: 0 10px 30px rgba(3, 12, 7, 0.5) !important;
+      background: linear-gradient(160deg, rgba(16, 26, 44, 0.96) 0%, rgba(22, 34, 55, 0.94) 55%, rgba(20, 32, 52, 0.92) 100%) !important;
+      border-color: rgba(157, 187, 219, 0.24) !important;
+      box-shadow: 0 10px 30px rgba(8, 14, 26, 0.5) !important;
     }
-    body.wg-dark .wg-composer-pill { background-color: rgba(10, 29, 19, 0.97) !important; box-shadow: 0 4px 20px rgba(3, 12, 7, 0.5) !important; }
-    body.wg-dark .wg-input-wrap:focus-within { box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22), 0 6px 20px rgba(3, 12, 7, 0.45) !important; }
-    body.wg-dark #wg-input { color: #ECFDF3 !important; }
-    body.wg-dark #wg-input::placeholder { color: #A7C9B3 !important; opacity: 0.72; }
+    body.wg-dark .wg-composer-pill { background-color: rgba(16, 26, 44, 0.97) !important; box-shadow: 0 4px 20px rgba(8, 14, 26, 0.5) !important; }
+    body.wg-dark .wg-input-wrap:focus-within { box-shadow: 0 0 0 3px rgba(110, 143, 181, 0.22), 0 6px 20px rgba(8, 14, 26, 0.45) !important; }
+    body.wg-dark #wg-input { color: #EFF5FC !important; }
+    body.wg-dark #wg-input::placeholder { color: #C6D8EB !important; opacity: 0.9; }
     body.wg-dark #hdr-night-sky, body.wg-dark #gdn-night-sky { opacity: 1 !important; }
     body.wg-dark #hdr-sun-group { opacity: 0 !important; }
     body.wg-dark .wg-tear-circle { fill: #7DD3FC !important; filter: drop-shadow(0 0 3px rgba(125, 211, 252, 0.85)); }
-    body.wg-dark #wg-drawer .text-outline { color: #ECFDF3 !important; }
+    body.wg-dark #wg-drawer .text-outline { color: #EFF5FC !important; }
     @keyframes wgWingFlutter {
       0%, 100% { transform: scaleX(1) scaleY(1); }
       50% { transform: scaleX(0.42) scaleY(1.06); }
@@ -473,6 +473,146 @@
         animation: none !important;
       }
     }
+    /* ============================================================
+       BATZILO — Royal Blue AI Assistant theme (scoped overrides)
+       ============================================================ */
+    header.sticky.top-0 {
+      background: linear-gradient(120deg, #211832 0%, #2B2040 52%, #2A3D62 100%) !important;
+      border-bottom: 1px solid rgba(130, 155, 185, 0.45) !important;
+    }
+    header.sticky.top-0 > div[aria-hidden="true"] { opacity: 0.22 !important; }
+    header.sticky.top-0 .bg-surface\/90,
+    header.sticky.top-0 .bg-surface\/95 {
+      background-color: rgba(33, 24, 50, 0.58) !important;
+      border-color: rgba(130, 155, 185, 0.45) !important;
+    }
+    header.sticky.top-0 a, header.sticky.top-0 button,
+    header.sticky.top-0 select, header.sticky.top-0 label { color: #F5F0FC; }
+
+    .wg-central-bg { background: linear-gradient(180deg, #526F96 0%, #4A658C 52%, #42597B 100%) !important; }
+    #wg-garden-svg { opacity: 0.34 !important; filter: saturate(0.4) brightness(0.62) contrast(1.05); }
+    main.wg-central-bg > div[aria-hidden="true"]::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(82, 111, 150, 0.72) 0%, rgba(74, 101, 140, 0.62) 46%, rgba(66, 89, 123, 0.56) 100%);
+    }
+    .wg-neon-aura { background: radial-gradient(circle, rgba(240, 120, 54, 0.16) 0%, rgba(130, 155, 185, 0.18) 45%, rgba(130, 155, 185, 0) 72%) !important; }
+
+    .wg-card-surface {
+      background: linear-gradient(135deg, rgba(72, 104, 143, 0.96) 0%, rgba(60, 88, 124, 0.96) 100%) !important;
+      border-color: rgba(130, 155, 185, 0.55) !important;
+      box-shadow: 0 8px 22px rgba(12, 20, 34, 0.26) !important;
+    }
+    .wg-card-surface:hover {
+      background: linear-gradient(135deg, rgba(86, 120, 162, 0.98) 0%, rgba(71, 102, 140, 0.98) 100%) !important;
+      box-shadow: 0 14px 30px rgba(12, 20, 34, 0.32) !important;
+    }
+    .wg-chat-surface {
+      background: linear-gradient(160deg, rgba(82, 111, 150, 0.97) 0%, rgba(88, 118, 158, 0.96) 55%, rgba(72, 99, 136, 0.97) 100%) !important;
+      border-color: rgba(130, 155, 185, 0.55) !important;
+      box-shadow: 0 16px 36px rgba(12, 20, 34, 0.32) !important;
+    }
+    .wg-chat-surface .bg-surface-container-low { background-color: #57769C !important; }
+    .wg-chat-surface .bg-surface-container { background-color: #4E6A93 !important; }
+    .wg-chat-surface [class*="text-on-surface-variant/75"] { color: #FFFFFF !important; }
+    .wg-chat-surface input::placeholder, #wg-drawer input::placeholder { color: #FFFFFF !important; opacity: 1 !important; }
+
+    /* Chat history drawer — deep Royal Navy, matches the app rail */
+    #wg-drawer {
+      background: linear-gradient(180deg, #223350 0%, #16233A 100%) !important;
+      border-right-color: rgba(130, 155, 185, 0.4) !important;
+      box-shadow: 24px 0 60px rgba(6, 11, 20, 0.45) !important;
+    }
+    #wg-drawer .text-on-surface,
+    #wg-drawer .text-on-surface-variant,
+    #wg-drawer .text-outline { color: #EDF3FA !important; }
+    #wg-drawer .text-primary { color: #C6D8EB !important; }
+    #wg-drawer .bg-surface-container-low {
+      background-color: rgba(130, 155, 185, 0.16) !important;
+      border-color: rgba(130, 155, 185, 0.4) !important;
+    }
+    #wg-drawer input[type="search"] { color: #FFFFFF !important; caret-color: #C6D8EB !important; }
+    #wg-drawer input[type="search"]::placeholder { color: #C6D8EB !important; opacity: 0.9 !important; }
+    #wg-drawer input[type="search"]:focus { background-color: rgba(130, 155, 185, 0.24) !important; }
+    #wg-drawer .wg-history-item:hover { background-color: rgba(130, 155, 185, 0.16) !important; }
+    #wg-drawer .wg-history-item { color: #F0F4FA !important; }
+    #wg-drawer > div:last-child { border-top-color: rgba(130, 155, 185, 0.35) !important; }
+    #wg-drawer > div:last-child button {
+      background-color: rgba(255, 130, 147, 0.12) !important;
+      border-color: rgba(255, 130, 147, 0.4) !important;
+      color: #FFB3BE !important;
+    }
+    #wg-drawer > div:last-child button:hover { background-color: rgba(255, 130, 147, 0.2) !important; }
+    #wg-drawer > div:last-child button .text-error,
+    #wg-drawer > div:last-child button .material-symbols-outlined { color: #FF8293 !important; }
+    .wg-composer-pill {
+      background-color: rgba(33, 24, 50, 0.95) !important;
+      border-color: rgba(130, 155, 185, 0.55) !important;
+      box-shadow: 0 6px 22px rgba(8, 14, 26, 0.35) !important;
+    }
+    .wg-input-wrap:focus-within {
+      box-shadow: 0 0 0 3px rgba(130, 155, 185, 0.35), 0 8px 24px rgba(8, 14, 26, 0.4) !important;
+    }
+    .wg-input-shimmer { background: linear-gradient(90deg, transparent, rgba(198, 216, 235, 0.22), transparent) !important; }
+    .wg-input-wrap:focus-within .wg-search-spark { color: #E7F1FC !important; }
+    .wg-card-selected {
+      border-color: #C6D8EB !important;
+      box-shadow: 0 0 0 3px rgba(130, 155, 185, 0.35), 0 10px 24px rgba(8, 14, 26, 0.35) !important;
+    }
+
+    .text-primary, .text-primary\/80 { color: #E7F1FC !important; }
+    .hover\:text-primary:hover { color: #FFFFFF !important; }
+    .bg-primary { background-color: #3F5F86 !important; }
+    .hover\:bg-primary:hover { background-color: #476A94 !important; }
+
+    footer.sticky.bottom-0 {
+      background: linear-gradient(180deg, rgba(33, 24, 50, 0.94) 0%, rgba(33, 24, 50, 0.99) 100%) !important;
+      border-top: 1px solid rgba(130, 155, 185, 0.4) !important;
+    }
+    #wg-send-btn { background-color: #829BB9 !important; color: #211832 !important; }
+    #wg-send-btn:hover { background-color: #9DBBDB !important; }
+    #wg-send-btn .material-symbols-outlined { color: #211832 !important; }
+    #wg-input { color: #FFFFFF !important; caret-color: #C6D8EB !important; }
+    #wg-input::placeholder { color: #D6C9E8 !important; opacity: 0.92; }
+
+    body.wg-dark { background-color: #0B1220 !important; color: #F0F4FA !important; }
+    body.wg-dark header.sticky.top-0 {
+      background: linear-gradient(120deg, #0C1120 0%, #151129 55%, #17243E 100%) !important;
+      border-bottom-color: #2A2A44 !important;
+    }
+    body.wg-dark .wg-central-bg { background: linear-gradient(180deg, #0D1728 0%, #111C30 54%, #131F33 100%) !important; }
+    body.wg-dark .wg-chat-surface {
+      background: linear-gradient(160deg, rgba(19, 30, 49, 0.97) 0%, rgba(22, 35, 55, 0.96) 55%, rgba(20, 32, 50, 0.97) 100%) !important;
+      border-color: rgba(130, 155, 185, 0.28) !important;
+    }
+    body.wg-dark .wg-card-surface {
+      background-color: rgba(22, 35, 55, 0.94) !important;
+      border-color: rgba(130, 155, 185, 0.25) !important;
+    }
+    body.wg-dark .wg-composer-pill { background-color: rgba(12, 18, 32, 0.97) !important; }
+    body.wg-dark #wg-garden-svg { opacity: 0.3 !important; filter: saturate(0.4) brightness(0.42) contrast(1.05); }
+    body.wg-dark main.wg-central-bg > div[aria-hidden="true"]::after {
+      background: linear-gradient(180deg, rgba(13, 23, 40, 0.86) 0%, rgba(17, 28, 48, 0.8) 46%, rgba(19, 31, 51, 0.78) 100%);
+    }
+    body.wg-dark .wg-card-surface {
+      background: linear-gradient(135deg, rgba(28, 43, 66, 0.97) 0%, rgba(22, 35, 55, 0.97) 100%) !important;
+    }
+    body.wg-dark .wg-card-surface:hover {
+      background: linear-gradient(135deg, rgba(38, 57, 85, 0.98) 0%, rgba(30, 46, 70, 0.98) 100%) !important;
+    }
+    body.wg-dark footer.sticky.bottom-0 { background: rgba(10, 16, 28, 0.98) !important; border-top-color: #2A2A44 !important; }
+
+    /* Scrollbars — keep them inside the Royal Blue palette */
+    html { scrollbar-color: #829BB9 #3F5878; scrollbar-width: thin; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #3F5878; }
+    ::-webkit-scrollbar-thumb { background: #829BB9; border-radius: 999px; border: 2px solid #3F5878; }
+    ::-webkit-scrollbar-thumb:hover { background: #9DBBDB; }
+    body.wg-dark { scrollbar-color: #829BB9 #111C30; }
+    body.wg-dark ::-webkit-scrollbar-track { background: #111C30; }
+    body.wg-dark ::-webkit-scrollbar-thumb { background: #55698A; border-color: #111C30; }
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased">
@@ -542,19 +682,19 @@
             <linearGradient id="hdr-sky-grad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.9"></stop>
               <stop offset="65%" stop-color="#E0F2FE" stop-opacity="0.88"></stop>
-              <stop offset="100%" stop-color="#ECFDF5" stop-opacity="0.95"></stop>
+              <stop offset="100%" stop-color="#EFF5FC" stop-opacity="0.95"></stop>
             </linearGradient>
             <linearGradient id="hdr-mtn-far" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#86EFAC"></stop>
-              <stop offset="100%" stop-color="#4ADE80"></stop>
+              <stop offset="0%" stop-color="#B4CEE7"></stop>
+              <stop offset="100%" stop-color="#9DBBDB"></stop>
             </linearGradient>
             <linearGradient id="hdr-mtn-near" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#22C55E"></stop>
-              <stop offset="100%" stop-color="#15803D"></stop>
+              <stop offset="0%" stop-color="#6E93BB"></stop>
+              <stop offset="100%" stop-color="#4E6E96"></stop>
             </linearGradient>
             <linearGradient id="hdr-grass-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#4ADE80"></stop>
-              <stop offset="100%" stop-color="#16A34A"></stop>
+              <stop offset="0%" stop-color="#9DBBDB"></stop>
+              <stop offset="100%" stop-color="#5C82AC"></stop>
             </linearGradient>
           </defs>
 
@@ -566,7 +706,7 @@
             <rect x="0" y="0" width="400" height="58" fill="#071510"></rect>
             <circle cx="85" cy="10" r="0.9" fill="#FEF08A" opacity="0.85"></circle>
             <circle cx="132" cy="7" r="1.1" fill="#FFFFFF" opacity="0.75"></circle>
-            <circle cx="188" cy="12" r="0.8" fill="#A7F3D0" opacity="0.8"></circle>
+            <circle cx="188" cy="12" r="0.8" fill="#C6DBF0" opacity="0.8"></circle>
             <circle cx="242" cy="8" r="1" fill="#FEF08A" opacity="0.85"></circle>
             <circle cx="305" cy="11" r="0.9" fill="#FFFFFF" opacity="0.7"></circle>
             <path d="M350 7 A6.5 6.5 0 1 0 356 17 A5 5 0 1 1 350 7 Z" fill="#FEF08A"></path>
@@ -606,16 +746,16 @@
           <!-- Small Pine & Round Trees -->
           <g opacity="0.95">
             <rect x="44" y="38" width="2.2" height="5" fill="#78350F"></rect>
-            <polygon points="45.1,28 39,39 51.2,39" fill="#14532D"></polygon>
+            <polygon points="45.1,28 39,39 51.2,39" fill="#24405F"></polygon>
             <rect x="352" y="37" width="2.2" height="6" fill="#78350F"></rect>
-            <polygon points="353.1,26 346.5,38 359.7,38" fill="#14532D"></polygon>
-            <circle cx="96" cy="37" r="4.5" fill="#15803D"></circle>
-            <circle cx="306" cy="36" r="4.8" fill="#15803D"></circle>
+            <polygon points="353.1,26 346.5,38 359.7,38" fill="#24405F"></polygon>
+            <circle cx="96" cy="37" r="4.5" fill="#4E6E96"></circle>
+            <circle cx="306" cy="36" r="4.8" fill="#4E6E96"></circle>
           </g>
 
           <!-- Tiny Cricket Ground Grass & Pitch -->
           <rect x="0" y="42" width="400" height="16" fill="url(#hdr-grass-grad)"></rect>
-          <ellipse cx="200" cy="49" rx="145" ry="6.5" fill="#22C55E" opacity="0.6"></ellipse>
+          <ellipse cx="200" cy="49" rx="145" ry="6.5" fill="#6E93BB" opacity="0.6"></ellipse>
           <rect x="130" y="47" width="140" height="4.5" rx="2" fill="#FEF3C7" opacity="0.92"></rect>
           <!-- Tiny Stumps -->
           <g stroke="#B45309" stroke-width="1.1" stroke-linecap="round">
@@ -633,27 +773,27 @@
           <!-- Mini Robot 1: Batter (Left/Crease) -->
           <g id="hdr-batter" transform="translate(142.0, 30.0) rotate(0.0) scale(1.18)">
             <!-- Shadow -->
-            <ellipse cx="0" cy="18" rx="7" ry="2" fill="#052E16" opacity="0.28"></ellipse>
+            <ellipse cx="0" cy="18" rx="7" ry="2" fill="#16233A" opacity="0.28"></ellipse>
             <!-- Legs -->
-            <line id="hdr-bat-leg-l" x1="-3" y1="12" x2="-4.0" y2="17" stroke="#052E16" stroke-width="2.1" stroke-linecap="round"></line>
-            <line id="hdr-bat-leg-r" x1="3" y1="12" x2="4.0" y2="17" stroke="#052E16" stroke-width="2.1" stroke-linecap="round"></line>
+            <line id="hdr-bat-leg-l" x1="-3" y1="12" x2="-4.0" y2="17" stroke="#16233A" stroke-width="2.1" stroke-linecap="round"></line>
+            <line id="hdr-bat-leg-r" x1="3" y1="12" x2="4.0" y2="17" stroke="#16233A" stroke-width="2.1" stroke-linecap="round"></line>
             <!-- Body -->
-            <rect x="-5.5" y="4" width="11" height="9" rx="4" fill="#F0FDF4" stroke="#052E16" stroke-width="1.4"></rect>
-            <rect x="-3" y="6.5" width="6" height="4" rx="1.5" fill="#16A34A"></rect>
+            <rect x="-5.5" y="4" width="11" height="9" rx="4" fill="#F0F6FC" stroke="#16233A" stroke-width="1.4"></rect>
+            <rect x="-3" y="6.5" width="6" height="4" rx="1.5" fill="#5C82AC"></rect>
             <!-- Head -->
-            <rect x="-7.5" y="-8" width="15" height="12.5" rx="5.5" fill="#F0FDF4" stroke="#052E16" stroke-width="1.5"></rect>
+            <rect x="-7.5" y="-8" width="15" height="12.5" rx="5.5" fill="#F0F6FC" stroke="#16233A" stroke-width="1.5"></rect>
             <rect x="-5.5" y="-5.8" width="11" height="8" rx="3.2" fill="#0F172A"></rect>
             <!-- Cute Eyes -->
             <g id="hdr-bat-eyes">
-              <circle cx="-2.2" cy="-2" r="1.4" fill="#4ADE80"></circle>
-              <circle cx="2.2" cy="-2" r="1.4" fill="#4ADE80"></circle>
+              <circle cx="-2.2" cy="-2" r="1.4" fill="#9DBBDB"></circle>
+              <circle cx="2.2" cy="-2" r="1.4" fill="#9DBBDB"></circle>
             </g>
             <!-- Antenna -->
-            <line x1="0" y1="-8" x2="0" y2="-11" stroke="#052E16" stroke-width="1.4"></line>
-            <circle cx="0" cy="-11.5" r="1.5" fill="#15803D"></circle>
+            <line x1="0" y1="-8" x2="0" y2="-11" stroke="#16233A" stroke-width="1.4"></line>
+            <circle cx="0" cy="-11.5" r="1.5" fill="#4E6E96"></circle>
             <!-- Cricket Bat -->
             <g id="hdr-bat" transform="translate(6, 7) rotate(-25.0)">
-              <rect x="-1" y="0" width="2" height="4" rx="0.8" fill="#052E16"></rect>
+              <rect x="-1" y="0" width="2" height="4" rx="0.8" fill="#16233A"></rect>
               <rect x="-1.8" y="3.8" width="3.6" height="9" rx="1.2" fill="#F59E0B" stroke="#78350F" stroke-width="0.7"></rect>
             </g>
           </g>
@@ -661,15 +801,15 @@
           <!-- Mini Robot 2: Bowler (Right/Run-up) -->
           <g id="hdr-bowler" transform="translate(227.8, 29.5) rotate(0.0) scale(1.18)">
             <!-- Shadow -->
-            <ellipse cx="0" cy="18" rx="7" ry="2" fill="#052E16" opacity="0.28"></ellipse>
+            <ellipse cx="0" cy="18" rx="7" ry="2" fill="#16233A" opacity="0.28"></ellipse>
             <!-- Legs -->
-            <line id="hdr-bowl-leg-l" x1="-3" y1="12" x2="-4.9" y2="17" stroke="#052E16" stroke-width="2.1" stroke-linecap="round"></line>
-            <line id="hdr-bowl-leg-r" x1="3" y1="12" x2="4.9" y2="17" stroke="#052E16" stroke-width="2.1" stroke-linecap="round"></line>
+            <line id="hdr-bowl-leg-l" x1="-3" y1="12" x2="-4.9" y2="17" stroke="#16233A" stroke-width="2.1" stroke-linecap="round"></line>
+            <line id="hdr-bowl-leg-r" x1="3" y1="12" x2="4.9" y2="17" stroke="#16233A" stroke-width="2.1" stroke-linecap="round"></line>
             <!-- Body -->
-            <rect x="-5.5" y="4" width="11" height="9" rx="4" fill="#F0FDF4" stroke="#052E16" stroke-width="1.4"></rect>
-            <rect x="-3" y="6.5" width="6" height="4" rx="1.5" fill="#15803D"></rect>
+            <rect x="-5.5" y="4" width="11" height="9" rx="4" fill="#F0F6FC" stroke="#16233A" stroke-width="1.4"></rect>
+            <rect x="-3" y="6.5" width="6" height="4" rx="1.5" fill="#4E6E96"></rect>
             <!-- Head -->
-            <rect x="-7.5" y="-8" width="15" height="12.5" rx="5.5" fill="#F0FDF4" stroke="#052E16" stroke-width="1.5"></rect>
+            <rect x="-7.5" y="-8" width="15" height="12.5" rx="5.5" fill="#F0F6FC" stroke="#16233A" stroke-width="1.5"></rect>
             <rect x="-5.5" y="-5.8" width="11" height="8" rx="3.2" fill="#0F172A"></rect>
             <!-- Cute Eyes -->
             <g id="hdr-bowl-eyes">
@@ -678,30 +818,30 @@
             </g>
             <!-- Bowling Arm -->
             <g id="hdr-bowl-arm" transform="translate(-5.5, 6) rotate(-125.3)">
-              <rect x="-1.4" y="0" width="2.8" height="7" rx="1.2" fill="#F0FDF4" stroke="#052E16" stroke-width="1.2"></rect>
+              <rect x="-1.4" y="0" width="2.8" height="7" rx="1.2" fill="#F0F6FC" stroke="#16233A" stroke-width="1.2"></rect>
             </g>
           </g>
 
           <!-- Celebration Sparkles -->
           <g id="hdr-sparkles" opacity="0.00">
             <path d="M196 14 L197.5 17.5 L201 19 L197.5 20.5 L196 24 L194.5 20.5 L191 19 L194.5 17.5 Z" fill="#FACC15"></path>
-            <path d="M222 18 L223 20.5 L225.5 21.5 L223 22.5 L222 25 L221 22.5 L218.5 21.5 L221 20.5 Z" fill="#4ADE80"></path>
+            <path d="M222 18 L223 20.5 L225.5 21.5 L223 22.5 L222 25 L221 22.5 L218.5 21.5 L221 20.5 Z" fill="#9DBBDB"></path>
             <path d="M170 17 L171 19.5 L173.5 20.5 L171 21.5 L170 24 L169 21.5 L166.5 20.5 L169 19.5 Z" fill="#FB7185"></path>
           </g>
           <!-- Sleeping Zzz for Header Robots -->
           <g id="hdr-zzz-1" opacity="0" class="wg-zzz-float">
-            <text x="148" y="20" font-size="7" font-weight="700" fill="#A7F3D0" font-family="Plus Jakarta Sans, sans-serif">z</text>
+            <text x="148" y="20" font-size="7" font-weight="700" fill="#C6DBF0" font-family="Plus Jakarta Sans, sans-serif">z</text>
           </g>
           <g id="hdr-zzz-2" opacity="0" class="wg-zzz-float" style="animation-delay: 0.9s;">
-            <text x="262" y="20" font-size="7" font-weight="700" fill="#A7F3D0" font-family="Plus Jakarta Sans, sans-serif">z</text>
+            <text x="262" y="20" font-size="7" font-weight="700" fill="#C6DBF0" font-family="Plus Jakarta Sans, sans-serif">z</text>
           </g>
         </svg>
       </div>
 
       <div class="relative z-10 flex items-center gap-gutter-xs">
-        <a id="wg-back-to-ctc" href="../cricket_team_connect/code.html" aria-label="Back to Cricket Connect" title="Back to Cricket Connect" class="inline-flex items-center gap-1 h-10 px-2 rounded-full bg-surface/90 backdrop-blur-sm text-on-surface border border-outline-variant shadow-sm hover:border-primary transition-colors">
+        <a id="wg-back-to-ctc" href="../cricket_team_connect/code.html" aria-label="Back to BATZILO" title="Back to BATZILO" class="inline-flex items-center gap-1 h-10 px-2 rounded-full bg-surface/90 backdrop-blur-sm text-on-surface border border-outline-variant shadow-sm hover:border-primary transition-colors">
           <span class="material-symbols-outlined text-title-md">arrow_back</span>
-          <span class="hidden sm:inline font-label text-label-md">Cricket Connect</span>
+          <span class="hidden sm:inline font-label text-label-md">BATZILO</span>
         </a>
         <button type="button" onclick="toggleWgDrawer(true)" aria-label="Open chat history" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface/90 backdrop-blur-sm text-on-surface border border-outline-variant shadow-sm hover:border-primary transition-colors">
           <span class="material-symbols-outlined text-title-lg">menu</span>
@@ -742,29 +882,29 @@
             <linearGradient id="gdn-sky" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#E6F2E8"></stop>
               <stop offset="48%" stop-color="#D4EAD8"></stop>
-              <stop offset="100%" stop-color="#BBE0C2"></stop>
+              <stop offset="100%" stop-color="#B4CEE7"></stop>
             </linearGradient>
             <linearGradient id="gdn-mtn" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.65"></stop>
-              <stop offset="100%" stop-color="#34D399" stop-opacity="0.35"></stop>
+              <stop offset="0%" stop-color="#A9C8E4" stop-opacity="0.65"></stop>
+              <stop offset="100%" stop-color="#8FB4D6" stop-opacity="0.35"></stop>
             </linearGradient>
             <linearGradient id="gdn-hill-back" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#86EFAC" stop-opacity="0.72"></stop>
-              <stop offset="100%" stop-color="#4ADE80" stop-opacity="0.58"></stop>
+              <stop offset="0%" stop-color="#B4CEE7" stop-opacity="0.72"></stop>
+              <stop offset="100%" stop-color="#9DBBDB" stop-opacity="0.58"></stop>
             </linearGradient>
             <linearGradient id="gdn-hill-front" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#4ADE80" stop-opacity="0.82"></stop>
-              <stop offset="100%" stop-color="#16A34A" stop-opacity="0.72"></stop>
+              <stop offset="0%" stop-color="#9DBBDB" stop-opacity="0.82"></stop>
+              <stop offset="100%" stop-color="#5C82AC" stop-opacity="0.72"></stop>
             </linearGradient>
             <radialGradient id="gdn-sun-glow" cx="50%" cy="22%" r="48%">
               <stop offset="0%" stop-color="#FEF9C3" stop-opacity="0.7"></stop>
-              <stop offset="60%" stop-color="#A7F3D0" stop-opacity="0.24"></stop>
+              <stop offset="60%" stop-color="#C6DBF0" stop-opacity="0.24"></stop>
               <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"></stop>
             </radialGradient>
             <radialGradient id="gdn-center-halo" cx="50%" cy="48%" r="44%">
               <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.62"></stop>
-              <stop offset="70%" stop-color="#F0FDF4" stop-opacity="0.24"></stop>
-              <stop offset="100%" stop-color="#F0FDF4" stop-opacity="0"></stop>
+              <stop offset="70%" stop-color="#F0F6FC" stop-opacity="0.24"></stop>
+              <stop offset="100%" stop-color="#F0F6FC" stop-opacity="0"></stop>
             </radialGradient>
             <linearGradient id="gdn-night-grad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#050816"></stop>
@@ -839,17 +979,17 @@
 
           <!-- Mountain-to-Center Decorative Runners (Far-to-Mid Depth, Never Overlap Center UI) -->
           <g id="bg-mtn-runner-1" transform="translate(260, 145) scale(0.48)" opacity="0.65">
-            <ellipse cx="0" cy="18" rx="7" ry="2" fill="#14532D" opacity="0.18"></ellipse>
-            <rect x="-5" y="4" width="10" height="8" rx="4" fill="#FFFFFF" stroke="#15803D" stroke-width="1.2"></rect>
-            <rect x="-7" y="-7" width="14" height="11" rx="5" fill="#FFFFFF" stroke="#15803D" stroke-width="1.2"></rect>
+            <ellipse cx="0" cy="18" rx="7" ry="2" fill="#24405F" opacity="0.18"></ellipse>
+            <rect x="-5" y="4" width="10" height="8" rx="4" fill="#FFFFFF" stroke="#4E6E96" stroke-width="1.2"></rect>
+            <rect x="-7" y="-7" width="14" height="11" rx="5" fill="#FFFFFF" stroke="#4E6E96" stroke-width="1.2"></rect>
             <rect x="-5" y="-5" width="10" height="7" rx="3" fill="#0F172A"></rect>
-            <circle cx="-2" cy="-1.5" r="1.2" fill="#4ADE80"></circle>
-            <circle cx="2" cy="-1.5" r="1.2" fill="#4ADE80"></circle>
+            <circle cx="-2" cy="-1.5" r="1.2" fill="#9DBBDB"></circle>
+            <circle cx="2" cy="-1.5" r="1.2" fill="#9DBBDB"></circle>
           </g>
           <g id="bg-mtn-runner-2" transform="translate(530, 148) scale(0.48)" opacity="0.65">
-            <ellipse cx="0" cy="18" rx="7" ry="2" fill="#14532D" opacity="0.18"></ellipse>
-            <rect x="-5" y="4" width="10" height="8" rx="4" fill="#FFFFFF" stroke="#059669" stroke-width="1.2"></rect>
-            <rect x="-7" y="-7" width="14" height="11" rx="5" fill="#FFFFFF" stroke="#059669" stroke-width="1.2"></rect>
+            <ellipse cx="0" cy="18" rx="7" ry="2" fill="#24405F" opacity="0.18"></ellipse>
+            <rect x="-5" y="4" width="10" height="8" rx="4" fill="#FFFFFF" stroke="#557DA6" stroke-width="1.2"></rect>
+            <rect x="-7" y="-7" width="14" height="11" rx="5" fill="#FFFFFF" stroke="#557DA6" stroke-width="1.2"></rect>
             <rect x="-5" y="-5" width="10" height="7" rx="3" fill="#0F172A"></rect>
             <circle cx="-2" cy="-1.5" r="1.2" fill="#38BDF8"></circle>
             <circle cx="2" cy="-1.5" r="1.2" fill="#38BDF8"></circle>
@@ -865,8 +1005,8 @@
           <!-- Tiny Plants, Grass Tufts & Garden Flowers (Left & Right Borders) -->
           <g opacity="0.88">
             <!-- Left Garden Bushes & Flowers -->
-            <ellipse cx="52" cy="515" rx="34" ry="14" fill="#4ADE80" opacity="0.55"></ellipse>
-            <path class="wg-grass-sway" d="M36 512 Q32 496 26 492 M38 512 Q40 494 44 489 M42 512 Q48 498 53 494" stroke="#15803D" stroke-width="2" fill="none" stroke-linecap="round"></path>
+            <ellipse cx="52" cy="515" rx="34" ry="14" fill="#9DBBDB" opacity="0.55"></ellipse>
+            <path class="wg-grass-sway" d="M36 512 Q32 496 26 492 M38 512 Q40 494 44 489 M42 512 Q48 498 53 494" stroke="#4E6E96" stroke-width="2" fill="none" stroke-linecap="round"></path>
             <circle cx="78" cy="500" r="4.5" fill="#FB7185"></circle>
             <circle cx="78" cy="500" r="1.8" fill="#FEF08A"></circle>
             <circle cx="104" cy="524" r="4" fill="#FBBF24"></circle>
@@ -875,8 +1015,8 @@
             <circle cx="145" cy="542" r="1.8" fill="#FEF08A"></circle>
 
             <!-- Right Garden Bushes & Flowers -->
-            <ellipse cx="735" cy="505" rx="38" ry="15" fill="#4ADE80" opacity="0.55"></ellipse>
-            <path class="wg-grass-sway" style="animation-delay: 1.4s;" d="M748 504 Q744 488 738 484 M750 504 Q753 486 757 481 M754 504 Q760 490 765 486" stroke="#15803D" stroke-width="2" fill="none" stroke-linecap="round"></path>
+            <ellipse cx="735" cy="505" rx="38" ry="15" fill="#9DBBDB" opacity="0.55"></ellipse>
+            <path class="wg-grass-sway" style="animation-delay: 1.4s;" d="M748 504 Q744 488 738 484 M750 504 Q753 486 757 481 M754 504 Q760 490 765 486" stroke="#4E6E96" stroke-width="2" fill="none" stroke-linecap="round"></path>
             <circle cx="668" cy="518" r="5" fill="#F472B6"></circle>
             <circle cx="668" cy="518" r="2" fill="#FEF08A"></circle>
             <circle cx="702" cy="492" r="4.5" fill="#38BDF8"></circle>
@@ -900,27 +1040,27 @@
 
             <!-- Left Batter -->
             <g id="bg-left-batter" transform="translate(68, 434)">
-              <ellipse cx="0" cy="24" rx="9" ry="2.6" fill="#14532D" opacity="0.2"></ellipse>
-              <line x1="-4" y1="15" x2="-5" y2="23" stroke="#14532D" stroke-width="2.4" stroke-linecap="round"></line>
-              <line x1="4" y1="15" x2="5" y2="23" stroke="#14532D" stroke-width="2.4" stroke-linecap="round"></line>
-              <rect x="-7" y="4" width="14" height="12" rx="5" fill="#FFFFFF" stroke="#14532D" stroke-width="1.6"></rect>
-              <rect x="-9" y="-10" width="18" height="15" rx="6.5" fill="#FFFFFF" stroke="#14532D" stroke-width="1.6"></rect>
+              <ellipse cx="0" cy="24" rx="9" ry="2.6" fill="#24405F" opacity="0.2"></ellipse>
+              <line x1="-4" y1="15" x2="-5" y2="23" stroke="#24405F" stroke-width="2.4" stroke-linecap="round"></line>
+              <line x1="4" y1="15" x2="5" y2="23" stroke="#24405F" stroke-width="2.4" stroke-linecap="round"></line>
+              <rect x="-7" y="4" width="14" height="12" rx="5" fill="#FFFFFF" stroke="#24405F" stroke-width="1.6"></rect>
+              <rect x="-9" y="-10" width="18" height="15" rx="6.5" fill="#FFFFFF" stroke="#24405F" stroke-width="1.6"></rect>
               <rect x="-6.5" y="-7.5" width="13" height="10" rx="4" fill="#0F172A"></rect>
-              <circle cx="-2.5" cy="-2.5" r="1.6" fill="#4ADE80"></circle>
-              <circle cx="2.5" cy="-2.5" r="1.6" fill="#4ADE80"></circle>
+              <circle cx="-2.5" cy="-2.5" r="1.6" fill="#9DBBDB"></circle>
+              <circle cx="2.5" cy="-2.5" r="1.6" fill="#9DBBDB"></circle>
               <g id="bg-left-bat" transform="translate(7, 8) rotate(-25)">
-                <rect x="-1.2" y="0" width="2.4" height="5" rx="1" fill="#14532D"></rect>
+                <rect x="-1.2" y="0" width="2.4" height="5" rx="1" fill="#24405F"></rect>
                 <rect x="-2.2" y="4.5" width="4.4" height="11" rx="1.4" fill="#F59E0B" stroke="#78350F" stroke-width="0.9"></rect>
               </g>
             </g>
 
             <!-- Left Bowler -->
             <g id="bg-left-bowler" transform="translate(154, 434)">
-              <ellipse cx="0" cy="24" rx="9" ry="2.6" fill="#14532D" opacity="0.2"></ellipse>
-              <line x1="-4" y1="15" x2="-5" y2="23" stroke="#14532D" stroke-width="2.4" stroke-linecap="round"></line>
-              <line x1="4" y1="15" x2="5" y2="23" stroke="#14532D" stroke-width="2.4" stroke-linecap="round"></line>
-              <rect x="-7" y="4" width="14" height="12" rx="5" fill="#FFFFFF" stroke="#14532D" stroke-width="1.6"></rect>
-              <rect x="-9" y="-10" width="18" height="15" rx="6.5" fill="#FFFFFF" stroke="#14532D" stroke-width="1.6"></rect>
+              <ellipse cx="0" cy="24" rx="9" ry="2.6" fill="#24405F" opacity="0.2"></ellipse>
+              <line x1="-4" y1="15" x2="-5" y2="23" stroke="#24405F" stroke-width="2.4" stroke-linecap="round"></line>
+              <line x1="4" y1="15" x2="5" y2="23" stroke="#24405F" stroke-width="2.4" stroke-linecap="round"></line>
+              <rect x="-7" y="4" width="14" height="12" rx="5" fill="#FFFFFF" stroke="#24405F" stroke-width="1.6"></rect>
+              <rect x="-9" y="-10" width="18" height="15" rx="6.5" fill="#FFFFFF" stroke="#24405F" stroke-width="1.6"></rect>
               <rect x="-6.5" y="-7.5" width="13" height="10" rx="4" fill="#0F172A"></rect>
               <circle cx="-2.5" cy="-2.5" r="1.6" fill="#38BDF8"></circle>
               <circle cx="2.5" cy="-2.5" r="1.6" fill="#38BDF8"></circle>
@@ -928,9 +1068,9 @@
 
             <!-- Left Fielder -->
             <g id="bg-left-fielder" transform="translate(115, 392) scale(0.82)">
-              <ellipse cx="0" cy="24" rx="9" ry="2.6" fill="#14532D" opacity="0.18"></ellipse>
-              <rect x="-7" y="4" width="14" height="12" rx="5" fill="#FFFFFF" stroke="#15803D" stroke-width="1.6"></rect>
-              <rect x="-9" y="-10" width="18" height="15" rx="6.5" fill="#FFFFFF" stroke="#15803D" stroke-width="1.6"></rect>
+              <ellipse cx="0" cy="24" rx="9" ry="2.6" fill="#24405F" opacity="0.18"></ellipse>
+              <rect x="-7" y="4" width="14" height="12" rx="5" fill="#FFFFFF" stroke="#4E6E96" stroke-width="1.6"></rect>
+              <rect x="-9" y="-10" width="18" height="15" rx="6.5" fill="#FFFFFF" stroke="#4E6E96" stroke-width="1.6"></rect>
               <rect x="-6.5" y="-7.5" width="13" height="10" rx="4" fill="#0F172A"></rect>
               <circle cx="-2.5" cy="-2.5" r="1.6" fill="#FACC15"></circle>
               <circle cx="2.5" cy="-2.5" r="1.6" fill="#FACC15"></circle>
@@ -943,22 +1083,22 @@
           <!-- RIGHT SIDE: FUN BUTTERFLY CHASERS & FLOWER INTERACTIONS -->
           <g id="gdn-right-fun" transform="translate(0, 72)">
             <g id="bg-right-chaser-1" transform="translate(658, 444)">
-              <ellipse cx="0" cy="24" rx="9" ry="2.6" fill="#14532D" opacity="0.2"></ellipse>
-              <line x1="-4" y1="15" x2="-5" y2="23" stroke="#14532D" stroke-width="2.4" stroke-linecap="round"></line>
-              <line x1="4" y1="15" x2="5" y2="23" stroke="#14532D" stroke-width="2.4" stroke-linecap="round"></line>
-              <rect x="-7" y="4" width="14" height="12" rx="5" fill="#FFFFFF" stroke="#059669" stroke-width="1.6"></rect>
-              <rect x="-9" y="-10" width="18" height="15" rx="6.5" fill="#FFFFFF" stroke="#059669" stroke-width="1.6"></rect>
+              <ellipse cx="0" cy="24" rx="9" ry="2.6" fill="#24405F" opacity="0.2"></ellipse>
+              <line x1="-4" y1="15" x2="-5" y2="23" stroke="#24405F" stroke-width="2.4" stroke-linecap="round"></line>
+              <line x1="4" y1="15" x2="5" y2="23" stroke="#24405F" stroke-width="2.4" stroke-linecap="round"></line>
+              <rect x="-7" y="4" width="14" height="12" rx="5" fill="#FFFFFF" stroke="#557DA6" stroke-width="1.6"></rect>
+              <rect x="-9" y="-10" width="18" height="15" rx="6.5" fill="#FFFFFF" stroke="#557DA6" stroke-width="1.6"></rect>
               <rect x="-6.5" y="-7.5" width="13" height="10" rx="4" fill="#0F172A"></rect>
-              <circle cx="-2.5" cy="-2.5" r="1.6" fill="#4ADE80"></circle>
-              <circle cx="2.5" cy="-2.5" r="1.6" fill="#4ADE80"></circle>
+              <circle cx="-2.5" cy="-2.5" r="1.6" fill="#9DBBDB"></circle>
+              <circle cx="2.5" cy="-2.5" r="1.6" fill="#9DBBDB"></circle>
             </g>
 
             <g id="bg-right-chaser-2" transform="translate(722, 466) scale(0.88)">
-              <ellipse cx="0" cy="24" rx="9" ry="2.6" fill="#14532D" opacity="0.2"></ellipse>
-              <line x1="-4" y1="15" x2="-5" y2="23" stroke="#14532D" stroke-width="2.4" stroke-linecap="round"></line>
-              <line x1="4" y1="15" x2="5" y2="23" stroke="#14532D" stroke-width="2.4" stroke-linecap="round"></line>
-              <rect x="-7" y="4" width="14" height="12" rx="5" fill="#FFFFFF" stroke="#15803D" stroke-width="1.6"></rect>
-              <rect x="-9" y="-10" width="18" height="15" rx="6.5" fill="#FFFFFF" stroke="#15803D" stroke-width="1.6"></rect>
+              <ellipse cx="0" cy="24" rx="9" ry="2.6" fill="#24405F" opacity="0.2"></ellipse>
+              <line x1="-4" y1="15" x2="-5" y2="23" stroke="#24405F" stroke-width="2.4" stroke-linecap="round"></line>
+              <line x1="4" y1="15" x2="5" y2="23" stroke="#24405F" stroke-width="2.4" stroke-linecap="round"></line>
+              <rect x="-7" y="4" width="14" height="12" rx="5" fill="#FFFFFF" stroke="#4E6E96" stroke-width="1.6"></rect>
+              <rect x="-9" y="-10" width="18" height="15" rx="6.5" fill="#FFFFFF" stroke="#4E6E96" stroke-width="1.6"></rect>
               <rect x="-6.5" y="-7.5" width="13" height="10" rx="4" fill="#0F172A"></rect>
               <circle cx="-2.5" cy="-2.5" r="1.6" fill="#F472B6"></circle>
               <circle cx="2.5" cy="-2.5" r="1.6" fill="#F472B6"></circle>
@@ -1005,21 +1145,21 @@
           </g>
 
           <!-- Subtle Floating Garden Leaves -->
-          <path class="wg-leaf-drift" d="M110 180 Q117 175 121 182 Q114 187 110 180 Z" fill="#22C55E" opacity="0.55"></path>
-          <path class="wg-leaf-drift" style="animation-delay: 4.5s;" d="M680 165 Q687 160 691 167 Q684 172 680 165 Z" fill="#16A34A" opacity="0.5"></path>
-          <path class="wg-leaf-drift" style="animation-delay: 8.5s;" d="M210 340 Q217 335 221 342 Q214 347 210 340 Z" fill="#4ADE80" opacity="0.52"></path>
+          <path class="wg-leaf-drift" d="M110 180 Q117 175 121 182 Q114 187 110 180 Z" fill="#6E93BB" opacity="0.55"></path>
+          <path class="wg-leaf-drift" style="animation-delay: 4.5s;" d="M680 165 Q687 160 691 167 Q684 172 680 165 Z" fill="#5C82AC" opacity="0.5"></path>
+          <path class="wg-leaf-drift" style="animation-delay: 8.5s;" d="M210 340 Q217 335 221 342 Q214 347 210 340 Z" fill="#9DBBDB" opacity="0.52"></path>
 
           <!-- CENTERED LOWER GREEN STRIP: TWO MINI ROBOTS PLAYING CRICKET (Visible on Mobile & Desktop) -->
           <g id="gdn-strip-cricket">
             <!-- Natural Grass, Tiny Plants & Flower Tufts along the center boundary line -->
-            <ellipse cx="282" cy="623" rx="14" ry="3" fill="#052E16" opacity="0.16"></ellipse>
-            <ellipse cx="518" cy="623" rx="14" ry="3" fill="#052E16" opacity="0.16"></ellipse>
-            <ellipse cx="324" cy="622" rx="9" ry="2.2" fill="#052E16" opacity="0.14"></ellipse>
-            <ellipse cx="476" cy="622" rx="9" ry="2.2" fill="#052E16" opacity="0.14"></ellipse>
-            <path class="wg-grass-sway" d="M278 622 Q275 611 270 607 M280 622 Q281 609 284 605 M283 622 Q287 612 291 609" stroke="#14532D" stroke-width="1.7" fill="none" stroke-linecap="round" opacity="0.82"></path>
-            <path class="wg-grass-sway" style="animation-delay: 0.9s;" d="M316 621 Q313 613 310 610 M319 621 Q320 612 323 609 M322 621 Q325 614 327 611" stroke="#16A34A" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.85"></path>
-            <path class="wg-grass-sway" style="animation-delay: 1.7s;" d="M476 621 Q473 614 471 611 M479 621 Q480 612 483 609 M482 621 Q485 613 488 610" stroke="#16A34A" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.85"></path>
-            <path class="wg-grass-sway" style="animation-delay: 2.3s;" d="M518 622 Q515 611 510 607 M520 622 Q521 609 524 605 M523 622 Q527 612 531 609" stroke="#14532D" stroke-width="1.7" fill="none" stroke-linecap="round" opacity="0.82"></path>
+            <ellipse cx="282" cy="623" rx="14" ry="3" fill="#16233A" opacity="0.16"></ellipse>
+            <ellipse cx="518" cy="623" rx="14" ry="3" fill="#16233A" opacity="0.16"></ellipse>
+            <ellipse cx="324" cy="622" rx="9" ry="2.2" fill="#16233A" opacity="0.14"></ellipse>
+            <ellipse cx="476" cy="622" rx="9" ry="2.2" fill="#16233A" opacity="0.14"></ellipse>
+            <path class="wg-grass-sway" d="M278 622 Q275 611 270 607 M280 622 Q281 609 284 605 M283 622 Q287 612 291 609" stroke="#24405F" stroke-width="1.7" fill="none" stroke-linecap="round" opacity="0.82"></path>
+            <path class="wg-grass-sway" style="animation-delay: 0.9s;" d="M316 621 Q313 613 310 610 M319 621 Q320 612 323 609 M322 621 Q325 614 327 611" stroke="#5C82AC" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.85"></path>
+            <path class="wg-grass-sway" style="animation-delay: 1.7s;" d="M476 621 Q473 614 471 611 M479 621 Q480 612 483 609 M482 621 Q485 613 488 610" stroke="#5C82AC" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.85"></path>
+            <path class="wg-grass-sway" style="animation-delay: 2.3s;" d="M518 622 Q515 611 510 607 M520 622 Q521 609 524 605 M523 622 Q527 612 531 609" stroke="#24405F" stroke-width="1.7" fill="none" stroke-linecap="round" opacity="0.82"></path>
             <circle cx="298" cy="616" r="3.2" fill="#FB7185"></circle>
             <circle cx="298" cy="616" r="1.2" fill="#FEF08A"></circle>
             <circle cx="311" cy="619" r="2.2" fill="#FFFFFF"></circle>
@@ -1030,8 +1170,8 @@
             <circle cx="504" cy="618" r="1.1" fill="#FFFFFF"></circle>
 
             <!-- Tiny Cricket Pitch & Boundary Line (Exact Position & Dimensions Preserved) -->
-            <ellipse cx="400" cy="620" rx="96" ry="7.5" fill="#15803D" opacity="0.28"></ellipse>
-            <ellipse cx="400" cy="619" rx="92" ry="7" fill="#22C55E" opacity="0.45"></ellipse>
+            <ellipse cx="400" cy="620" rx="96" ry="7.5" fill="#4E6E96" opacity="0.28"></ellipse>
+            <ellipse cx="400" cy="619" rx="92" ry="7" fill="#6E93BB" opacity="0.45"></ellipse>
             <rect x="330" y="616" width="140" height="6" rx="3" fill="#FEF3C7" opacity="0.95"></rect>
             <g stroke="#92400E" stroke-width="1.3" stroke-linecap="round">
               <line x1="336" y1="608" x2="336" y2="619"></line>
@@ -1042,17 +1182,17 @@
 
             <!-- Mini Robot 1: Batter -->
             <g id="strip-batter" transform="translate(348, 598)">
-              <ellipse cx="0" cy="18" rx="7" ry="2" fill="#14532D" opacity="0.24"></ellipse>
-              <line id="strip-bat-leg-l" x1="-3" y1="12" x2="-4" y2="17" stroke="#14532D" stroke-width="2" stroke-linecap="round"></line>
-              <line id="strip-bat-leg-r" x1="3" y1="12" x2="4" y2="17" stroke="#14532D" stroke-width="2" stroke-linecap="round"></line>
-              <rect x="-5.5" y="4" width="11" height="9" rx="4" fill="#FFFFFF" stroke="#14532D" stroke-width="1.3"></rect>
-              <rect x="-3" y="6.5" width="6" height="4" rx="1.5" fill="#DCFCE7"></rect>
+              <ellipse cx="0" cy="18" rx="7" ry="2" fill="#24405F" opacity="0.24"></ellipse>
+              <line id="strip-bat-leg-l" x1="-3" y1="12" x2="-4" y2="17" stroke="#24405F" stroke-width="2" stroke-linecap="round"></line>
+              <line id="strip-bat-leg-r" x1="3" y1="12" x2="4" y2="17" stroke="#24405F" stroke-width="2" stroke-linecap="round"></line>
+              <rect x="-5.5" y="4" width="11" height="9" rx="4" fill="#FFFFFF" stroke="#24405F" stroke-width="1.3"></rect>
+              <rect x="-3" y="6.5" width="6" height="4" rx="1.5" fill="#D9E7F6"></rect>
               <g id="strip-bat-head">
-                <rect x="-7.5" y="-8" width="15" height="12.5" rx="5.5" fill="#FFFFFF" stroke="#14532D" stroke-width="1.4"></rect>
+                <rect x="-7.5" y="-8" width="15" height="12.5" rx="5.5" fill="#FFFFFF" stroke="#24405F" stroke-width="1.4"></rect>
                 <rect x="-5.5" y="-5.8" width="11" height="8" rx="3.2" fill="#0F172A"></rect>
                 <g id="strip-bat-eyes">
-                  <circle cx="-2.2" cy="-2" r="1.4" fill="#4ADE80"></circle>
-                  <circle cx="2.2" cy="-2" r="1.4" fill="#4ADE80"></circle>
+                  <circle cx="-2.2" cy="-2" r="1.4" fill="#9DBBDB"></circle>
+                  <circle cx="2.2" cy="-2" r="1.4" fill="#9DBBDB"></circle>
                 </g>
                 <g id="strip-bat-tears" opacity="0">
                   <circle class="wg-tear-drop wg-tear-circle" cx="-2.6" cy="0" r="1.1" fill="#38BDF8"></circle>
@@ -1060,20 +1200,20 @@
                 </g>
               </g>
               <g id="strip-bat" transform="translate(6, 7) rotate(-25)">
-                <rect x="-1" y="0" width="2" height="4" rx="0.8" fill="#14532D"></rect>
+                <rect x="-1" y="0" width="2" height="4" rx="0.8" fill="#24405F"></rect>
                 <rect x="-1.8" y="3.8" width="3.6" height="9" rx="1.2" fill="#F59E0B" stroke="#78350F" stroke-width="0.7"></rect>
               </g>
             </g>
 
             <!-- Mini Robot 2: Bowler / Fielder -->
             <g id="strip-bowler" transform="translate(452, 598)">
-              <ellipse cx="0" cy="18" rx="7" ry="2" fill="#14532D" opacity="0.24"></ellipse>
-              <line id="strip-bowl-leg-l" x1="-3" y1="12" x2="-4" y2="17" stroke="#14532D" stroke-width="2" stroke-linecap="round"></line>
-              <line id="strip-bowl-leg-r" x1="3" y1="12" x2="4" y2="17" stroke="#14532D" stroke-width="2" stroke-linecap="round"></line>
-              <rect x="-5.5" y="4" width="11" height="9" rx="4" fill="#FFFFFF" stroke="#14532D" stroke-width="1.3"></rect>
-              <rect x="-3" y="6.5" width="6" height="4" rx="1.5" fill="#DCFCE7"></rect>
+              <ellipse cx="0" cy="18" rx="7" ry="2" fill="#24405F" opacity="0.24"></ellipse>
+              <line id="strip-bowl-leg-l" x1="-3" y1="12" x2="-4" y2="17" stroke="#24405F" stroke-width="2" stroke-linecap="round"></line>
+              <line id="strip-bowl-leg-r" x1="3" y1="12" x2="4" y2="17" stroke="#24405F" stroke-width="2" stroke-linecap="round"></line>
+              <rect x="-5.5" y="4" width="11" height="9" rx="4" fill="#FFFFFF" stroke="#24405F" stroke-width="1.3"></rect>
+              <rect x="-3" y="6.5" width="6" height="4" rx="1.5" fill="#D9E7F6"></rect>
               <g id="strip-bowl-head">
-                <rect x="-7.5" y="-8" width="15" height="12.5" rx="5.5" fill="#FFFFFF" stroke="#14532D" stroke-width="1.4"></rect>
+                <rect x="-7.5" y="-8" width="15" height="12.5" rx="5.5" fill="#FFFFFF" stroke="#24405F" stroke-width="1.4"></rect>
                 <rect x="-5.5" y="-5.8" width="11" height="8" rx="3.2" fill="#0F172A"></rect>
                 <g id="strip-bowl-eyes">
                   <circle cx="-2.2" cy="-2" r="1.4" fill="#38BDF8"></circle>
@@ -1085,7 +1225,7 @@
                 </g>
               </g>
               <g id="strip-bowl-arm" transform="translate(-5.5, 6) rotate(20)">
-                <rect x="-1.4" y="0" width="2.8" height="7" rx="1.2" fill="#FFFFFF" stroke="#14532D" stroke-width="1.1"></rect>
+                <rect x="-1.4" y="0" width="2.8" height="7" rx="1.2" fill="#FFFFFF" stroke="#24405F" stroke-width="1.1"></rect>
               </g>
             </g>
 
@@ -1094,28 +1234,28 @@
 
             <!-- Sleeping Zzz for Strip Robots -->
             <g id="strip-zzz-1" transform="translate(348, 578)" opacity="0">
-              <text x="4" y="0" class="wg-zzz-float" font-size="8" font-weight="700" fill="#A7F3D0" font-family="Plus Jakarta Sans, sans-serif">z</text>
+              <text x="4" y="0" class="wg-zzz-float" font-size="8" font-weight="700" fill="#C6DBF0" font-family="Plus Jakarta Sans, sans-serif">z</text>
             </g>
             <g id="strip-zzz-2" transform="translate(452, 578)" opacity="0">
-              <text x="4" y="0" class="wg-zzz-float" style="animation-delay: 0.7s;" font-size="8" font-weight="700" fill="#A7F3D0" font-family="Plus Jakarta Sans, sans-serif">z</text>
+              <text x="4" y="0" class="wg-zzz-float" style="animation-delay: 0.7s;" font-size="8" font-weight="700" fill="#C6DBF0" font-family="Plus Jakarta Sans, sans-serif">z</text>
             </g>
           </g>
 
           <!-- TWO BRAND-NEW CUTE EXPLORER ROBOTS (Unique Designs, Independent Controllers) -->
           <!-- Explorer 1: Minty (Round-domed Leaf-Sprout Robot) -->
           <g id="gdn-explorer-1" transform="translate(275, 295)">
-            <ellipse cx="0" cy="18" rx="7.5" ry="2.2" fill="#14532D" opacity="0.22"></ellipse>
-            <line id="exp1-leg-l" x1="-3.2" y1="11.5" x2="-4" y2="17" stroke="#065F46" stroke-width="2.2" stroke-linecap="round"></line>
-            <line id="exp1-leg-r" x1="3.2" y1="11.5" x2="4" y2="17" stroke="#065F46" stroke-width="2.2" stroke-linecap="round"></line>
-            <rect x="-6" y="3.5" width="12" height="9" rx="5" fill="#ECFDF5" stroke="#059669" stroke-width="1.4"></rect>
-            <circle cx="0" cy="8" r="2.3" fill="#34D399"></circle>
+            <ellipse cx="0" cy="18" rx="7.5" ry="2.2" fill="#24405F" opacity="0.22"></ellipse>
+            <line id="exp1-leg-l" x1="-3.2" y1="11.5" x2="-4" y2="17" stroke="#3C5F86" stroke-width="2.2" stroke-linecap="round"></line>
+            <line id="exp1-leg-r" x1="3.2" y1="11.5" x2="4" y2="17" stroke="#3C5F86" stroke-width="2.2" stroke-linecap="round"></line>
+            <rect x="-6" y="3.5" width="12" height="9" rx="5" fill="#EFF5FC" stroke="#557DA6" stroke-width="1.4"></rect>
+            <circle cx="0" cy="8" r="2.3" fill="#8FB4D6"></circle>
             <g id="exp1-head">
-              <path d="M0 -8 Q-3 -14 -7 -12 Q-4 -9 0 -8 Z" fill="#22C55E" stroke="#15803D" stroke-width="0.9"></path>
-              <path d="M0 -8 Q3 -15 7 -12 Q4 -9 0 -8 Z" fill="#4ADE80" stroke="#15803D" stroke-width="0.9"></path>
-              <ellipse cx="0" cy="-2" rx="8.5" ry="7.2" fill="#FFFFFF" stroke="#059669" stroke-width="1.5"></ellipse>
+              <path d="M0 -8 Q-3 -14 -7 -12 Q-4 -9 0 -8 Z" fill="#6E93BB" stroke="#4E6E96" stroke-width="0.9"></path>
+              <path d="M0 -8 Q3 -15 7 -12 Q4 -9 0 -8 Z" fill="#9DBBDB" stroke="#4E6E96" stroke-width="0.9"></path>
+              <ellipse cx="0" cy="-2" rx="8.5" ry="7.2" fill="#FFFFFF" stroke="#557DA6" stroke-width="1.5"></ellipse>
               <rect x="-5.8" y="-5.5" width="11.6" height="6.8" rx="3.4" fill="#0F172A"></rect>
-              <ellipse id="exp1-eye-l" cx="-2.4" cy="-2.2" rx="1.4" ry="1.5" fill="#6EE7B7"></ellipse>
-              <ellipse id="exp1-eye-r" cx="2.4" cy="-2.2" rx="1.4" ry="1.5" fill="#6EE7B7"></ellipse>
+              <ellipse id="exp1-eye-l" cx="-2.4" cy="-2.2" rx="1.4" ry="1.5" fill="#A9C8E4"></ellipse>
+              <ellipse id="exp1-eye-r" cx="2.4" cy="-2.2" rx="1.4" ry="1.5" fill="#A9C8E4"></ellipse>
               <g id="exp1-tears" opacity="0">
                 <circle class="wg-tear-drop wg-tear-circle" style="animation-delay: 0.2s;" cx="-2.7" cy="-0.2" r="1.15" fill="#38BDF8"></circle>
                 <circle class="wg-tear-drop wg-tear-circle" style="animation-delay: 0.6s;" cx="2.7" cy="-0.2" r="1.15" fill="#38BDF8"></circle>
@@ -1124,28 +1264,28 @@
               <circle cx="5.5" cy="1.5" r="1.3" fill="#FB7185" opacity="0.7"></circle>
             </g>
             <g id="exp1-arm-r" transform="translate(6.2, 5.5) rotate(-18)">
-              <rect x="-1.4" y="0" width="2.8" height="6.5" rx="1.4" fill="#ECFDF5" stroke="#059669" stroke-width="1.1"></rect>
+              <rect x="-1.4" y="0" width="2.8" height="6.5" rx="1.4" fill="#EFF5FC" stroke="#557DA6" stroke-width="1.1"></rect>
             </g>
             <g id="exp1-zzz" transform="translate(8, -14)" opacity="0">
-              <text x="0" y="0" class="wg-zzz-float" font-size="7.5" font-weight="700" fill="#A7F3D0" font-family="Plus Jakarta Sans, sans-serif">z</text>
+              <text x="0" y="0" class="wg-zzz-float" font-size="7.5" font-weight="700" fill="#C6DBF0" font-family="Plus Jakarta Sans, sans-serif">z</text>
             </g>
           </g>
 
           <!-- Explorer 2: Sprout (Twin-Antenna Ear-Pod Robot) -->
           <g id="gdn-explorer-2" transform="translate(525, 310)">
-            <ellipse cx="0" cy="18" rx="7.5" ry="2.2" fill="#14532D" opacity="0.22"></ellipse>
-            <line id="exp2-leg-l" x1="-3.2" y1="11.5" x2="-4" y2="17" stroke="#0F766E" stroke-width="2.2" stroke-linecap="round"></line>
-            <line id="exp2-leg-r" x1="3.2" y1="11.5" x2="4" y2="17" stroke="#0F766E" stroke-width="2.2" stroke-linecap="round"></line>
-            <rect x="-6" y="3.5" width="12" height="9" rx="4.2" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.4"></rect>
+            <ellipse cx="0" cy="18" rx="7.5" ry="2.2" fill="#24405F" opacity="0.22"></ellipse>
+            <line id="exp2-leg-l" x1="-3.2" y1="11.5" x2="-4" y2="17" stroke="#3C5F86" stroke-width="2.2" stroke-linecap="round"></line>
+            <line id="exp2-leg-r" x1="3.2" y1="11.5" x2="4" y2="17" stroke="#3C5F86" stroke-width="2.2" stroke-linecap="round"></line>
+            <rect x="-6" y="3.5" width="12" height="9" rx="4.2" fill="#EFF5FC" stroke="#4A719A" stroke-width="1.4"></rect>
             <rect x="-3" y="6" width="6" height="3.8" rx="1.5" fill="#99F6E4"></rect>
             <g id="exp2-head">
-              <line x1="-3.5" y1="-8" x2="-4.8" y2="-12" stroke="#0D9488" stroke-width="1.3" stroke-linecap="round"></line>
+              <line x1="-3.5" y1="-8" x2="-4.8" y2="-12" stroke="#4A719A" stroke-width="1.3" stroke-linecap="round"></line>
               <circle cx="-5" cy="-12.5" r="1.4" fill="#FACC15"></circle>
-              <line x1="3.5" y1="-8" x2="4.8" y2="-12" stroke="#0D9488" stroke-width="1.3" stroke-linecap="round"></line>
+              <line x1="3.5" y1="-8" x2="4.8" y2="-12" stroke="#4A719A" stroke-width="1.3" stroke-linecap="round"></line>
               <circle cx="5" cy="-12.5" r="1.4" fill="#FACC15"></circle>
-              <circle cx="-8.5" cy="-2" r="2.2" fill="#14B8A6"></circle>
-              <circle cx="8.5" cy="-2" r="2.2" fill="#14B8A6"></circle>
-              <rect x="-7.5" y="-8.2" width="15" height="12.2" rx="5" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.5"></rect>
+              <circle cx="-8.5" cy="-2" r="2.2" fill="#467B9F"></circle>
+              <circle cx="8.5" cy="-2" r="2.2" fill="#467B9F"></circle>
+              <rect x="-7.5" y="-8.2" width="15" height="12.2" rx="5" fill="#FFFFFF" stroke="#4A719A" stroke-width="1.5"></rect>
               <rect x="-5.4" y="-5.6" width="10.8" height="7.2" rx="3" fill="#0F172A"></rect>
               <ellipse id="exp2-eye-l" cx="-2.2" cy="-2.1" rx="1.3" ry="1.5" fill="#38BDF8"></ellipse>
               <ellipse id="exp2-eye-r" cx="2.2" cy="-2.1" rx="1.3" ry="1.5" fill="#38BDF8"></ellipse>
@@ -1155,17 +1295,17 @@
               </g>
             </g>
             <g id="exp2-arm-l" transform="translate(-6.2, 5.5) rotate(18)">
-              <rect x="-1.4" y="0" width="2.8" height="6.5" rx="1.4" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.1"></rect>
+              <rect x="-1.4" y="0" width="2.8" height="6.5" rx="1.4" fill="#EFF5FC" stroke="#4A719A" stroke-width="1.1"></rect>
             </g>
             <g id="exp2-zzz" transform="translate(8, -14)" opacity="0">
-              <text x="0" y="0" class="wg-zzz-float" style="animation-delay: 1.1s;" font-size="7.5" font-weight="700" fill="#A7F3D0" font-family="Plus Jakarta Sans, sans-serif">z</text>
+              <text x="0" y="0" class="wg-zzz-float" style="animation-delay: 1.1s;" font-size="7.5" font-weight="700" fill="#C6DBF0" font-family="Plus Jakarta Sans, sans-serif">z</text>
             </g>
           </g>
 
           <!-- CUTE CARTOON NATURE CREATURES (Rabbits, Crow, Little Garden Birds) -->
           <!-- Rabbit 1 (Left Grass) -->
           <g id="bg-rabbit-1" transform="translate(284, 594)">
-            <ellipse cx="0" cy="7" rx="6" ry="1.8" fill="#14532D" opacity="0.2"></ellipse>
+            <ellipse cx="0" cy="7" rx="6" ry="1.8" fill="#24405F" opacity="0.2"></ellipse>
             <ellipse cx="0" cy="2" rx="5.5" ry="4.2" fill="#FFFFFF" stroke="#64748B" stroke-width="0.9"></ellipse>
             <circle cx="-5" cy="3" r="1.8" fill="#FFFFFF"></circle>
             <circle cx="4.5" cy="-1.5" r="3.6" fill="#FFFFFF" stroke="#64748B" stroke-width="0.9"></circle>
@@ -1177,7 +1317,7 @@
 
           <!-- Rabbit 2 (Right Grass) -->
           <g id="bg-rabbit-2" transform="translate(516, 594) scale(-1, 1)">
-            <ellipse cx="0" cy="7" rx="6" ry="1.8" fill="#14532D" opacity="0.2"></ellipse>
+            <ellipse cx="0" cy="7" rx="6" ry="1.8" fill="#24405F" opacity="0.2"></ellipse>
             <ellipse cx="0" cy="2" rx="5.5" ry="4.2" fill="#FEFCE8" stroke="#78716C" stroke-width="0.9"></ellipse>
             <circle cx="-5" cy="3" r="1.8" fill="#FEFCE8"></circle>
             <circle cx="4.5" cy="-1.5" r="3.6" fill="#FEFCE8" stroke="#78716C" stroke-width="0.9"></circle>
@@ -1189,7 +1329,7 @@
 
           <!-- Cute Baby Elephant (Center-Right Nature Playground) -->
           <g id="bg-elephant-1" transform="translate(540, 488)">
-            <ellipse cx="0" cy="11" rx="11" ry="2.6" fill="#14532D" opacity="0.2"></ellipse>
+            <ellipse cx="0" cy="11" rx="11" ry="2.6" fill="#24405F" opacity="0.2"></ellipse>
             <!-- Legs -->
             <rect x="-8" y="4" width="4" height="7" rx="1.8" fill="#94A3B8" stroke="#475569" stroke-width="0.9"></rect>
             <rect x="-2" y="4" width="4" height="7" rx="1.8" fill="#94A3B8" stroke="#475569" stroke-width="0.9"></rect>
@@ -1215,10 +1355,10 @@
 
           <!-- Center Nature Playground: Swaying Grass, Colorful Flowers & Plants -->
           <g class="wg-grass-sway" transform="translate(244, 442)">
-            <path d="M0 12 Q-4 4 -7 0 M0 12 Q0 2 1 -2 M0 12 Q5 4 8 1" fill="none" stroke="#16A34A" stroke-width="1.8" stroke-linecap="round"></path>
+            <path d="M0 12 Q-4 4 -7 0 M0 12 Q0 2 1 -2 M0 12 Q5 4 8 1" fill="none" stroke="#5C82AC" stroke-width="1.8" stroke-linecap="round"></path>
           </g>
           <g class="wg-flower-sway" transform="translate(256, 448)">
-            <line x1="0" y1="0" x2="0" y2="10" stroke="#15803D" stroke-width="1.4" stroke-linecap="round"></line>
+            <line x1="0" y1="0" x2="0" y2="10" stroke="#4E6E96" stroke-width="1.4" stroke-linecap="round"></line>
             <circle cx="0" cy="-2" r="2.2" fill="#F472B6"></circle>
             <circle cx="2.2" cy="0" r="2.2" fill="#F472B6"></circle>
             <circle cx="-2.2" cy="0" r="2.2" fill="#F472B6"></circle>
@@ -1226,7 +1366,7 @@
             <circle cx="0" cy="0" r="1.5" fill="#FACC15"></circle>
           </g>
           <g class="wg-flower-sway" style="animation-delay: 0.8s;" transform="translate(556, 446)">
-            <line x1="0" y1="0" x2="0" y2="10" stroke="#15803D" stroke-width="1.4" stroke-linecap="round"></line>
+            <line x1="0" y1="0" x2="0" y2="10" stroke="#4E6E96" stroke-width="1.4" stroke-linecap="round"></line>
             <circle cx="0" cy="-2.2" r="2.1" fill="#38BDF8"></circle>
             <circle cx="2.2" cy="0" r="2.1" fill="#38BDF8"></circle>
             <circle cx="-2.2" cy="0" r="2.1" fill="#38BDF8"></circle>
@@ -1234,7 +1374,7 @@
             <circle cx="0" cy="0" r="1.4" fill="#FEF08A"></circle>
           </g>
           <g class="wg-grass-sway" style="animation-delay: 1.2s;" transform="translate(568, 452)">
-            <path d="M0 11 Q-3 4 -6 0 M0 11 Q1 2 2 -2 M0 11 Q4 4 7 1" fill="none" stroke="#22C55E" stroke-width="1.7" stroke-linecap="round"></path>
+            <path d="M0 11 Q-3 4 -6 0 M0 11 Q1 2 2 -2 M0 11 Q4 4 7 1" fill="none" stroke="#6E93BB" stroke-width="1.7" stroke-linecap="round"></path>
           </g>
           <!-- Center Playground Butterfly -->
           <g id="bg-butterfly-center" transform="translate(468, 360)">
@@ -1263,7 +1403,7 @@
 
           <!-- Cute Garden Squirrel (Left Grass Bank) -->
           <g id="bg-squirrel-1" transform="translate(262, 548)">
-            <ellipse cx="0" cy="7" rx="5.5" ry="1.6" fill="#14532D" opacity="0.2"></ellipse>
+            <ellipse cx="0" cy="7" rx="5.5" ry="1.6" fill="#24405F" opacity="0.2"></ellipse>
             <path d="M-4 3 Q-10 -4 -6 -9 Q-2 -10 -1 -3 Z" fill="#D97706" stroke="#78350F" stroke-width="0.8"></path>
             <ellipse cx="0.5" cy="2" rx="4.2" ry="3.8" fill="#F59E0B" stroke="#78350F" stroke-width="0.8"></ellipse>
             <circle cx="3.8" cy="-2.5" r="2.8" fill="#F59E0B" stroke="#78350F" stroke-width="0.8"></circle>
@@ -1320,29 +1460,29 @@
             <div id="wg-avatar-bot" class="relative w-32 h-32 flex items-center justify-center animate-float will-change-transform transition-transform duration-700 ease-out z-20 cursor-grab active:cursor-grabbing" style="transform: translate(0px, 0px);">
               <svg viewBox="0 0 120 128" class="w-full h-full drop-shadow-lg" aria-hidden="true">
                 <!-- Antenna -->
-                <line x1="60" y1="18" x2="60" y2="8" stroke="#15803D" stroke-width="3.5" stroke-linecap="round"></line>
-                <circle cx="60" cy="7" r="5" fill="#22C55E" stroke="#14532D" stroke-width="2"></circle>
+                <line x1="60" y1="18" x2="60" y2="8" stroke="#4E6E96" stroke-width="3.5" stroke-linecap="round"></line>
+                <circle cx="60" cy="7" r="5" fill="#6E93BB" stroke="#24405F" stroke-width="2"></circle>
                 <!-- Ear Headphones -->
-                <rect x="14" y="42" width="10" height="22" rx="5" fill="#16A34A" stroke="#14532D" stroke-width="2.5"></rect>
-                <rect x="96" y="42" width="10" height="22" rx="5" fill="#16A34A" stroke="#14532D" stroke-width="2.5"></rect>
+                <rect x="14" y="42" width="10" height="22" rx="5" fill="#5C82AC" stroke="#24405F" stroke-width="2.5"></rect>
+                <rect x="96" y="42" width="10" height="22" rx="5" fill="#5C82AC" stroke="#24405F" stroke-width="2.5"></rect>
                 <!-- Articulated Running Legs -->
-                <ellipse id="pet-leg-l" cx="47" cy="115" rx="8" ry="5.5" fill="#15803D" stroke="#14532D" stroke-width="2"></ellipse>
-                <ellipse id="pet-leg-r" cx="73" cy="115" rx="8" ry="5.5" fill="#15803D" stroke="#14532D" stroke-width="2"></ellipse>
+                <ellipse id="pet-leg-l" cx="47" cy="115" rx="8" ry="5.5" fill="#4E6E96" stroke="#24405F" stroke-width="2"></ellipse>
+                <ellipse id="pet-leg-r" cx="73" cy="115" rx="8" ry="5.5" fill="#4E6E96" stroke="#24405F" stroke-width="2"></ellipse>
                 <!-- Articulated Running Arms -->
-                <ellipse id="pet-arm-l" cx="30" cy="94" rx="7" ry="5" fill="#FFFFFF" stroke="#14532D" stroke-width="2.5"></ellipse>
-                <ellipse id="pet-arm-r" cx="90" cy="94" rx="7" ry="5" fill="#FFFFFF" stroke="#14532D" stroke-width="2.5"></ellipse>
+                <ellipse id="pet-arm-l" cx="30" cy="94" rx="7" ry="5" fill="#FFFFFF" stroke="#24405F" stroke-width="2.5"></ellipse>
+                <ellipse id="pet-arm-r" cx="90" cy="94" rx="7" ry="5" fill="#FFFFFF" stroke="#24405F" stroke-width="2.5"></ellipse>
                 <!-- Cute 3D-shaded Body -->
-                <rect x="38" y="82" width="44" height="30" rx="14" fill="#FFFFFF" stroke="#14532D" stroke-width="3"></rect>
-                <rect x="46" y="89" width="28" height="15" rx="5.5" fill="#15803D" stroke="#14532D" stroke-width="2"></rect>
+                <rect x="38" y="82" width="44" height="30" rx="14" fill="#FFFFFF" stroke="#24405F" stroke-width="3"></rect>
+                <rect x="46" y="89" width="28" height="15" rx="5.5" fill="#4E6E96" stroke="#24405F" stroke-width="2"></rect>
                 <text x="60" y="100" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="9.5" letter-spacing="0.3" fill="#FFFFFF">Lax</text>
                 <!-- Rounded Head -->
-                <rect x="22" y="18" width="76" height="66" rx="28" fill="#FFFFFF" stroke="#14532D" stroke-width="3"></rect>
+                <rect x="22" y="18" width="76" height="66" rx="28" fill="#FFFFFF" stroke="#24405F" stroke-width="3"></rect>
                 <!-- Stylish Cricket Umpire Cap -->
                 <g id="pet-umpire-cap">
-                  <path d="M36 22 Q40 9 60 9 Q80 9 84 22 Z" fill="#15803D" stroke="#14532D" stroke-width="2.2" stroke-linejoin="round"></path>
+                  <path d="M36 22 Q40 9 60 9 Q80 9 84 22 Z" fill="#4E6E96" stroke="#24405F" stroke-width="2.2" stroke-linejoin="round"></path>
                   <path d="M44 21 Q60 17 76 21" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity="0.85"></path>
-                  <path d="M33 22 Q60 18 89 23 Q74 26 60 25 Q45 25 33 22 Z" fill="#14532D"></path>
-                  <circle cx="60" cy="9" r="2.2" fill="#FFFFFF" stroke="#14532D" stroke-width="1.2"></circle>
+                  <path d="M33 22 Q60 18 89 23 Q74 26 60 25 Q45 25 33 22 Z" fill="#24405F"></path>
+                  <circle cx="60" cy="9" r="2.2" fill="#FFFFFF" stroke="#24405F" stroke-width="1.2"></circle>
                 </g>
                 <!-- Dark Visor Screen -->
                 <rect x="30" y="28" width="60" height="44" rx="18" fill="#0F172A"></rect>
@@ -1353,12 +1493,12 @@
                 <!-- EXPRESSION 1: NORMAL / IDLE -->
                 <g id="expr-idle">
                   <g class="idle-blink">
-                    <circle cx="46" cy="46" r="6" fill="#4ADE80"></circle>
+                    <circle cx="46" cy="46" r="6" fill="#9DBBDB"></circle>
                     <circle cx="44" cy="44" r="2" fill="#FFFFFF"></circle>
-                    <circle cx="74" cy="46" r="6" fill="#4ADE80"></circle>
+                    <circle cx="74" cy="46" r="6" fill="#9DBBDB"></circle>
                     <circle cx="72" cy="44" r="2" fill="#FFFFFF"></circle>
                   </g>
-                  <path d="M52 58 Q60 64 68 58" fill="none" stroke="#4ADE80" stroke-width="3" stroke-linecap="round"></path>
+                  <path d="M52 58 Q60 64 68 58" fill="none" stroke="#9DBBDB" stroke-width="3" stroke-linecap="round"></path>
                 </g>
 
                 <!-- EXPRESSION 2: SCARED / SURPRISED -->
@@ -1379,13 +1519,13 @@
                   <circle id="pupil-l" cx="46" cy="48" r="3" fill="#0F172A"></circle>
                   <circle cx="74" cy="46" r="6.5" fill="#FFFFFF"></circle>
                   <circle id="pupil-r" cx="74" cy="48" r="3" fill="#0F172A"></circle>
-                  <path d="M54 59 Q60 62 66 59" fill="none" stroke="#4ADE80" stroke-width="2.5" stroke-linecap="round"></path>
+                  <path d="M54 59 Q60 62 66 59" fill="none" stroke="#9DBBDB" stroke-width="2.5" stroke-linecap="round"></path>
                 </g>
 
                 <!-- EXPRESSION 4: HAPPY / EXCITED -->
                 <g id="expr-happy" class="hidden">
-                  <path d="M39 48 Q46 40 53 48" fill="none" stroke="#4ADE80" stroke-width="3.5" stroke-linecap="round"></path>
-                  <path d="M67 48 Q74 40 81 48" fill="none" stroke="#4ADE80" stroke-width="3.5" stroke-linecap="round"></path>
+                  <path d="M39 48 Q46 40 53 48" fill="none" stroke="#9DBBDB" stroke-width="3.5" stroke-linecap="round"></path>
+                  <path d="M67 48 Q74 40 81 48" fill="none" stroke="#9DBBDB" stroke-width="3.5" stroke-linecap="round"></path>
                   <path d="M48 55 Q60 68 72 55 Z" fill="#FB7185"></path>
                 </g>
 
@@ -1413,14 +1553,14 @@
 
                 <!-- EXPRESSION 7: PEACEFUL SLEEPING (DARK MODE) -->
                 <g id="expr-sleeping" class="hidden">
-                  <path d="M39 46 Q46 51 53 46" fill="none" stroke="#86EFAC" stroke-width="3" stroke-linecap="round"></path>
-                  <path d="M67 46 Q74 51 81 46" fill="none" stroke="#86EFAC" stroke-width="3" stroke-linecap="round"></path>
-                  <path d="M55 58 Q60 60.5 65 58" fill="none" stroke="#86EFAC" stroke-width="2.4" stroke-linecap="round"></path>
+                  <path d="M39 46 Q46 51 53 46" fill="none" stroke="#B4CEE7" stroke-width="3" stroke-linecap="round"></path>
+                  <path d="M67 46 Q74 51 81 46" fill="none" stroke="#B4CEE7" stroke-width="3" stroke-linecap="round"></path>
+                  <path d="M55 58 Q60 60.5 65 58" fill="none" stroke="#B4CEE7" stroke-width="2.4" stroke-linecap="round"></path>
                   <g class="wg-zzz-float">
-                    <text x="86" y="24" font-size="11" font-weight="700" fill="#A7F3D0" font-family="Plus Jakarta Sans, sans-serif">z</text>
+                    <text x="86" y="24" font-size="11" font-weight="700" fill="#C6DBF0" font-family="Plus Jakarta Sans, sans-serif">z</text>
                   </g>
                   <g class="wg-zzz-float" style="animation-delay: 1.1s;">
-                    <text x="96" y="16" font-size="8.5" font-weight="700" fill="#6EE7B7" font-family="Plus Jakarta Sans, sans-serif">Z</text>
+                    <text x="96" y="16" font-size="8.5" font-weight="700" fill="#A9C8E4" font-family="Plus Jakarta Sans, sans-serif">Z</text>
                   </g>
                 </g>
               </svg>
@@ -1436,30 +1576,30 @@
           <div id="wg-center-juggler-bot" aria-hidden="true" class="wg-center-mini-bot wg-center-bot-juggle pointer-events-none absolute -top-6 right-3 z-20 w-9 h-9">
             <svg viewBox="0 0 36 36" class="w-full h-full drop-shadow-sm">
               <path d="M9 6 L10.2 9 L13 10.2 L10.2 11.4 L9 14.4 L7.8 11.4 L5 10.2 L7.8 9 Z" fill="#FACC15" class="wg-center-ball-arc"></path>
-              <line x1="18" y1="8" x2="18" y2="4" stroke="#0D9488" stroke-width="1.6" stroke-linecap="round"></line>
+              <line x1="18" y1="8" x2="18" y2="4" stroke="#4A719A" stroke-width="1.6" stroke-linecap="round"></line>
               <circle cx="18" cy="3.5" r="2" fill="#2DD4BF"></circle>
-              <rect x="10" y="8" width="16" height="12" rx="5.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"></rect>
+              <rect x="10" y="8" width="16" height="12" rx="5.5" fill="#FFFFFF" stroke="#3C5F86" stroke-width="1.4"></rect>
               <rect x="12.5" y="10.5" width="11" height="7" rx="3" fill="#0F172A"></rect>
-              <circle cx="15.8" cy="14" r="1.4" fill="#5EEAD4"></circle>
-              <circle cx="20.2" cy="14" r="1.4" fill="#5EEAD4"></circle>
-              <rect x="12.5" y="20.5" width="11" height="8.5" rx="4" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.3"></rect>
-              <circle cx="18" cy="24.5" r="1.8" fill="#14B8A6"></circle>
-              <line x1="15" y1="29" x2="14" y2="33" stroke="#0F766E" stroke-width="2" stroke-linecap="round"></line>
-              <line x1="21" y1="29" x2="22" y2="33" stroke="#0F766E" stroke-width="2" stroke-linecap="round"></line>
+              <circle cx="15.8" cy="14" r="1.4" fill="#A9CDEA"></circle>
+              <circle cx="20.2" cy="14" r="1.4" fill="#A9CDEA"></circle>
+              <rect x="12.5" y="20.5" width="11" height="8.5" rx="4" fill="#EFF5FC" stroke="#3C5F86" stroke-width="1.3"></rect>
+              <circle cx="18" cy="24.5" r="1.8" fill="#467B9F"></circle>
+              <line x1="15" y1="29" x2="14" y2="33" stroke="#3C5F86" stroke-width="2" stroke-linecap="round"></line>
+              <line x1="21" y1="29" x2="22" y2="33" stroke="#3C5F86" stroke-width="2" stroke-linecap="round"></line>
             </svg>
           </div>
           <!-- Playful Robot B: Bat-Twirling Dancer Bot on bottom-left white border -->
           <div id="wg-center-dancer-bot" aria-hidden="true" class="wg-center-mini-bot wg-center-bot-dance pointer-events-none absolute -bottom-5 left-2 z-20 w-9 h-9">
             <svg viewBox="0 0 36 36" class="w-full h-full drop-shadow-sm">
               <path d="M13 10 Q18 4 23 10 Z" fill="#F59E0B" stroke="#92400E" stroke-width="1.1"></path>
-              <rect x="10" y="9.5" width="16" height="11.5" rx="5.5" fill="#FFFFFF" stroke="#15803D" stroke-width="1.4"></rect>
+              <rect x="10" y="9.5" width="16" height="11.5" rx="5.5" fill="#FFFFFF" stroke="#4E6E96" stroke-width="1.4"></rect>
               <rect x="12.5" y="12" width="11" height="6.5" rx="3" fill="#0F172A"></rect>
               <path d="M14.5 15.5 Q16 14 17.5 15.5" fill="none" stroke="#FACC15" stroke-width="1.4" stroke-linecap="round"></path>
               <path d="M18.5 15.5 Q20 14 21.5 15.5" fill="none" stroke="#FACC15" stroke-width="1.4" stroke-linecap="round"></path>
-              <rect x="12.5" y="21.5" width="11" height="8" rx="4" fill="#FEFCE8" stroke="#15803D" stroke-width="1.3"></rect>
+              <rect x="12.5" y="21.5" width="11" height="8" rx="4" fill="#FEFCE8" stroke="#4E6E96" stroke-width="1.3"></rect>
               <rect x="24" y="16" width="2.8" height="9" rx="1" transform="rotate(28 24 16)" fill="#FDE68A" stroke="#92400E" stroke-width="0.9"></rect>
-              <line x1="15" y1="29.5" x2="14" y2="33.5" stroke="#15803D" stroke-width="2" stroke-linecap="round"></line>
-              <line x1="21" y1="29.5" x2="22" y2="33.5" stroke="#15803D" stroke-width="2" stroke-linecap="round"></line>
+              <line x1="15" y1="29.5" x2="14" y2="33.5" stroke="#4E6E96" stroke-width="2" stroke-linecap="round"></line>
+              <line x1="21" y1="29.5" x2="22" y2="33.5" stroke="#4E6E96" stroke-width="2" stroke-linecap="round"></line>
             </svg>
           </div>
 
@@ -1517,10 +1657,10 @@
             <span class="font-label text-label-md text-on-surface-variant">Live Match Insights</span>
           </div>
           <svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true" class="opacity-65">
-            <line x1="6" y1="3" x2="6" y2="16" stroke="#16A34A" stroke-width="1.6" stroke-linecap="round"></line>
-            <line x1="10" y1="3" x2="10" y2="16" stroke="#16A34A" stroke-width="1.6" stroke-linecap="round"></line>
-            <line x1="14" y1="3" x2="14" y2="16" stroke="#16A34A" stroke-width="1.6" stroke-linecap="round"></line>
-            <line x1="5" y1="3" x2="15" y2="3" stroke="#15803D" stroke-width="1.4" stroke-linecap="round"></line>
+            <line x1="6" y1="3" x2="6" y2="16" stroke="#5C82AC" stroke-width="1.6" stroke-linecap="round"></line>
+            <line x1="10" y1="3" x2="10" y2="16" stroke="#5C82AC" stroke-width="1.6" stroke-linecap="round"></line>
+            <line x1="14" y1="3" x2="14" y2="16" stroke="#5C82AC" stroke-width="1.6" stroke-linecap="round"></line>
+            <line x1="5" y1="3" x2="15" y2="3" stroke="#4E6E96" stroke-width="1.4" stroke-linecap="round"></line>
           </svg>
         </div>
         <div id="wg-chat-messages" class="flex flex-col gap-gutter-md"></div>
@@ -1548,11 +1688,11 @@
         <div id="wg-history-empty" class="hidden flex-col items-center justify-center text-center py-8 px-4 gap-gutter-sm">
           <div class="w-20 h-20 rounded-full bg-primary-container/60 border border-primary/25 flex items-center justify-center">
             <svg viewBox="0 0 64 64" class="w-12 h-12" aria-hidden="true">
-              <rect x="10" y="14" width="44" height="30" rx="10" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.5"></rect>
-              <path d="M20 44 L16 52 L28 44" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.5" stroke-linejoin="round"></path>
-              <circle cx="24" cy="29" r="2.5" fill="#22C55E"></circle>
-              <circle cx="32" cy="29" r="2.5" fill="#22C55E"></circle>
-              <circle cx="40" cy="29" r="2.5" fill="#22C55E"></circle>
+              <rect x="10" y="14" width="44" height="30" rx="10" fill="#FFFFFF" stroke="#5C82AC" stroke-width="2.5"></rect>
+              <path d="M20 44 L16 52 L28 44" fill="#FFFFFF" stroke="#5C82AC" stroke-width="2.5" stroke-linejoin="round"></path>
+              <circle cx="24" cy="29" r="2.5" fill="#6E93BB"></circle>
+              <circle cx="32" cy="29" r="2.5" fill="#6E93BB"></circle>
+              <circle cx="40" cy="29" r="2.5" fill="#6E93BB"></circle>
             </svg>
           </div>
           <p class="font-title text-title-md text-on-surface">No chat history yet</p>
