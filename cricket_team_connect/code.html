@@ -87,8 +87,7 @@
       },
     };
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=DM+Sans:wght@400;500;600;700&amp;family=Noto+Sans+Tamil:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=DM+Sans:wght@400;500;600;700&amp;family=Noto+Sans+Tamil:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>
     .material-symbols-outlined {
@@ -811,6 +810,15 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
   .ctc-timeline__step { font-size: 0.7rem; padding: 0.3rem 0.55rem; }
 }
 
+
+/* --- Ultimate upgrade: professional surfaces; no cricket-ground/stadium backgrounds. --- */
+#ctc-3d-stadium-canvas { display: none !important; visibility: hidden !important; opacity: 0 !important; }
+.ctc-bg-mesh { background: #F0F4FA !important; }
+.ctc-bg-mesh::before, .ctc-bg-mesh::after { background: none !important; content: none !important; }
+.ctc-hero-stage { background: linear-gradient(120deg, #211832 0%, #526F96 52%, #607FA6 100%) !important; }
+.ctc-hero-stage::before, .ctc-hero-stage::after { background: none !important; content: none !important; }
+body.ctc-theme-sunset .ctc-bg-mesh { background: #251A1A !important; }
+body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251A1A 0%, #3B2925 52%, #5A382D 100%) !important; }
 </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
@@ -823,7 +831,7 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
 
   <!-- Animated Green & White Cricket Background (Non-interactive) -->
   <div aria-hidden="true" class="ctc-bg-mesh pointer-events-none fixed inset-0 z-0 overflow-hidden">
-    <canvas id="ctc-3d-stadium-canvas" class="absolute inset-0 w-full h-full opacity-20"></canvas>
+    <canvas id="ctc-3d-stadium-canvas" hidden aria-hidden="true" class="absolute inset-0 w-full h-full opacity-20"></canvas>
     <svg class="ctc-float-1 absolute top-20 right-12 w-24 h-24 opacity-15 text-primary" viewBox="0 0 80 80" fill="none">
       <circle cx="40" cy="40" r="30" stroke="currentColor" stroke-width="2.5"></circle>
       <path d="M22 20 C34 32, 34 48, 22 60" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"></path>
@@ -848,6 +856,9 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
       <div class="max-w-[1440px] mx-auto px-gutter-md lg:px-gutter-lg py-gutter-sm flex items-center justify-between gap-0 lg:gap-gutter-md">
         <!-- Left: Hamburger (mobile/tablet) + Brand -->
         <div class="flex items-center gap-gutter-sm shrink-0">
+          <button id="ctc-app-back" type="button" onclick="navigateBack()" aria-label="Back" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-low text-primary border border-primary/20 hover:bg-primary-container transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+          </button>
           <button id="ctc-sidebar-toggle" type="button" onclick="toggleSidebar()" aria-label="Toggle navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-low text-primary border border-primary/20 hover:bg-primary-container transition-colors">
             <span class="material-symbols-outlined text-title-lg">menu</span>
           </button>
@@ -873,7 +884,7 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
 
         <!-- Right: Primary Top Nav Links & Actions -->
         <nav aria-label="Top navigation" class="flex items-center gap-gutter-xs xl:gap-gutter-sm shrink-0">
-          <button type="button" data-top-nav="home" onclick="navigateTo(&#39;home&#39;)" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-label-lg text-on-surface-variant hover:bg-primary-container/60 hover:text-on-primary-container transition-colors">
+          <button id="ctc-app-home" type="button" data-top-nav="home" onclick="navigateTo(&#39;home&#39;)" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-label-lg text-on-surface-variant hover:bg-primary-container/60 hover:text-on-primary-container transition-colors">
             <span class="material-symbols-outlined text-title-md">home</span>
             <span data-design-text-token="label-lg">Home</span>
           </button>
@@ -1055,15 +1066,15 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
           </button>
           <button type="button" data-bottom-nav="find-teams" onclick="navigateTo('find-teams')" class="ctc-bottom-nav-btn flex flex-col items-center justify-center gap-1 py-2 min-h-[56px] transition-colors">
             <span class="material-symbols-outlined text-title-md">travel_explore</span>
-            <span class="font-label text-label-sm">Teams</span>
+            <span class="font-label text-label-sm">Find Team</span>
           </button>
-          <button type="button" data-bottom-nav="scoreboard" onclick="navigateTo('scoreboard')" class="ctc-bottom-nav-btn flex flex-col items-center justify-center gap-1 py-2 min-h-[56px] transition-colors">
-            <span class="material-symbols-outlined text-title-md">scoreboard</span>
-            <span class="font-label text-label-sm">Score</span>
+          <button type="button" data-bottom-nav="upcoming" onclick="navigateTo('upcoming')" class="ctc-bottom-nav-btn flex flex-col items-center justify-center gap-1 py-2 min-h-[56px] transition-colors">
+            <span class="material-symbols-outlined text-title-md">event_available</span>
+            <span class="font-label text-label-sm">Matches</span>
           </button>
           <button type="button" data-bottom-nav="chat" onclick="navigateTo('chat')" class="ctc-bottom-nav-btn flex flex-col items-center justify-center gap-1 py-2 min-h-[56px] transition-colors">
             <span class="material-symbols-outlined text-title-md">forum</span>
-            <span class="font-label text-label-sm">Chat</span>
+            <span class="font-label text-label-sm">Messages</span>
           </button>
           <button type="button" data-bottom-nav="profile" onclick="navigateTo('profile')" class="ctc-bottom-nav-btn flex flex-col items-center justify-center gap-1 py-2 min-h-[56px] transition-colors">
             <span class="material-symbols-outlined text-title-md">person</span>
@@ -1141,11 +1152,11 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
           <label class="flex flex-col gap-1">
             <span class="font-label text-label-md text-on-surface">Match Date</span>
-            <input id="req-date" type="date" required class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface focus:border-primary focus:ring-primary">
+            <input id="req-date" type="date" class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface focus:border-primary focus:ring-primary">
           </label>
           <label class="flex flex-col gap-1">
             <span class="font-label text-label-md text-on-surface">Match Duration</span>
-            <select id="req-duration-choice" required class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface focus:border-primary focus:ring-primary">
+            <select id="req-duration-choice" class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface focus:border-primary focus:ring-primary">\n              <option value="">Duration (optional)</option>
               <option value="60">1 hour (60 minutes)</option>
               <option value="120" selected>2 hours (120 minutes)</option>
               <option value="180">3 hours (180 minutes)</option>
@@ -1162,22 +1173,25 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
           <div id="req-slot-grid" role="group" aria-label="Available one-hour match start times" class="ctc-slot-grid grid grid-cols-2 gap-2 sm:grid-cols-3"></div>
           <p id="req-slot-note" class="font-body text-label-sm text-on-surface-variant" aria-live="polite">Select a match date to see the 16 one-hour slots.</p>
           <p id="req-booking-summary" class="rounded-lg bg-primary-container/30 px-3 py-2 font-body text-label-sm text-on-primary-container" aria-live="polite">Choose a date and start time to review your match slot.</p>
-        </div>
+                  <label class="flex flex-col gap-1">
+            <span class="font-label text-label-md text-on-surface">End Time (optional)</span>
+            <input id="req-end-time" type="time" class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface">
+          </label></div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
           <label class="flex flex-col gap-1">
             <span class="font-label text-label-md text-on-surface">Overs</span>
-            <input id="req-overs" type="number" min="1" max="100" step="1" value="20" required class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface focus:border-primary focus:ring-primary">
+            <input id="req-overs" type="number" min="1" max="100" step="1" value="20" class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface focus:border-primary focus:ring-primary">
           </label>
           <label class="flex flex-col gap-1">
             <span class="font-label text-label-md text-on-surface">Playing XI Size</span>
-            <input id="req-xi-size" type="number" min="2" max="15" step="1" value="11" required class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface focus:border-primary focus:ring-primary">
+            <input id="req-xi-size" type="number" min="2" max="15" step="1" value="11" class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface focus:border-primary focus:ring-primary">
           </label>
         </div>
 
         <label class="flex flex-col gap-1">
           <span class="font-label text-label-md text-on-surface">Ground Location</span>
-          <input id="req-ground" type="text" required placeholder="e.g., Greenpark Turf Stadium, Indiranagar" class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface focus:border-primary focus:ring-primary">
+          <input id="req-ground" type="text" placeholder="e.g., Greenpark Turf Stadium, Indiranagar" class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface focus:border-primary focus:ring-primary">
         </label>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
@@ -1459,8 +1473,17 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
       { id: 'female-dashing-duck', name: 'Dashing Duck', group: 'Female', skin: '#EDC69F', hair: '#6D28D9', shirt: '#D96846', background: '#FCE7F3', style: 'braids', expression: 'laugh', accessory: 'bow' },
       { id: 'female-giggle-captain', name: 'Giggle Captain', group: 'Female', skin: '#8D5A3F', hair: '#2F3020', shirt: '#E0A15C', background: '#FEF9C3', style: 'long-curls', expression: 'wide', accessory: 'headband' },
       { id: 'female-calm-coach', name: 'Calm Coach', group: 'Female', skin: '#F0CDBB', hair: '#92400E', shirt: '#34D399', background: '#D1FAE5', style: 'bob', expression: 'smirk', accessory: 'glasses' },
-      { id: 'female-spark-spinner', name: 'Spark Spinner', group: 'Female', skin: '#D9A184', hair: '#0F766E', shirt: '#818CF8', background: '#E0E7FF', style: 'bun', expression: 'grin', accessory: 'star' }
-    ];
+      { id: 'female-spark-spinner', name: 'Spark Spinner', group: 'Female', skin: '#D9A184', hair: '#0F766E', shirt: '#818CF8', background: '#E0E7FF', style: 'bun', expression: 'grin', accessory: 'star' },
+      { id: 'male-batting-action', name: 'Batting Action', group: 'Male', skin: '#B96E4B', hair: '#172554', shirt: '#526F96', background: '#F0F4FA', style: 'spikes', expression: 'grin', accessory: 'star' },
+      { id: 'male-bowling-action', name: 'Bowling Action', group: 'Male', skin: '#8D5A3F', hair: '#211832', shirt: '#607FA6', background: '#E3EBF5', style: 'cap', expression: 'smirk', accessory: '' },
+      { id: 'male-fielding-action', name: 'Fielding Action', group: 'Male', skin: '#D9A184', hair: '#3F2A1D', shirt: '#829BB9', background: '#F0F4FA', style: 'swept', expression: 'smirk', accessory: '' },
+      { id: 'male-wicketkeeper', name: 'Wicketkeeper', group: 'Male', skin: '#B96E4B', hair: '#172554', shirt: '#211832', background: '#E4EDF7', style: 'headband', expression: 'wink', accessory: 'glasses' },
+      { id: 'male-all-rounder', name: 'All-Rounder', group: 'Male', skin: '#E7B78A', hair: '#2F3020', shirt: '#D96846', background: '#F6ECD7', style: 'curly', expression: 'laugh', accessory: 'stubble' },
+      { id: 'female-batting-action', name: 'Batting Action', group: 'Female', skin: '#B96E4B', hair: '#596235', shirt: '#526F96', background: '#F0F4FA', style: 'ponytail', expression: 'grin', accessory: 'star' },
+      { id: 'female-bowling-action', name: 'Bowling Action', group: 'Female', skin: '#EDC69F', hair: '#6D28D9', shirt: '#607FA6', background: '#E3EBF5', style: 'braids', expression: 'smirk', accessory: '' },
+      { id: 'female-fielding-action', name: 'Fielding Action', group: 'Female', skin: '#F0CDBB', hair: '#92400E', shirt: '#829BB9', background: '#F0F4FA', style: 'bob', expression: 'grin', accessory: '' },
+      { id: 'female-wicketkeeper', name: 'Wicketkeeper', group: 'Female', skin: '#8D5A3F', hair: '#211832', shirt: '#211832', background: '#E4EDF7', style: 'long-curls', expression: 'wink', accessory: 'glasses' },
+      { id: 'female-all-rounder', name: 'All-Rounder', group: 'Female', skin: '#D9A184', hair: '#0F766E', shirt: '#D96846', background: '#F6ECD7', style: 'bun', expression: 'wide', accessory: 'bow' }];
 
     // Team avatars reuse the five animated female characters.
     const TEAM_AVATARS = PROFILE_AVATARS.filter(avatar => avatar.group === 'Female');
@@ -2167,7 +2190,8 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
         phone: profile.phone || '',
         email: user.email || '',
         experience: profile.experience || '',
-        bio: profile.bio || ''
+        bio: profile.bio || '',
+        cricketUserId: profile.cricket_user_id || ''
       };
 
       const client = window.CRIC_SUPABASE_CLIENT;
@@ -2184,10 +2208,10 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
           .select('id,name,logo_path,avatar,ground_map_url,captain_name,roster,location,format,ball_type,available,available_dates,preferred_ground,players_count,experience,description')
           .neq('owner_id', user.id).eq('available', true).is('archived_at', null).order('created_at', { ascending: false }).limit(100),
         client.from('match_requests')
-          .select('id,created_by,source_team_id,target_team_id,proposed_at,duration_minutes,overs,playing_xi_size,venue,status,message,format,match_type,source_team:teams!match_requests_source_team_id_fkey(id,name,location,format),target_team:teams!match_requests_target_team_id_fkey(id,name,location,format)')
+          .select('id,created_at,created_by,source_team_id,target_team_id,proposed_at,duration_minutes,overs,playing_xi_size,venue,status,message,format,match_type,source_team:teams!match_requests_source_team_id_fkey(id,name,location,format),target_team:teams!match_requests_target_team_id_fkey(id,name,location,format)')
           .order('created_at', { ascending: false }).limit(100),
         client.from('matches')
-          .select('id,created_by,home_team_id,away_team_id,match_request_id,scheduled_at,duration_minutes,overs,playing_xi_size,cancelled_by_team_id,cancelled_at,venue,status,result,format,match_type,home_team:teams!matches_home_team_id_fkey(id,name),away_team:teams!matches_away_team_id_fkey(id,name)')
+          .select('id,created_by,home_team_id,away_team_id,match_request_id,scheduled_at,duration_minutes,overs,playing_xi_size,cancelled_by_team_id,cancelled_at,venue,status,result,format,match_type,home_team:teams!matches_home_team_id_fkey(id,name,captain_name,ball_type),away_team:teams!matches_away_team_id_fkey(id,name,captain_name,ball_type)')
           .order('scheduled_at', { ascending: false }).limit(100),
         client.from('match_scoreboards')
           .select('match_id,status,current_innings,target,result')
@@ -2359,6 +2383,7 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
           id: row.id,
           direction: outgoing ? 'outgoing' : 'incoming',
           teamId: team?.id || (outgoing ? row.target_team_id : row.source_team_id),
+          requestDate: row.created_at ? indiaDateTimeParts(row.created_at).date : '',
           sourceTeamId: row.source_team_id,
           targetTeamId: row.target_team_id,
           teamName: team?.name || 'Cricket team',
@@ -2390,6 +2415,9 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
           opponentShort: initialsFromName(opponent?.name),
           homeTeamName: row.home_team?.name || 'Home team',
           awayTeamName: row.away_team?.name || 'Away team',
+          homeTeamCaptain: row.home_team?.captain_name || '',
+          awayTeamCaptain: row.away_team?.captain_name || '',
+          ballType: row.home_team?.ball_type || row.away_team?.ball_type || '',
           date: scheduled.date,
           time: scheduled.time,
           scheduledAt: row.scheduled_at,
@@ -2791,7 +2819,7 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
       const panel = document.getElementById('ctc-ai-panel');
       const frame = document.getElementById('ctc-ai-frame');
       if (!panel) return;
-      if (!activeUser) {
+      if (!activeUser && !window.__ctcCustomerSupport) {
         openCtcSignIn();
         return;
       }
@@ -3176,6 +3204,11 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
           activeChatPresenceChannel = null;
         }
       }
+      if (view !== state.currentView && !window.__ctcSuppressHistory) {
+        try {
+          window.history.pushState({ ctcView: view, ctcPolicySlug: state.policySlug || null }, '', window.location.href);
+        } catch (error) {}
+      }
       state.currentView = view;
       saveState();
       // Paint the destination immediately so navigation never leaves the previous
@@ -3397,36 +3430,27 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
       const format = document.getElementById('req-format').value;
       const matchType = document.getElementById('req-type').value;
       const message = document.getElementById('req-message').value.trim();
-      const overs = Number(document.getElementById('req-overs').value);
-      const playingXiSize = Number(document.getElementById('req-xi-size').value);
-      const durationMinutes = Number(document.getElementById('req-duration-choice').value);
-      const selectedSlot = requestAvailableSlots.find(slot =>
-        slot.matchDate === date && slot.startTime === time && slot.slotStatus === 'available'
-      );
-      if (!MATCH_SLOT_DURATIONS.includes(durationMinutes)) {
-        showToast('Choose a match duration of 1, 2, or 3 hours.', 'error');
-        return;
+      const overs = Number(document.getElementById('req-overs').value) || 20;
+      const playingXiSize = Number(document.getElementById('req-xi-size').value) || 11;
+      const rawDuration = Number(document.getElementById('req-duration-choice').value);
+      let durationMinutes = MATCH_SLOT_DURATIONS.includes(rawDuration) ? rawDuration : 120;
+      const explicitEndTime = document.getElementById('req-end-time')?.value || '';
+      if (time && explicitEndTime && !MATCH_SLOT_DURATIONS.includes(rawDuration)) {
+        const [startH, startM] = time.split(':').map(Number);
+        const [endH, endM] = explicitEndTime.split(':').map(Number);
+        const diff = (endH * 60 + endM) - (startH * 60 + startM);
+        if (MATCH_SLOT_DURATIONS.includes(diff)) durationMinutes = diff;
       }
-      if (!date || !time || !selectedSlot) {
-        showToast('Choose one of the available one-hour start times for this date.', 'error');
-        return;
-      }
-      if (!Number.isInteger(playingXiSize) || playingXiSize < 2 || playingXiSize > 15) {
-        showToast('Playing XI size must be between 2 and 15.', 'error');
-        return;
-      }
-      if (confirmedMatchCountForTeamOnDate(state.myTeam.id, date) >= 2) {
-        showToast('Your team already has 2 confirmed matches on that date. Choose another date.', 'error');
-        return;
-      }
-
+      // Optional scheduling: no date/time, slot, availability, conflict,
+      // duration, ground or XI checks block SENDING a request.
       const hoursLabel = durationMinutes === 60 ? '1 hour' : `${durationMinutes / 60} hours`;
-      const confirmed = window.confirm(
-        'Please review your selected match date and time before sending the request. Your request will be sent only for the selected available slot.\n\n' +
-        `Date: ${date}\nStart time: ${time} (India time)\nDuration: ${hoursLabel}\nGround: ${ground || 'To be agreed'}\nOpponent: ${team.name}`
-      );
+      const confirmed = await askConfirm({
+        title: 'Send Match Request',
+        message: `Review before sending. Date: ${date || 'Not set'}; Start time: ${time || 'Not set'}; Duration: ${date && time ? hoursLabel : 'Not set'}; End time: ${explicitEndTime || 'Not set'}; Ground: ${ground || 'To be agreed'}; Opponent: ${team.name}. A request is not a confirmed booking.`,
+        confirmLabel: 'Send Match Request',
+        cancelLabel: 'Keep Editing'
+      });
       if (!confirmed) return;
-
       matchRequestSubmitting = true;
       const submitBtn = document.getElementById('req-submit-btn');
       const submitLabel = document.getElementById('req-submit-label');
@@ -3440,7 +3464,7 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
             created_by: activeUser.id,
             source_team_id: state.myTeam.id,
             target_team_id: team.id,
-            proposed_at: indiaDateTimeToIso(date, time),
+            proposed_at: date && time ? indiaDateTimeToIso(date, time) : null,
             duration_minutes: durationMinutes,
             overs,
             playing_xi_size: playingXiSize,
@@ -3484,7 +3508,7 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
         requestSlotsLoading = false;
         requestAvailableSlots = [];
         closeModal('ctc-request-modal');
-        showToast(`Match request sent to ${team.name} for ${formatIndiaDateLong(date)} at ${selectedSlot.startTime}–${selectedSlot.endTime}.`, 'send');
+        showToast(date && time ? `Match request sent to ${team.name} for ${formatIndiaDateLong(date)} at ${time}.` : `Match request sent to ${team.name}.`, 'send');
         renderCurrentView();
       } finally {
         matchRequestSubmitting = false;
@@ -3632,12 +3656,16 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
 
       const isMine = team.id === state.myTeam.id;
       const canChat = state.matchRequests.some(request => request.teamId === team.id && request.status === 'Accepted');
-      const rosterHtml = team.roster.map(p => `
-        <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant/40">
-          <span class="font-body text-body-md text-on-surface">${escapeHtml(p.name)}</span>
-          <span class="font-label text-label-sm text-primary">${escapeHtml(p.role)}</span>
-        </div>
-      `).join('') || '<p class="font-body text-body-sm text-on-surface-variant">Player roster not provided.</p>';
+      // Privacy: full rosters are never shown in public discovery/previews.
+      // Confirmed-match roster access is rendered separately for authorised users.
+      const rosterHtml = isMine
+        ? (team.roster || []).map(p => `
+            <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant/40">
+              <span class="font-body text-body-md text-on-surface">${escapeHtml(p.name || 'Name not provided')}</span>
+              <span class="font-label text-label-sm text-primary">${escapeHtml(p.role || 'Role not provided')}</span>
+            </div>
+          `).join('') || '<p class="font-body text-body-sm text-on-surface-variant">No roster provided.</p>'
+        : `<p class="rounded-lg bg-surface-container-low px-3 py-2 font-body text-body-sm text-on-surface-variant">Player roster is private in team previews. Confirmed participants can view recorded match rosters in Match Details.</p>`;
 
       document.getElementById('ctc-team-modal-body').innerHTML = `
         <div class="flex items-start justify-between gap-gutter-md">
@@ -3706,7 +3734,80 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
       openModal('ctc-team-modal');
     }
 
-    function openMatchDetailsModal(matchId) {
+    function matchEndScheduledAt(m) {
+      if (!m || !m.scheduledAt) return null;
+      const start = Date.parse(m.scheduledAt);
+      if (!Number.isFinite(start)) return null;
+      return new Date(start + (Number(m.durationMinutes) || 0) * 60000);
+    }
+    function renderRosterTable(players, teamName) {
+      const rows = (players || []).map((player, index) => `
+        <tr class="border-t border-outline-variant/50"><td class="px-3 py-2">${index + 1}</td><td class="px-3 py-2">${escapeHtml(player.name || 'Name not recorded')}</td><td class="px-3 py-2">${escapeHtml(player.role || 'Role not recorded')}</td></tr>`).join('');
+      return `<section class="overflow-x-auto"><h4 class="mb-2 font-title text-title-md">${escapeHtml(teamName)}</h4>` +
+        (rows ? `<table class="w-full text-left"><thead><tr><th class="px-3 py-2">No.</th><th class="px-3 py-2">Player Name</th><th class="px-3 py-2">Role</th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="font-body text-label-sm text-on-surface-variant">No actual participating roster recorded.</p>`) +
+        `</section>`;
+    }
+
+    async function loadConfirmedMatchRoster(m) {
+      const target = document.getElementById('match-confirmed-roster');
+      if (!target || !m) return;
+      if (m.status !== 'Match Confirmed' && m.status !== 'Completed') return;
+      try {
+        const client = window.CRIC_SUPABASE_CLIENT;
+        const teamIds = [m.homeTeamId, m.awayTeamId].filter(Boolean);
+        if (!teamIds.length) { target.innerHTML = ''; return; }
+        const teamsResult = await client.from('teams').select('id,name,roster').in('id', teamIds);
+        if (teamsResult.error) throw teamsResult.error;
+        const teams = teamsResult.data || [];
+        const actual = {};
+        teamIds.forEach(id => { actual[id] = []; });
+        // Actual match XI recorded by scoring takes precedence over team roster.
+        const scoreboardResult = await client.from('match_scoreboards').select('match_id').eq('match_id', m.id).maybeSingle();
+        if (!scoreboardResult.error && scoreboardResult.data) {
+          const inningsResult = await client.from('match_score_innings').select('batting_team_id,bowling_team_id,batting_xi,bowling_xi').eq('match_id', m.id);
+          if (!inningsResult.error) {
+            (inningsResult.data || []).forEach(innings => {
+              if (actual[innings.batting_team_id]) actual[innings.batting_team_id].push(...(innings.batting_xi || []));
+              if (actual[innings.bowling_team_id]) actual[innings.bowling_team_id].push(...(innings.bowling_xi || []));
+            });
+          }
+        }
+        const rendered = teamIds.map(teamId => {
+          const team = teams.find(item => item.id === teamId) || { name: teamId, roster: [] };
+          const teamRoster = Array.isArray(team.roster) ? team.roster : [];
+          const rolesByName = new Map(teamRoster.map(player => [String(player.name || '').trim().toLowerCase(), player.role || '']));
+          const actualNames = [...new Set((actual[teamId] || []).map(name => String(name || '').trim()).filter(Boolean))];
+          const source = actualNames.length
+            ? actualNames.map(name => ({ name, role: rolesByName.get(name.toLowerCase()) || '' }))
+            : teamRoster.filter(player => player.name || player.role);   // only actual recorded roster, no invented names
+          return renderRosterTable(source, team.name || 'Team');
+        }).join('');
+        target.innerHTML = `<h3 class="font-title text-title-lg">Confirmed Player Roster</h3><p class="font-body text-label-sm text-on-surface-variant">Authorized match participants. Only recorded names are shown; missing fields are not invented.</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${rendered}</div>`;
+      } catch (error) { target.innerHTML = '<p class="font-body text-label-sm text-on-surface-variant">Confirmed roster is not available for this match.</p>'; }
+    }
+    function renderMatchDetailsTable(m) {
+      const end = matchEndScheduledAt(m);
+      const scheduled = m.scheduledAt ? indiaDateTimeParts(m.scheduledAt) : { date: '', time: '' };
+      const endParts = end ? indiaDateTimeParts(end.toISOString()) : { time: '' };
+      const rows = [
+        ['Match ID', m.id || ''],
+        ['Team A', m.homeTeamName || ''],
+        ['Team A Captain', m.homeTeamCaptain || ''],
+        ['Team B', m.awayTeamName || ''],
+        ['Team B Captain', m.awayTeamCaptain || ''],
+        ['Match Date', scheduled.date || m.date || ''],
+        ['Start Time', scheduled.time || m.time || ''],
+        ['Duration', m.durationMinutes ? `${m.durationMinutes} minutes` : ''],
+        ['End Time', endParts.time || ''],
+        ['Ground', m.ground || ''],
+        ['Ball Type', m.ballType || ''],
+        ['Match Status', m.status || '']
+      ];
+      return `<table class="w-full border-collapse overflow-hidden rounded-lg text-left"><tbody>` +
+        rows.map(([label, value], index) => `<tr class="border-t border-outline-variant/50 ${index % 2 ? 'bg-surface-container-low' : ''}"><th scope="row" class="w-1/3 px-3 py-2 font-label text-label-md text-on-surface">${escapeHtml(label)}</th><td class="px-3 py-2 font-body text-body-sm text-on-surface-variant break-words">${escapeHtml(value || 'Not recorded')}</td></tr>`).join('') +
+        `</tbody></table>`;
+    }
+        function openMatchDetailsModal(matchId) {
       const m = state.matches.find(x => x.id === matchId);
       if (!m) return;
       const cancellationRequest = state.matchCancellationRequests.find(request =>
@@ -3720,6 +3821,8 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
           <div>
             <div class="flex items-center gap-2">${statusBadgeHtml(m.status)}</div>
             <h2 class="font-display text-headline-md text-on-surface mt-1">${escapeHtml(state.myTeam.name)} vs ${escapeHtml(m.opponentName)}</h2>
+          ${renderMatchDetailsTable(m)}
+          <div id="match-confirmed-roster" class="mt-4 flex flex-col gap-3"></div>
           </div>
           <button type="button" onclick="closeModal('ctc-match-modal')" aria-label="Close" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container">
             <span class="material-symbols-outlined text-title-md">close</span>
@@ -3778,6 +3881,7 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
         </div>
       `;
       openModal('ctc-match-modal');
+      loadConfirmedMatchRoster(m);
     }
 
     // =========================================================================
@@ -4432,6 +4536,7 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
       applyCtcTranslations(main);
       if (state.currentView === 'my-team' && state.editingMyTeam) {
         renderMyTeamSlotPicker();
+        renderMtRosterEntries();
       }
       if (!cooldownCountdownTimer) {
         cooldownCountdownTimer = setInterval(refreshCooldownCountdowns, 1000);
@@ -4922,7 +5027,45 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
       renderCurrentView();
     }
 
-    function renderOwnedTeamsPanel() {
+        const CTC_PLAYER_ROLES = ['Batsman', 'Fielder', 'All-Rounder', 'Wicketkeeper', 'Bowler'];
+    function collectMtRosterRows() {
+      const rows = [];
+      for (let i = 0; i < 20; i++) {
+        const nameEl = document.getElementById('mt-player-name-' + i);
+        const roleEl = document.getElementById('mt-player-role-' + i);
+        if (!nameEl && !roleEl) continue;
+        rows.push({ name: nameEl ? nameEl.value.trim() : '', role: roleEl ? roleEl.value.trim() : '' });
+      }
+      return rows;
+    }
+    function renderMtRosterEntries() {
+      const container = document.getElementById('mt-roster-entries');
+      const countEl = document.getElementById('mt-players');
+      if (!container || !countEl) return;
+      const requestedCount = Number(countEl.value) || 0;
+      const savedRoster = (state.myTeam && Array.isArray(state.myTeam.roster) ? state.myTeam.roster : []).map(player => ({ name: player.name || '', role: player.role || '' }));
+      const currentRoster = collectMtRosterRows();
+      const currentHasData = currentRoster.some(player => player.name || player.role);
+      const source = currentHasData ? currentRoster : savedRoster;
+      const savedProvided = savedRoster.filter(player => player.name || player.role).length;
+      const count = requestedCount || (source.filter(player => player.name || player.role).length || savedProvided);
+      if (!count) { container.innerHTML = '<p class="font-body text-label-sm text-on-surface-variant sm:col-span-2">No player count selected. You can save without a roster.</p>'; return; }
+      const shownCount = Math.max(4, Math.min(20, count));
+      // Build without nested template escaping pitfalls.
+      let html = '';
+      for (let i = 0; i < shownCount; i++) {
+        const player = source[i] || { name: '', role: '' };
+        const name = escapeHtml(player.name || '');
+        const roleValue = player.role || '';
+        const options = '<option value=""' + (roleValue ? '' : ' selected') + '>Optional role</option>' + CTC_PLAYER_ROLES.map(role => '<option value="' + escapeHtml(role) + '"' + (roleValue === role ? ' selected' : '') + '>' + escapeHtml(role) + '</option>').join('');
+        html += '<div class="rounded-lg border border-outline-variant/60 bg-surface p-2 grid grid-cols-1 gap-1">' +
+          '<label class="flex flex-col gap-1"><span class="font-label text-label-sm">Player ' + (i + 1) + ' Name (optional)</span><input id="mt-player-name-' + i + '" type="text" value="' + name + '" class="rounded-lg border-outline-variant" /></label>' +
+          '<label class="flex flex-col gap-1"><span class="font-label text-label-sm">Role (optional)</span><select id="mt-player-role-' + i + '" class="rounded-lg border-outline-variant">' + options + '</select></label>' +
+          '</div>';
+      }
+      container.innerHTML = html;
+    }
+function renderOwnedTeamsPanel() {
       const teams = state.ownedTeams || [];
       const teamCount = teams.filter(team => team.id).length;
       const hasDraft = teams.some(team => !team.id);
@@ -5819,7 +5962,12 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
       state.myTeam.captain = document.getElementById('mt-captain').value.trim() || state.userProfile.name;
       state.myTeam.contact = contactRaw || state.userProfile.phone;
       state.myTeam.location = document.getElementById('mt-location').value.trim();
-      state.myTeam.playersCount = parseInt(document.getElementById('mt-players').value, 10) || 0;
+      const requestedPlayerCount = Number(document.getElementById('mt-players').value) || 0;
+      if (requestedPlayerCount && (requestedPlayerCount < 4 || requestedPlayerCount > 20)) {
+        showToast('Player count is optional. If selected, choose between 4 and 20.', 'error');
+        return;
+      }
+      state.myTeam.playersCount = requestedPlayerCount;
       state.myTeam.format = document.getElementById('mt-format').value;
       state.myTeam.ballType = document.getElementById('mt-ball-type').value;
       state.myTeam.preferredGround = document.getElementById('mt-ground').value.trim();
@@ -5835,11 +5983,12 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
         ...(slotDraft.date ? [slotDraft.date] : [])
       ])).sort();
       state.myTeam.description = document.getElementById('mt-desc').value.trim();
-      state.myTeam.roster = document.getElementById('mt-roster').value
-        .split('\n')
-        .map(line => line.split('|').map(value => value.trim()))
-        .filter(parts => parts[0])
-        .map(parts => ({ name: parts[0], role: parts.slice(1).join(' | ') }));
+      const providedRoster = collectMtRosterRows()
+        .filter(player => player.name || player.role);
+      state.myTeam.roster = providedRoster.map(player => ({
+        name: player.name || '',
+        role: CTC_PLAYER_ROLES.includes(player.role) ? player.role : ''
+      }));
 
       setMyTeamSaveBusy(true);
       try {
@@ -5901,7 +6050,7 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
       const t = state.myTeam;
       ensureMyTeamSlotDraft(t);
       const teamsPanel = renderOwnedTeamsPanel();
-      const ballTypeOptions = Array.from(new Set([t.ballType, 'Leather Ball', 'Tennis Ball'].filter(Boolean)));
+      const ballTypeOptions = ['Leather Ball', 'Stitched Ball'];
       if (!t.name && !state.editingMyTeam) {
         return `
           <div class="flex flex-col gap-gutter-lg ctc-page-enter">
@@ -5953,7 +6102,12 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
               <label class="flex flex-col gap-1"><span class="font-label text-label-md">Team Captain</span><input id="mt-captain" type="text" value="${escapeHtml(t.captain)}" class="rounded-lg border-outline-variant" required /></label>
               <label class="flex flex-col gap-1"><span class="font-label text-label-md">Private Contact Information (optional)</span><input id="mt-contact" type="tel" value="${escapeHtml(t.contact)}" class="rounded-lg border-outline-variant" /></label>
               <label class="flex flex-col gap-1"><span class="font-label text-label-md">Team Location</span><input id="mt-location" type="text" value="${escapeHtml(t.location)}" class="rounded-lg border-outline-variant" required /></label>
-              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Number of Players (optional)</span><input id="mt-players" type="number" min="0" max="40" value="${t.playersCount || ''}" placeholder="Leave blank if not decided" class="rounded-lg border-outline-variant" /></label>
+              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Number of Players (optional)</span>
+                <select id="mt-players" onchange="renderMtRosterEntries()" class="rounded-lg border-outline-variant">
+                  <option value="" ${!t.playersCount ? 'selected' : ''}>Leave blank if not decided</option>
+                  ${[4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20].map(count => `<option value="${count}" ${Number(t.playersCount) === count ? 'selected' : ''}>${count}</option>`).join('')}
+                </select>
+              </label>
               <label class="flex flex-col gap-1"><span class="font-label text-label-md">Preferred Format</span>
                 <select id="mt-format" class="rounded-lg border-outline-variant">
                   ${['T20', 'ODI', 'Test Cricket', 'Tennis Ball', 'Leather Ball'].map(fmt => `<option value="${fmt}" ${t.format === fmt ? 'selected' : ''}>${fmt}</option>`).join('')}
@@ -5966,7 +6120,17 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
               </label>
               <label class="flex flex-col gap-1"><span class="font-label text-label-md">Preferred Ground</span><input id="mt-ground" type="text" value="${escapeHtml(t.preferredGround)}" class="rounded-lg border-outline-variant" /></label>
               <label class="flex flex-col gap-1"><span class="font-label text-label-md">Ground Location Map Link (optional)</span><input id="mt-map-url" type="url" value="${escapeHtml(t.groundMapUrl || '')}" placeholder="https://maps.google.com/..." class="rounded-lg border-outline-variant" /><span class="font-body text-body-sm text-on-surface-variant">Paste a Google Maps link for your home ground.</span></label>
-              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Playing Experience</span><input id="mt-exp" type="text" value="${escapeHtml(t.experience)}" class="rounded-lg border-outline-variant" /></label>
+              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Playing Experience</span>
+<select id="mt-exp" class="rounded-lg border-outline-variant">
+<option value="" ${!t.experience ? 'selected' : ''}>Select experience</option>
+<option value="Beginner" ${t.experience === 'Beginner' ? 'selected' : ''}>Beginner</option>
+<option value="Less than 1 Year" ${t.experience === 'Less than 1 Year' ? 'selected' : ''}>Less than 1 Year</option>
+<option value="1-2 Years" ${t.experience === '1-2 Years' ? 'selected' : ''}>1-2 Years</option>
+<option value="3-5 Years" ${t.experience === '3-5 Years' ? 'selected' : ''}>3-5 Years</option>
+<option value="6-10 Years" ${t.experience === '6-10 Years' ? 'selected' : ''}>6-10 Years</option>
+<option value="More than 10 Years" ${t.experience === 'More than 10 Years' ? 'selected' : ''}>More than 10 Years</option>
+</select>
+</label>
               <section class="md:col-span-2 rounded-xl border border-primary/20 bg-surface-container-low/70 p-gutter-md">
                 <div class="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
                   <div>
@@ -5994,7 +6158,11 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
                 </div>
               </section>
               <label class="flex flex-col gap-1 md:col-span-2"><span class="font-label text-label-md">Team Description</span><textarea id="mt-desc" rows="3" class="rounded-lg border-outline-variant">${escapeHtml(t.description)}</textarea></label>
-              <label class="flex flex-col gap-1 md:col-span-2"><span class="font-label text-label-md">Player Roster (one per line: Name | Role)</span><textarea id="mt-roster" rows="5" placeholder="Player name | Playing role" class="rounded-lg border-outline-variant">${escapeHtml((t.roster || []).map(player => `${player.name} | ${player.role}`).join('\n'))}</textarea></label>
+              <div id="mt-roster-section" class="flex flex-col gap-2 md:col-span-2 rounded-lg border border-outline-variant/60 bg-surface-container-low p-gutter-md">
+                <span class="font-label text-label-md">Optional Confirmed Player Roster</span>
+                <p class="font-body text-label-sm text-on-surface-variant">Player count is optional. If selected, choose 4–20. Every player field is optional; save only players you want to list.</p>
+                <div id="mt-roster-entries" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+              </div>
               <div class="md:col-span-2 flex justify-end gap-gutter-sm">
                 <button type="button" onclick="toggleEditMyTeam(false)" class="px-4 py-2 rounded-full border border-outline-variant text-label-lg">Cancel</button>
                 <button id="mt-save-btn" type="submit" class="px-5 py-2 rounded-full bg-primary text-on-primary text-label-lg disabled:cursor-wait disabled:opacity-60"><span id="mt-save-label">Save Team Profile</span></button>
@@ -6215,11 +6383,14 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
     async function startLiveScoreboard(matchId) {
       const match = state.matches.find(item => item.id === matchId);
       if (!match || !activeUser) return;
-      const homeXi = document.getElementById(`score-home-xi-${matchId}`).value.split(',').map(name => name.trim()).filter(Boolean);
-      const awayXi = document.getElementById(`score-away-xi-${matchId}`).value.split(',').map(name => name.trim()).filter(Boolean);
-      const oversLimit = Number(document.getElementById(`score-overs-${matchId}`).value);
-      const xiSize = Number(document.getElementById(`score-xi-size-${matchId}`).value);
-      const firstBattingTeamId = document.getElementById(`score-first-batting-${matchId}`).value;
+      const homeXiRaw = document.getElementById(`score-home-xi-${matchId}`).value.split(',').map(name => name.trim());
+      const awayXiRaw = document.getElementById(`score-away-xi-${matchId}`).value.split(',').map(name => name.trim());
+      const homeXi = homeXiRaw.length === 1 && homeXiRaw[0] === '' ? [] : homeXiRaw;
+      const awayXi = awayXiRaw.length === 1 && awayXiRaw[0] === '' ? [] : awayXiRaw;
+      const oversLimit = Number(document.getElementById(`score-overs-${matchId}`).value) || 1;
+      const requestedXiSize = Number(document.getElementById(`score-xi-size-${matchId}`).value);
+      const inferredXiSize = Math.max(4, homeXi.filter(Boolean).length, awayXi.filter(Boolean).length);
+      const xiSize = Math.max(4, Math.min(20, requestedXiSize || inferredXiSize || 4));      const firstBattingTeamId = document.getElementById(`score-first-batting-${matchId}`).value;
       const { error } = await window.CRIC_SUPABASE_CLIENT.rpc('start_match_scoreboard', {
         p_match_id: matchId,
         p_overs_limit: oversLimit,
@@ -6318,8 +6489,8 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
                 <label class="font-label text-label-sm text-on-surface-variant">Overs
                   <input id="score-overs-${match.id}" type="number" min="1" max="100" value="${match.overs}" class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface" />
                 </label>
-                <label class="font-label text-label-sm text-on-surface-variant">Playing XI size
-                  <input id="score-xi-size-${match.id}" type="number" min="2" max="15" value="${match.playingXiSize}" class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface" />
+                <label class="font-label text-label-sm text-on-surface-variant">Player count (optional, 4–20)
+                  <input id="score-xi-size-${match.id}" type="number" min="4" max="20" value="${match.playingXiSize >= 4 && match.playingXiSize <= 20 ? match.playingXiSize : ''}" placeholder="4-20" class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface" />
                 </label>
                 <label class="font-label text-label-sm text-on-surface-variant">Home XI (comma-separated names)
                   <input id="score-home-xi-${match.id}" value="${escapeHtml(homeXi)}" placeholder="Enter each playing name" class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface" />
@@ -6444,6 +6615,140 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
         </section>`;
     }
 
+    let matchAnalyticsLoading = false;
+    let matchAnalyticsKey = '';
+    let matchAnalyticsError = '';
+
+    function ownedTeamName(teamId) {
+      const team = (state.ownedTeams || []).find(item => item.id === teamId) || (state.myTeam && state.myTeam.id === teamId ? state.myTeam : null);
+      return (team && team.name) || 'Team';
+    }
+
+    async function loadMatchAnalytics(teamId) {
+      if (!teamId || !window.CRIC_SUPABASE_CLIENT || matchAnalyticsLoading) return;
+      const completed = (state.matches || []).filter(m => m.status === 'Completed' && (m.homeTeamId === teamId || m.awayTeamId === teamId));
+      const matchIds = completed.map(m => m.id).filter(Boolean);
+      const key = teamId + ':' + matchIds.sort().join(',');
+      if (matchAnalyticsKey === key && !matchAnalyticsError) return;
+      matchAnalyticsLoading = true; matchAnalyticsError = '';
+      try {
+        let innings = []; let scoreboards = [];
+        if (matchIds.length) {
+          const inningsResult = await window.CRIC_SUPABASE_CLIENT.from('match_score_innings').select('*').in('match_id', matchIds);
+          if (inningsResult.error) throw inningsResult.error;
+          innings = inningsResult.data || [];
+          const boardResult = await window.CRIC_SUPABASE_CLIENT.from('match_scoreboards').select('match_id,status,result').in('match_id', matchIds);
+          if (!boardResult.error) scoreboards = boardResult.data || [];
+        }
+        state.matchAnalytics = { innings, scoreboards };
+      } catch (error) { matchAnalyticsError = error.message || 'Statistics unavailable'; state.matchAnalytics = { innings: [], scoreboards: [] }; }
+      matchAnalyticsLoading = false; matchAnalyticsKey = key; renderCurrentView();
+    }
+
+    function escapeRegex(value) { return String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+    function matchAnalyticsStats(teamId) {
+      const teamName = ownedTeamName(teamId);
+      const completed = (state.matches || []).filter(m => m.status === 'Completed' && (m.homeTeamId === teamId || m.awayTeamId === teamId));
+      let won = 0; let lost = 0; let tied = 0;
+      for (const match of completed) {
+        const result = match.result || '';
+        if (/tied|tie/i.test(result)) tied++;
+        else if (new RegExp(escapeRegex(teamName) + ' won', 'i').test(result)) won++;
+        else lost++;
+      }
+      const total = completed.length;
+      const innings = ((state.matchAnalytics && state.matchAnalytics.innings) || []);
+      let runs = 0; let wickets = 0;
+      for (const inningsRow of innings) {
+        if (inningsRow.batting_team_id === teamId) runs += Number(inningsRow.runs) || 0;
+        if (inningsRow.bowling_team_id === teamId) wickets += Number(inningsRow.wickets) || 0;
+      }
+      // Some completed matches only have result text, no innings rows. Never invent numbers.
+      return { total, won, lost, tied, winPct: total ? Math.round((won / total) * 100) : 0, runs, wickets, recent: completed.slice(0, 5), hasScorecards: innings.length > 0 };
+    }
+
+    function renderBarChart(title, bars, icon) {
+      const safeBars = (bars || []).slice(0, 12);
+      const max = Math.max(1, ...safeBars.map(bar => Number(bar.value) || 0));
+      if (!safeBars.some(bar => Number(bar.value) > 0)) {
+        return `<section class="rounded-xl border border-outline-variant/60 bg-surface p-4"><h4 class="flex items-center gap-2 font-title text-title-md"><span class="material-symbols-outlined text-primary">${escapeHtml(icon || 'query_stats')}</span>${escapeHtml(title)}</h4><p class="mt-3 font-body text-label-sm text-on-surface-variant">No recorded data yet.</p></section>`;
+      }
+      return `<section class="rounded-xl border border-outline-variant/60 bg-surface p-4"><h4 class="flex items-center gap-2 font-title text-title-md"><span class="material-symbols-outlined text-primary">${escapeHtml(icon || 'query_stats')}</span>${escapeHtml(title)}</h4><div class="mt-3 flex flex-col gap-2" role="img" aria-label="${escapeHtml(title)} chart">` +
+        safeBars.map(bar => `<div><div class="mb-1 flex justify-between gap-2 font-label text-label-sm"><span class="truncate">${escapeHtml(bar.label)}</span><span class="tabular-nums">${Number(bar.value) || 0}</span></div><div class="h-2 rounded-full bg-surface-container-low"><div class="h-2 rounded-full bg-primary" style="width:${Math.round(((Number(bar.value) || 0) / max) * 100)}%"></div></div></div>`).join('') +
+        `</div></section>`;
+    }
+
+    function renderWinLossDonut(stats) {
+      const slices = [{ label: 'Won', value: stats.won, color: '#50B9A5' }, { label: 'Lost', value: stats.lost, color: '#FF8293' }, { label: 'Tied', value: stats.tied, color: '#E6C77A' }].filter(slice => slice.value > 0);   // maximum five slices
+      if (!slices.length) return `<section class="rounded-xl border border-outline-variant/60 bg-surface p-4"><h4 class="font-title text-title-md">Match Win/Loss</h4><p class="mt-3 font-body text-label-sm text-on-surface-variant">No completed matches recorded.</p></section>`;
+      let offset = 25; let gradientParts = []; const total = slices.reduce((sum, slice) => sum + slice.value, 0);
+      for (const slice of slices) { const pct = (slice.value / total) * 100; gradientParts.push(`${slice.color} ${offset}% ${offset + pct}%`); offset += pct; }
+      return `<section class="rounded-xl border border-outline-variant/60 bg-surface p-4"><h4 class="flex items-center gap-2 font-title text-title-md"><span class="material-symbols-outlined text-primary">donut_large</span>Match Win/Loss</h4><div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center"><div class="mx-auto h-32 w-32 rounded-full" style="background: conic-gradient(${gradientParts.join(',')})" role="img" aria-label="Match win loss donut chart"></div><ul class="flex flex-col gap-1 font-label text-label-sm">${slices.map(slice => `<li class="flex items-center justify-between gap-3"><span><span class="mr-1 inline-block h-3 w-3 rounded-full" style="background:${slice.color}"></span>${escapeHtml(slice.label)}</span><span class="tabular-nums">${slice.value}</span></li>`).join('')}</ul></div></section>`;
+    }
+
+    function renderPlayerPerformanceChart(teamId) {
+      const innings = ((state.matchAnalytics && state.matchAnalytics.innings) || []);
+      const players = {};
+      function player(name) { const key = String(name || '').trim(); if (!key) return null; if (!players[key]) players[key] = { name: key, runs: 0, wickets: 0 }; return players[key]; }
+      for (const row of innings) {
+        const batting = row.batting_stats && typeof row.batting_stats === 'object' ? row.batting_stats : {};
+        const bowling = row.bowling_stats && typeof row.bowling_stats === 'object' ? row.bowling_stats : {};
+        for (const [name, stat] of Object.entries(batting)) { const p = player(name); if (p) p.runs += Number(stat.runs) || 0; }
+        for (const [name, stat] of Object.entries(bowling)) { const p = player(name); if (p) p.wickets += Number(stat.wickets) || 0; }
+      }
+      const top = Object.values(players).sort((a, b) => (b.runs + b.wickets * 20) - (a.runs + a.wickets * 20)).slice(0, 5);
+      return renderBarChart('Player Performance', top.map(p => ({ label: p.name, value: p.runs + p.wickets })), 'person');
+    }
+
+    function renderPlayerStatsTable() {
+      const innings = ((state.matchAnalytics && state.matchAnalytics.innings) || []);
+      const players = {};
+      function p(name) { const key=String(name||'').trim(); if(!key) return null; if(!players[key]) players[key]={name:key,matches:new Set(),runs:0,balls:0,fours:0,sixes:0,outs:0,highestScore:0,legalBalls:0,runsConceded:0,wickets:0}; return players[key]; }
+      for (const row of innings) {
+        const batting = row.batting_stats && typeof row.batting_stats === 'object' ? row.batting_stats : {};
+        const bowling = row.bowling_stats && typeof row.bowling_stats === 'object' ? row.bowling_stats : {};
+        for (const [name, stat] of Object.entries(batting)) { const player=p(name); if(!player) continue; player.matches.add(row.match_id); player.runs += Number(stat.runs)||0; player.balls += Number(stat.balls)||0; player.fours += Number(stat.fours)||0; player.sixes += Number(stat.sixes)||0; player.highestScore = Math.max(player.highestScore, Number(stat.runs)||0); if(stat.out) player.outs++; }
+        for (const [name, stat] of Object.entries(bowling)) { const player=p(name); if(!player) continue; player.matches.add(row.match_id); player.legalBalls += Number(stat.legal_balls)||0; player.runsConceded += Number(stat.runs_conceded)||0; player.wickets += Number(stat.wickets)||0; }
+      }
+      const rows = Object.values(players);
+      if (!rows.length) return '';
+      return `<section class="overflow-x-auto rounded-xl border border-outline-variant/60 p-4"><h4 class="mb-2 font-title text-title-md">Player Performance Statistics</h4><table class="w-full text-left"><thead><tr><th class="px-2 py-1">Player</th><th>Matches</th><th>Runs</th><th>Balls</th><th>High score</th><th>Avg</th><th>SR</th><th>Wkts</th><th>Overs</th><th>Econ</th></tr></thead><tbody>` +
+        rows.map(player => {
+          const highScore = player.highestScore || 0;
+          const average = player.outs ? (player.runs / player.outs).toFixed(2) : '—';
+          const strikeRate = player.balls ? ((player.runs / player.balls) * 100).toFixed(1) : '—';
+          const overs = `${Math.floor(player.legalBalls / 6)}.${player.legalBalls % 6}`;
+          const economy = player.legalBalls ? ((player.runsConceded / (player.legalBalls / 6)).toFixed(2)) : '—';
+          return `<tr class="border-t border-outline-variant/50"><td class="px-2 py-1">${escapeHtml(player.name)}</td><td>${player.matches.size}</td><td>${player.runs}</td><td>${player.balls}</td><td>${highScore}</td><td>${average}</td><td>${strikeRate}</td><td>${player.wickets}</td><td>${player.runsConceded}</td><td>${overs}</td><td>${economy}</td></tr>`;
+        }).join('') + `</tbody></table></section>`;
+    }
+
+    function renderMatchAnalyticsSection(teamId) {
+      const key = teamId || (state.myTeam && state.myTeam.id);
+      if (key && !matchAnalyticsLoading) loadMatchAnalytics(key);
+      if (!key) return `<section class="rounded-xl border border-outline-variant/60 p-4"><h2 class="font-title text-title-lg">Match Analytics</h2><p>No team selected.</p></section>`;
+      const stats = matchAnalyticsStats(key);
+      const recentBars = stats.recent.map((match, index) => ({ label: `Match ${index + 1}`, value: /won/i.test(match.result || '') ? 1 : /tied/i.test(match.result || '') ? 0.5 : 0 })).reverse();
+      const recentTable = stats.recent.length ? `<table class="w-full text-left"><thead><tr><th class="px-2 py-1">Match</th><th>Opponent</th><th>Date</th><th>Result</th><th>Score</th></tr></thead><tbody>${stats.recent.map(match => `<tr class="border-t border-outline-variant/50"><td class="px-2 py-1 font-mono text-label-sm">${escapeHtml(match.id ? match.id.slice(0,8) : '')}</td><td>${escapeHtml(match.opponentName || match.awayTeamName || match.homeTeamName || '')}</td><td>${escapeHtml(match.date || '')}</td><td>${escapeHtml(match.result || 'Completed')}</td><td>${escapeHtml(match.score || match.result || 'Not recorded')}</td></tr>`).join('')}</tbody></table>` : '<p class="font-body text-label-sm text-on-surface-variant">No completed matches.</p>';
+      return `<section class="flex flex-col gap-4 rounded-xl border border-primary/25 bg-surface/90 p-gutter-md">
+        <div class="flex items-center justify-between gap-3"><h2 class="flex items-center gap-2 font-title text-title-lg"><span class="material-symbols-outlined text-primary">query_stats</span>Team &amp; Player Analytics</h2><span class="font-label text-label-sm text-on-surface-variant">${stats.total} completed</span></div>
+        ${matchAnalyticsError ? `<p class="rounded-lg bg-error/10 p-3 text-label-sm text-error">${escapeHtml(matchAnalyticsError)}</p>` : ''}
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          ${[['Total Matches', stats.total],['Matches Won', stats.won],['Matches Lost', stats.lost],['Matches Tied', stats.tied],['Win Percentage', stats.winPct + '%'],['Total Runs', stats.runs],['Total Wickets', stats.wickets],['Recent Results', stats.recent.length]].map(([label,value]) => `<div class="rounded-lg bg-surface-container-low p-3"><p class="font-label text-label-sm text-on-surface-variant">${label}</p><p class="mt-1 font-title text-title-md tabular-nums">${value}</p></div>`).join('')}
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          ${renderWinLossDonut(stats)}
+          ${renderBarChart('Runs Scored', [{ label: 'Team runs', value: stats.runs }], 'sports_cricket')}
+          ${renderBarChart('Wickets Taken', [{ label: 'Wickets', value: stats.wickets }], 'sports_baseball')}
+          ${renderBarChart('Recent Match Performance', recentBars, 'history')}
+          ${renderPlayerPerformanceChart(key)}
+        </div>
+        <section class="overflow-x-auto"><h4 class="mb-2 font-title text-title-md">Match History</h4>${recentTable}</section>
+        ${renderPlayerStatsTable()}
+        ${!stats.total ? '<p class="rounded-lg border border-dashed border-outline-variant p-4 text-label-sm text-on-surface-variant">No completed matches recorded. Statistics will appear after matches are completed.</p>' : ''}
+      </section>`;
+    }
     function renderMatchDashboardView(mode) {
       const tab = mode === 'history' ? 'completed' : state.matchDashboardTab;
       const tabs = [
@@ -6454,17 +6759,31 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
       ];
 
       let itemsHtml = '';
-      if (tab === 'pending') {
-        const list = state.matchRequests.filter(r => r.status === 'Pending');
-        itemsHtml = list.length ? list.map(r => `
-          <div class="rounded-xl bg-surface/90 border border-outline-variant/60 p-gutter-md flex items-center justify-between gap-gutter-md">
-            <div>
-              <p class="font-title text-title-md text-on-surface">${r.direction === 'incoming' ? 'From' : 'To'}: ${escapeHtml(r.teamName)}</p>
-              <p class="font-mono text-mono-sm text-on-surface-variant">${escapeHtml(r.date)} • ${escapeHtml(r.time)} • ${r.overs} overs • ${r.durationMinutes} min • ${escapeHtml(r.ground)}</p>
+      if (tab === 'pending') {        const list = state.matchRequests.filter(r => r.status === 'Pending');
+        itemsHtml = list.length ? list.map(r => {
+          const canRespond = r.direction === 'incoming';
+          const actions = canRespond
+            ? `<button type="button" onclick="respondToRequest('${r.id}', true)" class="rounded-full bg-primary px-3 py-1.5 text-label-md text-on-primary">Accept</button><button type="button" onclick="respondToRequest('${r.id}', false)" class="rounded-full border border-outline-variant px-3 py-1.5 text-label-md">Reject</button>`
+            : '';
+          return `
+          <div class="rounded-xl bg-surface/90 border border-outline-variant/60 p-gutter-md flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-md">
+              <div class="min-w-0">
+                <p class="font-title text-title-md text-on-surface">${r.direction === 'incoming' ? 'From' : 'To'}: ${escapeHtml(r.teamName)}</p>
+                <p class="font-body text-label-sm text-on-surface-variant">${escapeHtml((r.direction === 'incoming' ? 'Team B' : 'Team A'))} · Captain ${escapeHtml(r.captain || 'Not recorded')}</p>
+                <p class="font-mono text-mono-sm text-on-surface-variant">Match date/time ${r.date ? escapeHtml(r.date + ' ' + r.time) : 'Not set'} · Request date ${escapeHtml(r.requestDate || 'Not recorded')}</p>
+                <p class="font-body text-label-sm text-primary">${escapeHtml(r.ground || 'Ground not set')}</p>
+              </div>
+              ${statusBadgeHtml(r.status)}
             </div>
-            ${statusBadgeHtml(r.status)}
-          </div>
-        `).join('') : '<p class="font-body text-body-md text-on-surface-variant">No pending requests.</p>';
+            <div class="flex flex-wrap items-center gap-2">
+              ${actions}
+              <button type="button" onclick="navigateTo('chat')" class="rounded-full border border-outline-variant px-3 py-1.5 text-label-md">Message</button>
+              <button type="button" onclick="renderCurrentView()" class="rounded-full border border-outline-variant px-3 py-1.5 text-label-md">Refresh</button>
+              <span class="font-body text-label-sm text-on-surface-variant">Available actions depend on your role.</span>
+            </div>
+          </div>`;
+        }).join('') : '<p class="font-body text-body-md text-on-surface-variant">No pending requests.</p>';
       } else {
         const statusMap = {
           upcoming: 'Match Confirmed',
@@ -6504,7 +6823,7 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
               `).join('')}
             </div>
           ` : ''}
-          ${mode !== 'history' ? renderCancellationApprovals() : ''}
+          ${mode !== 'history' ? renderCancellationApprovals() : renderMatchAnalyticsSection(state.myTeam.id)}
           <div class="flex flex-col gap-gutter-md">${itemsHtml}</div>
         </div>
       `;
@@ -6898,11 +7217,15 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
       state.userProfile.role = document.getElementById('up-role').value.trim();
       state.userProfile.gender = document.getElementById('up-gender').value;
       state.settings.avatarCharacter = state.userProfile.avatarCharacter || '';
-      const profilePhone = document.getElementById('up-phone').value.trim();
-      if (!isValidContactNumber(profilePhone)) {
-        showToast('Enter a valid phone number (7–15 digits, optional +country code).', 'error');
+      const profilePhoneRaw = document.getElementById('up-phone').value.trim();
+      let mobileDigits = profilePhoneRaw.replace(/\D/g, '');
+      if (mobileDigits.length === 12 && mobileDigits.startsWith('91')) mobileDigits = mobileDigits.slice(2);
+      if (mobileDigits.length === 11 && mobileDigits.startsWith('0')) mobileDigits = mobileDigits.slice(1);
+      if (!/^[6-9]\d{9}$/.test(mobileDigits)) {
+        showToast('Enter a valid 10-digit Indian mobile number.', 'error');
         return;
       }
+      const profilePhone = '+91' + mobileDigits;
       state.userProfile.phone = profilePhone;
       state.userProfile.experience = document.getElementById('up-experience').value.trim();
       state.userProfile.bio = document.getElementById('up-bio').value.trim();
@@ -6975,17 +7298,11 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
             </div>
           </div>
 
-          <form onsubmit="saveUserProfile(event)" class="rounded-xl bg-surface/90 border border-outline-variant/60 p-gutter-lg flex flex-col gap-gutter-md">
-            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Full Name</span><input id="up-name" type="text" value="${escapeHtml(p.name)}" class="rounded-lg border-outline-variant" /></label>
-            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Role</span><input id="up-role" type="text" value="${escapeHtml(p.role)}" class="rounded-lg border-outline-variant" /></label>
-            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Gender (optional)</span><select id="up-gender" class="rounded-lg border-outline-variant"><option value="" ${!p.gender ? 'selected' : ''}>Prefer not to say</option><option value="male" ${p.gender === 'male' || p.gender === 'man' ? 'selected' : ''}>Male</option><option value="female" ${p.gender === 'female' || p.gender === 'woman' ? 'selected' : ''}>Female</option><option value="nonbinary" ${p.gender === 'nonbinary' ? 'selected' : ''}>Non-binary</option><option value="self_described" ${p.gender === 'self_described' ? 'selected' : ''}>Self-described</option></select></label>
-            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Age (optional)</span><input id="up-age" type="number" min="1" max="120" step="1" value="${escapeHtml(p.age)}" class="rounded-lg border-outline-variant" /></label>
-            <p class="font-body text-label-sm text-on-surface-variant">Your age is private to your account. It is not shown in public team listings and does not restrict match requests.</p>
-            <section class="rounded-lg border border-outline-variant/60 bg-surface-container-low p-gutter-md">
+          <section class="rounded-lg border border-outline-variant/60 bg-surface-container-low p-gutter-md">
               <div class="flex items-center justify-between gap-3">
                 <div>
                   <h2 class="font-title text-title-md text-on-surface">Animated Profile Character</h2>
-                  <p class="font-body text-label-sm text-on-surface-variant">Choose one of eight original cricket cartoons, then save your profile.</p>
+                  <p class="font-body text-label-sm text-on-surface-variant">Choose one of twenty original cricket cartoons, then save your profile.</p>
                 </div>
               </div>
               ${['Male', 'Female'].map(group => `
@@ -7000,12 +7317,21 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
                 </div>
               `).join('')}
             </section>
+          
+<form onsubmit="saveUserProfile(event)" class="rounded-xl bg-surface/90 border border-outline-variant/60 p-gutter-lg flex flex-col gap-gutter-md">
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Full Name</span><input id="up-name" type="text" value="${escapeHtml(p.name)}" required class="rounded-lg border-outline-variant" /></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Cricket User ID</span><input id="up-cricket-user-id" type="text" value="${escapeHtml(p.cricketUserId || '')}" readonly class="rounded-lg border-outline-variant bg-surface-container-low" /><span class="font-body text-label-sm text-on-surface-variant">Your unique Cricket User ID chosen at registration.</span></label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Phone</span><input id="up-phone" type="tel" value="${escapeHtml(p.phone)}" class="rounded-lg border-outline-variant" /></label>
+              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Mobile Number</span><span class="flex items-center gap-0"><span class="inline-flex min-h-11 items-center rounded-l-lg border border-r-0 border-outline-variant bg-surface-container-low px-3 font-label text-label-md text-on-surface-variant">+91</span><input id="up-phone" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" maxlength="10" value="${escapeHtml((p.phone || '').replace(/\D/g, '').slice(-10))}" class="min-w-0 flex-1 rounded-l-none rounded-r-lg border-outline-variant" /></span><span class="font-body text-label-sm text-on-surface-variant">India mobile number; +91 is added automatically.</span></label>
               <label class="flex flex-col gap-1"><span class="font-label text-label-md">Email</span><input id="up-email" type="email" value="${escapeHtml(p.email)}" required autocomplete="email" class="rounded-lg border-outline-variant" /></label>
-            </div>
-            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Playing Experience</span><input id="up-experience" type="text" value="${escapeHtml(p.experience)}" class="rounded-lg border-outline-variant" /></label>
-            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Player Bio</span><textarea id="up-bio" rows="3" class="rounded-lg border-outline-variant">${escapeHtml(p.bio)}</textarea></label>
+            </div><label class="flex flex-col gap-1"><span class="font-label text-label-md">Role</span><select id="up-role" required class="rounded-lg border-outline-variant"><option value="Batsman" ${(p.role === 'Batsman' || p.role === 'batsman' ? 'selected' : '')}>Batsman</option><option value="Bowler" ${(p.role === 'Bowler' || p.role === 'bowler' ? 'selected' : '')}>Bowler</option><option value="Fielder" ${(p.role === 'Fielder' || p.role === 'fielder' ? 'selected' : '')}>Fielder</option><option value="All-Rounder" ${(p.role === 'All-Rounder' || p.role === 'all-rounder' || p.role === 'allrounder' ? 'selected' : '')}>All-Rounder</option></select></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Gender</span><select id="up-gender" class="rounded-lg border-outline-variant"><option value="male" ${p.gender === 'male' || p.gender === 'man' ? 'selected' : ''}>Male</option><option value="female" ${p.gender === 'female' || p.gender === 'woman' ? 'selected' : ''}>Female</option></select></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Age (optional)</span><input id="up-age" type="number" min="1" max="120" step="1" value="${escapeHtml(p.age)}" class="rounded-lg border-outline-variant" /></label>
+            <p class="font-body text-label-sm text-on-surface-variant">Your age is private to your account. It is not shown in public team listings and does not restrict match requests.</p>
+            
+            
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Playing Experience</span><select id="up-experience" class="rounded-lg border-outline-variant"><option value="" ${!p.experience ? 'selected' : ''}>Select experience</option><option value="Beginner" ${p.experience === 'Beginner' ? 'selected' : ''}>Beginner</option><option value="Less than 1 Year" ${p.experience === 'Less than 1 Year' ? 'selected' : ''}>Less than 1 Year</option><option value="1-2 Years" ${p.experience === '1-2 Years' || p.experience === '1-2 Years' ? 'selected' : ''}>1-2 Years</option><option value="3-5 Years" ${p.experience === '3-5 Years' || p.experience === '3-5 Years' ? 'selected' : ''}>3-5 Years</option><option value="6-10 Years" ${p.experience === '6-10 Years' || p.experience === '6-10 Years' ? 'selected' : ''}>6-10 Years</option><option value="More than 10 Years" ${p.experience === 'More than 10 Years' ? 'selected' : ''}>More than 10 Years</option></select></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md">Bio</span><textarea id="up-bio" rows="3" class="rounded-lg border-outline-variant">${escapeHtml(p.bio)}</textarea></label>
             <div class="flex justify-end">
               <button type="submit" class="px-5 py-2 rounded-full bg-primary text-on-primary text-label-lg hover:bg-secondary">Update Profile</button>
             </div>
@@ -7810,6 +8136,21 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
     }
 
     // --------------------------- Chat moderation ----------------------------
+    function openCricketSupport(prompt) {
+      if (suspensionActive()) return;
+      const message = prompt || 'How can I help you create your Cricket FindTeam account or Cricket User ID?';
+      window.__ctcCustomerSupport = true;
+      toggleAiChatPanel(true);
+      requestAnimationFrame(() => {
+        window.__ctcCustomerSupport = false;
+        try {
+          const frame = document.getElementById('ctc-ai-frame');
+          const input = frame && frame.contentDocument && frame.contentDocument.getElementById('wg-input');
+          if (input) { input.value = message; input.focus(); }
+        } catch (e) {}
+      });
+    }
+    window.openCricketSupport = openCricketSupport;
     function renderChatModerationWarning(message) {
       const body = document.getElementById('ctc-chat-warning-body');
       if (body) body.textContent = message || 'Sensitive or inappropriate content detected. Please follow our community guidelines. Repeated violations may result in temporary account suspension.';
@@ -8406,6 +8747,32 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
       window.__ctcModerationPoll = setInterval(() => { if (activeUser) refreshModerationState(); }, 30000);
     }
 
+    function closeCtcOverlays() {
+      ['cric-auth-modal','ctc-request-modal','ctc-team-modal','ctc-match-modal','ctc-cancel-modal','ctc-policy-modal','ctc-consent-modal','ctc-chat-warning-modal','ctc-chat-rules-modal','ctc-report-modal','ctc-profile-privacy-modal','ctc-team-cooldown-modal','ctc-action-confirm-modal','ctc-sensitive-modal'].forEach(id => closeModal(id));
+      const actionResolver = typeof actionConfirmResolver !== 'undefined' ? actionConfirmResolver : null;
+      if (actionResolver) resolveActionConfirm(false);
+      try { toggleSidebar(false); } catch (e) {}
+      try { if (!suspensionActive()) toggleAiChatPanel(false); } catch (e) {}
+    }
+    function navigateBack() {
+      if (suspensionActive()) return;
+      closeCtcOverlays();
+      if (window.history.state && window.history.state.ctcView) window.history.back();
+      else navigateTo('home');
+    }
+    window.navigateBack = navigateBack;
+
+    if (!window.__ctcPopstateAttached) {
+      window.__ctcPopstateAttached = true;
+      try { window.history.replaceState({ ctcView: state.currentView || 'home' }, '', window.location.href); } catch (e) {}
+      window.addEventListener('popstate', event => {
+        if (suspensionActive()) return;
+        const view = (event.state && event.state.ctcView) || 'home';
+        window.__ctcSuppressHistory = true;
+        try { closeCtcOverlays(); navigateTo(view); } catch (e) { console.error('Could not restore in-app navigation.', e); }
+        window.__ctcSuppressHistory = false;
+      });
+    }
     // Boot
     window.addEventListener('cric-auth-change', async event => {
       const revision = ++ctcAuthRevision;
@@ -8478,6 +8845,9 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
           <span class="material-symbols-outlined text-primary">smart_toy</span>
           <h2 id="ctc-ai-panel-title" class="font-display text-title-md text-on-surface">Cricket AI Assistant</h2>
         </div>
+        <button type="button" onclick="toggleAiChatPanel(false)" aria-label="Minimize AI assistant" class="inline-flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container">
+          <span class="material-symbols-outlined">remove</span>
+        </button>
         <button type="button" onclick="toggleAiChatPanel(false)" aria-label="Close AI assistant" class="inline-flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container">
           <span class="material-symbols-outlined">close</span>
         </button>
@@ -8557,883 +8927,10 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
     // =========================================================================
     // 1. REALISTIC 3D CHEPAUK CRICKET STADIUM (M. A. Chidambaram Stadium)
     // =========================================================================
-    (function init3DCricketStadium() {
-      const canvas = document.getElementById('ctc-3d-stadium-canvas');
-      if (!canvas || typeof THREE === 'undefined') return;
-      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.getElementById('ctc-3d-stadium-canvas')?.setAttribute('hidden', '');
 
-      let renderer;
-      const isCompactViewport = window.innerWidth < 768;
-      try {
-        renderer = new THREE.WebGLRenderer({
-          canvas,
-          alpha: true,
-          antialias: !isCompactViewport,
-          powerPreference: 'low-power'
-        });
-        renderer.shadowMap.enabled = !isCompactViewport;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      } catch (e) {
-        canvas.classList.add('hidden');
-        return;
-      }
+    function onSectionChangeRobot(view) { /* no-op; floating AI launcher remains fixed */ }
 
-      const scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(0xe6f9ef, 0.0065);
-
-      const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 260);
-      camera.position.set(0, 24, 41);
-      camera.lookAt(0, 1.5, 0);
-
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isCompactViewport ? 1.25 : 1.5));
-      renderer.setSize(window.innerWidth, window.innerHeight);
-
-      // Procedural Chepauk Mowed Turf Texture
-      function makeTurfTexture() {
-        const c = document.createElement('canvas');
-        c.width = 512;
-        c.height = 512;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#1f9d4c';
-        ctx.fillRect(0, 0, 512, 512);
-        const cx = 256, cy = 256;
-        for (let r = 256; r > 0; r -= 22) {
-          ctx.beginPath();
-          ctx.arc(cx, cy, r, 0, Math.PI * 2);
-          ctx.fillStyle = (Math.floor(r / 22) % 2 === 0) ? '#22a853' : '#1b8a42';
-          ctx.fill();
-        }
-        // Subtle radial mowing lines
-        ctx.strokeStyle = 'rgba(255,255,255,0.035)';
-        ctx.lineWidth = 4;
-        for (let a = 0; a < Math.PI * 2; a += Math.PI / 18) {
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(cx + Math.cos(a) * 260, cy + Math.sin(a) * 260);
-          ctx.stroke();
-        }
-        const tex = new THREE.CanvasTexture(c);
-        tex.needsUpdate = true;
-        return tex;
-      }
-
-      // Golden-Hour / Evening Chepauk Stadium Lighting
-      scene.add(new THREE.HemisphereLight(0xfefce8, 0x14532d, 0.82));
-      const sunLight = new THREE.DirectionalLight(0xfef3c7, 1.15);
-      sunLight.position.set(22, 38, 18);
-      sunLight.castShadow = true;
-      sunLight.shadow.mapSize.width = 1024;
-      sunLight.shadow.mapSize.height = 1024;
-      sunLight.shadow.camera.near = 6;
-      sunLight.shadow.camera.far = 110;
-      const sd = 36;
-      sunLight.shadow.camera.left = -sd;
-      sunLight.shadow.camera.right = sd;
-      sunLight.shadow.camera.top = sd;
-      sunLight.shadow.camera.bottom = -sd;
-      scene.add(sunLight);
-
-      // Natural Green Outfield with Mowed Grass Texture
-      const turfTex = makeTurfTexture();
-      const field = new THREE.Mesh(
-        new THREE.CylinderGeometry(30, 30, 0.45, 72),
-        new THREE.MeshLambertMaterial({ map: turfTex })
-      );
-      field.position.y = -0.22;
-      field.receiveShadow = true;
-      scene.add(field);
-
-      // Perimeter Boundary Ad-Board Ring & White Boundary Rope
-      const adRing = new THREE.Mesh(
-        new THREE.CylinderGeometry(30.2, 30.2, 0.65, 72, 1, true),
-        new THREE.MeshLambertMaterial({ color: 0x14532d, side: THREE.DoubleSide })
-      );
-      adRing.position.y = 0.32;
-      scene.add(adRing);
-
-      const rope = new THREE.Mesh(
-        new THREE.TorusGeometry(28.4, 0.14, 8, 72),
-        new THREE.MeshLambertMaterial({ color: 0xffffff })
-      );
-      rope.rotation.x = Math.PI / 2;
-      rope.position.y = 0.08;
-      scene.add(rope);
-
-      // 30-Yard Inner Circle
-      const innerRing = new THREE.Mesh(
-        new THREE.RingGeometry(12.6, 12.85, 64),
-        new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.78 })
-      );
-      innerRing.rotation.x = -Math.PI / 2;
-      innerRing.position.y = 0.02;
-      scene.add(innerRing);
-
-      // Central Chepauk Clay Pitch + Creases
-      const pitch = new THREE.Mesh(
-        new THREE.BoxGeometry(3.2, 0.08, 14.2),
-        new THREE.MeshLambertMaterial({ color: 0xe7c888 })
-      );
-      pitch.position.y = 0.03;
-      pitch.receiveShadow = true;
-      scene.add(pitch);
-
-      const creaseMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.88 });
-      [-6.1, -5.2, 5.2, 6.1].forEach(cz => {
-        const crease = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.015, 0.09), creaseMat);
-        crease.position.set(0, 0.075, cz);
-        scene.add(crease);
-      });
-
-      // Stumps & Bails
-      const stumpGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.86, 8);
-      const stumpMat = new THREE.MeshLambertMaterial({ color: 0x92400e });
-      const bailGeo = new THREE.BoxGeometry(0.24, 0.045, 0.055);
-      [-6.1, 6.1].forEach(z => {
-        [-0.22, 0, 0.22].forEach(x => {
-          const s = new THREE.Mesh(stumpGeo, stumpMat);
-          s.position.set(x, 0.43, z);
-          s.castShadow = true;
-          scene.add(s);
-        });
-        [-0.11, 0.11].forEach(bx => {
-          const b = new THREE.Mesh(bailGeo, stumpMat);
-          b.position.set(bx, 0.87, z);
-          scene.add(b);
-        });
-      });
-
-      // Sight Screens (North & South Ends)
-      const sightMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
-      [-29.2, 29.2].forEach(sz => {
-        const screen = new THREE.Mesh(new THREE.BoxGeometry(6.8, 2.8, 0.35), sightMat);
-        screen.position.set(0, 1.45, sz);
-        screen.castShadow = true;
-        scene.add(screen);
-      });
-
-      // Chepauk Multi-Tiered Concrete & Green Spectator Stands
-      const lowerStand = new THREE.Mesh(
-        new THREE.TorusGeometry(32.5, 2.5, 10, 72),
-        new THREE.MeshLambertMaterial({ color: 0x166534 })
-      );
-      lowerStand.rotation.x = Math.PI / 2;
-      lowerStand.position.y = 1.6;
-      scene.add(lowerStand);
-
-      const upperStand = new THREE.Mesh(
-        new THREE.TorusGeometry(35.4, 2.4, 10, 72),
-        new THREE.MeshLambertMaterial({ color: 0x15803d })
-      );
-      upperStand.rotation.x = Math.PI / 2;
-      upperStand.position.y = 3.9;
-      scene.add(upperStand);
-
-      // Iconic Chepauk MCC / Anna Pavilion Grandstand Block (North End)
-      const pavilion = new THREE.Group();
-      const pavBase = new THREE.Mesh(new THREE.BoxGeometry(16, 5.2, 5.5), new THREE.MeshLambertMaterial({ color: 0xf1f5f9 }));
-      pavBase.position.set(0, 3.2, -35.5);
-      const pavRoof = new THREE.Mesh(new THREE.BoxGeometry(17.5, 0.7, 7.2), new THREE.MeshLambertMaterial({ color: 0x14532d }));
-      pavRoof.position.set(0, 6.2, -35.0);
-      pavilion.add(pavBase, pavRoof);
-      scene.add(pavilion);
-
-      // Chepauk Cantilevered Curved Roof Canopies (Segmented Petals)
-      const canopyMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc, side: THREE.DoubleSide });
-      const strutMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
-      for (let i = 0; i < 16; i++) {
-        const ang = (i / 16) * Math.PI * 2;
-        if (Math.abs(Math.sin(ang) + 1) < 0.18) continue; // Leave opening at Pavilion
-        const petal = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.32, 4.8), canopyMat);
-        const r = 36.2;
-        petal.position.set(Math.cos(ang) * r, 7.2, Math.sin(ang) * r);
-        petal.rotation.y = -ang + Math.PI / 2;
-        petal.rotation.x = 0.18;
-        scene.add(petal);
-
-        const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 5.6, 6), strutMat);
-        strut.position.set(Math.cos(ang) * (r + 1.4), 4.4, Math.sin(ang) * (r + 1.4));
-        scene.add(strut);
-      }
-
-      // Animated Spectators in Both Tiers
-      const spectators = [];
-      const specGeo = new THREE.SphereGeometry(0.28, 6, 6);
-      const specColors = [0xffffff, 0xfef08a, 0x22c55e, 0x4ade80, 0x16a34a];
-      for (let i = 0; i < 84; i++) {
-        const ang = (i / 84) * Math.PI * 2;
-        const upper = i % 2 === 1;
-        const r = (upper ? 34.4 : 31.4) + (i % 3) * 0.4;
-        const sp = new THREE.Mesh(specGeo, new THREE.MeshLambertMaterial({ color: specColors[i % specColors.length] }));
-        sp.position.set(Math.cos(ang) * r, (upper ? 4.4 : 2.2) + (i % 3) * 0.28, Math.sin(ang) * r);
-        sp.userData = { baseY: sp.position.y, phase: i * 0.55 };
-        scene.add(sp);
-        spectators.push(sp);
-      }
-
-      // 4 Tall Chepauk Floodlight Towers with Glowing LED Banks
-      const towerMat = new THREE.MeshLambertMaterial({ color: 0x475569 });
-      const headMat = new THREE.MeshBasicMaterial({ color: 0xfef9c3 });
-      [[27, 27], [-27, 27], [27, -27], [-27, -27]].forEach(([tx, tz]) => {
-        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.62, 18.5, 8), towerMat);
-        mast.position.set(tx, 9.25, tz);
-        scene.add(mast);
-
-        const bank = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.7, 0.65), headMat);
-        bank.position.set(tx, 18.6, tz);
-        bank.lookAt(0, 0, 0);
-        scene.add(bank);
-      });
-
-      // Helper to build 3D Players
-      function createPlayer(colorHex, withArm = false) {
-        const g = new THREE.Group();
-        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 1.15, 10), new THREE.MeshLambertMaterial({ color: colorHex }));
-        body.position.y = 0.78;
-        body.castShadow = true;
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 10, 10), new THREE.MeshLambertMaterial({ color: 0xfde68a }));
-        head.position.y = 1.62;
-        head.castShadow = true;
-        g.add(body, head);
-        if (withArm) {
-          const armPivot = new THREE.Group();
-          armPivot.position.set(0.38, 1.25, 0);
-          const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.68, 8), new THREE.MeshLambertMaterial({ color: colorHex }));
-          arm.position.y = -0.26;
-          armPivot.add(arm);
-          g.add(armPivot);
-          g.userData.arm = armPivot;
-        }
-        scene.add(g);
-        return g;
-      }
-
-      const batsman = createPlayer(0xffffff);
-      batsman.position.set(0.3, 0, 5.4);
-      const bat = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.94, 0.22), new THREE.MeshLambertMaterial({ color: 0xd97706 }));
-      bat.position.set(0.45, 0.72, 0.25);
-      bat.castShadow = true;
-      batsman.add(bat);
-
-      const bowler = createPlayer(0x15803d, true);
-      bowler.position.set(-0.4, 0, -10.8);
-
-      const keeper = createPlayer(0x16a34a);
-      keeper.position.set(0, 0, 7.6);
-
-      const fielders = [
-        createPlayer(0x15803d),
-        createPlayer(0x15803d),
-        createPlayer(0x15803d),
-        createPlayer(0x15803d),
-        createPlayer(0x15803d)
-      ];
-      const fielderHomes = [[-10, 2], [11, 4], [3.5, 18], [-12, 14], [14, -6]];
-      fielders.forEach((f, idx) => f.position.set(fielderHomes[idx][0], 0, fielderHomes[idx][1]));
-
-      // Cricket Ball
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 12), new THREE.MeshLambertMaterial({ color: 0xdc2626 }));
-      ball.castShadow = true;
-      scene.add(ball);
-
-      let t = 0;
-      let lastStadiumFrame = 0;
-      function animate(now) {
-        if (document.hidden) {
-          requestAnimationFrame(animate);
-          return;
-        }
-        // Cap the stadium backdrop at ~30fps. It is decorative only, so halving
-        // the frame rate removes most GPU load without a visible quality loss.
-        if (now && now - lastStadiumFrame < 33) {
-          requestAnimationFrame(animate);
-          return;
-        }
-        lastStadiumFrame = now || performance.now();
-        {
-          t += 0.018;
-          camera.position.x = Math.sin(t * 0.12) * 6.5;
-          camera.position.y = 23.5 + Math.cos(t * 0.15) * 1.2;
-          camera.lookAt(0, 1.5, 0);
-
-          const cycle = (t * 0.34) % 1;
-          if (cycle < 0.36) {
-            const p = cycle / 0.36;
-            bowler.position.z = -11.2 + p * 5.4;
-            bowler.position.y = Math.abs(Math.sin(t * 9.5)) * 0.15;
-            if (bowler.userData.arm) {
-              bowler.userData.arm.rotation.x = p > 0.72 ? -((p - 0.72) / 0.28) * Math.PI * 1.65 : Math.sin(t * 9.5) * 0.42;
-            }
-            ball.position.set(bowler.position.x + 0.35, 1.38, bowler.position.z);
-          } else if (cycle < 0.66) {
-            const p = (cycle - 0.36) / 0.30;
-            if (bowler.userData.arm) bowler.userData.arm.rotation.x = 0.3;
-            ball.position.z = -5.8 + p * 11.2;
-            const bounce = p < 0.62 ? Math.sin((p / 0.62) * Math.PI) * 1.2 : Math.sin(((p - 0.62) / 0.38) * Math.PI) * 0.78;
-            ball.position.y = Math.max(0.19, bounce + 0.19);
-            ball.position.x = -0.25 + p * 0.55;
-            bat.rotation.x = p > 0.78 ? -1.0 : 0;
-          } else {
-            const p = (cycle - 0.66) / 0.34;
-            bat.rotation.x = p < 0.25 ? -1.0 : 0;
-            ball.position.z = 5.4 + p * 13.5;
-            ball.position.x = 0.3 + p * 9.2;
-            ball.position.y = Math.sin(p * Math.PI) * 4.5 + 0.19;
-          }
-
-          keeper.position.y = Math.abs(Math.sin(t * 2.5)) * 0.06;
-          fielders.forEach((f, idx) => {
-            f.position.x = fielderHomes[idx][0] + Math.sin(t * 1.15 + idx) * 1.1;
-            f.position.z = fielderHomes[idx][1] + Math.cos(t * 1.05 + idx) * 0.9;
-          });
-          spectators.forEach(sp => {
-            sp.position.y = sp.userData.baseY + Math.sin(t * 3 + sp.userData.phase) * 0.12;
-          });
-
-          renderer.render(scene, camera);
-        }
-        requestAnimationFrame(animate);
-      }
-
-      animate();
-
-      window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-      });
-    })();
-
-    // =========================================================================
-    // 2. INTELLIGENT ANIMATED AI ROBOT HEAD: CONTINUOUS IDLE & STATE ANIMATIONS,
-    //    SMART EDGE/CORNER DOCKING, SECTION EXPRESSIONS, VOICE & MOUTH SYNC
-    // =========================================================================
-    const ROBOT_POS_KEY = 'ctc_robot_docked_pos_v2';
-
-    let aiVoiceEnabled = true;
-    let robotSpeakTimer = null;
-    let robotReactionTimer = null;
-    let robotChatTimer = null;
-    let lastSpokenView = null;
-
-    // Navigation is intentionally silent: the robot keeps its visual reactions
-    // but no longer speaks status messages such as "Let's check your settings".
-    const SECTION_SPEECH = {};
-
-    const SECTION_CONFIG = {
-      'home':          { mood: 'happy',     badge: null,  lookX: 0,    lookY: 0 },
-      'find-teams':    { mood: 'searching', badge: '🔍',  lookX: 0,    lookY: -0.2 },
-      'requests':      { mood: 'thinking',  badge: '❓',  lookX: 0.4,  lookY: -2.2 },
-      'my-team':       { mood: 'excited',   badge: '🏏',  lookX: 0,    lookY: -0.4 },
-      'chat':          { mood: 'listening', badge: '💬',  lookX: -2.0, lookY: -0.5 },
-      'upcoming':      { mood: 'excited',   badge: '🏆',  lookX: -0.8, lookY: -0.6 },
-      'settings':      { mood: 'curious',   badge: '⚙️',  lookX: 0.5,  lookY: -1.4 },
-      'history':       { mood: 'happy',     badge: '🏆',  lookX: 0,    lookY: 0 },
-      'notifications': { mood: 'surprised', badge: '🔔',  lookX: 0,    lookY: -1.0 },
-      'profile':       { mood: 'happy',     badge: '😊',  lookX: 0,    lookY: 0 }
-    };
-
-    const robotState = {
-      mood: 'happy',
-      sectionMood: 'happy',
-      isSpeaking: false,
-      speechEnergy: 0,
-      speechPulse: 0,
-      lookTargetX: 0,
-      lookTargetY: 0,
-      lookX: 0,
-      lookY: 0,
-      pointerOverrideUntil: 0,
-      dockZone: 'bottom-right'
-    };
-
-    function pickFemaleVoice() {
-      if (!('speechSynthesis' in window)) return null;
-      const voices = window.speechSynthesis.getVoices() || [];
-      if (!voices.length) return null;
-      const femaleHints = ['female', 'heera', 'veena', 'samantha', 'victoria', 'zira', 'aria', 'jenny', 'karen', 'moira', 'tessa', 'fiona', 'susan', 'hazel', 'libby', 'sonia', 'neerja', 'swara'];
-      const maleHints = ['male', 'david', 'mark', 'george', 'daniel', 'rishi', 'prabhat', 'alex', 'fred', 'thomas'];
-      let chosen = voices.find(v => femaleHints.some(h => v.name.toLowerCase().includes(h)));
-      if (!chosen) chosen = voices.find(v => !maleHints.some(h => v.name.toLowerCase().includes(h)));
-      return chosen || voices[0];
-    }
-
-    function formatSubtitleHtml(text) {
-      const escaped = escapeHtml(text);
-      return escaped.replace(/(😊|🏏|🔍|❓|👋|📅|🏆|⚙️|💬|🔔)/g, '<span class="inline-block ctc-emoji-pop">$1</span>');
-    }
-
-    function setRobotExpression(mood) {
-      robotState.mood = mood || 'happy';
-      const mouth = document.getElementById('ctc-bot-mouth');
-      const mouthOpen = document.getElementById('ctc-bot-mouth-open');
-      const mouthTongue = document.getElementById('ctc-bot-mouth-tongue');
-      const browL = document.getElementById('ctc-bot-brow-l');
-      const browR = document.getElementById('ctc-bot-brow-r');
-      const pupilL = document.getElementById('ctc-bot-pupil-l');
-      const pupilR = document.getElementById('ctc-bot-pupil-r');
-      const cheekL = document.getElementById('ctc-bot-cheek-l');
-      const cheekR = document.getElementById('ctc-bot-cheek-r');
-      const antennaTip = document.getElementById('ctc-bot-antenna-tip');
-      if (!mouth) return;
-
-      // Reset open mouth unless speaking/excited/surprised
-      if (!robotState.isSpeaking && mouthOpen && mouthTongue) {
-        mouthOpen.setAttribute('opacity', '0');
-        mouthOpen.setAttribute('ry', '0');
-        mouthTongue.setAttribute('opacity', '0');
-        mouthTongue.setAttribute('ry', '0');
-        mouth.setAttribute('opacity', '1');
-      }
-
-      if (mood === 'excited') {
-        mouth.setAttribute('d', 'M48 59 Q60 70 72 59');
-        if (browL) browL.setAttribute('d', 'M38 38 Q46 33 53 38');
-        if (browR) browR.setAttribute('d', 'M67 38 Q74 33 82 38');
-        if (pupilL) pupilL.setAttribute('r', '4.8');
-        if (pupilR) pupilR.setAttribute('r', '4.8');
-        if (cheekL) cheekL.setAttribute('opacity', '0.6');
-        if (cheekR) cheekR.setAttribute('opacity', '0.6');
-        if (antennaTip) antennaTip.setAttribute('fill', '#8A9A56');
-      } else if (mood === 'surprised') {
-        if (mouthOpen && mouthTongue) {
-          mouth.setAttribute('opacity', '0');
-          mouthOpen.setAttribute('opacity', '1');
-          mouthOpen.setAttribute('rx', '5.5');
-          mouthOpen.setAttribute('ry', '6.2');
-        }
-        if (browL) browL.setAttribute('d', 'M38 36 Q46 31 53 36');
-        if (browR) browR.setAttribute('d', 'M67 36 Q74 31 82 36');
-        if (pupilL) pupilL.setAttribute('r', '4.8');
-        if (pupilR) pupilR.setAttribute('r', '4.8');
-        if (antennaTip) antennaTip.setAttribute('fill', '#E0A15C');
-      } else if (mood === 'thinking') {
-        mouth.setAttribute('d', 'M53 62 Q60 59 67 62');
-        if (browL) browL.setAttribute('d', 'M39 40 Q46 38 53 40');
-        if (browR) browR.setAttribute('d', 'M67 37 Q74 33 81 37');
-        if (pupilL) pupilL.setAttribute('r', '3.7');
-        if (pupilR) pupilR.setAttribute('r', '3.7');
-        if (antennaTip) antennaTip.setAttribute('fill', '#E0A15C');
-      } else if (mood === 'searching') {
-        mouth.setAttribute('d', 'M53 61 Q60 63 67 61');
-        if (browL) browL.setAttribute('d', 'M39 39 Q46 36 53 41');
-        if (browR) browR.setAttribute('d', 'M67 41 Q74 36 81 39');
-        if (pupilL) pupilL.setAttribute('r', '3.9');
-        if (pupilR) pupilR.setAttribute('r', '3.9');
-        if (antennaTip) antennaTip.setAttribute('fill', '#E0A15C');
-      } else if (mood === 'curious') {
-        mouth.setAttribute('d', 'M52 61 Q60 64 68 59');
-        if (browL) browL.setAttribute('d', 'M39 38 Q46 34 53 39');
-        if (browR) browR.setAttribute('d', 'M67 40 Q74 38 81 40');
-        if (pupilL) pupilL.setAttribute('r', '4.4');
-        if (pupilR) pupilR.setAttribute('r', '4.4');
-        if (antennaTip) antennaTip.setAttribute('fill', '#8A9A56');
-      } else if (mood === 'listening') {
-        mouth.setAttribute('d', 'M52 61 Q60 66 68 61');
-        if (browL) browL.setAttribute('d', 'M38 38 Q46 34 53 38');
-        if (browR) browR.setAttribute('d', 'M67 38 Q74 34 82 38');
-        if (pupilL) pupilL.setAttribute('r', '4.5');
-        if (pupilR) pupilR.setAttribute('r', '4.5');
-        if (cheekL) cheekL.setAttribute('opacity', '0.5');
-        if (cheekR) cheekR.setAttribute('opacity', '0.5');
-        if (antennaTip) antennaTip.setAttribute('fill', '#596235');
-      } else if (mood === 'sad') {
-        mouth.setAttribute('d', 'M51 64 Q60 58 69 64');
-        if (browL) browL.setAttribute('d', 'M39 42 Q46 40 53 38');
-        if (browR) browR.setAttribute('d', 'M67 38 Q74 40 81 42');
-        if (pupilL) pupilL.setAttribute('r', '3.6');
-        if (pupilR) pupilR.setAttribute('r', '3.6');
-        if (cheekL) cheekL.setAttribute('opacity', '0.15');
-        if (cheekR) cheekR.setAttribute('opacity', '0.15');
-        if (antennaTip) antennaTip.setAttribute('fill', '#94A3B8');
-      } else {
-        // Default happy welcoming smile
-        mouth.setAttribute('d', 'M50 61 Q60 68 70 61');
-        if (browL) browL.setAttribute('d', 'M39 40 Q46 37 53 40');
-        if (browR) browR.setAttribute('d', 'M67 40 Q74 37 81 40');
-        if (pupilL) pupilL.setAttribute('r', '4.2');
-        if (pupilR) pupilR.setAttribute('r', '4.2');
-        if (cheekL) cheekL.setAttribute('opacity', '0.35');
-        if (cheekR) cheekR.setAttribute('opacity', '0.35');
-        if (antennaTip) antennaTip.setAttribute('fill', '#596235');
-      }
-    }
-
-    function showRobotBadge(emoji, durationMs = 0) {
-      const badge = document.getElementById('ctc-robot-reaction-emoji');
-      if (!badge) return;
-      clearTimeout(robotReactionTimer);
-      if (!emoji) {
-        badge.classList.add('hidden');
-        return;
-      }
-      badge.textContent = emoji;
-      badge.classList.remove('hidden');
-      if (durationMs > 0) {
-        robotReactionTimer = setTimeout(() => {
-          const cfg = SECTION_CONFIG[state.currentView];
-          if (cfg && cfg.badge) {
-            badge.textContent = cfg.badge;
-          } else {
-            badge.classList.add('hidden');
-          }
-        }, durationMs);
-      }
-    }
-
-    function triggerRobotVisualReaction(emoji = '😊', mood = 'happy', durationMs = 1400) {
-      const handle = document.getElementById('ctc-robot-drag-handle');
-      setRobotExpression(mood);
-      if (handle) {
-        handle.classList.remove('ctc-land-bounce');
-        void handle.offsetWidth;
-        handle.classList.add('ctc-land-bounce');
-      }
-      showRobotBadge(emoji, durationMs);
-      if (durationMs > 0) {
-        setTimeout(() => {
-          if (!robotState.isSpeaking) {
-            setRobotExpression(robotState.sectionMood);
-          }
-        }, durationMs);
-      }
-    }
-
-    // Continuous 60fps Idle, Expression, Blink & Speech-Mouth Animation Loop
-    (function startRobotAnimationEngine() {
-      let lastTime = performance.now();
-      let lastRender = 0;
-      let blinkTimer = 0;
-      let nextBlinkAt = 2.8;
-
-      function tick(now) {
-        // Pause when the tab is hidden and cap repaints at ~30fps. This removes
-        // the constant 60fps DOM churn that caused visible flicker on laptops
-        // and low-power mobile devices.
-        if (document.hidden) { requestAnimationFrame(tick); return; }
-        if (now - lastRender < 33) { requestAnimationFrame(tick); return; }
-        lastRender = now;
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-        const sec = now / 1000;
-
-        const headGroup = document.getElementById('ctc-bot-head-group');
-        const pupilL = document.getElementById('ctc-bot-pupil-l');
-        const pupilR = document.getElementById('ctc-bot-pupil-r');
-        const sparkleL = document.getElementById('ctc-bot-sparkle-l');
-        const sparkleR = document.getElementById('ctc-bot-sparkle-r');
-        const lidL = document.getElementById('ctc-bot-lid-l');
-        const lidR = document.getElementById('ctc-bot-lid-r');
-        const mouth = document.getElementById('ctc-bot-mouth');
-        const mouthOpen = document.getElementById('ctc-bot-mouth-open');
-        const mouthTongue = document.getElementById('ctc-bot-mouth-tongue');
-
-        if (headGroup && pupilL && pupilR) {
-          // 1. Organic Blinking
-          blinkTimer += dt;
-          let lidRy = 0.2;
-          if (blinkTimer >= nextBlinkAt) {
-            const blinkPhase = (blinkTimer - nextBlinkAt) / 0.16;
-            if (blinkPhase < 1) {
-              lidRy = Math.sin(blinkPhase * Math.PI) * 7.2;
-            } else {
-              blinkTimer = 0;
-              nextBlinkAt = 2.4 + Math.random() * 2.8;
-            }
-          }
-          if (lidL) lidL.setAttribute('ry', Math.max(0.2, lidRy).toFixed(2));
-          if (lidR) lidR.setAttribute('ry', Math.max(0.2, lidRy).toFixed(2));
-
-          // 2. Idle & Section-Specific Eye Motion
-          let targetX = robotState.lookTargetX;
-          let targetY = robotState.lookTargetY;
-          let headBobY = Math.sin(sec * 2.2) * 2.2;
-          let headTilt = Math.sin(sec * 1.15) * 2.5;
-
-          if (now > robotState.pointerOverrideUntil && !isRobotDragging) {
-            if (robotState.mood === 'searching') {
-              // Continuous left-right scanning
-              targetX = Math.sin(sec * 2.4) * 3.1;
-              targetY = Math.cos(sec * 1.2) * 0.8;
-              headTilt = Math.sin(sec * 1.4) * 6.5;
-            } else if (robotState.mood === 'thinking' || robotState.mood === 'curious') {
-              // Looking upward with thoughtful head tilt
-              targetX = 0.8 + Math.sin(sec * 0.9) * 1.1;
-              targetY = -2.4 + Math.cos(sec * 1.3) * 0.4;
-              headTilt = -6.5 + Math.sin(sec * 0.8) * 2.0;
-            } else if (robotState.mood === 'excited') {
-              headBobY = Math.sin(sec * 4.5) * 3.2;
-              headTilt = Math.sin(sec * 2.8) * 5.0;
-              targetX = Math.sin(sec * 1.7) * 1.2;
-              targetY = -0.6;
-            } else if (robotState.mood === 'listening') {
-              targetX = -2.1 + Math.sin(sec * 1.1) * 0.4;
-              targetY = -0.4;
-              headTilt = 5.5 + Math.sin(sec * 1.6) * 1.5;
-            } else {
-              // Natural gentle eye darting while idle
-              targetX = Math.sin(sec * 0.75) * 1.4;
-              targetY = Math.cos(sec * 0.55) * 0.8;
-            }
-          }
-
-          robotState.lookX += (targetX - robotState.lookX) * Math.min(1, dt * 10);
-          robotState.lookY += (targetY - robotState.lookY) * Math.min(1, dt * 10);
-
-          pupilL.setAttribute('cx', (46 + robotState.lookX).toFixed(2));
-          pupilL.setAttribute('cy', (50 + robotState.lookY).toFixed(2));
-          pupilR.setAttribute('cx', (74 + robotState.lookX).toFixed(2));
-          pupilR.setAttribute('cy', (50 + robotState.lookY).toFixed(2));
-          if (sparkleL) {
-            sparkleL.setAttribute('cx', (44.3 + robotState.lookX).toFixed(2));
-            sparkleL.setAttribute('cy', (48.2 + robotState.lookY).toFixed(2));
-          }
-          if (sparkleR) {
-            sparkleR.setAttribute('cx', (72.3 + robotState.lookX).toFixed(2));
-            sparkleR.setAttribute('cy', (48.2 + robotState.lookY).toFixed(2));
-          }
-
-          headGroup.setAttribute(
-            'transform',
-            `translate(0, ${headBobY.toFixed(2)}) rotate(${(headTilt + robotState.lookX * 1.4).toFixed(2)} 60 52)`
-          );
-
-          // 3. Real Mouth Opening/Closing (Synchronized to Speech or Subtle Section Speaking)
-          if (mouth && mouthOpen && mouthTongue) {
-            if (robotState.isSpeaking) {
-              robotState.speechPulse = Math.max(0, robotState.speechPulse - dt * 4.5);
-              const cadence = (Math.sin(sec * 18) * 0.5 + 0.5) * 0.7 + (Math.sin(sec * 29) * 0.5 + 0.5) * 0.3;
-              const openAmt = Math.min(7.8, 1.4 + cadence * 4.8 + robotState.speechPulse * 2.5);
-              mouth.setAttribute('opacity', '0');
-              mouthOpen.setAttribute('opacity', '1');
-              mouthOpen.setAttribute('rx', (6.8 + openAmt * 0.25).toFixed(2));
-              mouthOpen.setAttribute('ry', openAmt.toFixed(2));
-              mouthTongue.setAttribute('opacity', openAmt > 3.2 ? '0.9' : '0');
-              mouthTongue.setAttribute('ry', Math.max(0, openAmt * 0.42).toFixed(2));
-            } else if (robotState.mood === 'searching' && state.currentView === 'find-teams') {
-              // Subtle speaking/murmuring mouth motion on Find Team
-              const softOpen = (Math.sin(sec * 6.5) * 0.5 + 0.5) * 2.4;
-              if (softOpen > 1.1) {
-                mouth.setAttribute('opacity', '0');
-                mouthOpen.setAttribute('opacity', '1');
-                mouthOpen.setAttribute('rx', '5.5');
-                mouthOpen.setAttribute('ry', softOpen.toFixed(2));
-              } else {
-                mouth.setAttribute('opacity', '1');
-                mouthOpen.setAttribute('opacity', '0');
-              }
-            }
-          }
-        }
-
-        requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-    })();
-
-    function speakAsRobot(text) {
-      if (!text) return;
-      const subBox = document.getElementById('ctc-robot-subtitle');
-      const subText = document.getElementById('ctc-robot-subtitle-text');
-      if (!subBox || !subText) return;
-
-      clearTimeout(robotSpeakTimer);
-      robotState.isSpeaking = true;
-      robotState.speechPulse = 1;
-      setRobotExpression('speaking');
-      subText.innerHTML = formatSubtitleHtml(text);
-      subBox.classList.remove('hidden');
-
-      const stopSpeakingUI = () => {
-        robotState.isSpeaking = false;
-        robotState.speechPulse = 0;
-        subBox.classList.add('hidden');
-        setRobotExpression(robotState.sectionMood);
-      };
-
-      const cleanSpeechText = text.replace(/[\u{1F300}-\u{1FAFF}]/gu, '');
-      const fallbackMs = Math.min(6200, Math.max(2400, cleanSpeechText.length * 68));
-
-      if (aiVoiceEnabled && 'speechSynthesis' in window) {
-        try {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(cleanSpeechText);
-          const fVoice = pickFemaleVoice();
-          if (fVoice) utter.voice = fVoice;
-          utter.lang = 'en-US';
-          utter.rate = 1.0;
-          utter.pitch = 1.16;
-          utter.onboundary = () => {
-            robotState.speechPulse = 1.0;
-          };
-          utter.onend = () => {
-            clearTimeout(robotSpeakTimer);
-            stopSpeakingUI();
-          };
-          utter.onerror = () => {
-            clearTimeout(robotSpeakTimer);
-            stopSpeakingUI();
-          };
-          window.speechSynthesis.speak(utter);
-        } catch (e) {}
-      }
-
-      robotSpeakTimer = setTimeout(stopSpeakingUI, fallbackMs);
-    }
-
-    function onSectionChangeRobot(view) {
-      const cfg = SECTION_CONFIG[view] || SECTION_CONFIG['home'];
-      robotState.sectionMood = cfg.mood;
-      robotState.lookTargetX = cfg.lookX;
-      robotState.lookTargetY = cfg.lookY;
-      setRobotExpression(cfg.mood);
-      showRobotBadge(cfg.badge, 0);
-
-      if (view === lastSpokenView) return;
-      lastSpokenView = view;
-
-      const speechText = SECTION_SPEECH[view];
-      if (speechText) {
-        speakAsRobot(speechText);
-      } else {
-        const handle = document.getElementById('ctc-robot-drag-handle');
-        if (handle) {
-          handle.classList.remove('ctc-land-bounce');
-          void handle.offsetWidth;
-          handle.classList.add('ctc-land-bounce');
-        }
-      }
-    }
-
-    function lookRobotTowardPoint(clientX, clientY) {
-      const handle = document.getElementById('ctc-robot-drag-handle');
-      if (!handle) return;
-      const rect = handle.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const dx = clientX - cx;
-      const dy = clientY - cy;
-      const dist = Math.hypot(dx, dy) || 1;
-      const maxOffset = 3.0;
-      robotState.lookTargetX = (dx / dist) * Math.min(maxOffset, dist / 35);
-      robotState.lookTargetY = (dy / dist) * Math.min(maxOffset, dist / 35);
-      robotState.pointerOverrideUntil = performance.now() + 900;
-    }
-
-    function lookRobotByDragDelta(dx, dy) {
-      robotState.lookTargetX = Math.max(-3.2, Math.min(3.2, dx / 16));
-      robotState.lookTargetY = Math.max(-3.2, Math.min(3.2, dy / 16));
-      robotState.pointerOverrideUntil = performance.now() + 1200;
-      setRobotExpression(Math.abs(dy) > Math.abs(dx) ? 'thinking' : 'searching');
-    }
-
-    // Smart Edge/Corner Docking & Position Awareness
-    let currentRobotPos = { x: 0, y: 0 };
-    let isRobotDragging = false;
-
-    function clampRobotPosition(x, y) {
-      const size = window.innerWidth >= 640 ? 112 : 96;
-      return {
-        x: Math.max(10, Math.min(window.innerWidth - size - 10, x)),
-        y: Math.max(76, Math.min(window.innerHeight - size - 12, y))
-      };
-    }
-
-    function applyRobotPosition(x, y, persist = false, zone = null) {
-      const robotWrap = document.getElementById('ctc-floating-robot');
-      if (!robotWrap) return;
-      const clamped = clampRobotPosition(x, y);
-      currentRobotPos = clamped;
-      robotWrap.style.transform = `translate3d(${Math.round(clamped.x)}px, ${Math.round(clamped.y)}px, 0px)`;
-      if (zone) robotState.dockZone = zone;
-      if (persist) {
-        try {
-          sessionStorage.setItem(ROBOT_POS_KEY, JSON.stringify({ x: clamped.x, y: clamped.y, zone: robotState.dockZone }));
-        } catch (e) {}
-      }
-    }
-
-    function dockToNearestEdgeOrCorner(dropX, dropY) {
-      const size = window.innerWidth >= 640 ? 112 : 96;
-      const cx = dropX + size / 2;
-      const cy = dropY + size / 2;
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-
-      const leftX = 14;
-      const rightX = w - size - 14;
-      const topY = 82;
-      const midY = Math.round((h - size) / 2);
-      const bottomY = h - size - 16;
-
-      const candidates = [
-        { zone: 'top-left',     x: leftX,  y: topY },
-        { zone: 'top-right',    x: rightX, y: topY },
-        { zone: 'left-mid',     x: leftX,  y: midY },
-        { zone: 'right-mid',    x: rightX, y: midY },
-        { zone: 'bottom-left',  x: leftX,  y: bottomY },
-        { zone: 'bottom-right', x: rightX, y: bottomY }
-      ];
-
-      let best = candidates[5];
-      let bestDist = Infinity;
-      candidates.forEach(c => {
-        const d = Math.hypot((c.x + size / 2) - cx, (c.y + size / 2) - cy);
-        if (d < bestDist) {
-          bestDist = d;
-          best = c;
-        }
-      });
-
-      const robotWrap = document.getElementById('ctc-floating-robot');
-      if (robotWrap) robotWrap.classList.add('ctc-dock-transition');
-      applyRobotPosition(best.x, best.y, true, best.zone);
-
-      const handle = document.getElementById('ctc-robot-drag-handle');
-      if (handle) {
-        handle.classList.remove('ctc-land-bounce');
-        void handle.offsetWidth;
-        handle.classList.add('ctc-land-bounce');
-      }
-
-      // Zone-aware behavior
-      robotState.pointerOverrideUntil = performance.now() + 2600;
-      if (best.zone === 'top-left' || best.zone === 'top-right') {
-        robotState.lookTargetX = best.zone === 'top-left' ? -1.4 : 1.4;
-        robotState.lookTargetY = -2.6;
-        triggerRobotVisualReaction('💭', 'thinking', 2000);
-      } else if (best.zone === 'left-mid') {
-        robotState.lookTargetX = -2.8;
-        robotState.lookTargetY = 0;
-        triggerRobotVisualReaction('🔍', 'searching', 2200);
-      } else if (best.zone === 'right-mid') {
-        robotState.lookTargetX = 2.8;
-        robotState.lookTargetY = 0;
-        triggerRobotVisualReaction('👀', 'curious', 1600);
-      } else {
-        robotState.lookTargetX = best.zone === 'bottom-left' ? -1.2 : 1.2;
-        robotState.lookTargetY = 0.2;
-        triggerRobotVisualReaction('😊', 'happy', 1500);
-      }
-    }
-
-    function initRobotDefaultOrSavedPosition() {
-      let saved = null;
-      try {
-        const raw = sessionStorage.getItem(ROBOT_POS_KEY);
-        if (raw) saved = JSON.parse(raw);
-      } catch (e) {}
-
-      if (saved && typeof saved.x === 'number' && typeof saved.y === 'number') {
-        applyRobotPosition(saved.x, saved.y, false, saved.zone || 'bottom-right');
-        return;
-      }
-
-      const size = window.innerWidth >= 640 ? 112 : 96;
-      applyRobotPosition(window.innerWidth - size - 16, window.innerHeight - size - 16, false, 'bottom-right');
-    }
-
-    // Fixed, non-draggable AI Assistant button. It never follows the cursor,
-    // never docks, and never repositions on scroll or resize.
     (function initAiAssistantButton() {
       const handle = document.getElementById('ctc-robot-drag-handle');
       if (!handle) return;

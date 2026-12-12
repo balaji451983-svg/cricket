@@ -640,6 +640,13 @@ body.wg-sunset textarea,
 body.wg-sunset select { background-color: #3B2925 !important; color: #FFFFFF !important; border-color: rgba(244,233,226,0.28) !important; }
 body.wg-sunset .wg-composer-pill { background-color: rgba(59, 41, 37, 0.97) !important; }
 body.wg-sunset .wg-ai-response { color: #F4E9E2; }
+
+/* No cricket-ground, stadium, or cricket-playing decorative backgrounds. */
+#wg-garden-svg { display: none !important; }
+main.wg-central-bg > div[aria-hidden="true"]::after { content: none !important; background: none !important; }
+main.wg-central-bg { background: linear-gradient(180deg, #F0F4FA 0%, #E8F0F9 100%) !important; }
+body.wg-dark main.wg-central-bg { background: linear-gradient(180deg, #211832 0%, #2B2340 100%) !important; }
+body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 0%, #3B2925 100%) !important; }
 </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased">
@@ -902,570 +909,9 @@ body.wg-sunset .wg-ai-response { color: #F4E9E2; }
     <!-- Main Content -->
     <main id="wg-main" class="wg-central-bg relative z-10 flex-1 flex flex-col items-center px-gutter-md sm:px-gutter-lg pt-gutter-lg pb-gutter-xl gap-gutter-lg overflow-y-auto scroll-smooth">
 
-      <!-- Animated Cricket Fantasy Garden Background Layer (Behind UI) -->
+      <!-- Ambient background (no cricket-ground/stadium imagery) -->
       <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden z-0">
-        <svg id="wg-garden-svg" viewBox="0 0 800 640" preserveAspectRatio="xMidYMax slice" class="w-full h-full opacity-95">
-          <defs>
-            <linearGradient id="gdn-sky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#E6F2E8"></stop>
-              <stop offset="48%" stop-color="#D4EAD8"></stop>
-              <stop offset="100%" stop-color="#B4CEE7"></stop>
-            </linearGradient>
-            <linearGradient id="gdn-mtn" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#A9C8E4" stop-opacity="0.65"></stop>
-              <stop offset="100%" stop-color="#8FB4D6" stop-opacity="0.35"></stop>
-            </linearGradient>
-            <linearGradient id="gdn-hill-back" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#B4CEE7" stop-opacity="0.72"></stop>
-              <stop offset="100%" stop-color="#9DBBDB" stop-opacity="0.58"></stop>
-            </linearGradient>
-            <linearGradient id="gdn-hill-front" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#9DBBDB" stop-opacity="0.82"></stop>
-              <stop offset="100%" stop-color="#5C82AC" stop-opacity="0.72"></stop>
-            </linearGradient>
-            <radialGradient id="gdn-sun-glow" cx="50%" cy="22%" r="48%">
-              <stop offset="0%" stop-color="#FEF9C3" stop-opacity="0.7"></stop>
-              <stop offset="60%" stop-color="#C6DBF0" stop-opacity="0.24"></stop>
-              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"></stop>
-            </radialGradient>
-            <radialGradient id="gdn-center-halo" cx="50%" cy="48%" r="44%">
-              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.62"></stop>
-              <stop offset="70%" stop-color="#F0F6FC" stop-opacity="0.24"></stop>
-              <stop offset="100%" stop-color="#F0F6FC" stop-opacity="0"></stop>
-            </radialGradient>
-            <linearGradient id="gdn-night-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#050816"></stop>
-              <stop offset="52%" stop-color="#0F172A"></stop>
-              <stop offset="100%" stop-color="#1E1B4B"></stop>
-            </linearGradient>
-            <radialGradient id="gdn-moon-glow" cx="74%" cy="14%" r="36%">
-              <stop offset="0%" stop-color="#C7D2FE" stop-opacity="0.45"></stop>
-              <stop offset="55%" stop-color="#6366F1" stop-opacity="0.16"></stop>
-              <stop offset="100%" stop-color="#0F172A" stop-opacity="0"></stop>
-            </radialGradient>
-            <linearGradient id="gdn-ship-trail-1" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#38BDF8" stop-opacity="0"></stop>
-              <stop offset="100%" stop-color="#A5B4FC" stop-opacity="0.7"></stop>
-            </linearGradient>
-            <linearGradient id="gdn-ship-trail-2" x1="1" y1="0" x2="0" y2="0">
-              <stop offset="0%" stop-color="#C084FC" stop-opacity="0"></stop>
-              <stop offset="100%" stop-color="#67E8F9" stop-opacity="0.7"></stop>
-            </linearGradient>
-          </defs>
-
-          <!-- Soft Garden Sky & Warm Sunlight -->
-          <rect x="0" y="0" width="800" height="640" fill="url(#gdn-sky)"></rect>
-          <rect x="0" y="0" width="800" height="640" fill="url(#gdn-sun-glow)"></rect>
-          <!-- Night Garden Overlay, Crescent Moon, Twinkling Stars & 2 Spaceships (Dark Mode Only) -->
-          <g id="gdn-night-sky" opacity="0" style="transition: opacity 550ms ease;">
-            <rect x="0" y="0" width="800" height="640" fill="url(#gdn-night-grad)" opacity="0.93"></rect>
-            <rect x="0" y="0" width="800" height="640" fill="url(#gdn-moon-glow)"></rect>
-            <!-- Crescent Moon -->
-            <g transform="translate(588, 72)">
-              <circle cx="0" cy="0" r="18" fill="#E0E7FF" opacity="0.16"></circle>
-              <path d="M-4 -11 A12 12 0 1 0 10 6 A9.5 9.5 0 1 1 -4 -11 Z" fill="#FEF9C3"></path>
-            </g>
-            <!-- Twinkling Stars (Brighter, Independent Twinkle & Varied Brightness) -->
-            <circle class="wg-star-twinkle" cx="220" cy="58" r="1.8" fill="#FEF08A" style="animation-delay:0s; animation-duration:3.4s; filter:drop-shadow(0 0 3px #FEF08A);"></circle>
-            <circle class="wg-star-twinkle" cx="290" cy="74" r="2.0" fill="#E0E7FF" style="animation-delay:0.6s; animation-duration:4.1s; filter:drop-shadow(0 0 3px #E0E7FF);"></circle>
-            <circle class="wg-star-twinkle" cx="345" cy="95" r="1.5" fill="#FFFFFF" style="animation-delay:1.2s; animation-duration:3.0s;"></circle>
-            <circle class="wg-star-twinkle" cx="460" cy="65" r="2.1" fill="#C4B5FD" style="animation-delay:0.3s; animation-duration:3.8s; filter:drop-shadow(0 0 4px #C4B5FD);"></circle>
-            <circle class="wg-star-twinkle" cx="515" cy="105" r="1.6" fill="#FEF08A" style="animation-delay:1.8s; animation-duration:4.4s;"></circle>
-            <circle class="wg-star-twinkle" cx="195" cy="112" r="1.9" fill="#FFFFFF" style="animation-delay:0.9s; animation-duration:3.6s; filter:drop-shadow(0 0 3px #FFFFFF);"></circle>
-            <circle class="wg-star-twinkle" cx="635" cy="92" r="1.7" fill="#FEF08A" style="animation-delay:1.5s; animation-duration:3.2s;"></circle>
-            <circle class="wg-star-twinkle" cx="145" cy="76" r="1.6" fill="#A5B4FC" style="animation-delay:2.1s; animation-duration:4.2s;"></circle>
-            <circle class="wg-star-twinkle" cx="675" cy="62" r="1.8" fill="#E0E7FF" style="animation-delay:0.4s; animation-duration:3.7s;"></circle>
-            <circle class="wg-star-twinkle" cx="408" cy="48" r="1.5" fill="#FEF9C3" style="animation-delay:1.1s; animation-duration:4.5s;"></circle>
-            <circle class="wg-star-twinkle" cx="255" cy="42" r="1.4" fill="#67E8F9" style="animation-delay:1.4s; animation-duration:3.5s;"></circle>
-            <circle class="wg-star-twinkle" cx="548" cy="52" r="1.9" fill="#FFFFFF" style="animation-delay:2.3s; animation-duration:3.9s; filter:drop-shadow(0 0 3px #FFFFFF);"></circle>
-            <circle class="wg-star-twinkle" cx="378" cy="118" r="1.3" fill="#BAE6FD" style="animation-delay:0.7s; animation-duration:4.0s;"></circle>
-            <circle class="wg-star-twinkle" cx="492" cy="84" r="1.5" fill="#FDE68A" style="animation-delay:1.9s; animation-duration:3.3s;"></circle>
-
-            <!-- Spaceship 1 (Sleek Silver-Indigo Saucer, Dark Mode Only) -->
-            <g id="gdn-spaceship-1" transform="translate(210, 95)" opacity="0">
-              <path d="M-28 1 L-4 1 L-4 -1 L-28 -1 Z" fill="url(#gdn-ship-trail-1)"></path>
-              <ellipse cx="0" cy="2" rx="11" ry="3.8" fill="#6366F1" stroke="#C7D2FE" stroke-width="0.8"></ellipse>
-              <path d="M-6 0 Q0 -7 6 0 Z" fill="#A5F3FC" opacity="0.9"></path>
-              <circle cx="-5" cy="2" r="1.1" fill="#FEF08A"></circle>
-              <circle cx="0" cy="2.4" r="1.1" fill="#38BDF8"></circle>
-              <circle cx="5" cy="2" r="1.1" fill="#FEF08A"></circle>
-            </g>
-
-            <!-- Spaceship 2 (Compact Violet-Cyan Shuttle, Dark Mode Only) -->
-            <g id="gdn-spaceship-2" transform="translate(590, 145)" opacity="0">
-              <path d="M4 1 L28 1 L28 -1 L4 -1 Z" fill="url(#gdn-ship-trail-2)"></path>
-              <path d="M-10 0 L4 -4.5 L8 0 L4 4.5 Z" fill="#C4B5FD" stroke="#E0E7FF" stroke-width="0.8"></path>
-              <circle cx="-2" cy="0" r="1.8" fill="#38BDF8"></circle>
-              <circle cx="7" cy="0" r="1.4" fill="#F472B6"></circle>
-            </g>
-          </g>
-
-          <!-- Distant Fantasy Mountains -->
-          <path d="M-20 190 L95 95 L205 168 L325 82 L440 162 L565 88 L685 166 L820 98 L820 260 L-20 260 Z" fill="url(#gdn-mtn)"></path>
-          <path d="M-20 220 L140 135 L270 198 L400 124 L535 194 L665 130 L820 205 L820 300 L-20 300 Z" fill="url(#gdn-mtn)" opacity="0.65"></path>
-
-          <!-- Mountain-to-Center Decorative Runners (Far-to-Mid Depth, Never Overlap Center UI) -->
-          <g id="bg-mtn-runner-1" transform="translate(260, 145) scale(0.48)" opacity="0.65">
-            <ellipse cx="0" cy="18" rx="7" ry="2" fill="#24405F" opacity="0.18"></ellipse>
-            <rect x="-5" y="4" width="10" height="8" rx="4" fill="#FFFFFF" stroke="#4E6E96" stroke-width="1.2"></rect>
-            <rect x="-7" y="-7" width="14" height="11" rx="5" fill="#FFFFFF" stroke="#4E6E96" stroke-width="1.2"></rect>
-            <rect x="-5" y="-5" width="10" height="7" rx="3" fill="#0F172A"></rect>
-            <circle cx="-2" cy="-1.5" r="1.2" fill="#9DBBDB"></circle>
-            <circle cx="2" cy="-1.5" r="1.2" fill="#9DBBDB"></circle>
-          </g>
-          <g id="bg-mtn-runner-2" transform="translate(530, 148) scale(0.48)" opacity="0.65">
-            <ellipse cx="0" cy="18" rx="7" ry="2" fill="#24405F" opacity="0.18"></ellipse>
-            <rect x="-5" y="4" width="10" height="8" rx="4" fill="#FFFFFF" stroke="#557DA6" stroke-width="1.2"></rect>
-            <rect x="-7" y="-7" width="14" height="11" rx="5" fill="#FFFFFF" stroke="#557DA6" stroke-width="1.2"></rect>
-            <rect x="-5" y="-5" width="10" height="7" rx="3" fill="#0F172A"></rect>
-            <circle cx="-2" cy="-1.5" r="1.2" fill="#38BDF8"></circle>
-            <circle cx="2" cy="-1.5" r="1.2" fill="#38BDF8"></circle>
-          </g>
-
-          <!-- Soft Rolling Garden Hills -->
-          <path d="M-20 430 Q180 355 400 415 T820 395 L820 640 L-20 640 Z" fill="url(#gdn-hill-back)"></path>
-          <path d="M-20 495 Q210 435 430 490 T820 470 L820 640 L-20 640 Z" fill="url(#gdn-hill-front)"></path>
-
-          <!-- Soft Center Readability Halo (keeps text & cards crystal clear) -->
-          <rect x="0" y="0" width="800" height="640" fill="url(#gdn-center-halo)"></rect>
-
-          <!-- Tiny Plants, Grass Tufts & Garden Flowers (Left & Right Borders) -->
-          <g opacity="0.88">
-            <!-- Left Garden Bushes & Flowers -->
-            <ellipse cx="52" cy="515" rx="34" ry="14" fill="#9DBBDB" opacity="0.55"></ellipse>
-            <path class="wg-grass-sway" d="M36 512 Q32 496 26 492 M38 512 Q40 494 44 489 M42 512 Q48 498 53 494" stroke="#4E6E96" stroke-width="2" fill="none" stroke-linecap="round"></path>
-            <circle cx="78" cy="500" r="4.5" fill="#FB7185"></circle>
-            <circle cx="78" cy="500" r="1.8" fill="#FEF08A"></circle>
-            <circle cx="104" cy="524" r="4" fill="#FBBF24"></circle>
-            <circle cx="104" cy="524" r="1.5" fill="#FFFFFF"></circle>
-            <circle cx="145" cy="542" r="4.5" fill="#A78BFA"></circle>
-            <circle cx="145" cy="542" r="1.8" fill="#FEF08A"></circle>
-
-            <!-- Right Garden Bushes & Flowers -->
-            <ellipse cx="735" cy="505" rx="38" ry="15" fill="#9DBBDB" opacity="0.55"></ellipse>
-            <path class="wg-grass-sway" style="animation-delay: 1.4s;" d="M748 504 Q744 488 738 484 M750 504 Q753 486 757 481 M754 504 Q760 490 765 486" stroke="#4E6E96" stroke-width="2" fill="none" stroke-linecap="round"></path>
-            <circle cx="668" cy="518" r="5" fill="#F472B6"></circle>
-            <circle cx="668" cy="518" r="2" fill="#FEF08A"></circle>
-            <circle cx="702" cy="492" r="4.5" fill="#38BDF8"></circle>
-            <circle cx="702" cy="492" r="1.8" fill="#FFFFFF"></circle>
-            <circle cx="728" cy="532" r="4.8" fill="#FBBF24"></circle>
-            <circle cx="728" cy="532" r="1.8" fill="#FFFFFF"></circle>
-            <circle cx="635" cy="545" r="4" fill="#FB7185"></circle>
-            <circle cx="635" cy="545" r="1.5" fill="#FEF08A"></circle>
-          </g>
-
-          <!-- LEFT SIDE: MINI CRICKET WORLD (3 Cute Cartoon AI Players) -->
-          <g id="gdn-left-cricket" transform="translate(0, 88)">
-            <!-- Mini Grass Pitch & Stumps -->
-            <rect x="48" y="458" width="132" height="10" rx="5" fill="#FEF3C7" opacity="0.85"></rect>
-            <g stroke="#B45309" stroke-width="1.6" stroke-linecap="round">
-              <line x1="56" y1="446" x2="56" y2="462"></line>
-              <line x1="60" y1="446" x2="60" y2="462"></line>
-              <line x1="170" y1="446" x2="170" y2="462"></line>
-              <line x1="174" y1="446" x2="174" y2="462"></line>
-            </g>
-
-            <!-- Left Batter -->
-            <g id="bg-left-batter" transform="translate(68, 434)">
-              <ellipse cx="0" cy="24" rx="9" ry="2.6" fill="#24405F" opacity="0.2"></ellipse>
-              <line x1="-4" y1="15" x2="-5" y2="23" stroke="#24405F" stroke-width="2.4" stroke-linecap="round"></line>
-              <line x1="4" y1="15" x2="5" y2="23" stroke="#24405F" stroke-width="2.4" stroke-linecap="round"></line>
-              <rect x="-7" y="4" width="14" height="12" rx="5" fill="#FFFFFF" stroke="#24405F" stroke-width="1.6"></rect>
-              <rect x="-9" y="-10" width="18" height="15" rx="6.5" fill="#FFFFFF" stroke="#24405F" stroke-width="1.6"></rect>
-              <rect x="-6.5" y="-7.5" width="13" height="10" rx="4" fill="#0F172A"></rect>
-              <circle cx="-2.5" cy="-2.5" r="1.6" fill="#9DBBDB"></circle>
-              <circle cx="2.5" cy="-2.5" r="1.6" fill="#9DBBDB"></circle>
-              <g id="bg-left-bat" transform="translate(7, 8) rotate(-25)">
-                <rect x="-1.2" y="0" width="2.4" height="5" rx="1" fill="#24405F"></rect>
-                <rect x="-2.2" y="4.5" width="4.4" height="11" rx="1.4" fill="#F59E0B" stroke="#78350F" stroke-width="0.9"></rect>
-              </g>
-            </g>
-
-            <!-- Left Bowler -->
-            <g id="bg-left-bowler" transform="translate(154, 434)">
-              <ellipse cx="0" cy="24" rx="9" ry="2.6" fill="#24405F" opacity="0.2"></ellipse>
-              <line x1="-4" y1="15" x2="-5" y2="23" stroke="#24405F" stroke-width="2.4" stroke-linecap="round"></line>
-              <line x1="4" y1="15" x2="5" y2="23" stroke="#24405F" stroke-width="2.4" stroke-linecap="round"></line>
-              <rect x="-7" y="4" width="14" height="12" rx="5" fill="#FFFFFF" stroke="#24405F" stroke-width="1.6"></rect>
-              <rect x="-9" y="-10" width="18" height="15" rx="6.5" fill="#FFFFFF" stroke="#24405F" stroke-width="1.6"></rect>
-              <rect x="-6.5" y="-7.5" width="13" height="10" rx="4" fill="#0F172A"></rect>
-              <circle cx="-2.5" cy="-2.5" r="1.6" fill="#38BDF8"></circle>
-              <circle cx="2.5" cy="-2.5" r="1.6" fill="#38BDF8"></circle>
-            </g>
-
-            <!-- Left Fielder -->
-            <g id="bg-left-fielder" transform="translate(115, 392) scale(0.82)">
-              <ellipse cx="0" cy="24" rx="9" ry="2.6" fill="#24405F" opacity="0.18"></ellipse>
-              <rect x="-7" y="4" width="14" height="12" rx="5" fill="#FFFFFF" stroke="#4E6E96" stroke-width="1.6"></rect>
-              <rect x="-9" y="-10" width="18" height="15" rx="6.5" fill="#FFFFFF" stroke="#4E6E96" stroke-width="1.6"></rect>
-              <rect x="-6.5" y="-7.5" width="13" height="10" rx="4" fill="#0F172A"></rect>
-              <circle cx="-2.5" cy="-2.5" r="1.6" fill="#FACC15"></circle>
-              <circle cx="2.5" cy="-2.5" r="1.6" fill="#FACC15"></circle>
-            </g>
-
-            <!-- Left Mini Cricket Ball -->
-            <circle id="bg-left-ball" cx="145" cy="445" r="3.4" fill="#DC2626" stroke="#FFFFFF" stroke-width="0.9"></circle>
-          </g>
-
-          <!-- RIGHT SIDE: FUN BUTTERFLY CHASERS & FLOWER INTERACTIONS -->
-          <g id="gdn-right-fun" transform="translate(0, 72)">
-            <g id="bg-right-chaser-1" transform="translate(658, 444)">
-              <ellipse cx="0" cy="24" rx="9" ry="2.6" fill="#24405F" opacity="0.2"></ellipse>
-              <line x1="-4" y1="15" x2="-5" y2="23" stroke="#24405F" stroke-width="2.4" stroke-linecap="round"></line>
-              <line x1="4" y1="15" x2="5" y2="23" stroke="#24405F" stroke-width="2.4" stroke-linecap="round"></line>
-              <rect x="-7" y="4" width="14" height="12" rx="5" fill="#FFFFFF" stroke="#557DA6" stroke-width="1.6"></rect>
-              <rect x="-9" y="-10" width="18" height="15" rx="6.5" fill="#FFFFFF" stroke="#557DA6" stroke-width="1.6"></rect>
-              <rect x="-6.5" y="-7.5" width="13" height="10" rx="4" fill="#0F172A"></rect>
-              <circle cx="-2.5" cy="-2.5" r="1.6" fill="#9DBBDB"></circle>
-              <circle cx="2.5" cy="-2.5" r="1.6" fill="#9DBBDB"></circle>
-            </g>
-
-            <g id="bg-right-chaser-2" transform="translate(722, 466) scale(0.88)">
-              <ellipse cx="0" cy="24" rx="9" ry="2.6" fill="#24405F" opacity="0.2"></ellipse>
-              <line x1="-4" y1="15" x2="-5" y2="23" stroke="#24405F" stroke-width="2.4" stroke-linecap="round"></line>
-              <line x1="4" y1="15" x2="5" y2="23" stroke="#24405F" stroke-width="2.4" stroke-linecap="round"></line>
-              <rect x="-7" y="4" width="14" height="12" rx="5" fill="#FFFFFF" stroke="#4E6E96" stroke-width="1.6"></rect>
-              <rect x="-9" y="-10" width="18" height="15" rx="6.5" fill="#FFFFFF" stroke="#4E6E96" stroke-width="1.6"></rect>
-              <rect x="-6.5" y="-7.5" width="13" height="10" rx="4" fill="#0F172A"></rect>
-              <circle cx="-2.5" cy="-2.5" r="1.6" fill="#F472B6"></circle>
-              <circle cx="2.5" cy="-2.5" r="1.6" fill="#F472B6"></circle>
-            </g>
-          </g>
-
-          <!-- COLORFUL ANIMATED BUTTERFLIES -->
-          <g id="bg-butterfly-1" transform="translate(650, 390)">
-            <g class="wg-wing-flutter">
-              <ellipse cx="-4" cy="-2" rx="4.5" ry="3.2" fill="#FB7185" opacity="0.88"></ellipse>
-              <ellipse cx="4" cy="-2" rx="4.5" ry="3.2" fill="#FB7185" opacity="0.88"></ellipse>
-              <ellipse cx="-3" cy="2" rx="3" ry="2.2" fill="#FDA4AF" opacity="0.88"></ellipse>
-              <ellipse cx="3" cy="2" rx="3" ry="2.2" fill="#FDA4AF" opacity="0.88"></ellipse>
-            </g>
-            <line x1="0" y1="-4" x2="0" y2="4" stroke="#0F172A" stroke-width="1.1" stroke-linecap="round"></line>
-          </g>
-
-          <g id="bg-butterfly-2" transform="translate(140, 260)">
-            <g class="wg-wing-flutter" style="animation-delay: 90ms;">
-              <ellipse cx="-4" cy="-2" rx="4.2" ry="3" fill="#38BDF8" opacity="0.85"></ellipse>
-              <ellipse cx="4" cy="-2" rx="4.2" ry="3" fill="#38BDF8" opacity="0.85"></ellipse>
-              <ellipse cx="-2.8" cy="2" rx="2.8" ry="2" fill="#BAE6FD" opacity="0.85"></ellipse>
-              <ellipse cx="2.8" cy="2" rx="2.8" ry="2" fill="#BAE6FD" opacity="0.85"></ellipse>
-            </g>
-            <line x1="0" y1="-4" x2="0" y2="4" stroke="#0F172A" stroke-width="1.1" stroke-linecap="round"></line>
-          </g>
-
-          <g id="bg-butterfly-3" transform="translate(710, 270)">
-            <g class="wg-wing-flutter" style="animation-delay: 150ms;">
-              <ellipse cx="-4" cy="-2" rx="4.2" ry="3" fill="#FBBF24" opacity="0.85"></ellipse>
-              <ellipse cx="4" cy="-2" rx="4.2" ry="3" fill="#FBBF24" opacity="0.85"></ellipse>
-              <ellipse cx="-2.8" cy="2" rx="2.8" ry="2" fill="#FDE68A" opacity="0.85"></ellipse>
-              <ellipse cx="2.8" cy="2" rx="2.8" ry="2" fill="#FDE68A" opacity="0.85"></ellipse>
-            </g>
-            <line x1="0" y1="-4" x2="0" y2="4" stroke="#0F172A" stroke-width="1.1" stroke-linecap="round"></line>
-          </g>
-
-          <g id="bg-butterfly-4" transform="translate(560, 500)">
-            <g class="wg-wing-flutter" style="animation-delay: 40ms;">
-              <ellipse cx="-3.8" cy="-1.8" rx="3.8" ry="2.8" fill="#A78BFA" opacity="0.82"></ellipse>
-              <ellipse cx="3.8" cy="-1.8" rx="3.8" ry="2.8" fill="#A78BFA" opacity="0.82"></ellipse>
-            </g>
-            <line x1="0" y1="-3.5" x2="0" y2="3.5" stroke="#0F172A" stroke-width="1" stroke-linecap="round"></line>
-          </g>
-
-          <!-- Subtle Floating Garden Leaves -->
-          <path class="wg-leaf-drift" d="M110 180 Q117 175 121 182 Q114 187 110 180 Z" fill="#6E93BB" opacity="0.55"></path>
-          <path class="wg-leaf-drift" style="animation-delay: 4.5s;" d="M680 165 Q687 160 691 167 Q684 172 680 165 Z" fill="#5C82AC" opacity="0.5"></path>
-          <path class="wg-leaf-drift" style="animation-delay: 8.5s;" d="M210 340 Q217 335 221 342 Q214 347 210 340 Z" fill="#9DBBDB" opacity="0.52"></path>
-
-          <!-- CENTERED LOWER GREEN STRIP: TWO MINI ROBOTS PLAYING CRICKET (Visible on Mobile & Desktop) -->
-          <g id="gdn-strip-cricket">
-            <!-- Natural Grass, Tiny Plants & Flower Tufts along the center boundary line -->
-            <ellipse cx="282" cy="623" rx="14" ry="3" fill="#16233A" opacity="0.16"></ellipse>
-            <ellipse cx="518" cy="623" rx="14" ry="3" fill="#16233A" opacity="0.16"></ellipse>
-            <ellipse cx="324" cy="622" rx="9" ry="2.2" fill="#16233A" opacity="0.14"></ellipse>
-            <ellipse cx="476" cy="622" rx="9" ry="2.2" fill="#16233A" opacity="0.14"></ellipse>
-            <path class="wg-grass-sway" d="M278 622 Q275 611 270 607 M280 622 Q281 609 284 605 M283 622 Q287 612 291 609" stroke="#24405F" stroke-width="1.7" fill="none" stroke-linecap="round" opacity="0.82"></path>
-            <path class="wg-grass-sway" style="animation-delay: 0.9s;" d="M316 621 Q313 613 310 610 M319 621 Q320 612 323 609 M322 621 Q325 614 327 611" stroke="#5C82AC" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.85"></path>
-            <path class="wg-grass-sway" style="animation-delay: 1.7s;" d="M476 621 Q473 614 471 611 M479 621 Q480 612 483 609 M482 621 Q485 613 488 610" stroke="#5C82AC" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.85"></path>
-            <path class="wg-grass-sway" style="animation-delay: 2.3s;" d="M518 622 Q515 611 510 607 M520 622 Q521 609 524 605 M523 622 Q527 612 531 609" stroke="#24405F" stroke-width="1.7" fill="none" stroke-linecap="round" opacity="0.82"></path>
-            <circle cx="298" cy="616" r="3.2" fill="#FB7185"></circle>
-            <circle cx="298" cy="616" r="1.2" fill="#FEF08A"></circle>
-            <circle cx="311" cy="619" r="2.2" fill="#FFFFFF"></circle>
-            <circle cx="311" cy="619" r="0.9" fill="#FBBF24"></circle>
-            <circle cx="490" cy="619" r="2.2" fill="#FFFFFF"></circle>
-            <circle cx="490" cy="619" r="0.9" fill="#FB7185"></circle>
-            <circle cx="504" cy="618" r="3" fill="#FBBF24"></circle>
-            <circle cx="504" cy="618" r="1.1" fill="#FFFFFF"></circle>
-
-            <!-- Tiny Cricket Pitch & Boundary Line (Exact Position & Dimensions Preserved) -->
-            <ellipse cx="400" cy="620" rx="96" ry="7.5" fill="#4E6E96" opacity="0.28"></ellipse>
-            <ellipse cx="400" cy="619" rx="92" ry="7" fill="#6E93BB" opacity="0.45"></ellipse>
-            <rect x="330" y="616" width="140" height="6" rx="3" fill="#FEF3C7" opacity="0.95"></rect>
-            <g stroke="#92400E" stroke-width="1.3" stroke-linecap="round">
-              <line x1="336" y1="608" x2="336" y2="619"></line>
-              <line x1="339" y1="608" x2="339" y2="619"></line>
-              <line x1="461" y1="608" x2="461" y2="619"></line>
-              <line x1="464" y1="608" x2="464" y2="619"></line>
-            </g>
-
-            <!-- Mini Robot 1: Batter -->
-            <g id="strip-batter" transform="translate(348, 598)">
-              <ellipse cx="0" cy="18" rx="7" ry="2" fill="#24405F" opacity="0.24"></ellipse>
-              <line id="strip-bat-leg-l" x1="-3" y1="12" x2="-4" y2="17" stroke="#24405F" stroke-width="2" stroke-linecap="round"></line>
-              <line id="strip-bat-leg-r" x1="3" y1="12" x2="4" y2="17" stroke="#24405F" stroke-width="2" stroke-linecap="round"></line>
-              <rect x="-5.5" y="4" width="11" height="9" rx="4" fill="#FFFFFF" stroke="#24405F" stroke-width="1.3"></rect>
-              <rect x="-3" y="6.5" width="6" height="4" rx="1.5" fill="#D9E7F6"></rect>
-              <g id="strip-bat-head">
-                <rect x="-7.5" y="-8" width="15" height="12.5" rx="5.5" fill="#FFFFFF" stroke="#24405F" stroke-width="1.4"></rect>
-                <rect x="-5.5" y="-5.8" width="11" height="8" rx="3.2" fill="#0F172A"></rect>
-                <g id="strip-bat-eyes">
-                  <circle cx="-2.2" cy="-2" r="1.4" fill="#9DBBDB"></circle>
-                  <circle cx="2.2" cy="-2" r="1.4" fill="#9DBBDB"></circle>
-                </g>
-                <g id="strip-bat-tears" opacity="0">
-                  <circle class="wg-tear-drop wg-tear-circle" cx="-2.6" cy="0" r="1.1" fill="#38BDF8"></circle>
-                  <circle class="wg-tear-drop wg-tear-circle" style="animation-delay: 0.35s;" cx="2.6" cy="0" r="1.1" fill="#38BDF8"></circle>
-                </g>
-              </g>
-              <g id="strip-bat" transform="translate(6, 7) rotate(-25)">
-                <rect x="-1" y="0" width="2" height="4" rx="0.8" fill="#24405F"></rect>
-                <rect x="-1.8" y="3.8" width="3.6" height="9" rx="1.2" fill="#F59E0B" stroke="#78350F" stroke-width="0.7"></rect>
-              </g>
-            </g>
-
-            <!-- Mini Robot 2: Bowler / Fielder -->
-            <g id="strip-bowler" transform="translate(452, 598)">
-              <ellipse cx="0" cy="18" rx="7" ry="2" fill="#24405F" opacity="0.24"></ellipse>
-              <line id="strip-bowl-leg-l" x1="-3" y1="12" x2="-4" y2="17" stroke="#24405F" stroke-width="2" stroke-linecap="round"></line>
-              <line id="strip-bowl-leg-r" x1="3" y1="12" x2="4" y2="17" stroke="#24405F" stroke-width="2" stroke-linecap="round"></line>
-              <rect x="-5.5" y="4" width="11" height="9" rx="4" fill="#FFFFFF" stroke="#24405F" stroke-width="1.3"></rect>
-              <rect x="-3" y="6.5" width="6" height="4" rx="1.5" fill="#D9E7F6"></rect>
-              <g id="strip-bowl-head">
-                <rect x="-7.5" y="-8" width="15" height="12.5" rx="5.5" fill="#FFFFFF" stroke="#24405F" stroke-width="1.4"></rect>
-                <rect x="-5.5" y="-5.8" width="11" height="8" rx="3.2" fill="#0F172A"></rect>
-                <g id="strip-bowl-eyes">
-                  <circle cx="-2.2" cy="-2" r="1.4" fill="#38BDF8"></circle>
-                  <circle cx="2.2" cy="-2" r="1.4" fill="#38BDF8"></circle>
-                </g>
-                <g id="strip-bowl-tears" opacity="0">
-                  <circle class="wg-tear-drop wg-tear-circle" style="animation-delay: 0.15s;" cx="-2.6" cy="0" r="1.1" fill="#38BDF8"></circle>
-                  <circle class="wg-tear-drop wg-tear-circle" style="animation-delay: 0.55s;" cx="2.6" cy="0" r="1.1" fill="#38BDF8"></circle>
-                </g>
-              </g>
-              <g id="strip-bowl-arm" transform="translate(-5.5, 6) rotate(20)">
-                <rect x="-1.4" y="0" width="2.8" height="7" rx="1.2" fill="#FFFFFF" stroke="#24405F" stroke-width="1.1"></rect>
-              </g>
-            </g>
-
-            <!-- Strip Cricket Ball -->
-            <circle id="strip-ball" cx="442" cy="610" r="2.6" fill="#DC2626" stroke="#FFFFFF" stroke-width="0.6"></circle>
-
-            <!-- Sleeping Zzz for Strip Robots -->
-            <g id="strip-zzz-1" transform="translate(348, 578)" opacity="0">
-              <text x="4" y="0" class="wg-zzz-float" font-size="8" font-weight="700" fill="#C6DBF0" font-family="Plus Jakarta Sans, sans-serif">z</text>
-            </g>
-            <g id="strip-zzz-2" transform="translate(452, 578)" opacity="0">
-              <text x="4" y="0" class="wg-zzz-float" style="animation-delay: 0.7s;" font-size="8" font-weight="700" fill="#C6DBF0" font-family="Plus Jakarta Sans, sans-serif">z</text>
-            </g>
-          </g>
-
-          <!-- TWO BRAND-NEW CUTE EXPLORER ROBOTS (Unique Designs, Independent Controllers) -->
-          <!-- Explorer 1: Minty (Round-domed Leaf-Sprout Robot) -->
-          <g id="gdn-explorer-1" transform="translate(275, 295)">
-            <ellipse cx="0" cy="18" rx="7.5" ry="2.2" fill="#24405F" opacity="0.22"></ellipse>
-            <line id="exp1-leg-l" x1="-3.2" y1="11.5" x2="-4" y2="17" stroke="#3C5F86" stroke-width="2.2" stroke-linecap="round"></line>
-            <line id="exp1-leg-r" x1="3.2" y1="11.5" x2="4" y2="17" stroke="#3C5F86" stroke-width="2.2" stroke-linecap="round"></line>
-            <rect x="-6" y="3.5" width="12" height="9" rx="5" fill="#EFF5FC" stroke="#557DA6" stroke-width="1.4"></rect>
-            <circle cx="0" cy="8" r="2.3" fill="#8FB4D6"></circle>
-            <g id="exp1-head">
-              <path d="M0 -8 Q-3 -14 -7 -12 Q-4 -9 0 -8 Z" fill="#6E93BB" stroke="#4E6E96" stroke-width="0.9"></path>
-              <path d="M0 -8 Q3 -15 7 -12 Q4 -9 0 -8 Z" fill="#9DBBDB" stroke="#4E6E96" stroke-width="0.9"></path>
-              <ellipse cx="0" cy="-2" rx="8.5" ry="7.2" fill="#FFFFFF" stroke="#557DA6" stroke-width="1.5"></ellipse>
-              <rect x="-5.8" y="-5.5" width="11.6" height="6.8" rx="3.4" fill="#0F172A"></rect>
-              <ellipse id="exp1-eye-l" cx="-2.4" cy="-2.2" rx="1.4" ry="1.5" fill="#A9C8E4"></ellipse>
-              <ellipse id="exp1-eye-r" cx="2.4" cy="-2.2" rx="1.4" ry="1.5" fill="#A9C8E4"></ellipse>
-              <g id="exp1-tears" opacity="0">
-                <circle class="wg-tear-drop wg-tear-circle" style="animation-delay: 0.2s;" cx="-2.7" cy="-0.2" r="1.15" fill="#38BDF8"></circle>
-                <circle class="wg-tear-drop wg-tear-circle" style="animation-delay: 0.6s;" cx="2.7" cy="-0.2" r="1.15" fill="#38BDF8"></circle>
-              </g>
-              <circle cx="-5.5" cy="1.5" r="1.3" fill="#FB7185" opacity="0.7"></circle>
-              <circle cx="5.5" cy="1.5" r="1.3" fill="#FB7185" opacity="0.7"></circle>
-            </g>
-            <g id="exp1-arm-r" transform="translate(6.2, 5.5) rotate(-18)">
-              <rect x="-1.4" y="0" width="2.8" height="6.5" rx="1.4" fill="#EFF5FC" stroke="#557DA6" stroke-width="1.1"></rect>
-            </g>
-            <g id="exp1-zzz" transform="translate(8, -14)" opacity="0">
-              <text x="0" y="0" class="wg-zzz-float" font-size="7.5" font-weight="700" fill="#C6DBF0" font-family="Plus Jakarta Sans, sans-serif">z</text>
-            </g>
-          </g>
-
-          <!-- Explorer 2: Sprout (Twin-Antenna Ear-Pod Robot) -->
-          <g id="gdn-explorer-2" transform="translate(525, 310)">
-            <ellipse cx="0" cy="18" rx="7.5" ry="2.2" fill="#24405F" opacity="0.22"></ellipse>
-            <line id="exp2-leg-l" x1="-3.2" y1="11.5" x2="-4" y2="17" stroke="#3C5F86" stroke-width="2.2" stroke-linecap="round"></line>
-            <line id="exp2-leg-r" x1="3.2" y1="11.5" x2="4" y2="17" stroke="#3C5F86" stroke-width="2.2" stroke-linecap="round"></line>
-            <rect x="-6" y="3.5" width="12" height="9" rx="4.2" fill="#EFF5FC" stroke="#4A719A" stroke-width="1.4"></rect>
-            <rect x="-3" y="6" width="6" height="3.8" rx="1.5" fill="#99F6E4"></rect>
-            <g id="exp2-head">
-              <line x1="-3.5" y1="-8" x2="-4.8" y2="-12" stroke="#4A719A" stroke-width="1.3" stroke-linecap="round"></line>
-              <circle cx="-5" cy="-12.5" r="1.4" fill="#FACC15"></circle>
-              <line x1="3.5" y1="-8" x2="4.8" y2="-12" stroke="#4A719A" stroke-width="1.3" stroke-linecap="round"></line>
-              <circle cx="5" cy="-12.5" r="1.4" fill="#FACC15"></circle>
-              <circle cx="-8.5" cy="-2" r="2.2" fill="#467B9F"></circle>
-              <circle cx="8.5" cy="-2" r="2.2" fill="#467B9F"></circle>
-              <rect x="-7.5" y="-8.2" width="15" height="12.2" rx="5" fill="#FFFFFF" stroke="#4A719A" stroke-width="1.5"></rect>
-              <rect x="-5.4" y="-5.6" width="10.8" height="7.2" rx="3" fill="#0F172A"></rect>
-              <ellipse id="exp2-eye-l" cx="-2.2" cy="-2.1" rx="1.3" ry="1.5" fill="#38BDF8"></ellipse>
-              <ellipse id="exp2-eye-r" cx="2.2" cy="-2.1" rx="1.3" ry="1.5" fill="#38BDF8"></ellipse>
-              <g id="exp2-tears" opacity="0">
-                <circle class="wg-tear-drop wg-tear-circle" style="animation-delay: 0.4s;" cx="-2.5" cy="-0.1" r="1.15" fill="#38BDF8"></circle>
-                <circle class="wg-tear-drop wg-tear-circle" style="animation-delay: 0.75s;" cx="2.5" cy="-0.1" r="1.15" fill="#38BDF8"></circle>
-              </g>
-            </g>
-            <g id="exp2-arm-l" transform="translate(-6.2, 5.5) rotate(18)">
-              <rect x="-1.4" y="0" width="2.8" height="6.5" rx="1.4" fill="#EFF5FC" stroke="#4A719A" stroke-width="1.1"></rect>
-            </g>
-            <g id="exp2-zzz" transform="translate(8, -14)" opacity="0">
-              <text x="0" y="0" class="wg-zzz-float" style="animation-delay: 1.1s;" font-size="7.5" font-weight="700" fill="#C6DBF0" font-family="Plus Jakarta Sans, sans-serif">z</text>
-            </g>
-          </g>
-
-          <!-- CUTE CARTOON NATURE CREATURES (Rabbits, Crow, Little Garden Birds) -->
-          <!-- Rabbit 1 (Left Grass) -->
-          <g id="bg-rabbit-1" transform="translate(284, 594)">
-            <ellipse cx="0" cy="7" rx="6" ry="1.8" fill="#24405F" opacity="0.2"></ellipse>
-            <ellipse cx="0" cy="2" rx="5.5" ry="4.2" fill="#FFFFFF" stroke="#64748B" stroke-width="0.9"></ellipse>
-            <circle cx="-5" cy="3" r="1.8" fill="#FFFFFF"></circle>
-            <circle cx="4.5" cy="-1.5" r="3.6" fill="#FFFFFF" stroke="#64748B" stroke-width="0.9"></circle>
-            <ellipse cx="3.2" cy="-6.5" rx="1.2" ry="3.2" fill="#FFFFFF" stroke="#64748B" stroke-width="0.8"></ellipse>
-            <ellipse cx="5.5" cy="-6.2" rx="1.2" ry="3.0" fill="#FCE7F3" stroke="#64748B" stroke-width="0.8"></ellipse>
-            <circle id="rab1-eye" cx="5.8" cy="-2" r="0.8" fill="#0F172A"></circle>
-            <circle cx="7.6" cy="-1" r="0.7" fill="#FB7185"></circle>
-          </g>
-
-          <!-- Rabbit 2 (Right Grass) -->
-          <g id="bg-rabbit-2" transform="translate(516, 594) scale(-1, 1)">
-            <ellipse cx="0" cy="7" rx="6" ry="1.8" fill="#24405F" opacity="0.2"></ellipse>
-            <ellipse cx="0" cy="2" rx="5.5" ry="4.2" fill="#FEFCE8" stroke="#78716C" stroke-width="0.9"></ellipse>
-            <circle cx="-5" cy="3" r="1.8" fill="#FEFCE8"></circle>
-            <circle cx="4.5" cy="-1.5" r="3.6" fill="#FEFCE8" stroke="#78716C" stroke-width="0.9"></circle>
-            <ellipse cx="3.2" cy="-6.5" rx="1.2" ry="3.2" fill="#FEFCE8" stroke="#78716C" stroke-width="0.8"></ellipse>
-            <ellipse cx="5.5" cy="-6.2" rx="1.2" ry="3.0" fill="#FCE7F3" stroke="#78716C" stroke-width="0.8"></ellipse>
-            <circle id="rab2-eye" cx="5.8" cy="-2" r="0.8" fill="#0F172A"></circle>
-            <circle cx="7.6" cy="-1" r="0.7" fill="#FB7185"></circle>
-          </g>
-
-          <!-- Cute Baby Elephant (Center-Right Nature Playground) -->
-          <g id="bg-elephant-1" transform="translate(540, 488)">
-            <ellipse cx="0" cy="11" rx="11" ry="2.6" fill="#24405F" opacity="0.2"></ellipse>
-            <!-- Legs -->
-            <rect x="-8" y="4" width="4" height="7" rx="1.8" fill="#94A3B8" stroke="#475569" stroke-width="0.9"></rect>
-            <rect x="-2" y="4" width="4" height="7" rx="1.8" fill="#94A3B8" stroke="#475569" stroke-width="0.9"></rect>
-            <rect x="4" y="4" width="4" height="7" rx="1.8" fill="#94A3B8" stroke="#475569" stroke-width="0.9"></rect>
-            <!-- Body -->
-            <ellipse cx="0" cy="1" rx="10.5" ry="7.2" fill="#CBD5E1" stroke="#475569" stroke-width="1"></ellipse>
-            <!-- Head & Trunk -->
-            <circle cx="9.5" cy="-2" r="6" fill="#CBD5E1" stroke="#475569" stroke-width="1"></circle>
-            <path d="M14.5 -1 Q18.5 1 17 5.5 Q16 7 14.5 5.5" fill="none" stroke="#CBD5E1" stroke-width="2.8" stroke-linecap="round"></path>
-            <path d="M14.5 -1 Q18.5 1 17 5.5 Q16 7 14.5 5.5" fill="none" stroke="#475569" stroke-width="0.8" stroke-linecap="round"></path>
-            <!-- Floppy Ear -->
-            <ellipse cx="6.2" cy="-1.5" rx="3.4" ry="4.8" fill="#E2E8F0" stroke="#475569" stroke-width="0.9"></ellipse>
-            <ellipse cx="6.4" cy="-1.5" rx="1.8" ry="2.8" fill="#FBCFE8"></ellipse>
-            <!-- Eye -->
-            <circle id="elephant1-eye" cx="11.5" cy="-3.2" r="0.95" fill="#0F172A"></circle>
-            <circle cx="12.5" cy="-1.2" r="1.1" fill="#FDA4AF" opacity="0.7"></circle>
-            <!-- Night Mode Zzz -->
-            <g id="elephant1-zzz" transform="translate(10, -12)" opacity="0">
-              <text x="0" y="0" class="wg-zzz-float" font-size="6.5" font-weight="700" fill="#BAE6FD" font-family="Plus Jakarta Sans, sans-serif">z</text>
-              <text x="5" y="-5" class="wg-zzz-float" style="animation-delay: 0.7s;" font-size="7.5" font-weight="700" fill="#E0E7FF" font-family="Plus Jakarta Sans, sans-serif">Z</text>
-            </g>
-          </g>
-
-          <!-- Center Nature Playground: Swaying Grass, Colorful Flowers & Plants -->
-          <g class="wg-grass-sway" transform="translate(244, 442)">
-            <path d="M0 12 Q-4 4 -7 0 M0 12 Q0 2 1 -2 M0 12 Q5 4 8 1" fill="none" stroke="#5C82AC" stroke-width="1.8" stroke-linecap="round"></path>
-          </g>
-          <g class="wg-flower-sway" transform="translate(256, 448)">
-            <line x1="0" y1="0" x2="0" y2="10" stroke="#4E6E96" stroke-width="1.4" stroke-linecap="round"></line>
-            <circle cx="0" cy="-2" r="2.2" fill="#F472B6"></circle>
-            <circle cx="2.2" cy="0" r="2.2" fill="#F472B6"></circle>
-            <circle cx="-2.2" cy="0" r="2.2" fill="#F472B6"></circle>
-            <circle cx="0" cy="2" r="2.2" fill="#F472B6"></circle>
-            <circle cx="0" cy="0" r="1.5" fill="#FACC15"></circle>
-          </g>
-          <g class="wg-flower-sway" style="animation-delay: 0.8s;" transform="translate(556, 446)">
-            <line x1="0" y1="0" x2="0" y2="10" stroke="#4E6E96" stroke-width="1.4" stroke-linecap="round"></line>
-            <circle cx="0" cy="-2.2" r="2.1" fill="#38BDF8"></circle>
-            <circle cx="2.2" cy="0" r="2.1" fill="#38BDF8"></circle>
-            <circle cx="-2.2" cy="0" r="2.1" fill="#38BDF8"></circle>
-            <circle cx="0" cy="2.2" r="2.1" fill="#38BDF8"></circle>
-            <circle cx="0" cy="0" r="1.4" fill="#FEF08A"></circle>
-          </g>
-          <g class="wg-grass-sway" style="animation-delay: 1.2s;" transform="translate(568, 452)">
-            <path d="M0 11 Q-3 4 -6 0 M0 11 Q1 2 2 -2 M0 11 Q4 4 7 1" fill="none" stroke="#6E93BB" stroke-width="1.7" stroke-linecap="round"></path>
-          </g>
-          <!-- Center Playground Butterfly -->
-          <g id="bg-butterfly-center" transform="translate(468, 360)">
-            <ellipse cx="-3" cy="-1.5" rx="3.5" ry="2.4" fill="#F472B6" class="wg-wing-flutter"></ellipse>
-            <ellipse cx="3" cy="-1.5" rx="3.5" ry="2.4" fill="#FBCFE8" class="wg-wing-flutter"></ellipse>
-            <rect x="-0.6" y="-3" width="1.2" height="5.5" rx="0.6" fill="#475569"></rect>
-          </g>
-
-          <!-- Flying Black Crows (Upper Mountain Sky) -->
-          <g id="bg-crow-1" transform="translate(272, 108)">
-            <path d="M-6 2 L-10 -1 L-4 0 Z" fill="#1E293B"></path>
-            <ellipse cx="0" cy="0" rx="5.5" ry="3.4" fill="#1E293B"></ellipse>
-            <path class="wg-crow-flap" d="M-2 -1 Q-6 -9 2 -3 Z" fill="#0F172A"></path>
-            <circle cx="4.2" cy="-2.2" r="2.8" fill="#1E293B"></circle>
-            <polygon points="6.6,-2.5 10.2,-1.6 6.6,-0.7" fill="#F59E0B"></polygon>
-            <circle id="crow1-eye" cx="4.8" cy="-2.6" r="0.75" fill="#FFFFFF"></circle>
-          </g>
-          <g id="bg-crow-2" transform="translate(520, 92) scale(0.84)">
-            <path d="M-6 2 L-10 -1 L-4 0 Z" fill="#1E293B"></path>
-            <ellipse cx="0" cy="0" rx="5.5" ry="3.4" fill="#1E293B"></ellipse>
-            <path class="wg-crow-flap" style="animation-delay: 140ms;" d="M-2 -1 Q-6 -9 2 -3 Z" fill="#0F172A"></path>
-            <circle cx="4.2" cy="-2.2" r="2.8" fill="#1E293B"></circle>
-            <polygon points="6.6,-2.5 10.2,-1.6 6.6,-0.7" fill="#F59E0B"></polygon>
-            <circle id="crow2-eye" cx="4.8" cy="-2.6" r="0.75" fill="#FFFFFF"></circle>
-          </g>
-
-          <!-- Cute Garden Squirrel (Left Grass Bank) -->
-          <g id="bg-squirrel-1" transform="translate(262, 548)">
-            <ellipse cx="0" cy="7" rx="5.5" ry="1.6" fill="#24405F" opacity="0.2"></ellipse>
-            <path d="M-4 3 Q-10 -4 -6 -9 Q-2 -10 -1 -3 Z" fill="#D97706" stroke="#78350F" stroke-width="0.8"></path>
-            <ellipse cx="0.5" cy="2" rx="4.2" ry="3.8" fill="#F59E0B" stroke="#78350F" stroke-width="0.8"></ellipse>
-            <circle cx="3.8" cy="-2.5" r="2.8" fill="#F59E0B" stroke="#78350F" stroke-width="0.8"></circle>
-            <ellipse cx="2.8" cy="-5.2" rx="0.9" ry="1.8" fill="#F59E0B" stroke="#78350F" stroke-width="0.7"></ellipse>
-            <circle id="squirrel1-eye" cx="4.6" cy="-2.8" r="0.7" fill="#0F172A"></circle>
-            <circle cx="6.2" cy="-2" r="0.6" fill="#78350F"></circle>
-          </g>
-
-          <!-- Tiny Garden Ladybug (Right Grass Tuft) -->
-          <g id="bg-ladybug-1" transform="translate(534, 578)">
-            <ellipse cx="0" cy="0" rx="3.4" ry="2.6" fill="#EF4444" stroke="#7F1D1D" stroke-width="0.7"></ellipse>
-            <circle cx="3" cy="0" r="1.4" fill="#0F172A"></circle>
-            <line x1="-2.5" y1="0" x2="2.2" y2="0" stroke="#0F172A" stroke-width="0.7"></line>
-            <circle cx="-1" cy="-1.1" r="0.55" fill="#0F172A"></circle>
-            <circle cx="0.6" cy="1.1" r="0.55" fill="#0F172A"></circle>
-          </g>
-
-          <!-- Little Garden Bird 1 (Sky Blue) -->
-          <g id="bg-bird-1" transform="translate(310, 148)">
-            <ellipse cx="0" cy="0" rx="4.5" ry="3.2" fill="#38BDF8"></ellipse>
-            <circle cx="3.8" cy="-1.8" r="2.5" fill="#38BDF8"></circle>
-            <polygon points="6,-2 8.8,-1.2 6,-0.5" fill="#FACC15"></polygon>
-            <path id="bird1-wing" class="wg-wing-flutter" d="M-2 -1 Q-5 -6 1 -3 Z" fill="#BAE6FD"></path>
-            <circle id="bird1-eye" cx="4.5" cy="-2.2" r="0.7" fill="#0F172A"></circle>
-          </g>
-
-          <!-- Little Garden Bird 2 (Warm Yellow) -->
-          <g id="bg-bird-2" transform="translate(490, 158) scale(-1, 1)">
-            <ellipse cx="0" cy="0" rx="4.2" ry="3" fill="#FBBF24"></ellipse>
-            <circle cx="3.5" cy="-1.6" r="2.4" fill="#FBBF24"></circle>
-            <polygon points="5.6,-1.8 8.4,-1 5.6,-0.4" fill="#EA580C"></polygon>
-            <path id="bird2-wing" class="wg-wing-flutter" d="M-2 -1 Q-5 -6 1 -3 Z" fill="#FEF08A"></path>
-            <circle id="bird2-eye" cx="4.2" cy="-2" r="0.7" fill="#0F172A"></circle>
-          </g>
-        </svg>
+        
 
         <!-- Subtle Ambient Particles -->
         <span class="wg-ambient-p absolute top-14 left-8 w-1.5 h-1.5 rounded-full bg-accent-glow/30"></span>
@@ -1739,29 +1185,23 @@ body.wg-sunset .wg-ai-response { color: #F4E9E2; }
         <span class="font-label text-label-md text-on-primary-container">Searching cricket insights...</span>
       </div>
 
-      <div id="wg-listening-bar" class="hidden items-center justify-between px-gutter-md py-gutter-xs rounded-full bg-primary-container border border-primary/40">
-        <div class="flex items-center gap-gutter-sm">
-          <div class="flex items-center gap-1 h-4">
-            <span class="w-1 h-4 rounded-full bg-primary animate-wave-1"></span>
-            <span class="w-1 h-4 rounded-full bg-secondary animate-wave-2"></span>
-            <span class="w-1 h-4 rounded-full bg-primary animate-wave-3"></span>
+      <div id="wg-listening-bar" class="hidden w-full flex-col gap-2 rounded-xl bg-primary-container border border-primary/40 p-gutter-sm" role="status" aria-live="polite">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="flex items-center gap-1 h-4" aria-hidden="true">
+              <span class="w-1 h-4 rounded-full bg-primary animate-wave-1"></span>
+              <span class="w-1 h-4 rounded-full bg-secondary animate-wave-2"></span>
+              <span class="w-1 h-4 rounded-full bg-primary animate-wave-3"></span>
+            </div>
+            <span id="wg-listening-status" class="font-label text-label-md text-on-primary-container">Listening…</span>
           </div>
-          <span class="font-label text-label-md text-on-primary-container">Listening...</span>
+          <button type="button" onclick="stopWgListening(false)" class="font-label text-label-md text-primary underline shrink-0">Stop</button>
         </div>
-        <button type="button" onclick="stopWgListening(true)" class="font-label text-label-md text-primary underline">Use voice query</button>
-      </div>
-
-      <div id="wg-attach-chip" class="hidden items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-container border border-primary/40 w-fit">
-        <span class="material-symbols-outlined text-title-md text-primary">description</span>
-        <span class="font-label text-label-md text-on-primary-container">sample_scorecard.json</span>
-        <button type="button" onclick="clearWgAttach()" aria-label="Remove attachment" class="text-on-primary-container"><span class="material-symbols-outlined text-title-md">close</span></button>
+        <p id="wg-recognized-preview" class="min-h-4 font-body text-label-sm text-on-primary-container break-words">Recognized text will appear here.</p>
       </div>
 
       <form onsubmit="handleWgSubmit(event)" class="wg-input-wrap wg-composer-pill flex items-center gap-gutter-xs rounded-full border border-primary/35 px-gutter-sm py-gutter-xs focus-within:border-primary focus-within:bg-surface">
         <span aria-hidden="true" class="wg-input-shimmer"></span>
-        <button type="button" onclick="attachWgFile()" aria-label="Attach file" class="relative z-10 w-9 h-9 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center shrink-0 hover:text-primary active:scale-95 transition-transform">
-          <span class="material-symbols-outlined text-title-md">attach_file</span>
-        </button>
         <span aria-hidden="true" class="wg-search-spark relative z-10 material-symbols-outlined text-title-md text-primary/80 pl-1">sports_cricket</span>
         <input id="wg-input" type="text" placeholder="Ask Cricket AI anything..." class="relative z-10 flex-1 min-w-0 bg-transparent border-0 text-body-md text-on-surface placeholder:text-on-surface-variant/75 caret-primary focus:ring-0 focus:outline-none px-gutter-xs">
         <button type="button" onclick="toggleWgListening()" aria-label="Voice input" class="relative z-10 w-9 h-9 rounded-full bg-surface-container text-primary flex items-center justify-center shrink-0 hover:bg-primary-container active:scale-95 transition-transform">
@@ -2529,6 +1969,16 @@ body.wg-sunset .wg-ai-response { color: #F4E9E2; }
       closeList();
       return output.join('');
     }
+    function renderWgVoiceControls(text) {
+      const safeText = escapeWgHtml(text || '');
+      return `<div class="mt-2 flex flex-wrap items-center gap-2 font-label text-label-sm" aria-label="Voice output controls">
+        <button type="button" data-wg-say="${safeText}" onclick="wgSpeak(this.dataset.wgSay, false)" class="rounded-full border border-outline-variant px-3 py-1.5 hover:bg-primary-container/40"><span class="material-symbols-outlined align-middle text-body-md">play_arrow</span> Play</button>
+        <button type="button" onclick="wgToggleSpeechPause()" class="rounded-full border border-outline-variant px-3 py-1.5 hover:bg-primary-container/40">Pause / Resume</button>
+        <button type="button" onclick="wgStopSpeech()" class="rounded-full border border-outline-variant px-3 py-1.5 hover:bg-primary-container/40">Stop</button>
+        <button type="button" onclick="wgReplaySpeech()" class="rounded-full border border-outline-variant px-3 py-1.5 hover:bg-primary-container/40">Replay</button>
+        <button type="button" data-wg-mute aria-pressed="false" onclick="wgToggleMute()" class="rounded-full border border-outline-variant px-3 py-1.5 hover:bg-primary-container/40">Mute</button>
+      </div>`;
+    }
     function renderWgAssistantText(text) {
       const segments = String(text).split(/```([a-zA-Z0-9_-]*)\r?\n([\s\S]*?)```/g);
       let html = '';
@@ -2668,6 +2118,7 @@ body.wg-sunset .wg-ai-response { color: #F4E9E2; }
           <div class="flex-1 flex flex-col gap-1">
             <div class="rounded-xl bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm shadow-sm">
               <div class="wg-ai-response flex flex-col gap-gutter-sm">${renderWgAssistantText(text)}</div>
+            ${renderWgVoiceControls(text)}
             </div>
             <span class="font-label text-[11px] text-on-surface-variant/75 px-1">${escapeWgHtml(stamp)}</span>
           </div>`;
@@ -2886,26 +2337,114 @@ body.wg-sunset .wg-ai-response { color: #F4E9E2; }
       const timePart = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
       return `${datePart} • ${timePart}`;
     }
-    function attachWgFile() {
-      const c = document.getElementById('wg-attach-chip');
-      c.classList.remove('hidden'); c.classList.add('flex');
+    let wgRecognition = null;
+    let wgRecognizedText = '';
+    let wgMicDenied = false;
+    let wgVoiceAvailable = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+    let wgSpeaking = false;
+    let wgSpeechPaused = false;
+    let wgMuted = false;
+    let wgLastSpoken = '';
+    let wgVoiceState = 'Idle';   // Idle | Listening | Processing | Responding | Speaking | Error
+
+    function wgSetVoiceState(next) {
+      wgVoiceState = next;
+      const status = document.getElementById('wg-listening-status');
+      if (status) status.textContent = next === 'Listening' ? 'Listening…' : next;
+      document.querySelectorAll('[data-wg-voice-state]').forEach(el => { el.textContent = next; });
     }
-    function clearWgAttach() {
-      const c = document.getElementById('wg-attach-chip');
-      c.classList.add('hidden'); c.classList.remove('flex');
+
+    function wgSetRecognizedPreview(text) {
+      const preview = document.getElementById('wg-recognized-preview');
+      if (preview) preview.textContent = text || 'Recognized text will appear here.';
     }
+
+    function wgShowVoiceMessage(message) {
+      const status = document.getElementById('wg-listening-status');
+      if (status) status.textContent = message;
+      else showWgRequestError(message);
+    }
+
     function toggleWgListening() {
-      wgListening = !wgListening;
-      const bar = document.getElementById('wg-listening-bar');
-      if (wgListening) { bar.classList.remove('hidden'); bar.classList.add('flex'); }
-      else { stopWgListening(false); }
+      if (wgListening) { stopWgListening(false); return; }
+      startWgListening();
     }
-    function stopWgListening(useSample) {
+
+    function startWgListening() {
+      const bar = document.getElementById('wg-listening-bar');
+      const RecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!RecognitionCtor) {
+        wgShowVoiceMessage('Voice input isn’t supported in this browser. Text chat still works.');
+        if (bar) { bar.classList.remove('hidden'); bar.classList.add('flex'); }
+        return;
+      }
+      if (wgMicDenied) { wgShowVoiceMessage('Microphone permission was denied. Text chat still works.'); if (bar) bar.classList.remove('hidden'); return; }
+      try {
+        wgRecognition = new RecognitionCtor();
+        wgRecognition.lang = wgLanguage === 'ta' ? 'ta-IN' : wgLanguage === 'tanglish' ? 'en-IN' : 'en-IN';
+        wgRecognition.interimResults = true;
+        wgRecognition.continuous = false;
+        wgRecognition.maxAlternatives = 1;
+        wgRecognizedText = '';
+        wgSetRecognizedPreview('');
+        wgRecognition.onstart = () => { wgListening = true; wgSetVoiceState('Listening'); };
+        wgRecognition.onresult = event => {
+          let finalText = ''; let interim = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const chunk = event.results[i][0]?.transcript || '';
+            if (event.results[i].isFinal) finalText += chunk; else interim += chunk;
+          }
+          wgRecognizedText += finalText;
+          wgSetRecognizedPreview((wgRecognizedText + interim).trim());
+        };
+        wgRecognition.onerror = event => {
+          wgListening = false;
+          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') { wgMicDenied = true; wgShowVoiceMessage('Microphone permission was denied. No repeated permission requests; text chat still works.'); }
+          else if (event.error === 'no-speech') wgShowVoiceMessage('No speech detected. Text chat still works.');
+          else wgShowVoiceMessage('Voice input failed. Text chat still works.');
+          wgSetVoiceState('Error');
+        };
+        wgRecognition.onend = () => { wgListening = false; if (wgVoiceState === 'Listening') wgSetVoiceState('Idle'); };
+        if (bar) { bar.classList.remove('hidden'); bar.classList.add('flex'); }
+        wgRecognition.start();
+      } catch (error) { wgShowVoiceMessage('Could not start voice input. Text chat still works.'); }
+    }
+
+    function stopWgListening(useRecognizedText) {
       wgListening = false;
       const bar = document.getElementById('wg-listening-bar');
-      bar.classList.add('hidden'); bar.classList.remove('flex');
-      if (useSample) sendWgPrompt('Compare Team A vs Team B');
+      if (wgRecognition) { try { wgRecognition.stop(); } catch (e) {} wgRecognition = null; }
+      if (useRecognizedText) {
+        const recognized = wgRecognizedText.trim();
+        if (recognized) sendWgPrompt(recognized);   // recognized-text preview is preserved in history/rendered message
+      }
+      // Stop leaves recognized text preview + any error message in place.
+      if (bar && !wgRecognizedText) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
     }
+
+    // ------------------------------- Voice output -------------------------------
+    function wgSpeak(text, replay) {
+      if (wgMuted || !window.speechSynthesis) { wgShowVoiceMessage(window.speechSynthesis ? 'Voice output is muted.' : 'Speech output isn’t supported. Text remains available.'); return; }
+      const spoken = String(text || '').replace(/[*_#`>-]/g, ' ').replace(/\\s+/g, ' ').trim();
+      if (!spoken) return;
+      if (replay || !wgSpeaking) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      wgLastSpoken = spoken;
+      const utterance = new SpeechSynthesisUtterance(spoken);
+      utterance.lang = wgLanguage === 'ta' ? 'ta-IN' : 'en-IN';
+      utterance.onstart = () => { wgSpeaking = true; wgSpeechPaused = false; wgSetVoiceState('Speaking'); };
+      utterance.onend = () => { wgSpeaking = false; wgSpeechPaused = false; wgSetVoiceState('Idle'); };
+      utterance.onerror = () => { wgSpeaking = false; wgSpeechPaused = false; wgSetVoiceState('Error'); };
+      wgSpeaking = true; wgSetVoiceState('Speaking');
+      try { window.speechSynthesis.speak(utterance); } catch (e) { wgSpeaking = false; }
+    }
+    function wgToggleSpeechPause() {
+      if (!window.speechSynthesis) return;
+      if (window.speechSynthesis.paused) { window.speechSynthesis.resume(); wgSpeechPaused = false; wgSetVoiceState('Speaking'); }
+      else if (wgSpeaking) { window.speechSynthesis.pause(); wgSpeechPaused = true; wgSetVoiceState('Paused'); }
+    }
+    function wgStopSpeech() { try { window.speechSynthesis?.cancel(); } catch (e) {} wgSpeaking = false; wgSpeechPaused = false; wgSetVoiceState('Idle'); }
+    function wgReplaySpeech() { if (wgLastSpoken) wgSpeak(wgLastSpoken, true); }
+    function wgToggleMute() { wgMuted = !wgMuted; if (wgMuted) wgStopSpeech(); document.querySelectorAll('[data-wg-mute]').forEach(el => { el.textContent = wgMuted ? 'Unmute' : 'Mute'; el.setAttribute('aria-pressed', String(wgMuted)); }); }
     function handleWgSubmit(e) {
       e.preventDefault();
       if (wgSendingRequest) return;
@@ -2913,7 +2452,6 @@ body.wg-sunset .wg-ai-response { color: #F4E9E2; }
       const val = inp.value.trim();
       if (!val) return;
       inp.value = '';
-      clearWgAttach();
       sendWgPrompt(val);
     }
     function triggerSendRipple() {
@@ -3031,6 +2569,7 @@ body.wg-sunset .wg-ai-response { color: #F4E9E2; }
           <div class="flex-1 flex flex-col gap-1">
             <div class="rounded-xl bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm shadow-sm">
               <div class="wg-ai-response flex flex-col gap-gutter-sm">${renderWgAssistantText(replyText)}</div>
+              ${renderWgVoiceControls(replyText)}
             </div>
             <span class="font-label text-[11px] text-on-surface-variant/75 px-1">${aiStamp}</span>
           </div>`;

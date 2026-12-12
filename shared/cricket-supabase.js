@@ -29,10 +29,21 @@
           <button type="button" data-auth-close aria-label="Close sign in" class="inline-flex h-10 w-10 items-center justify-center rounded-full text-lg text-slate-500 hover:bg-slate-100">×</button>
         </div>
         <form data-auth-form class="mt-5 flex flex-col gap-3">
-          <label for="cric-auth-email" class="text-sm font-semibold text-slate-700">Email address</label>
+          <label id="cric-auth-name-label" data-auth-name-field class="hidden text-sm font-semibold text-slate-700" for="cric-auth-name">Full Name</label>
+          <input data-auth-name-field id="cric-auth-name" type="text" autocomplete="name" class="hidden rounded-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="Full name">
+          <label id="cric-auth-email-label" for="cric-auth-email" class="text-sm font-semibold text-slate-700">Email address</label>
           <input id="cric-auth-email" type="email" required autocomplete="email" class="rounded-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="you@example.com">
-          <label data-auth-phone-field class="hidden text-sm font-semibold text-slate-700" for="cric-auth-phone">Phone number</label>
-          <input data-auth-phone-field id="cric-auth-phone" type="tel" autocomplete="tel" class="hidden rounded-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="Phone number with country code">
+          <label data-auth-cricket-user-id-field class="hidden text-sm font-semibold text-slate-700" for="cric-auth-cricket-user-id">Cricket User ID</label>
+          <input data-auth-cricket-user-id-field id="cric-auth-cricket-user-id" type="text" autocomplete="username" pattern="[A-Za-z0-9][A-Za-z0-9_.-]{2,29}" minlength="3" maxlength="30" class="hidden rounded-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="Choose your unique Cricket User ID">
+          <p id="cric-auth-cricket-user-id-status" data-auth-cricket-user-id-field class="hidden min-h-5 text-xs text-slate-600" role="status" aria-live="polite"></p>
+          <button data-auth-cricket-user-id-field type="button" data-auth-check-id class="hidden text-sm font-semibold text-[#3F5F86] hover:underline">Check availability</button>
+          <label data-auth-cricket-user-id-field class="hidden text-sm font-semibold text-slate-700" for="cric-auth-cricket-user-id-confirm">Confirm Cricket User ID</label>
+          <input data-auth-cricket-user-id-field id="cric-auth-cricket-user-id-confirm" type="text" autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9_.-]{2,29}" minlength="3" maxlength="30" class="hidden rounded-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="Re-enter your Cricket User ID">
+          <label data-auth-phone-field class="hidden text-sm font-semibold text-slate-700" for="cric-auth-phone">Mobile Number</label>
+          <span data-auth-phone-field class="hidden flex items-center">
+            <span class="rounded-l-xl border border-r-0 border-slate-300 bg-slate-50 px-3 py-3 text-sm text-slate-600">+91</span>
+            <input id="cric-auth-phone" type="tel" autocomplete="tel-national" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" class="min-w-0 flex-1 rounded-l-none rounded-r-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="Mobile number">
+          </span>
           <label for="cric-auth-password" class="text-sm font-semibold text-slate-700">Password</label>
           <div class="relative">
             <input id="cric-auth-password" type="password" required autocomplete="current-password" class="w-full rounded-xl border border-slate-300 px-4 py-3 pr-12 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="At least 8 characters">
@@ -50,6 +61,11 @@
           <button data-auth-submit type="submit" class="rounded-xl bg-[#3F5F86] px-4 py-3 font-semibold text-white hover:bg-[#526F96]">Sign in</button>
           <button data-auth-toggle type="button" class="text-sm font-semibold text-[#3F5F86] hover:underline">Create an account</button>
           <button data-auth-magic type="button" class="text-sm text-slate-600 hover:underline">Email me a sign-in link instead</button>
+          <div data-auth-recovery class="flex flex-wrap justify-center gap-3 pt-1">
+            <button data-auth-forgot-password type="button" class="text-sm text-slate-600 hover:underline">Forgot Password</button>
+            <button data-auth-forgot-id type="button" class="text-sm text-slate-600 hover:underline">Forgot Cricket User ID</button>
+            <button data-auth-support type="button" class="text-sm font-semibold text-[#3F5F86] hover:underline">Customer Support</button>
+          </div>
           <p data-auth-message role="status" aria-live="polite" class="min-h-5 text-sm text-slate-600"></p>
         </form>
       </section>`;
@@ -59,6 +75,7 @@
       if (event.target === modal) closeAuth();
     });
     modal.querySelector("[data-auth-form]").addEventListener("submit", submitAuthForm);
+    modal.querySelector("[data-auth-check-id]").addEventListener("click", checkCricketUserIdAvailability);
     modal.querySelectorAll("[data-password-toggle]").forEach((toggle) => {
       toggle.addEventListener("click", () => {
         const input = modal.querySelector(`#${toggle.dataset.passwordTarget}`);
@@ -76,6 +93,9 @@
       setAuthMode(authMode === "signin" ? "signup" : "signin");
     });
     modal.querySelector("[data-auth-magic]").addEventListener("click", sendSignInLink);
+    modal.querySelector("[data-auth-forgot-password]").addEventListener("click", sendPasswordRecovery);
+    modal.querySelector("[data-auth-forgot-id]").addEventListener("click", recoverCricketUserId);
+    modal.querySelector("[data-auth-support]").addEventListener("click", openCricketSupport);
     return modal;
   }
 
@@ -104,7 +124,22 @@
     root.querySelector("[data-auth-submit]").textContent = signup ? "Create account" : "Sign in";
     root.querySelector("[data-auth-toggle]").textContent = signup ? "Already have an account? Sign in" : "Create an account";
     root.querySelector("[data-auth-magic]").classList.toggle("hidden", signup);
+    root.querySelectorAll("[data-auth-recovery]").forEach((field) => field.classList.toggle("hidden", signup));
     root.querySelector("[data-auth-message]").textContent = "";
+    // Login accepts registered email OR Cricket User ID. Registration uses email.
+    const emailInput = root.querySelector("#cric-auth-email");
+    const emailLabel = root.querySelector("#cric-auth-email-label");
+    emailInput.type = signup ? "email" : "text";
+    emailInput.autocomplete = signup ? "email" : "username";
+    emailInput.placeholder = signup ? "you@example.com" : "Email address or Cricket User ID";
+    if (emailLabel) emailLabel.textContent = signup ? "Email address" : "Email address or Cricket User ID";
+    if (emailInput) emailInput.required = true;
+    root.querySelector("#cric-auth-name").required = signup;
+    root.querySelector("#cric-auth-cricket-user-id").required = signup;
+    root.querySelector("#cric-auth-cricket-user-id-confirm").required = signup;
+    root.querySelectorAll("[data-auth-name-field], [data-auth-cricket-user-id-field]").forEach((field) => {
+      field.classList.toggle("hidden", !signup);
+    });
   }
 
   function openAuth(message) {
@@ -125,10 +160,85 @@
     modal.classList.remove("flex");
   }
 
+  const CRICKET_USER_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.-]{2,29}$/;
+  let cricketIdCheckTimer = null;
+
+  function setCricketIdStatus(message, kind) {
+    const status = document.getElementById("cric-auth-cricket-user-id-status");
+    if (!status) return;
+    status.textContent = message || "";
+    status.style.color = kind === "ok" ? "#50B9A5" : kind === "error" ? "#FF8293" : "#F0F4FA";
+  }
+
+  async function checkCricketUserIdAvailability() {
+    const root = ensureModal();
+    const input = root.querySelector("#cric-auth-cricket-user-id");
+    const raw = input.value.trim();
+    if (!CRICKET_USER_ID_PATTERN.test(raw)) {
+      setCricketIdStatus("Use 3–30 letters, numbers, dot, dash or underscore.", "error");
+      return false;
+    }
+    setCricketIdStatus("Checking availability…");
+    try {
+      const { data, error } = await client.rpc("is_cricket_user_id_available", { p_cricket_user_id: raw });
+      if (error) throw error;
+      if (data) setCricketIdStatus("Cricket User ID is available.", "ok");
+      else setCricketIdStatus("Cricket User ID is already taken.", "error");
+      return Boolean(data);
+    } catch (error) {
+      setCricketIdStatus("Could not check availability. Final check happens when you create your account.", "error");
+      return null;   // let the backend enforce uniqueness; don't block a legitimate user on a read error
+    }
+  }
+  async function sendPasswordRecovery() {
+    const root = ensureModal();
+    const status = root.querySelector("[data-auth-message]");
+    let email = root.querySelector("#cric-auth-email").value.trim();
+    if (!email.includes("@")) email = (window.prompt("Enter your registered email address") || "").trim();
+    if (!email) return;
+    try {
+      const { error } = await client.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.href.split("#")[0],
+      });
+      if (error) throw error;
+      // Always use neutral wording; do not reveal whether an account exists.
+      status.textContent = "If a matching account exists, password reset instructions will be sent.";
+    } catch (error) { status.textContent = "Could not send reset instructions. Please retry or contact support."; }
+  }
+
+  async function recoverCricketUserId() {
+    const root = ensureModal();
+    const status = root.querySelector("[data-auth-message]");
+    let email = root.querySelector("#cric-auth-email").value.trim();
+    if (!email.includes("@")) email = (window.prompt("Enter your registered email address") || "").trim();
+    if (!email) return;
+    try {
+      await client.functions.invoke("cricket-user-id-recovery", { body: { email } });
+      status.textContent = "If a verified matching account exists, instructions will be sent to its registered email.";
+    } catch (error) { status.textContent = "If a verified matching account exists, instructions will be sent to its registered email."; }
+  }
+
+  function openCricketSupport() {
+    const prompt = "How can I help you create your Cricket FindTeam account or Cricket User ID?";
+    closeAuth();
+    if (typeof window.openCricketSupport === "function") { window.openCricketSupport(prompt); return; }
+    if (typeof window.toggleAiChatPanel === "function") {
+      window.toggleAiChatPanel(true);
+      requestAnimationFrame(() => {
+        const frame = document.getElementById("ctc-ai-frame");
+        try {
+          const input = frame && frame.contentDocument && frame.contentDocument.getElementById("wg-input");
+          if (input) { input.value = prompt; input.focus(); }
+        } catch (e) {}
+      });
+      return;
+    }
+    window.location.href = "../cricket_ai_white_green/code.html?prompt=How%20can%20I%20help%20you%20create%20your%20Cricket%20FindTeam%20account%20or%20Cricket%20User%20ID%3F";
+  }
   async function submitAuthForm(event) {
     event.preventDefault();
     const root = ensureModal();
-    const email = root.querySelector("#cric-auth-email").value.trim();
+    const identifier = root.querySelector("#cric-auth-email").value.trim();
     const password = root.querySelector("#cric-auth-password").value;
     const phone = root.querySelector("#cric-auth-phone").value.trim();
     const confirmation = root.querySelector("#cric-auth-confirm-password").value;
@@ -139,50 +249,73 @@
       return;
     }
     if (authMode === "signup") {
-      const phoneDigits = phone.replace(/\D/g, "");
-      if (password.length < 8) {
-        status.textContent = "Use a password with at least 8 characters.";
-        return;
+      const fullName = root.querySelector("#cric-auth-name").value.trim();
+      const cricketUserId = root.querySelector("#cric-auth-cricket-user-id").value.trim();
+      const confirmCricketUserId = root.querySelector("#cric-auth-cricket-user-id-confirm").value.trim();
+      let phoneDigits = phone.replace(/\D/g, "");
+      if (phoneDigits.length === 12 && phoneDigits.startsWith("91")) phoneDigits = phoneDigits.slice(2);
+      if (phoneDigits.length === 11 && phoneDigits.startsWith("0")) phoneDigits = phoneDigits.slice(1);
+      if (!fullName) { status.textContent = "Enter your full name."; root.querySelector("#cric-auth-name").focus(); return; }
+      if (!identifier || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)) { status.textContent = "Enter a valid email address."; return; }
+      if (!CRICKET_USER_ID_PATTERN.test(cricketUserId)) {
+        status.textContent = "Cricket User ID: use 3–30 letters, numbers, dot, dash or underscore.";
+        root.querySelector("#cric-auth-cricket-user-id").focus(); return;
       }
-      if (password !== confirmation) {
-        status.textContent = "The passwords do not match.";
-        root.querySelector("#cric-auth-confirm-password").focus();
-        return;
+      if (cricketUserId !== confirmCricketUserId) { status.textContent = "Cricket User IDs do not match."; return; }
+      if (password.length < 8) { status.textContent = "Use a password with at least 8 characters."; return; }
+      if (password !== confirmation) { status.textContent = "The passwords do not match."; return; }
+      if (!/^[6-9]\d{9}$/.test(phoneDigits)) {
+        status.textContent = "Enter a valid 10-digit Indian mobile number. The +91 country code is already added.";
+        root.querySelector("#cric-auth-phone").focus(); return;
       }
-      if (phoneDigits.length < 8 || phoneDigits.length > 15) {
-        status.textContent = "Enter a valid phone number with 8 to 15 digits.";
-        root.querySelector("#cric-auth-phone").focus();
-        return;
-      }
-    }
-    button.disabled = true;
-    status.textContent = authMode === "signup" ? "Creating your account…" : "Signing in…";
-    try {
-      if (authMode === "signup") {
+      const available = await checkCricketUserIdAvailability();
+      if (available === false) { status.textContent = "That Cricket User ID is already taken. Choose another."; return; }
+      button.disabled = true;
+      status.textContent = "Creating your account…";
+      try {
         const { data, error } = await client.auth.signUp({
-          email,
+          email: identifier,
           password,
           options: {
             emailRedirectTo: window.location.href.split("#")[0],
-            data: { phone },
+            data: { phone: "+91" + phoneDigits, cricket_user_id: cricketUserId, display_name: fullName },
           },
         });
         if (error) throw error;
         status.textContent = data.session
           ? "Account created and signed in."
           : "Account created. Check your email to confirm the address, then sign in.";
-      } else {
-        const { error } = await client.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        status.textContent = "Signed in.";
-      }
-    } catch (error) {
-      status.textContent = error.message || "Authentication failed. Check your details and retry.";
-    } finally {
-      button.disabled = false;
+      } catch (error) {
+        status.textContent = error.message || "Authentication failed. Check your details and retry.";
+      } finally { button.disabled = false; }
+      return;
     }
-  }
 
+    button.disabled = true;
+    status.textContent = "Signing in…";
+    try {
+      if (identifier.includes("@")) {
+        const { error } = await client.auth.signInWithPassword({ email: identifier, password });
+        if (error) throw error;
+      } else {
+        // Server-side secure Cricket User ID lookup + password verification.
+        // The endpoint returns session tokens only; it never returns private email.
+        const result = await client.functions.invoke("cricket-user-id-login", {
+          body: { cricket_user_id: identifier, password },
+        });
+        if (result.error) throw new Error("Invalid Cricket User ID or password.");
+        const payload = result.data || {};
+        if (payload.error) throw new Error(payload.error.message || "Invalid Cricket User ID or password.");
+        const session = payload.session || payload;
+        if (!session.access_token || !session.refresh_token) throw new Error("Invalid Cricket User ID or password.");
+        const { error } = await client.auth.setSession(session);
+        if (error) throw error;
+      }
+      status.textContent = "Signed in.";
+    } catch (error) {
+      status.textContent = "Invalid email / Cricket User ID or password. Check your details and retry.";
+    } finally { button.disabled = false; }
+  }
   async function sendSignInLink() {
     const root = ensureModal();
     const email = root.querySelector("#cric-auth-email").value.trim();
@@ -336,7 +469,7 @@
 
     let { data: profile, error } = await client
       .from("profiles")
-      .select("id, email, display_name, phone, role, gender, age, experience, bio, preferences, app_state")
+      .select("id, email, display_name, phone, role, gender, age, experience, bio, preferences, app_state, cricket_user_id")
       .eq("id", user.id)
       .maybeSingle();
     if (error) throw error;
@@ -351,7 +484,7 @@
 
       const result = await client
         .from("profiles")
-        .select("id, email, display_name, phone, role, gender, age, experience, bio, preferences, app_state")
+        .select("id, email, display_name, phone, role, gender, age, experience, bio, preferences, app_state, cricket_user_id")
         .eq("id", user.id)
         .maybeSingle();
       if (result.error) throw result.error;
