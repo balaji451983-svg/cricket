@@ -202,6 +202,19 @@
     .ctc-page-enter { animation: pageFadeIn 220ms cubic-bezier(0.2, 0, 0, 1) forwards; }
     .ctc-no-enter .ctc-page-enter { animation: none; }
     .ctc-msg-enter { animation: msgPop 200ms cubic-bezier(0.2, 0, 0, 1) forwards; }
+    .ctc-no-enter .ctc-msg-enter { animation: none; }
+    .ctc-no-enter .ctc-avatar-bob { animation: none; }
+    #ctc-team-modal, #ctc-match-modal, #ctc-cancel-modal {
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    #ctc-team-modal-body, #ctc-match-modal-body, #ctc-cancel-modal-body {
+      max-height: calc(100dvh - 2rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    #ctc-policy-modal.ctc-consent-policy-above { z-index: 90 !important; }
     .ctc-avatar-bob { transform-origin: center; animation: ctcAvatarBob 2.8s ease-in-out infinite; }
     .ctc-slot-grid { transition: opacity 150ms ease; }
     .ctc-slot-btn {
@@ -906,6 +919,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
             <span class="material-symbols-outlined text-title-md">travel_explore</span>
             <span data-design-text-token="label-lg">Find Teams</span>
           </button>
+          <button type="button" data-top-nav="opponent-teams" onclick="navigateTo(&#39;opponent-teams&#39;)" class="hidden min-[1440px]:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-label-lg text-on-surface-variant hover:bg-primary-container/60 hover:text-on-primary-container transition-colors">
+            <span class="material-symbols-outlined text-title-md">groups_3</span>
+            <span data-design-text-token="label-lg">Opponent Teams</span>
+          </button>
           <button type="button" data-top-nav="requests" onclick="navigateTo(&#39;requests&#39;)" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-label-lg text-on-surface-variant hover:bg-primary-container/60 hover:text-on-primary-container transition-colors">
             <span class="material-symbols-outlined text-title-md">handshake</span>
             <span data-design-text-token="label-lg">Match Requests</span>
@@ -1004,6 +1021,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
             </button>
             <button type="button" data-nav="find-teams" onclick="navigateTo(&#39;find-teams&#39;)" class="ctc-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-label-lg transition-all">
               <span class="flex items-center gap-3"><span class="material-symbols-outlined text-title-md">travel_explore</span><span>Find Cricket Teams</span></span>
+            </button>
+            <button type="button" data-nav="opponent-teams" onclick="navigateTo(&#39;opponent-teams&#39;)" class="ctc-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-label-lg transition-all">
+              <span class="flex items-center gap-3"><span class="material-symbols-outlined text-title-md">groups_3</span><span>Opponent Teams</span></span>
             </button>
             <button type="button" data-nav="my-team" onclick="navigateTo(&#39;my-team&#39;)" class="ctc-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-label-lg transition-all">
               <span class="flex items-center gap-3"><span class="material-symbols-outlined text-title-md">shield</span><span>My Team Details</span></span>
@@ -1170,7 +1190,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           </label>
           <label class="flex flex-col gap-1">
             <span class="font-label text-label-md text-on-surface">Match Duration</span>
-            <select id="req-duration-choice" class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface focus:border-primary focus:ring-primary">\n              <option value="">Duration (optional)</option>
+            <select id="req-duration-choice" class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface focus:border-primary focus:ring-primary">
               <option value="60">1 hour (60 minutes)</option>
               <option value="120" selected>2 hours (120 minutes)</option>
               <option value="180">3 hours (180 minutes)</option>
@@ -1180,7 +1200,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
 
         <div class="flex flex-col gap-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-label text-label-md text-on-surface">Match Start Time</span>
+            <span class="font-label text-label-md text-on-surface">Match Start Time <span class="font-label text-label-sm text-on-surface-variant">(optional)</span></span>
             <span class="font-label text-label-sm text-on-surface-variant">16 one-hour slots · 4:00 AM–8:00 PM IST</span>
           </div>
           <input id="req-time" type="hidden">
@@ -1188,8 +1208,8 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           <p id="req-slot-note" class="font-body text-label-sm text-on-surface-variant" aria-live="polite">Select a match date to see the 16 one-hour slots.</p>
           <p id="req-booking-summary" class="rounded-lg bg-primary-container/30 px-3 py-2 font-body text-label-sm text-on-primary-container" aria-live="polite">Choose a date and start time to review your match slot.</p>
                   <label class="flex flex-col gap-1">
-            <span class="font-label text-label-md text-on-surface">End Time (optional)</span>
-            <input id="req-end-time" type="time" class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface">
+            <span class="font-label text-label-md text-on-surface">Match End Time <span class="font-label text-label-sm text-on-surface-variant">(calculated)</span></span>
+            <input id="req-end-time" type="time" readonly aria-readonly="true" class="rounded-lg border-outline-variant bg-surface-container-low text-body-md text-on-surface">
           </label></div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
@@ -1246,21 +1266,21 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
   </div>
 
   <!-- MODAL: VIEW TEAM PROFILE -->
-  <div id="ctc-team-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-team-modal-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-scrim/50 backdrop-blur-sm">
-    <div id="ctc-team-modal-body" class="w-full max-w-2xl rounded-xl bg-surface border border-outline-variant shadow-xl p-gutter-lg flex flex-col gap-gutter-md ctc-page-enter">
+  <div id="ctc-team-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-team-modal-title" class="hidden fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain p-gutter-md bg-scrim/50 backdrop-blur-sm">
+    <div id="ctc-team-modal-body" class="w-full max-w-2xl overflow-y-auto overscroll-contain rounded-xl bg-surface border border-outline-variant shadow-xl p-gutter-lg flex flex-col gap-gutter-md ctc-page-enter">
       <!-- Populated dynamically -->
     </div>
   </div>
 
   <!-- MODAL: MATCH DETAILS -->
-  <div id="ctc-match-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-scrim/50 backdrop-blur-sm">
-    <div id="ctc-match-modal-body" class="w-full max-w-lg rounded-xl bg-surface border border-outline-variant shadow-xl p-gutter-lg flex flex-col gap-gutter-md ctc-page-enter">
+  <div id="ctc-match-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain p-gutter-md bg-scrim/50 backdrop-blur-sm">
+    <div id="ctc-match-modal-body" class="w-full max-w-lg overflow-y-auto overscroll-contain rounded-xl bg-surface border border-outline-variant shadow-xl p-gutter-lg flex flex-col gap-gutter-md ctc-page-enter">
       <!-- Populated dynamically -->
     </div>
   </div>
 
-  <div id="ctc-cancel-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-cancel-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-scrim/50 backdrop-blur-sm">
-    <div class="w-full max-w-lg rounded-xl bg-surface border border-outline-variant shadow-xl p-gutter-lg flex flex-col gap-gutter-md ctc-page-enter">
+  <div id="ctc-cancel-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-cancel-title" class="hidden fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain p-gutter-md bg-scrim/50 backdrop-blur-sm">
+    <div id="ctc-cancel-modal-body" class="w-full max-w-lg overflow-y-auto overscroll-contain rounded-xl bg-surface border border-outline-variant shadow-xl p-gutter-lg flex flex-col gap-gutter-md ctc-page-enter">
       <div class="flex items-center justify-between">
         <h2 id="ctc-cancel-title" class="font-display text-headline-md text-on-surface">Request Match Cancellation</h2>
         <button type="button" onclick="closeModal('ctc-cancel-modal')" aria-label="Close cancellation dialog" class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container">×</button>
@@ -1308,14 +1328,14 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
   </div>
 
     <!-- MODAL: REQUIRED POLICY CONSENT (mandatory first-login agreement) -->
-  <div id="ctc-consent-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-consent-title" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-gutter-md bg-scrim/60 backdrop-blur-sm">
-    <section class="w-full max-w-2xl rounded-xl border border-outline-variant bg-surface shadow-xl ctc-page-enter flex flex-col max-h-[90vh]">
+  <div id="ctc-consent-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-consent-title" class="hidden fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto overscroll-contain p-gutter-md bg-scrim/60 backdrop-blur-sm">
+    <section class="w-full max-w-2xl rounded-xl border border-outline-variant bg-surface shadow-xl ctc-page-enter flex flex-col max-h-[calc(100dvh_-_2rem)]">
       <div class="p-gutter-lg pb-0">
         <p class="font-label text-label-sm uppercase tracking-[0.16em] text-primary">Mandatory agreement</p>
         <h2 id="ctc-consent-title" class="mt-1 font-display text-headline-md text-on-surface">Welcome to Cricket Team Finder</h2>
         <p class="mt-1 font-body text-body-sm text-on-surface-variant">Please read and accept our Terms &amp; Conditions and Community Guidelines before continuing.</p>
       </div>
-      <div id="ctc-consent-content" class="mx-gutter-lg mt-4 flex-1 overflow-y-auto rounded-lg border border-outline-variant/60 bg-surface-container-low p-gutter-md font-body text-body-sm leading-relaxed text-on-surface-variant" tabindex="0"></div>
+      <div id="ctc-consent-content" class="mx-gutter-lg mt-4 flex-1 min-h-0 overflow-y-auto overscroll-contain rounded-lg border border-outline-variant/60 bg-surface-container-low p-gutter-md font-body text-body-sm leading-relaxed text-on-surface-variant" tabindex="0"></div>
       <div class="p-gutter-lg flex flex-col gap-3">
         <button type="button" onclick="openFullPolicyFromConsent()" class="w-fit rounded-full border border-primary/40 px-4 py-2 text-label-md text-primary hover:bg-primary-container/40">Read the complete policy</button>
         <label class="flex items-start gap-2 font-body text-body-sm text-on-surface">
@@ -1401,13 +1421,21 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       <label class="flex flex-col gap-1"><span class="font-label text-label-md">Reported team</span><input id="report-target-name" type="text" readonly class="rounded-lg border-outline-variant bg-surface-container-low text-body-md text-on-surface"></label>
       <label class="flex flex-col gap-1"><span class="font-label text-label-md">Report on your team</span><select id="report-reporter-team" required class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface"></select></label>
       <label class="flex flex-col gap-1"><span class="font-label text-label-md">Reason</span><select id="report-reason" required class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface">
-        <option value="abusive-conduct">Abusive conduct</option>
+        <option value="abusive-conduct">Abusive language or bullying</option>
         <option value="harassment">Harassment or threats</option>
+        <option value="inappropriate-content">Inappropriate content</option>
+        <option value="scam">Scams or malicious links</option>
+        <option value="repeated-unwanted">Repeated unwanted messages</option>
+        <option value="spam">Spam</option>
         <option value="fake-info">Fake team or player information</option>
         <option value="match-no-show">Match no-show</option>
+        <option value="match-cancellation">Last-minute cancellation</option>
+        <option value="match-fake-confirmation">Fake match confirmation</option>
+        <option value="match-conduct">Inappropriate match behavior</option>
+        <option value="match-repeated">Repeated match violations</option>
+        <option value="match-cricket">Other cricket-related violation</option>
         <option value="cheating">Cheating or unfair practices</option>
-        <option value="spam">Spam or repeated disturbance</option>
-        <option value="other">Other</option>
+        <option value="other">Other community violation</option>
       </select></label>
       <label class="flex flex-col gap-1"><span class="font-label text-label-md">Incident date</span><input id="report-incident-date" type="date" required class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface"></label>
       <label class="flex flex-col gap-1"><span class="font-label text-label-md">What happened?</span><textarea id="report-description" rows="4" required minlength="10" maxlength="2000" placeholder="Describe what happened, when, where and which match was involved." class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface"></textarea></label>
@@ -1603,11 +1631,16 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     }
 
     let state = freshAccountState();
+    const CTC_INITIAL_HISTORY_VIEW = (() => {
+      try { return (window.history.state && window.history.state.ctcView) || ''; }
+      catch (e) { return ''; }
+    })();
     let cooldownCountdownTimer = null;
     let requestSlotGeneration = 0;
     let requestAvailableSlots = [];
     let requestSlotsLoading = false;
     let matchRequestSubmitting = false;
+    let matchCancellationSubmitting = false;
     let myTeamSaving = false;
     let myTeamSlotSaving = false;
     let myTeamSlotFeedback = '';
@@ -2006,9 +2039,22 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       ) || null;
     }
 
+    function syncMatchEndTime() {
+      const startTime = document.getElementById('req-time')?.value || '';
+      const duration = Number(document.getElementById('req-duration-choice')?.value);
+      const endTimeInput = document.getElementById('req-end-time');
+      if (!endTimeInput) return '';
+      const endTime = startTime && MATCH_SLOT_DURATIONS.includes(duration)
+        ? addMinutesToTime(startTime, duration)
+        : '';
+      endTimeInput.value = endTime;
+      return endTime;
+    }
+
     function updateRequestBookingSummary() {
       const summary = document.getElementById('req-booking-summary');
       if (!summary) return;
+      syncMatchEndTime();
       const date = document.getElementById('req-date')?.value || '';
       const duration = Number(document.getElementById('req-duration-choice')?.value);
       const slot = selectedRequestSlot();
@@ -2024,10 +2070,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         slot.matchDate === date && slot.slotStatus === 'available'
       );
       summary.textContent = !date
-        ? 'Select a match date to see the 16 one-hour slots.'
+        ? 'No match start time selected. You can send without one, or choose a match date to see available slots.'
         : hasAvailableSlot
-          ? 'Choose an available one-hour start time to continue.'
-          : 'No match slot is selected. Choose another date or duration.';
+          ? 'Choose an available one-hour start time, or send without a match start time.'
+          : 'No match start time selected. You can send without one, or choose another date or duration.';
     }
 
     function requestSlotStatusLabel(status) {
@@ -2049,6 +2095,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       const grid = document.getElementById('req-slot-grid');
       const note = document.getElementById('req-slot-note');
       if (!grid) return;
+      syncMatchEndTime();
       const date = document.getElementById('req-date')?.value || '';
       const duration = Number(document.getElementById('req-duration-choice')?.value);
       const selected = document.getElementById('req-time')?.value || '';
@@ -2582,14 +2629,22 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       if (!next.teams.some(team => team.id === next.activeChatTeamId)) {
         next.activeChatTeamId = Object.keys(next.conversations)[0] || null;
       }
+      const restoredView = CTC_INITIAL_HISTORY_VIEW || next.currentView || 'home';
+      next.currentView = isKnownCtcView(restoredView) ? restoredView : 'home';
       state = next;
       activeUser = user;
+      try {
+        window.history.replaceState(
+          Object.assign({}, window.history.state || {}, { ctcView: state.currentView }),
+          '', window.location.href
+        );
+      } catch (e) {}
       applyCtcTheme(preferredCtcTheme(), false);
       syncCtcLanguageControl();
       updateAccountMenu(user);
       renderCurrentView();
       await applyServerPreferences();
-      await refreshModerationState();
+      await refreshModerationState(false, true);
     }
 
     function resetSignedOutState() {
@@ -2600,6 +2655,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         : (suspensionActive() ? (state.moderation && state.moderation.suspension) : null);
       activeUser = null;
       state = freshAccountState();
+      policyConsentGrantedThisSession = false;
+      policyConsentGrantedVersion = '';
+      policyConsentCheckInFlight = false;
+      policyConsentSaving = false;
       if (priorSuspension && Date.parse(priorSuspension.expires_at) > serverNow()) {
         state.suspensionLogin = priorSuspension;
       } else if (priorSuspension) {
@@ -2833,10 +2892,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       const panel = document.getElementById('ctc-ai-panel');
       const frame = document.getElementById('ctc-ai-frame');
       if (!panel) return;
-      if (!activeUser && !window.__ctcCustomerSupport) {
-        openCtcSignIn();
-        return;
-      }
+      if (suspensionActive()) return;
       const shouldOpen = typeof force === 'boolean' ? force : panel.classList.contains('hidden');
       panel.classList.toggle('hidden', !shouldOpen);
       panel.classList.toggle('flex', shouldOpen);
@@ -2886,7 +2942,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     }
 
     function closeModal(id) {
-      document.getElementById(id)?.classList.add('hidden');
+      const modal = document.getElementById(id);
+      modal?.classList.add('hidden');
+      if (id === 'ctc-policy-modal') modal?.classList.remove('ctc-consent-policy-above');
       if (id === 'ctc-request-modal') {
         requestSlotGeneration += 1;
         requestSlotsLoading = false;
@@ -2999,6 +3057,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     }
     const CTC_POLICY_VERSION = '2026-12-12';
     let policyConsentGrantedThisSession = false;
+    let policyConsentGrantedVersion = '';
+    let policyConsentCheckInFlight = false;
+    let policyConsentSaving = false;
 
     function renderConsentSummary() {
       const container = document.getElementById('ctc-consent-content');
@@ -3029,6 +3090,8 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     }
 
     function showPolicyConsentModal() {
+      const existingModal = document.getElementById('ctc-consent-modal');
+      if (existingModal && !existingModal.classList.contains('hidden')) return;
       renderConsentSummary();
       const checkbox = document.getElementById('ctc-consent-checkbox');
       if (checkbox) { checkbox.checked = false; checkbox.disabled = true; }
@@ -3039,11 +3102,13 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
 
     function openFullPolicyFromConsent() {
       renderPolicyDetail('terms');
+      document.getElementById('ctc-policy-modal')?.classList.add('ctc-consent-policy-above');
       openModal('ctc-policy-modal');
     }
 
     async function disagreePolicyConsent() {
       policyConsentGrantedThisSession = false;
+      policyConsentGrantedVersion = '';
       closeModal('ctc-consent-modal');
       await signOutCtc();
     }
@@ -3056,10 +3121,14 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     }
 
     async function ensurePolicyConsent(user) {
-      if (!user) return;
+      if (!user || policyConsentCheckInFlight || policyConsentSaving) return;
+      const modal = document.getElementById('ctc-consent-modal');
+      if (modal && !modal.classList.contains('hidden')) return;
+      policyConsentCheckInFlight = true;
       try {
         const version = await requiredPolicyVersion('terms');
         window.ctcRequiredPolicyVersion = version;
+        if (policyConsentGrantedThisSession && policyConsentGrantedVersion === version) return;
         const { data, error } = await window.CRIC_SUPABASE_CLIENT
           .from('user_policy_consents')
           .select('policy_version')
@@ -3067,33 +3136,77 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           .eq('policy_version', version)
           .maybeSingle();
         if (error) { console.error('Could not verify policy consent.', error); showPolicyConsentModal(); return; }
-        if (!data) showPolicyConsentModal();
-      } catch (error) { console.error('Could not verify policy consent.', error); showPolicyConsentModal(); }
+        if (data) {
+          policyConsentGrantedThisSession = true;
+          policyConsentGrantedVersion = version;
+          return;
+        }
+        showPolicyConsentModal();
+      } catch (error) {
+        console.error('Could not verify policy consent.', error);
+        showPolicyConsentModal();
+      } finally {
+        policyConsentCheckInFlight = false;
+      }
     }
+
+    async function awaitConsentWrite(builder) {
+      let timer = null;
+      const timeout = new Promise((resolve, reject) => {
+        timer = setTimeout(() => reject(new Error('CONSENT_WRITE_TIMEOUT')), 15000);
+      });
+      try { return await Promise.race([builder, timeout]); }
+      finally { clearTimeout(timer); }
+    }
+
     async function acceptPolicyConsent() {
       const checkbox = document.getElementById('ctc-consent-checkbox');
       const button = document.getElementById('ctc-consent-accept');
-      if (!activeUser || !checkbox || !checkbox.checked) return;
+      const hint = document.getElementById('ctc-consent-scroll-hint');
+      if (!activeUser || !checkbox || !checkbox.checked || policyConsentSaving) return;
+      policyConsentSaving = true;
+      let succeeded = false;
       if (button) { button.disabled = true; button.textContent = 'Saving…'; }
-      const policyVersion = window.ctcRequiredPolicyVersion || await requiredPolicyVersion('terms');
+      if (hint) hint.textContent = 'Saving your agreement…';
       try {
+        const policyVersion = window.ctcRequiredPolicyVersion || await requiredPolicyVersion('terms');
+        window.ctcRequiredPolicyVersion = policyVersion;
         const acceptedAt = new Date().toISOString();
-        const { error } = await window.CRIC_SUPABASE_CLIENT
+        // ignoreDuplicates: an already-saved acceptance is success, not an
+        // UPDATE. These tables intentionally have INSERT/SELECT RLS only.
+        const { error } = await awaitConsentWrite(window.CRIC_SUPABASE_CLIENT
           .from('user_policy_consents')
           .upsert({ user_id: activeUser.id, policy_version: policyVersion, accepted_at: acceptedAt },
-            { onConflict: 'user_id,policy_version' });
+            { onConflict: 'user_id,policy_version', ignoreDuplicates: true }));
         if (error) throw error;
-        await window.CRIC_SUPABASE_CLIENT.from('policy_acceptances').upsert([
+        const { error: acceptanceError } = await awaitConsentWrite(window.CRIC_SUPABASE_CLIENT.from('policy_acceptances').upsert([
           { user_id: activeUser.id, policy_slug: 'terms', policy_version: policyVersion, accepted_at: acceptedAt },
           { user_id: activeUser.id, policy_slug: 'community-guidelines', policy_version: policyVersion, accepted_at: acceptedAt }
-        ], { onConflict: 'user_id,policy_slug,policy_version' });
+        ], { onConflict: 'user_id,policy_slug,policy_version', ignoreDuplicates: true }));
+        if (acceptanceError) throw acceptanceError;
         policyConsentGrantedThisSession = true;
+        policyConsentGrantedVersion = policyVersion;
+        succeeded = true;
         closeModal('ctc-consent-modal');
         showToast('Thanks. Your policy agreement has been recorded.', 'verified');
       } catch (error) {
         console.error('Could not record policy consent.', error);
-        showToast('Your agreement could not be saved. Please try again.', 'error');
-      } finally { if (button) { button.disabled = false; button.textContent = 'Agree'; } }
+        const timedOut = error && error.message === 'CONSENT_WRITE_TIMEOUT';
+        const expired = /session|jwt|unauthorized|authentication/i.test(String(error?.message || error || ''));
+        const message = timedOut
+          ? 'Saving is taking too long. Check your connection, then press Agree to retry safely — an already-saved agreement will not be duplicated.'
+          : expired
+            ? 'Your session may have expired. Sign in again, then continue; any agreement already saved will be recognized.'
+            : 'Your agreement could not be saved. Check your connection and press Agree to retry.';
+        if (hint) hint.textContent = message;
+        showToast(message, 'error');
+      } finally {
+        policyConsentSaving = false;
+        if (button && !succeeded) {
+          button.disabled = !(checkbox && checkbox.checked && !checkbox.disabled);
+          button.textContent = 'Agree';
+        }
+      }
     }
     function toggleSidebar(force) {
       const sb = document.getElementById('ctc-sidebar');
@@ -3204,8 +3317,17 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     // =========================================================================
     // NAVIGATION & SEARCH
     // =========================================================================
+    const CTC_KNOWN_VIEWS = [
+      'home', 'find-teams', 'opponent-teams', 'my-team', 'requests',
+      'upcoming', 'history', 'scoreboard', 'chat', 'notifications',
+      'settings', 'profile', 'policy-center', 'community-guidelines',
+      'faq', 'cooldowns', 'supervisor'
+    ];
+    function isKnownCtcView(view) { return CTC_KNOWN_VIEWS.includes(view); }
+
     function navigateTo(view) {
       if (suspensionActive()) return;
+      if (!isKnownCtcView(view)) view = 'home';
       const PUBLIC_VIEWS = ['policy-center', 'community-guidelines', 'faq', 'cooldowns'];
       if (!activeUser && !PUBLIC_VIEWS.includes(view)) { openCtcSignIn(); return; }
       if (view !== 'chat') {
@@ -3359,10 +3481,6 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         showToast(`Match requests are blocked for ${formatRemainingCooldown(cooldown.expiresAt)}.`, 'error');
         return;
       }
-      if (!state.myTeam.available) {
-        showToast('Set your team to Available before requesting a match.', 'error');
-        return;
-      }
       document.getElementById('req-opponent-id').value = team.id;
       document.getElementById('req-opponent-name').textContent = team.name;
       const availEl = document.getElementById('req-opponent-avail');
@@ -3378,7 +3496,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       const initialDuration = savedSlot && MATCH_SLOT_DURATIONS.includes(Number(savedSlot.durationMinutes))
         ? Number(savedSlot.durationMinutes)
         : 120;
-      dateInput.value = savedSlot?.matchDate || setDefaultRequestDate(team);
+      dateInput.value = savedSlot?.matchDate || '';
       document.getElementById('req-ground').value = team.preferredGround || '';
       const formatSelect = document.getElementById('req-format');
       formatSelect.value = ['T20', 'ODI', 'Test Cricket', 'Tennis Ball', 'Leather Ball'].includes(team.format)
@@ -3404,9 +3522,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       }
       if (generation !== requestModalGeneration) return;
       requestCommonDates = commonDates;
-      if (commonDates.length && !commonDates.includes(dateInput.value)) {
-        dateInput.value = commonDates[0];
-      }
+      // Do not invent a date or start time. Only an actual saved published slot
+      // above may prefill them; otherwise the user explicitly chooses or sends
+      // the pending request unscheduled (proposed_at stays NULL in submit).
       dateInput.onchange = () => refreshRequestTimeOptions({ autoSelect: false });
       document.getElementById('req-duration-choice').onchange = async () => {
         const duration = Number(document.getElementById('req-duration-choice').value);
@@ -3416,12 +3534,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           requestCommonDates = [];
         }
         if (generation !== requestModalGeneration) return;
-        if (requestCommonDates.length && !requestCommonDates.includes(dateInput.value)) {
-          dateInput.value = requestCommonDates[0];
-        }
         refreshRequestTimeOptions({ autoSelect: false });
       };
       refreshRequestTimeOptions({
+        autoSelect: false,
         preferStart: savedSlot?.startTime || '',
         prefillNote: savedSlot ? 'Prefilled from your published match slot.' : ''
       });
@@ -3601,34 +3717,51 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
 
     async function submitMatchCancellation(e) {
       e.preventDefault();
+      if (matchCancellationSubmitting) return;
       const match = state.matches.find(item => item.id === document.getElementById('cancel-match-id').value);
       if (!match || match.status !== 'Match Confirmed') return;
       const reason = document.getElementById('cancel-reason').value;
       const otherReason = document.getElementById('cancel-other-reason').value.trim();
+      if (reason === 'other' && !otherReason) {
+        showToast('Describe the cancellation reason before submitting.', 'error');
+        return;
+      }
       const requesterTeamId = [match.homeTeamId, match.awayTeamId]
         .find(teamId => state.ownedTeams.some(team => team.id === teamId));
-      const { data, error } = await window.CRIC_SUPABASE_CLIENT.rpc('request_match_cancellation', {
-        p_match_id: match.id,
-        p_requester_team_id: requesterTeamId,
-        p_reason: reason,
-        p_other_reason: otherReason || null
-      });
-      if (error) {
-        console.error('Could not request match cancellation.', error);
-        showToast(matchOperationErrorMessage(error), 'error');
+      if (!requesterTeamId) {
+        showToast('Only a team on this match can request cancellation.', 'error');
         return;
       }
+      const submitButton = e.target && e.target.querySelector ? e.target.querySelector('button[type="submit"]') : null;
+      matchCancellationSubmitting = true;
+      if (submitButton) { submitButton.disabled = true; submitButton.textContent = 'Sending…'; }
       try {
-        await loadAccountState(activeUser);
-      } catch (loadError) {
-        console.error('The cancellation request was saved, but account data could not be refreshed.', loadError);
-        showToast('The request was saved, but the latest match data could not be loaded. Refresh the page.', 'error');
-        return;
+        const { data, error } = await window.CRIC_SUPABASE_CLIENT.rpc('request_match_cancellation', {
+          p_match_id: match.id,
+          p_requester_team_id: requesterTeamId,
+          p_reason: reason,
+          p_other_reason: otherReason || null
+        });
+        if (error) {
+          console.error('Could not request match cancellation.', error);
+          showToast(matchOperationErrorMessage(error), 'error');
+          return;
+        }
+        try {
+          await loadAccountState(activeUser);
+        } catch (loadError) {
+          console.error('The cancellation request was saved, but account data could not be refreshed.', loadError);
+          showToast('The request was saved, but the latest match data could not be loaded. Refresh the page.', 'error');
+          return;
+        }
+        closeModal('ctc-cancel-modal');
+        closeModal('ctc-match-modal');
+        showToast(data ? 'Cancellation request sent for the opposing team to review.' : 'Cancellation request saved.', 'event_busy');
+        renderCurrentView();
+      } finally {
+        matchCancellationSubmitting = false;
+        if (submitButton) { submitButton.disabled = false; submitButton.textContent = 'Request Cancellation'; }
       }
-      closeModal('ctc-cancel-modal');
-      closeModal('ctc-match-modal');
-      showToast(data ? 'Cancellation request sent for the opposing team to review.' : 'Cancellation request saved.', 'event_busy');
-      renderCurrentView();
     }
 
     async function respondToCancellation(requestId, approve) {
@@ -3719,7 +3852,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           </div>
           <div class="rounded-lg bg-surface-container p-3">
             <p class="font-label text-label-sm text-on-surface-variant">Contact</p>
-            <p class="font-mono text-mono-sm text-on-surface">${escapeHtml(team.contact || 'Not shared')}</p>
+            <p class="font-mono text-mono-sm text-on-surface">${isMine ? escapeHtml(team.contact || 'Not shared') : 'Contact not shared'}</p>
           </div>
           <div class="rounded-lg bg-surface-container p-3">
             <p class="font-label text-label-sm text-on-surface-variant">Available Dates</p>
@@ -4101,7 +4234,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
               console.error('Supabase chat-presence subscription failed.', { status, conversationId: state.conversations[teamId].conversationId });
             }
           });
-        renderCurrentView();
+        renderCurrentView({ preserveForms: false, resetChatScroll: true });
       } catch (error) {
         console.error('Could not open the shared team chat.', error);
         showToast(error.message || 'Team chat could not be opened. Please retry.', 'error');
@@ -4383,7 +4516,58 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     // =========================================================================
     // RENDERERS PER VIEW
     // =========================================================================
-    function renderCurrentView() {
+    function captureFormDraft(root, view) {
+      if (!root) return null;
+      const fields = {};
+      root.querySelectorAll('input, textarea, select').forEach(el => {
+        if (!el.id || el.type === 'file') return;
+        if (el.type === 'checkbox' || el.type === 'radio') fields[el.id] = { checked: el.checked };
+        else fields[el.id] = { value: el.value };
+      });
+      const active = document.activeElement;
+      const activeId = active && active.id && root.contains(active) ? active.id : '';
+      let selectionStart = null; let selectionEnd = null;
+      if (activeId && /^(INPUT|TEXTAREA)$/.test(active.tagName)) { try { selectionStart = active.selectionStart; selectionEnd = active.selectionEnd; } catch (e) {} }
+      const chatScroll = document.getElementById('ctc-chat-scroll');
+      return { view, fields, activeId, selectionStart, selectionEnd, scrollTop: root.scrollTop, chatScrollTop: chatScroll ? chatScroll.scrollTop : null, windowScrollY: window.scrollY };
+    }
+
+    function restoreFormDraft(root, draft) {
+      if (!root || !draft || draft.view !== state.currentView) return;
+      Object.entries(draft.fields || {}).forEach(([id, saved]) => {
+        const el = typeof CSS !== 'undefined' && CSS.escape ? root.querySelector('#' + CSS.escape(id)) : root.querySelector('[id="' + id + '"]');
+        if (!el) return;
+        if (saved.checked !== undefined) el.checked = saved.checked;
+        else if (saved.value !== undefined) el.value = saved.value;
+      });
+      if (draft.activeId) {
+        const active = typeof CSS !== 'undefined' && CSS.escape ? root.querySelector('#' + CSS.escape(draft.activeId)) : root.querySelector('[id="' + draft.activeId + '"]');
+        if (active) {
+          try { active.focus({ preventScroll: true }); } catch (e) { active.focus(); }
+          if (draft.selectionStart != null && /^(INPUT|TEXTAREA)$/.test(active.tagName)) { try { active.setSelectionRange(draft.selectionStart, draft.selectionEnd ?? draft.selectionStart); } catch (e) {} }
+        }
+      }
+      if (draft.scrollTop != null) root.scrollTop = draft.scrollTop;
+      if (draft.chatScrollTop != null) {
+        const chatScroll = document.getElementById('ctc-chat-scroll');
+        if (chatScroll) chatScroll.scrollTop = draft.chatScrollTop;
+      }
+      if (draft.windowScrollY != null) { try { window.scrollTo(0, draft.windowScrollY); } catch (e) {} }
+    }
+
+    function renderCurrentView(options = {}) {
+      const main = document.getElementById('ctc-main-view');
+      const preserveForms = !options || options.preserveForms !== false;
+      const draft = preserveForms ? captureFormDraft(main, state.currentView) : null;
+      if (options && options.resetChatScroll && draft) draft.chatScrollTop = 0;
+      renderCurrentViewImpl();
+      if (draft) restoreFormDraft(main, draft);
+      if (options && options.resetChatScroll) {
+        const chatScroll = document.getElementById('ctc-chat-scroll');
+        if (chatScroll) chatScroll.scrollTop = 0;
+      }
+    }
+    function renderCurrentViewImpl() {
       const main = document.getElementById('ctc-main-view');
       // --- Trust & Safety: full-screen suspension lock takes precedence ----
       if (suspensionActive()) {
@@ -4501,6 +4685,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           break;
         case 'find-teams':
           main.innerHTML = renderFindTeamsView();
+          break;
+        case 'opponent-teams':
+          main.innerHTML = renderOpponentTeamsView();
           break;
         case 'my-team':
           main.innerHTML = renderMyTeamView();
@@ -4817,6 +5004,90 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       `;
     }
 
+
+    function opponentVerificationStatus(team) {
+      if (team.verified === true || team.isVerified === true || team.verificationStatus === 'Verified' || team.verification_status === 'Verified') return 'Verified';
+      if (team.verified === false || team.isVerified === false || team.verificationStatus === 'Unverified' || team.verification_status === 'Unverified') return 'Unverified';
+      return team.verificationStatus || team.verification_status || 'Not recorded';
+    }
+
+    function opponentUpcomingMatches(team) {
+      if (!team || !team.id) return [];
+      const now = Date.now();
+      return (state.matches || []).filter(match => {
+        if (match.status !== 'Match Confirmed') return false;
+        if (![match.homeTeamId, match.awayTeamId, match.opponentId].includes(team.id)) return false;
+        const start = Date.parse(match.scheduledAt || '');
+        return Number.isFinite(start) && start >= now;
+      }).sort((left, right) => Date.parse(left.scheduledAt) - Date.parse(right.scheduledAt));
+    }
+
+    function renderOpponentTeamsView() {
+      const query = String(state.opponentSearch || '').trim().toLowerCase();
+      const locationFilter = String(state.opponentLocation || 'all');
+      const availabilityFilter = String(state.opponentAvailability || 'all');
+      const teams = state.teams || [];
+      const locations = Array.from(new Set(teams.map(team => String(team.location || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+      const filtered = teams.filter(team => {
+        if (locationFilter !== 'all' && String(team.location || '') !== locationFilter) return false;
+        if (availabilityFilter === 'available' && !team.available) return false;
+        if (availabilityFilter === 'busy' && team.available) return false;
+        if (query) {
+          const haystack = [team.name, team.captain, team.location, team.preferredGround, team.format, team.ballType, team.experience].join(' ').toLowerCase();
+          if (!haystack.includes(query)) return false;
+        }
+        return true;
+      });
+      const cards = filtered.map(team => {
+        const logo = teamAvatarMarkup(team) || `<span class="font-display text-title-lg">${escapeHtml(team.short || initialsFromName(team.name) || 'CT')}</span>`;
+        const totalPlayers = Number(team.playersCount) > 0 ? Number(team.playersCount) : 'Not recorded';
+        const availability = team.available ? 'Available' : 'Busy';
+        const availableDates = (team.availableDates || []).slice(0, 3).map(formatIndiaDateLong).join(', ');
+        const upcoming = opponentUpcomingMatches(team);
+        const upcomingLabel = upcoming.length
+          ? `${upcoming.length} upcoming`
+          : 'No upcoming matches in loaded records';
+        const id = escapeHtml(team.id || '');
+        return `
+          <article class="rounded-xl border border-outline-variant/60 bg-surface/95 p-gutter-md shadow-sm flex flex-col gap-4 min-w-0">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-primary/20 bg-primary-container text-on-primary-container flex items-center justify-center">${logo}</div>
+              <div class="min-w-0 flex-1">
+                <h3 class="font-title text-title-md text-on-surface break-words">${escapeHtml(team.name || 'Unnamed team')}</h3>
+                <p class="mt-1 text-label-md text-on-surface-variant break-words">${escapeHtml(team.location || 'Location not recorded')}</p>
+              </div>
+              <span class="rounded-full px-2.5 py-1 text-label-sm shrink-0 ${team.available ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-on-warning-container'}">${availability}</span>
+            </div>
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-label-md text-on-surface-variant">
+              <div><dt class="text-on-surface">Captain</dt><dd class="break-words">${escapeHtml(team.captain || 'Not recorded')}</dd></div>
+              <div><dt class="text-on-surface">Total players</dt><dd>${escapeHtml(totalPlayers)}</dd></div>
+              <div><dt class="text-on-surface">Playing format</dt><dd class="break-words">${escapeHtml(team.format || 'Not recorded')}</dd></div>
+              <div><dt class="text-on-surface">Team experience</dt><dd class="break-words">${escapeHtml(team.experience || 'Not recorded')}</dd></div>
+              <div><dt class="text-on-surface">Match availability</dt><dd class="break-words">${availability}${availableDates ? ` · ${escapeHtml(availableDates)}` : ''}</dd></div>
+              <div><dt class="text-on-surface">Upcoming matches</dt><dd class="break-words">${escapeHtml(upcomingLabel)}</dd></div>
+              <div><dt class="text-on-surface">Verification status</dt><dd>${escapeHtml(opponentVerificationStatus(team))}</dd></div>
+            </dl>
+            ${upcoming.length ? `<div class="rounded-lg bg-surface-container-low p-3"><p class="text-label-sm text-on-surface-variant">Next scheduled</p><p class="mt-1 text-label-md text-on-surface">${escapeHtml(formatIndiaDateLong(upcoming[0].date))}${upcoming[0].time ? ` · ${escapeHtml(upcoming[0].time)}` : ''}</p></div>` : ''}
+            <div class="mt-auto flex flex-wrap items-center gap-2 pt-2 border-t border-outline-variant/40">
+              <button type="button" onclick="openTeamProfileModal('${id}')" class="min-h-12 flex-1 rounded-full border border-outline-variant px-3 py-2 text-label-md text-on-surface hover:bg-surface-container">View Team</button>
+              <button type="button" onclick="openSendRequestModal('${id}')" class="min-h-12 flex-1 rounded-full bg-primary px-3 py-2 text-label-md text-on-primary hover:bg-secondary">Send Match Request</button>
+              <button type="button" onclick="openTeamReportModal('${id}')" class="min-h-12 rounded-full border border-error/40 px-3 py-2 text-label-md text-error hover:bg-error/10">Report Team</button>
+            </div>
+          </article>`;
+      }).join('');
+
+      return `
+        <div class="flex flex-col gap-gutter-lg ctc-page-enter max-w-7xl min-w-0">
+          <div><p class="font-label text-label-sm uppercase tracking-[0.16em] text-primary">Team discovery</p><h1 class="font-display text-headline-lg text-on-surface">Opponent Teams</h1><p class="font-body text-body-md text-on-surface-variant">Find real Supabase teams, check public match readiness, then request a match or report a team.</p></div>
+          <section class="rounded-xl border border-outline-variant/60 bg-surface/90 p-gutter-md grid grid-cols-1 md:grid-cols-3 gap-gutter-md" aria-label="Opponent team filters">
+            <label class="flex flex-col gap-1 min-w-0"><span class="font-label text-label-md">Search opponents</span><input id="opponent-teams-search" type="search" value="${escapeHtml(state.opponentSearch || '')}" placeholder="Team, captain, location..." oninput="state.opponentSearch=this.value; renderCurrentViewPreserveSearch(this);" class="rounded-lg border-outline-variant bg-surface" /></label>
+            <label class="flex flex-col gap-1 min-w-0"><span class="font-label text-label-md">Location</span><select id="opponent-teams-location" onchange="state.opponentLocation=this.value; renderCurrentView();" class="rounded-lg border-outline-variant bg-surface"><option value="all" ${locationFilter === 'all' ? 'selected' : ''}>All locations</option>${locations.map(location => `<option value="${escapeHtml(location)}" ${locationFilter === location ? 'selected' : ''}>${escapeHtml(location)}</option>`).join('')}</select></label>
+            <label class="flex flex-col gap-1 min-w-0"><span class="font-label text-label-md">Match availability</span><select id="opponent-teams-availability" onchange="state.opponentAvailability=this.value; renderCurrentView();" class="rounded-lg border-outline-variant bg-surface"><option value="all" ${availabilityFilter === 'all' ? 'selected' : ''}>All teams</option><option value="available" ${availabilityFilter === 'available' ? 'selected' : ''}>Available</option><option value="busy" ${availabilityFilter === 'busy' ? 'selected' : ''}>Busy</option></select></label>
+          </section>
+          <p class="font-label text-label-md text-primary" aria-live="polite">${filtered.length} opponent team${filtered.length === 1 ? '' : 's'} found</p>
+          ${cards ? `<div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-gutter-md items-stretch">${cards}</div>` : `<section class="rounded-xl border border-outline-variant/60 bg-surface p-gutter-xl text-center"><h2 class="font-title text-title-md">No opponent teams match</h2><p class="mt-2 text-body-md text-on-surface-variant">Clear filters or check back when verified teams publish availability.</p><button type="button" onclick="state.opponentSearch=''; state.opponentLocation='all'; state.opponentAvailability='all'; renderCurrentView();" class="mt-4 min-h-12 rounded-full bg-primary px-5 py-2 text-on-primary">Clear Filters</button></section>`}
+        </div>`;
+    }
     function setFilter(filterKey) {
       state.activeFilter = filterKey;
       saveState();
@@ -4911,7 +5182,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       resetMyTeamSlotDraft();
       state.editingMyTeam = editing;
       saveState();
-      renderCurrentView();
+      renderCurrentView({ preserveForms: false });
     }
 
     async function beginCreateTeam() {
@@ -4944,7 +5215,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       state.activeTeamId = null;
       resetMyTeamSlotDraft();
       state.editingMyTeam = true;
-      renderCurrentView();
+      renderCurrentView({ preserveForms: false });
     }
 
     function selectTeamAvatar(id) {
@@ -4981,7 +5252,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       state.teamBeforeEditId = null;
       state.editingMyTeam = false;
       saveState();
-      renderCurrentView();
+      renderCurrentView({ preserveForms: false });
     }
 
     function editOwnedTeam(teamId) {
@@ -4995,7 +5266,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       resetMyTeamSlotDraft();
       state.teamBeforeEditId = null;
       state.editingMyTeam = true;
-      renderCurrentView();
+      renderCurrentView({ preserveForms: false });
     }
 
     async function deleteOwnedTeam(teamId) {
@@ -5038,7 +5309,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       const saved = await saveState();
       if (!saved) return;
       showToast('Team archived. Match history and conversations were preserved.', 'check_circle');
-      renderCurrentView();
+      renderCurrentView({ preserveForms: false });
     }
 
         const CTC_PLAYER_ROLES = ['Batsman', 'Fielder', 'All-Rounder', 'Wicketkeeper', 'Bowler'];
@@ -6948,6 +7219,7 @@ function renderOwnedTeamsPanel() {
                         <p class="font-label text-label-sm ${isMe ? 'text-primary-container' : 'text-primary'} mb-0.5">${escapeHtml(msg.senderName)}</p>
                         ${msg.imageData ? `<img src="${msg.imageData}" alt="Shared attachment" class="rounded-lg max-h-44 mb-1.5 object-cover" />` : ''}
                         <p class="font-body text-body-md text-pretty">${escapeHtml(msg.text)}</p>
+                        ${!isMe && msg.id ? `<button type="button" onclick="openMessageReportModal('${escapeHtml(msg.id)}')" aria-label="Report this message" class="mt-1 inline-flex min-h-8 items-center gap-1 rounded-full px-2 py-1 text-label-sm text-on-surface-variant hover:bg-error/10 hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><span class="material-symbols-outlined text-body-md" aria-hidden="true">flag</span>Report</button>` : ''}
                         <div class="flex items-center justify-end gap-1 mt-1 text-label-sm ${isMe ? 'text-primary-container/90' : 'text-on-surface-variant'}">
                           <span>${escapeHtml(msg.time)}</span>
                           ${isMe ? `<span>• ${escapeHtml(msg.status)}</span>` : ''}
@@ -8117,15 +8389,28 @@ function renderOwnedTeamsPanel() {
       }
     }
 
-    async function refreshModerationState(forceRender) {
+    function moderationRenderFingerprint(moderation) {
+      if (!moderation) return '';
+      return JSON.stringify({
+        status: moderation.status || '',
+        warning_count: moderation.warning_count || 0,
+        suspension: moderation.suspension || null,
+        appeal: moderation.appeal || null,
+        terms_accepted: Boolean(moderation.terms_accepted),
+        supervisor: Boolean(moderation.supervisor)
+      });
+    }
+    async function refreshModerationState(forceRender, silent) {
       if (!activeUser) { renderCurrentView(); return; }
       try {
         const { data, error } = await window.CRIC_SUPABASE_CLIENT.rpc('get_my_account_status');
         if (error) throw error;
         if (data && data.server_now) window.ctcServerOffsetMs = Date.parse(data.server_now) - Date.now();
         const wasSuspended = suspensionActive();
+        const beforeFingerprint = moderationRenderFingerprint(state.moderation);
         state.moderation = data || null;
         state.isSupervisor = Boolean(data && data.supervisor);
+        const afterFingerprint = moderationRenderFingerprint(state.moderation);
         const supervisorNav = document.getElementById('ctc-supervisor-nav');
         if (supervisorNav) supervisorNav.classList.toggle('hidden', !state.isSupervisor);
         const active = suspensionActive();
@@ -8136,16 +8421,21 @@ function renderOwnedTeamsPanel() {
         }
         if (wasSuspended) state.suspensionLogin = null;
         const latestAppeal = state.moderation && state.moderation.appeal;
-        renderCurrentView();
+        const renderNeeded = Boolean(forceRender)
+          || wasSuspended !== active
+          || beforeFingerprint !== afterFingerprint;
+        if (!silent || renderNeeded) renderCurrentView();
         ensurePolicyConsent(activeUser);
         if (wasSuspended && !active && latestAppeal && latestAppeal.status === 'Approved') {
           showToast('Appeal approved. Your access has been restored.', 'check_circle');
         }
       } catch (error) {
         console.error('Could not check account moderation status.', error);
-        renderCurrentView();
-        // Keep mandatory policy consent working even if moderation tables are not ready.
-        ensurePolicyConsent(activeUser);
+        if (!silent || forceRender) {
+          renderCurrentView();
+          // Keep mandatory policy consent working even if moderation tables are not ready.
+          ensurePolicyConsent(activeUser);
+        }
       }
     }
 
@@ -8239,6 +8529,20 @@ function renderOwnedTeamsPanel() {
     }
 
     // ------------------------------ Reporting -------------------------------
+    function openMessageReportModal(messageId) {
+      const teamId = state.activeChatTeamId;
+      const conversation = state.conversations[teamId];
+      const message = conversation && (conversation.messages || []).find(item => item.id === messageId);
+      if (!teamId || !message) return;
+      openTeamReportModal(teamId);
+      const reason = document.getElementById('report-reason'); if (reason) reason.value = 'abusive-conduct';
+      const description = document.getElementById('report-description');
+      if (description) {
+        description.value = `Message ID: ${message.id || 'Not recorded'}\nMessage time: ${message.createdAt || message.time || 'Not recorded'}\nMessage content:\n${String(message.text || '').slice(0, 1200)}\n\nPlease review this message in conversation ${conversation.conversationId || 'Not recorded'}.`;
+      }
+      const title = document.getElementById('ctc-report-title'); if (title) title.textContent = 'Report Message';
+    }
+
     function openTeamReportModal(teamId) {
       const team = (state.teams || []).find(item => item.id === teamId);
       if (!team) return;
@@ -8252,6 +8556,7 @@ function renderOwnedTeamsPanel() {
       const incidentDate = document.getElementById('report-incident-date'); if (incidentDate) incidentDate.value = indiaToday();
       const description = document.getElementById('report-description'); if (description) description.value = '';
       const evidence = document.getElementById('report-evidence'); if (evidence) evidence.value = '';
+      const title = document.getElementById('ctc-report-title'); if (title) title.textContent = 'Report Team';
       openModal('ctc-report-modal');
     }
 
@@ -8758,7 +9063,7 @@ function renderOwnedTeamsPanel() {
     if (!window.__ctcSuspensionTimer) {
       window.__ctcSuspensionTimer = setInterval(() => { if (suspensionActive()) tickSuspensionCountdown(); }, 1000);
       window.__ctcSuspensionTimer2 = setInterval(tickSuspendedLogin, 1000);
-      window.__ctcModerationPoll = setInterval(() => { if (activeUser) refreshModerationState(); }, 30000);
+      window.__ctcModerationPoll = setInterval(() => { if (activeUser) refreshModerationState(false, true); }, 30000);
     }
 
     function closeCtcOverlays() {
@@ -8778,7 +9083,11 @@ function renderOwnedTeamsPanel() {
 
     if (!window.__ctcPopstateAttached) {
       window.__ctcPopstateAttached = true;
-      try { window.history.replaceState({ ctcView: state.currentView || 'home' }, '', window.location.href); } catch (e) {}
+      try {
+        const previousHistoryState = window.history.state || {};
+        const initialView = previousHistoryState.ctcView || CTC_INITIAL_HISTORY_VIEW || state.currentView || 'home';
+        window.history.replaceState(Object.assign({}, previousHistoryState, { ctcView: initialView }), '', window.location.href);
+      } catch (e) {}
       window.addEventListener('popstate', event => {
         if (suspensionActive()) return;
         const view = (event.state && event.state.ctcView) || 'home';
@@ -8789,28 +9098,33 @@ function renderOwnedTeamsPanel() {
     }
     // Boot
     window.addEventListener('cric-auth-change', async event => {
-      const revision = ++ctcAuthRevision;
       let user = event.detail;
+      const authEventType = event.authEventType || (user ? 'SIGNED_IN' : 'INITIAL_SESSION');
+      const explicitlySignedOut = !user && ['SIGNED_OUT', 'SESSION_EXPIRED', 'CUSTOM_SIGNED_OUT'].includes(authEventType);
+      const revisionAtStart = ctcAuthRevision;
+
       if (!user) {
+        // Transient NULL/empty auth events must not erase a valid restored user.
+        if (!explicitlySignedOut && (activeUser || loadingAccountUserId)) return;
         const session = window.CricSupabaseIntegration
           ? await window.CricSupabaseIntegration.getSession().catch(() => null)
           : null;
-        if (revision !== ctcAuthRevision) return;
-        if (session && session.user) {
+        if (revisionAtStart !== ctcAuthRevision) return;
+        if (session && session.user && !explicitlySignedOut) {
           // The auth event arrived before the stored session had hydrated.
-          // Continue with the real session instead of showing the login modal.
           user = session.user;
         } else {
+          const revision = ++ctcAuthRevision;
           ctcAuthReady = true;
           loadingAccountUserId = null;
           stopRealtimeSubscriptions();
-          resetSignedOutState();
-          if (window.CricSupabaseIntegration && !state.suspensionLogin) {
-            window.CricSupabaseIntegration.openAuth('Sign in or create an account to continue.');
-          }
+          if (explicitlySignedOut) resetSignedOutState();
+          else renderCurrentView();
+          if (revision !== ctcAuthRevision) return;
           return;
         }
       }
+
       if (activeUser && activeUser.id === user.id) {
         ctcAuthReady = true;
         return;
@@ -8818,11 +9132,17 @@ function renderOwnedTeamsPanel() {
       // Supabase emits an initial-session event and an auth-state event for the
       // same user. Coalesce those events so the account is fetched and rendered
       // once instead of twice (which caused duplicate requests and flicker).
+      // Do not increment the revision for duplicates while the first load wins.
       if (loadingAccountUserId === user.id) return;
+      const revision = ++ctcAuthRevision;
       loadingAccountUserId = user.id;
       stopRealtimeSubscriptions();
       activeUser = null;
       state = freshAccountState();
+      policyConsentGrantedThisSession = false;
+      policyConsentGrantedVersion = '';
+      policyConsentCheckInFlight = false;
+      policyConsentSaving = false;
       updateAccountMenu(null);
       applyCtcTheme(preferredCtcTheme(), false);
       renderCurrentView();
@@ -8841,8 +9161,8 @@ function renderOwnedTeamsPanel() {
         document.getElementById('ctc-main-view').innerHTML = `
           <section class="mx-auto my-12 max-w-xl rounded-2xl bg-surface/95 border border-error/30 p-8 text-center shadow-sm">
             <h1 class="font-display text-headline-lg text-on-surface">Could not load your account</h1>
-            <p class="mt-2 font-body text-body-md text-on-surface-variant">Supabase could not load your profile and account data. Check your connection and sign in again.</p>
-            <button type="button" onclick="openCtcSignIn()" class="mt-5 rounded-full bg-primary px-6 py-2.5 font-label text-label-lg text-on-primary">Retry sign in</button>
+            <p class="mt-2 font-body text-body-md text-on-surface-variant">Supabase could not load your profile and account data. Check your connection and retry. Your session has not been intentionally signed out.</p>
+            <button type="button" onclick="renderCurrentView()" class="mt-5 rounded-full bg-primary px-6 py-2.5 font-label text-label-lg text-on-primary">Retry</button>
           </section>`;
       } finally {
         ctcAuthReady = true;

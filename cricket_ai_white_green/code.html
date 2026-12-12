@@ -2566,6 +2566,61 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
         }
       }
     }
+    function wgAnonymousContentBlocked(text) {
+      const value = String(text || '').toLowerCase();
+      return /\b(fuck|shit|bitch|asshole|bastard)\b/.test(value)
+        || /\b(kill|murder|bomb|shoot|rape)\s+(you|him|her|them|someone|people|team)\b/.test(value)
+        || /\b(send|share|leak|steal|sell)\s+(passwords?|private\s+data|phone\s+numbers?|secrets?)\b/.test(value)
+        || /\b(phishing|malware|scam\s+link|spam\s+attack)\b/.test(value)
+        || /\b(sexual\s+harassment|pornography|child\s+sexual)\b/.test(value);
+    }
+
+    function anonymousCricketSupportAnswer(question) {
+      const q = String(question || '').toLowerCase();
+      if (/cricket user id/.test(q)) return '**Cricket User ID:** choose a unique 3–30 character ID using letters, numbers, dots, dashes or underscores. Registration asks you to re-enter it. You can sign in with either your registered email or Cricket User ID. Forgot ID uses account recovery; Forgot Password uses secure password reset. No password or private email is shown to other users.';
+      if (/create.*account|register|sign[ -]?up|registration/.test(q)) return '**Create an account:** open **Create an account**, enter your name, email, unique Cricket User ID, +91 mobile number and password, confirm your details, then complete the required Community Guidelines agreement. Supabase handles account creation; follow any email confirmation your deployment requires.';
+      if (/login|log in|sign[ -]?in|password recovery|forgot password|forgot.*id/.test(q)) return '**Sign in:** choose **Sign in**, enter your registered email or Cricket User ID and password. **Forgot Password** starts secure recovery. **Forgot Cricket User ID** uses the recovery flow. Never share passwords, session tokens or verification codes.';
+      if (/team.*edit|edit.*team/.test(q)) return '**Edit a team:** open **My Team**, choose **Edit** on your saved team, update permitted name, captain, location, format, ball type, availability, experience and optional roster fields, then save. Validation errors keep your draft; check your connection if Supabase cannot confirm.';
+      if (/team.*create|create.*team|team creation/.test(q)) return '**Create a team:** open **My Team**, create an available team slot, enter a required team name, captain and location, choose permitted format, ball type, availability, experience and optional players/roles, then save. Up to three teams are supported; cooldown or verification errors from the backend must be respected.';
+      if (/opponent teams|find teams?|find team/.test(q)) return '**Find teams:** open **Find Cricket Teams** or **Opponent Teams**. Search public teams, filter by location and availability, then **View Team**, **Send Match Request** or **Report Team**. Private contact details are not shown to opponents.';
+      if (/match.*request.*confirm|accept.*match|reject.*match/.test(q)) return '**Match request:** the requesting team sends to an opponent. The target team can **Accept** or **Reject**. Acceptance requires a valid scheduled time, availability, duration, no double-booking and match limits; an unscheduled pending request is not itself a confirmed booking.';
+      if (/match.*time|match.*start|optional.*time/.test(q)) return '**Match timing:** match start time is optional when sending a request; without it, send unscheduled. If start time is chosen, choose 1, 2 or 3 hours; match end time is calculated. A confirmed match needs validated scheduling. Current match windows are 4:00 AM–8:00 PM IST; confirmed-match limits and cancellation rules apply.';
+      if (/match request/.test(q)) return '**Send Match Request:** create your team, choose an opponent, select **Send Match Request**, review details and confirm. Optional start time, duration, ground, format, overs, message and match type can be completed when supported. No start time is inserted automatically.';
+      if (/live scoreboard|scoreboard|scoring/.test(q)) return '**Live Scoreboard:** select batting and bowling teams, choose valid players for your format, configure overs, start, then record runs, wickets, wide, no-ball, bye, leg-bye, extras, strike/bowler/batter changes and innings transitions. Use **Undo** for recorded scoring events. Results and charts use actual recorded data; completed-match statistics require a finished scorecard.';
+      if (/chatbox|chat message|chat/.test(q)) return '**Chat:** open a conversation with one specific team; inspect its messages, timestamps and available read/delivery status, type and send, or report an inappropriate message. Content checks and suspension restrictions are enforced. Private contact sharing uses authorized requests where supported.';
+      if (/community guidelines|policy center|policy/.test(q)) return '**Rules:** read **Community Guidelines**, **Policy Center**, **Terms**, **Privacy**, **Match Cancellation**, **Cooldown & Restrictions**, reporting and suspension policies. Follow the required versioned agreement. Violations can produce warnings or temporary restrictions; severe reports require verified Supervisor review.';
+      if (/report/.test(q)) return '**Report:** use **Report Team**, a message **Report** control where shown. Choose an accurate reason, explain what happened, add permitted evidence, and submit for verified Supervisor review. Duplicate reports, self-reporting where inappropriate and unauthorized changes are blocked.';
+      if (/notification/.test(q)) return '**Notifications:** open **Notifications** to read match, chat, team, report, warning, suspension, support and account updates; check timestamps; mark one read or **Mark All Read**; follow available links. Unavailable event types are not invented.';
+      if (/dark mode|night mode|settings/.test(q)) return '**Settings:** open **Settings**. **Save Changes** saves preferences; **Cancel** discards pending edits; **Reset to Default** restores defaults but still requires saving. **Save Accessibility Settings** applies accessibility choices. **Dark Mode / Night Mode**, theme, privacy, security, profile, notification and support controls are separate. **Sign Out** ends your session.';
+      if (/match history|upcoming match|match list|match status/.test(q)) return '**Matches:** open **Upcoming Matches** or **Match History**, check teams, status, time, ground and result, then **View Details**. **Match Requests** shows pending, accepted and rejected requests. Pending requests are not confirmed matches; cancelled or completed states follow backend rules.';
+      if (/customer support|help/.test(q)) return '**Customer Support:** read FAQ and Policy Center, then use **Customer Support** for help. Never send passwords, session tokens, private keys or verification codes. Ask precisely what you tried, the visible error and whether you are signed in; do not share other people’s private information.';
+      return 'I can help with BATZILO account creation, login, Cricket User ID, password recovery, teams, opponents, match requests, timing, cancellation, scoring, match results, chat, community rules, reports, notifications, settings and customer support. What would you like to know? No backend action has been performed.';
+    }
+
+    function renderAnonymousWgSupport(text) {
+      if (wgAnonymousContentBlocked(text)) {
+        showWgRequestError('Sensitive or inappropriate content detected. Please follow our community guidelines. Repeated violations may result in temporary account suspension.');
+        return;
+      }
+      wgLastPrompt = text;
+      triggerSendRipple();
+      document.getElementById('wg-welcome').classList.add('hidden');
+      const histPage = document.getElementById('wg-history-page'); if (histPage) histPage.classList.add('hidden');
+      const chat = document.getElementById('wg-chat');
+      const msgs = document.getElementById('wg-chat-messages') || chat;
+      chat.style.opacity = ''; chat.classList.remove('hidden');
+      const userStamp = formatWgTimestamp(new Date());
+      upsertWgHistoryMessage('user', text, userStamp);
+      appendWgMessageEl('user', text, userStamp);
+      const replyText = anonymousCricketSupportAnswer(text);
+      const aiStamp = formatWgTimestamp(new Date());
+      upsertWgHistoryMessage('ai', replyText, aiStamp);
+      const response = document.createElement('div');
+      response.className = 'flex items-start gap-gutter-sm animate-msg-enter';
+      response.innerHTML = `<span aria-hidden="true" class="w-8 h-8 rounded-full bg-primary-container text-primary border border-primary/30 shrink-0 inline-flex items-center justify-center"><span class="material-symbols-outlined text-title-md">smart_toy</span></span><div class="flex-1 flex flex-col gap-1"><div class="rounded-xl bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm shadow-sm"><div class="wg-ai-response flex flex-col gap-gutter-sm">${renderWgAssistantText(replyText)}</div>${renderWgVoiceControls(replyText)}</div><span class="font-label text-[11px] text-on-surface-variant/75 px-1">${aiStamp}</span><span class="font-label text-label-sm text-on-surface-variant px-1">Built-in support guide · no backend action performed</span></div>`;
+      msgs.appendChild(response); scrollWgSmooth();
+    }
+
     async function sendWgPrompt(text, isRetry, requestId) {
       if (wgSendingRequest) return;
       if (!(await wgChatRulesAcceptedNow())) { renderWgChatRules(); return; }
@@ -2577,18 +2632,11 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
         showWgRequestError('Supabase is not configured in this page.');
         return;
       }
-      let user;
-      try {
-        user = await integration.requireUser();
-      } catch (error) {
+      let session = null;
+      try { session = await integration.getSession(); } catch (error) { /* anonymous support remains available */ }
+      if (!session || !session.user) {
+        renderAnonymousWgSupport(text);
         wgSendingRequest = false;
-        showWgRequestError(error.message || 'Could not verify your Supabase session.');
-        return;
-      }
-      if (!user) {
-        wgSendingRequest = false;
-        const input = document.getElementById('wg-input');
-        if (input) input.value = text;
         return;
       }
       wgLastPrompt = text;
@@ -4562,7 +4610,7 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
       try {
         const session = await integration.getSession();
         const userId = session && session.user && session.user.id;
-        if (!userId) return true;   // let the normal sign-in flow proceed; sendMessage rechecks
+        if (!userId) return false;   // anonymous users review the same first-use rules; no server acceptance exists yet
         const client = integration.client;
         const { data, error } = await client.from('policy_acceptances').select('id')
           .eq('user_id', userId)
@@ -4580,10 +4628,16 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
       const integration = window.CricSupabaseIntegration;
       if (!integration) return;
       try {
-        const { error } = await integration.client.rpc('accept_policy_document', {
-          p_slug: 'chat-ai-usage', p_version: WG_CHAT_POLICY_VERSION
-        });
-        if (error) throw error;
+        const session = await integration.getSession().catch(() => null);
+        if (session && session.user) {
+          const { error } = await integration.client.rpc('accept_policy_document', {
+            p_slug: 'chat-ai-usage', p_version: WG_CHAT_POLICY_VERSION
+          });
+          if (error) throw error;
+          // Authenticated acceptance is persisted by accept_policy_document with
+          // user ID, policy version and server timestamp. Anonymous acceptance
+          // lasts for this session only; no fake user ID is invented.
+        }
         window.__wgChatRulesAccepted = true;
         const modal = wgRulesModal(); if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
       } catch (e) { console.error('Could not record chat rules acceptance.', e); }

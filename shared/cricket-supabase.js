@@ -717,15 +717,19 @@
     async signOut() {
       const { error } = await client.auth.signOut();
       if (error) throw error;
-      window.dispatchEvent(new CustomEvent("cric-auth-change", { detail: null }));
+      const changeEvent = new CustomEvent("cric-auth-change", { detail: null });
+      changeEvent.authEventType = "CUSTOM_SIGNED_OUT";
+      window.dispatchEvent(changeEvent);
     },
   };
 
-  client.auth.onAuthStateChange((_event, session) => {
+  client.auth.onAuthStateChange((eventType, session) => {
     const user = session && session.user ? session.user : null;
     if (user) closeAuth();
     window.setTimeout(() => {
-      window.dispatchEvent(new CustomEvent("cric-auth-change", { detail: user }));
+      const changeEvent = new CustomEvent("cric-auth-change", { detail: user });
+      changeEvent.authEventType = eventType;
+      window.dispatchEvent(changeEvent);
     }, 0);
     if (session && session.user) {
       window.setTimeout(() => {
@@ -808,10 +812,14 @@
   getSession()
     .then((session) => {
       const user = session && session.user ? session.user : null;
-      window.dispatchEvent(new CustomEvent("cric-auth-change", { detail: user }));
+      const changeEvent = new CustomEvent("cric-auth-change", { detail: user });
+      changeEvent.authEventType = "INITIAL_SESSION";
+      window.dispatchEvent(changeEvent);
     })
     .catch((error) => {
       console.error("Could not initialize Supabase account status.", error);
-      window.dispatchEvent(new CustomEvent("cric-auth-change", { detail: null }));
+      const changeEvent = new CustomEvent("cric-auth-change", { detail: null });
+      changeEvent.authEventType = "SESSION_CHECK_FAILED";
+      window.dispatchEvent(changeEvent);
     });
 })();
