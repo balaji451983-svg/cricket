@@ -1577,6 +1577,14 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     let ctcAuthRevision = 0;
     let ctcAuthReady = false;
     let loadingAccountUserId = null;
+
+    function withCtcTimeout(promise, timeoutMs, label) {
+      let timer = null;
+      const timeout = new Promise((resolve, reject) => {
+        timer = setTimeout(() => reject(new Error(`${label || 'CTC_OPERATION'}_TIMEOUT`)), timeoutMs);
+      });
+      return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+    }
     let stateSaveQueue = Promise.resolve();
     let accountRealtimeChannel = null;
     let activeTeamChatChannel = null;
@@ -2421,7 +2429,23 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           .select('id,owner_id,team_id,partner_team_id,title,updated_at')
           .order('updated_at', { ascending: false }).limit(100)
       ]);
-      for (const result of [ownTeamsResult, privateTeamDetailsResult, publicTeamsResult, requestsResult, matchesResult, scoreboardsResult, cancellationRequestsResult, cooldownsResult, notificationsResult, conversationsResult]) {
+      // Secondary datasets must never block the whole app (e.g. Find Team
+      // stuck behind a failing scoreboard/notification query). Degrade to
+      // empty data for optional results; core own-team/request/match/cooldown
+      // failures still surface through the retryable load-error panel.
+      for (const [label, result] of [
+        ['public teams', publicTeamsResult],
+        ['scoreboards', scoreboardsResult],
+        ['cancellation requests', cancellationRequestsResult],
+        ['notifications', notificationsResult],
+        ['conversations', conversationsResult]
+      ]) {
+        if (result.error) {
+          console.warn(`Optional account data failed to load (${label}); continuing with empty data.`, result.error);
+          result.data = [];
+        }
+      }
+      for (const result of [ownTeamsResult, privateTeamDetailsResult, requestsResult, matchesResult, cooldownsResult]) {
         if (result.error) throw result.error;
       }
       const ownedTeamIdsForAvailability = (ownTeamsResult.data || []).map(team => team.id);
@@ -5049,6 +5073,19 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       if (!ctcAuthReady && !activeUser) {
         // Never flash the signed-out UI while Supabase restores the stored
         // session from local storage. The first auth event resolves this.
+        // Watchdog: never leave the restoring screen up forever if an auth
+        // or data request hangs (network stall, auth-lock contention, etc.).
+        if (!window.__ctcAuthWatchdog) {
+          window.__ctcAuthWatchdog = setTimeout(() => {
+            window.__ctcAuthWatchdog = null;
+            if (!ctcAuthReady && !activeUser) {
+              console.warn('Auth restore watchdog fired; ending restoring state.');
+              ctcAuthReady = true;
+              loadingAccountUserId = null;
+              renderCurrentView();
+            }
+          }, 35000);
+        }
         if (main) {
           main.innerHTML = `
             <section class="mx-auto my-16 max-w-md rounded-2xl border border-outline-variant/60 bg-surface/95 p-8 text-center shadow-sm">
@@ -9907,7 +9944,7 @@ function renderOwnedTeamsPanel() {
     async function retryLoadAccountState() {
       if (!activeUser) return;
       try {
-        await loadAccountState(activeUser);
+        await withCtcTimeout(loadAccountState(activeUser), 25000, 'ACCOUNT_LOAD');
         subscribeToAccountRealtime(activeUser);
       } catch (error) {
         console.error('Could not reload account data.', error);
@@ -9926,7 +9963,7 @@ function renderOwnedTeamsPanel() {
         // Transient NULL/empty auth events must not erase a valid restored user.
         if (!explicitlySignedOut && (activeUser || loadingAccountUserId)) return;
         const session = window.CricSupabaseIntegration
-          ? await window.CricSupabaseIntegration.getSession().catch(() => null)
+          ? await withCtcTimeout(window.CricSupabaseIntegration.getSession(), 8000, 'SESSION_CHECK').catch(() => null)
           : null;
         if (revisionAtStart !== ctcAuthRevision) return;
         if (session && session.user && !explicitlySignedOut) {
@@ -9975,15 +10012,15 @@ function renderOwnedTeamsPanel() {
       }
       updateAccountMenu(null);
       applyCtcTheme(preferredCtcTheme(), false);
-      renderCurrentView();
       try {
-        await loadAccountState(user);
+        renderCurrentView();
+        await withCtcTimeout(loadAccountState(user), 25000, 'ACCOUNT_LOAD');
         if (revision === ctcAuthRevision && activeUser && activeUser.id === user.id) {
           subscribeToAccountRealtime(user);
         }
       } catch (error) {
         const session = window.CricSupabaseIntegration
-          ? await window.CricSupabaseIntegration.getSession().catch(() => null)
+          ? await withCtcTimeout(window.CricSupabaseIntegration.getSession(), 8000, 'SESSION_CHECK').catch(() => null)
           : null;
         if (revision !== ctcAuthRevision || (session && session.user && session.user.id !== user.id)) return;
         console.error('Could not load the signed-in user’s BATZILO data.', error);

@@ -882,7 +882,10 @@
     }
   });
 
-  getSession()
+  const sessionInitTimeout = new Promise((resolve, reject) => {
+    setTimeout(() => reject(new Error("SESSION_INIT_TIMEOUT")), 10000);
+  });
+  Promise.race([getSession(), sessionInitTimeout])
     .then((session) => {
       const user = session && session.user ? session.user : null;
       const changeEvent = new CustomEvent("cric-auth-change", { detail: user });
