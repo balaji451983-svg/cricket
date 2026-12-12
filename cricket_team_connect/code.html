@@ -1665,8 +1665,19 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     }
 
     // Team avatar markup with a safe text fallback when no avatar is selected.
+    function teamLogoUrl(team) {
+      if (!team || !team.logoPath) return '';
+      try {
+        const client = window.CRIC_SUPABASE_CLIENT;
+        const url = client && client.storage && client.storage.from('team-logos').getPublicUrl(team.logoPath)?.data?.publicUrl;
+        return url || '';
+      } catch (e) { return ''; }
+    }
     function teamAvatarMarkup(team) {
-      if (!team || !team.avatar) return '';
+      if (!team) return '';
+      const logoUrl = teamLogoUrl(team);
+      if (logoUrl) return `<img src="${escapeHtml(logoUrl)}" alt="Team logo" class="h-full w-full object-cover" />`;
+      if (!team.avatar) return '';
       return TEAM_AVATARS.some(avatar => avatar.id === team.avatar)
         ? profileAvatarMarkup(team.avatar)
         : '';
@@ -1725,6 +1736,11 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       catch (e) { return ''; }
     })();
     let ctcInitialViewRestored = false;
+    // Guest refresh on a public page must stay on that page (signed-in restore
+    // happens in the account-load merge below; guests never reach it).
+    if (CTC_INITIAL_HISTORY_VIEW && ['policy-center', 'community-guidelines', 'faq', 'cooldowns'].includes(CTC_INITIAL_HISTORY_VIEW)) {
+      state.currentView = CTC_INITIAL_HISTORY_VIEW;
+    }
     let lastAccountRenderFingerprint = '';
     let cooldownCountdownTimer = null;
     let requestSlotGeneration = 0;
@@ -1851,6 +1867,25 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         });
     }
 
+    let pendingTeamLogoFile = null;
+    function handleTeamLogoSelect(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+      if (!allowed.includes(file.type)) {
+        showToast('Logo must be a JPG, PNG, or WebP image.', 'error');
+        input.value = '';
+        return;
+      }
+      if (file.size > 2097152) {
+        showToast('Logo must be 2 MB or smaller.', 'error');
+        input.value = '';
+        return;
+      }
+      pendingTeamLogoFile = file;
+      showToast('Logo selected. It will upload when you save the team.', 'verified');
+    }
+
     async function syncOwnedTeam(ownerId) {
       if (!activeUser || activeUser.id !== ownerId || !state.myTeam.name.trim()) return;
       const client = window.CRIC_SUPABASE_CLIENT;
@@ -1895,6 +1930,21 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         updated_at: new Date().toISOString()
       }, { onConflict: 'team_id' });
       if (privateDetails.error) throw privateDetails.error;
+      if (pendingTeamLogoFile && client.storage) {
+        const ext = (pendingTeamLogoFile.type === 'image/png' ? 'png' : pendingTeamLogoFile.type === 'image/webp' ? 'webp' : 'jpg');
+        const logoPath = `${team.id}/logo-${Date.now()}.${ext}`;
+        try {
+          const upload = await client.storage.from('team-logos').upload(logoPath, pendingTeamLogoFile, { upsert: true, contentType: pendingTeamLogoFile.type });
+          if (upload.error) throw upload.error;
+          const logoUpdate = await client.from('teams').update({ logo_path: logoPath }).eq('id', team.id).eq('owner_id', ownerId).select('id,logo_path').maybeSingle();
+          if (logoUpdate.error) throw logoUpdate.error;
+          team.logoPath = (logoUpdate.data && logoUpdate.data.logo_path) || logoPath;
+          pendingTeamLogoFile = null;
+        } catch (logoError) {
+          console.error('Team logo upload failed.', logoError);
+          showToast('Team saved, but the logo could not be uploaded. Please save again to retry.', 'error');
+        }
+      }
     }
 
     function saveState() {
@@ -3976,7 +4026,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       const show = reason === 'other';
       wrap.classList.toggle('hidden', !show);
       wrap.classList.toggle('flex', show);
-      input.required = show;
+      input.required = false;
     }
 
     async function submitMatchCancellation(e) {
@@ -5680,6 +5730,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         state.activeTeamId = state.myTeam.id || null;
         state.teamBeforeEditId = null;
       }
+      if (!editing) pendingTeamLogoFile = null;
       resetMyTeamSlotDraft();
       state.editingMyTeam = editing;
       saveState();
@@ -5687,6 +5738,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     }
 
     async function beginCreateTeam() {
+      pendingTeamLogoFile = null;
       const teams = state.ownedTeams || [];
       const savedTeamCount = teams.filter(team => team.id).length;
       if (savedTeamCount >= 3) {
@@ -6905,6 +6957,7 @@ function renderOwnedTeamsPanel() {
                 </select>
               </label>
               <label class="flex flex-col gap-1"><span class="font-label text-label-md">Preferred Ground</span><input id="mt-ground" type="text" value="${escapeHtml(t.preferredGround)}" class="rounded-lg border-outline-variant" /></label>
+              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Team Logo (optional)</span><input id="mt-logo-file" type="file" accept="image/jpeg,image/png,image/webp" onchange="handleTeamLogoSelect(this)" class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface" /><span class="font-body text-body-sm text-on-surface-variant">JPG, PNG or WebP up to 2 MB. Uploads when you save the team${t.logoPath ? ' (a logo is already saved; choosing a new file replaces it)' : ''}.</span></label>
               <label class="flex flex-col gap-1"><span class="font-label text-label-md">Ground Location Map Link (optional)</span><input id="mt-map-url" type="url" value="${escapeHtml(t.groundMapUrl || '')}" placeholder="https://maps.google.com/..." class="rounded-lg border-outline-variant" /><span class="font-body text-body-sm text-on-surface-variant">Paste a Google Maps link for your home ground.</span></label>
               <label class="flex flex-col gap-1"><span class="font-label text-label-md">Playing Experience</span>
 <select id="mt-exp" class="rounded-lg border-outline-variant">
