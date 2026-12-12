@@ -394,6 +394,9 @@ begin
     return jsonb_build_object('allowed', true, 'flags', '{}'::text[]);
   end if;
 
+  -- Serialize per-user violation counting; no race between concurrent sends.
+  perform pg_advisory_xact_lock(hashtextextended('chat-violation:' || uid::text, 0));
+
   if v_flags && array['threat', 'hate', 'sexual']::text[] then
     v_severity := 'high';
   elsif v_flags && array['abusive', 'harassment']::text[] then
@@ -994,11 +997,11 @@ begin
         verified_by = uid, verified_at = now()
     where id = p_report_id;
     if p_approve then
+      perform pg_advisory_xact_lock(hashtextextended('player-report-verification:' || v_owner::text, 0));
       select count(*) into v_verified from public.player_reports
       where reported_user_id = v_owner and status = 'verified';
       v_warning_ref := 'player-report-threshold-3:' || v_owner::text;
-    end if;
-  else
+    end if;  else
     select reported_user_id, reported_team_id, coalesce(team.name, 'the reported team')
       into v_owner, v_team, v_team_name
     from public.team_reports
@@ -1012,6 +1015,7 @@ begin
         verified_by = uid, verified_at = now()
     where id = p_report_id;
     if p_approve then
+      perform pg_advisory_xact_lock(hashtextextended('team-report-verification:' || v_team::text, 0));
       select count(distinct reporter_team_id) into v_verified
       from public.team_reports
       where reported_team_id = v_team and status = 'verified';
