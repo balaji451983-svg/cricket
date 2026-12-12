@@ -2230,7 +2230,33 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       return String(name || '').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase();
     }
 
+    let accountStateLoadInFlight = null;
+    let accountStateLoadQueuedUserId = null;
+
     async function loadAccountState(user) {
+      if (!user) return loadAccountStateImpl(user);
+      if (accountStateLoadInFlight) {
+        if (accountStateLoadInFlight.userId === user.id) accountStateLoadQueuedUserId = user.id;
+        return accountStateLoadInFlight.promise;
+      }
+      const promise = (async () => {
+        try {
+          await loadAccountStateImpl(user);
+          while (accountStateLoadQueuedUserId === user.id) {
+            accountStateLoadQueuedUserId = null;
+            await loadAccountStateImpl(user);
+          }
+        } finally {
+          if (accountStateLoadInFlight && accountStateLoadInFlight.promise === promise) {
+            accountStateLoadInFlight = null;
+          }
+        }
+      })();
+      accountStateLoadInFlight = { userId: user.id, promise };
+      return promise;
+    }
+
+    async function loadAccountStateImpl(user) {
       const integration = window.CricSupabaseIntegration;
       if (!integration || !user) return;
       const loaded = await integration.loadCricketProfile();
@@ -2561,6 +2587,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           time: new Date(row.created_at).toLocaleString(),
           read: Boolean(row.read_at),
           readAt: row.read_at,
+          createdAt: row.created_at,
           targetView
         };
       });
@@ -2622,9 +2649,32 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           unread,
           messages,
           callRequests: callRequestsByConversation.get(row.id) || [],
+          lastReadAt: chatReadMarkers.get(row.id) || '',
           contactAuthorized: (callRequestsByConversation.get(row.id) || []).some(request =>
             request.status === 'accepted' && request.requestedBy === user.id)
         };
+      }
+      for (const notification of next.notifications) {
+        if (notification.type !== 'chat') continue;
+        const fromMatch = String(notification.desc || '').match(/from\s+(.+?)\.\s*$/i);
+        const teamName = fromMatch ? fromMatch[1].trim() : '';
+        const namedTeam = next.teams.find(team => team.name === teamName && next.conversations[team.id]);
+        if (namedTeam) {
+          notification.chatTeamId = namedTeam.id;
+          continue;
+        }
+        const notificationTime = Date.parse(notification.createdAt || '');
+        let bestTeamId = null;
+        let bestMessageTime = -Infinity;
+        for (const [teamId, conversation] of Object.entries(next.conversations)) {
+          const lastMessage = conversation.messages[conversation.messages.length - 1];
+          const messageTime = lastMessage ? Date.parse(lastMessage.createdAt || '') : NaN;
+          if (Number.isFinite(messageTime) && messageTime <= notificationTime && messageTime > bestMessageTime) {
+            bestMessageTime = messageTime;
+            bestTeamId = teamId;
+          }
+        }
+        if (bestTeamId) notification.chatTeamId = bestTeamId;
       }
       if (!next.teams.some(team => team.id === next.activeChatTeamId)) {
         next.activeChatTeamId = Object.keys(next.conversations)[0] || null;
@@ -3364,12 +3414,16 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       }
     }
 
+    let topSearchSaveTimer = null;
     function handleTopSearch(val) {
       state.searchQuery = val.trim();
       if (state.currentView !== 'find-teams' && state.searchQuery.length > 0) {
         state.currentView = 'find-teams';
       }
-      saveState();
+      // Typing must not write the whole account state to Supabase per keystroke.
+      // Debounce persistence; navigation renders immediately from in-memory state.
+      clearTimeout(topSearchSaveTimer);
+      topSearchSaveTimer = setTimeout(() => { topSearchSaveTimer = null; saveState(); }, 700);
       renderCurrentView();
     }
 
@@ -4137,6 +4191,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         }).length,
         messages,
         callRequests,
+        lastReadAt: readMarkerResult.data?.last_read_at || '',
         contactAuthorized: callRequests.some(request =>
           request.status === 'accepted' && request.requestedBy === activeUser.id)
       };
@@ -4146,6 +4201,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     async function markTeamChatRead(teamId) {
       const conversation = state.conversations[teamId];
       if (!conversation || !activeUser) return;
+      if (conversation.unread === 0 && conversation.lastReadAt) return;
       const lastReadAt = new Date().toISOString();
       const { error } = await window.CRIC_SUPABASE_CLIENT
         .from('chat_conversation_reads')
@@ -4161,6 +4217,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
 
     async function openChatWithTeam(teamId) {
       try {
+        const wasSameConversation = state.activeChatTeamId === teamId && state.currentView === 'chat';
         await ensureTeamChat(teamId);
         state.activeChatTeamId = teamId;
         state.mobileChatPane = 'chat';
@@ -4170,6 +4227,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         } catch (error) {
           console.error('Could not mark team-chat messages as read.', error);
           showToast('The conversation opened, but unread messages could not be cleared.', 'error');
+        }
+        if (wasSameConversation && activeTeamChatChannel && activeChatPresenceChannel) {
+          renderCurrentView();
+          return;
         }
         const client = window.CRIC_SUPABASE_CLIENT;
         removeRealtimeChannel(activeTeamChatChannel, 'team chat');
@@ -6592,6 +6653,55 @@ function renderOwnedTeamsPanel() {
         .filter(Boolean);
     }
 
+    function scoreRosterEntries(team) {
+      return (team?.roster || [])
+        .map(player => typeof player === 'string'
+          ? { name: player.trim(), role: '' }
+          : { name: String(player?.name || player?.full_name || '').trim(), role: String(player?.role || '').trim() })
+        .filter(player => player.name);
+    }
+
+    function scoreSelectionTarget(match) {
+      const requested = Number(match?.playingXiSize);
+      return Number.isFinite(requested) ? Math.max(4, Math.min(20, requested)) : 11;
+    }
+
+    const scorePickerSelections = {};
+
+    function syncScoreXiFromPicker(matchId, side) {
+      const boxes = Array.from(document.querySelectorAll(`input[data-score-picker="${side}"][data-match-id="${matchId}"]:checked`));
+      scorePickerSelections[`${matchId}:${side}`] = boxes.map(box => box.value);
+      const input = document.getElementById(`score-${side}-xi-${matchId}`);
+      if (input) input.value = boxes.map(box => box.value).join(', ');
+      const count = document.getElementById(`score-${side}-count-${matchId}`);
+      if (count) count.textContent = `${boxes.length} selected`;
+    }
+
+    function renderScorePlayerPicker(team, match, side, label) {
+      const entries = scoreRosterEntries(team);
+      if (!entries.length) return '';
+      const target = Math.min(scoreSelectionTarget(match), entries.length);
+      const storedSelection = scorePickerSelections[`${match.id}:${side}`];
+      const selected = storedSelection
+        ? entries.filter(player => storedSelection.includes(player.name))
+        : entries.slice(0, target);
+      const teamAvatar = teamAvatarMarkup(team) || escapeHtml((team?.short || initialsFromName(team?.name) || 'XI').slice(0, 2).toUpperCase());
+      return `
+        <fieldset class="rounded-xl border border-outline-variant/60 bg-surface-container-low p-3">
+          <legend class="px-1 font-label text-label-md text-on-surface">${escapeHtml(label)} players <span id="score-${side}-count-${match.id}" class="text-primary">${selected.length} selected</span></legend>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${entries.map((player, index) => `
+              <label class="flex items-center gap-2 rounded-lg border border-outline-variant/50 bg-surface px-2 py-2 cursor-pointer">
+                <input type="checkbox" data-score-picker="${side}" data-match-id="${escapeHtml(match.id)}" value="${escapeHtml(player.name)}" ${selected.some(selectedPlayer => selectedPlayer.name === player.name) ? 'checked' : ''} onchange="syncScoreXiFromPicker('${escapeHtml(match.id)}','${side}')" class="h-5 w-5 rounded border-outline-variant text-primary focus:ring-primary" />
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-container font-title text-label-md text-primary">${index === 0 ? teamAvatar : escapeHtml(initialsFromName(player.name) || 'XI')}</span>
+                <span class="min-w-0"><span class="block truncate font-body text-body-md text-on-surface">${escapeHtml(player.name)}</span><span class="block truncate font-body text-label-sm text-on-surface-variant">${escapeHtml(player.role || 'Role not recorded')}</span></span>
+              </label>`).join('')}
+          </div>
+          <input id="score-${side}-xi-${match.id}" type="hidden" value="${escapeHtml(selected.map(player => player.name).join(', '))}" />
+          <p class="mt-2 font-body text-label-sm text-on-surface-variant">Select 4–20 recorded players for this scoreboard. The team shown is ${escapeHtml(team?.name || label)}; roles are shown only when recorded on the roster.</p>
+        </fieldset>`;
+    }
+
     async function loadLiveScoreboard(matchId) {
       const client = window.CRIC_SUPABASE_CLIENT;
       const [scoreboardResult, inningsResult, eventsResult] = await Promise.all([
@@ -6674,8 +6784,16 @@ function renderOwnedTeamsPanel() {
       const awayXi = awayXiRaw.length === 1 && awayXiRaw[0] === '' ? [] : awayXiRaw;
       const oversLimit = Number(document.getElementById(`score-overs-${matchId}`).value) || 1;
       const requestedXiSize = Number(document.getElementById(`score-xi-size-${matchId}`).value);
-      const inferredXiSize = Math.max(4, homeXi.filter(Boolean).length, awayXi.filter(Boolean).length);
-      const xiSize = Math.max(4, Math.min(20, requestedXiSize || inferredXiSize || 4));      const firstBattingTeamId = document.getElementById(`score-first-batting-${matchId}`).value;
+      const homeNamedCount = homeXi.filter(Boolean).length;
+      const awayNamedCount = awayXi.filter(Boolean).length;
+      if ((homeNamedCount && homeNamedCount < 4) || (awayNamedCount && awayNamedCount < 4)
+        || homeNamedCount > 20 || awayNamedCount > 20) {
+        showToast('Select at least 4 named players for each team (4–20), or clear the names to start with blank scoring slots.', 'error');
+        return;
+      }
+      const inferredXiSize = Math.max(4, homeNamedCount, awayNamedCount);
+      const xiSize = Math.max(4, Math.min(20, Math.max(requestedXiSize || 0, inferredXiSize)));
+      const firstBattingTeamId = document.getElementById(`score-first-batting-${matchId}`).value;
       const { error } = await window.CRIC_SUPABASE_CLIENT.rpc('start_match_scoreboard', {
         p_match_id: matchId,
         p_overs_limit: oversLimit,
@@ -6755,6 +6873,8 @@ function renderOwnedTeamsPanel() {
             || state.teams.find(team => team.id === match.awayTeamId);
           const homeXi = playerNames(homeTeam).join(', ');
           const awayXi = playerNames(awayTeam).join(', ');
+          const homePicker = renderScorePlayerPicker(homeTeam, match, 'home', match.homeTeamName);
+          const awayPicker = renderScorePlayerPicker(awayTeam, match, 'away', match.awayTeamName);
           const existingScoreboard = scoreboardIds.has(match.id);
           if (existingScoreboard) {
             return `<article class="rounded-xl border border-outline-variant/60 bg-surface/90 p-gutter-md flex items-center justify-between gap-3">
@@ -6777,12 +6897,12 @@ function renderOwnedTeamsPanel() {
                 <label class="font-label text-label-sm text-on-surface-variant">Player count (optional, 4–20)
                   <input id="score-xi-size-${match.id}" type="number" min="4" max="20" value="${match.playingXiSize >= 4 && match.playingXiSize <= 20 ? match.playingXiSize : ''}" placeholder="4-20" class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface" />
                 </label>
-                <label class="font-label text-label-sm text-on-surface-variant">Home XI (comma-separated names)
+                ${homePicker || `<label class="font-label text-label-sm text-on-surface-variant">Home XI (comma-separated names)
                   <input id="score-home-xi-${match.id}" value="${escapeHtml(homeXi)}" placeholder="Enter each playing name" class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface" />
-                </label>
-                <label class="font-label text-label-sm text-on-surface-variant">Away XI (comma-separated names)
+                </label>`}
+                ${awayPicker || `<label class="font-label text-label-sm text-on-surface-variant">Away XI (comma-separated names)
                   <input id="score-away-xi-${match.id}" value="${escapeHtml(awayXi)}" placeholder="Enter each playing name" class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface" />
-                </label>
+                </label>`}
                 <label class="font-label text-label-sm text-on-surface-variant">First batting team
                   <select id="score-first-batting-${match.id}" class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface">
                     <option value="${match.homeTeamId}">${escapeHtml(match.homeTeamName)}</option>
@@ -6983,7 +7103,7 @@ function renderOwnedTeamsPanel() {
         for (const [name, stat] of Object.entries(bowling)) { const p = player(name); if (p) p.wickets += Number(stat.wickets) || 0; }
       }
       const top = Object.values(players).sort((a, b) => (b.runs + b.wickets * 20) - (a.runs + a.wickets * 20)).slice(0, 5);
-      return renderBarChart('Player Performance', top.map(p => ({ label: p.name, value: p.runs + p.wickets })), 'person');
+      return renderBarChart('Player Performance Index (runs + 20×wickets)', top.map(p => ({ label: p.name, value: p.runs + (p.wickets * 20) })), 'person');
     }
 
     function renderPlayerStatsTable() {
@@ -6998,7 +7118,7 @@ function renderOwnedTeamsPanel() {
       }
       const rows = Object.values(players);
       if (!rows.length) return '';
-      return `<section class="overflow-x-auto rounded-xl border border-outline-variant/60 p-4"><h4 class="mb-2 font-title text-title-md">Player Performance Statistics</h4><table class="w-full text-left"><thead><tr><th class="px-2 py-1">Player</th><th>Matches</th><th>Runs</th><th>Balls</th><th>High score</th><th>Avg</th><th>SR</th><th>Wkts</th><th>Overs</th><th>Econ</th></tr></thead><tbody>` +
+      return `<section class="overflow-x-auto rounded-xl border border-outline-variant/60 p-4"><h4 class="mb-2 font-title text-title-md">Player Performance Statistics</h4><table class="w-full text-left"><thead><tr><th class="px-2 py-1">Player</th><th>Matches</th><th>Runs</th><th>Balls</th><th>High score</th><th>Avg</th><th>SR</th><th>Wkts</th><th>Runs conceded</th><th>Overs</th><th>Econ</th></tr></thead><tbody>` +
         rows.map(player => {
           const highScore = player.highestScore || 0;
           const average = player.outs ? (player.runs / player.outs).toFixed(2) : '—';
@@ -8431,11 +8551,10 @@ function renderOwnedTeamsPanel() {
         }
       } catch (error) {
         console.error('Could not check account moderation status.', error);
-        if (!silent || forceRender) {
-          renderCurrentView();
-          // Keep mandatory policy consent working even if moderation tables are not ready.
-          ensurePolicyConsent(activeUser);
-        }
+        if (!silent || forceRender) renderCurrentView();
+        // Mandatory consent must fail closed even on a silent poll/load failure;
+        // ensurePolicyConsent itself is single-flight and will not reset an open dialog.
+        ensurePolicyConsent(activeUser);
       }
     }
 
@@ -8764,7 +8883,10 @@ function renderOwnedTeamsPanel() {
           <div class="flex flex-col gap-gutter-md">
             <h2 class="font-title text-title-lg">Account Settings</h2>
             <p class="font-body text-body-md text-on-surface-variant">Your signed-in account. Update name, phone, email, player role, bio, contact and avatar in My Profile. Save inside profile after confirmation.</p>
-            <button type="button" onclick="navigateTo('profile')" class="w-fit rounded-full bg-primary px-4 py-2 text-label-md text-on-primary">Open Profile</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="navigateTo('profile')" class="min-h-12 rounded-full bg-primary px-4 py-2 text-label-md text-on-primary">Open Profile</button>
+              <button type="button" onclick="sendSettingsPasswordReset(this)" class="min-h-12 rounded-full border border-outline-variant px-4 py-2 text-label-md text-on-surface hover:bg-surface-container">Email password reset link</button>
+            </div>
           </div>`;
       } else if (section === 'appearance') {
         panel = `
@@ -8897,6 +9019,28 @@ function renderOwnedTeamsPanel() {
   document.body.classList.toggle('ctc-theme-sunset', pending.theme === 'sunset-orange');
   showToast('Preview shown. Press Save Changes to apply + persist, or Cancel to restore.', 'info');
 }
+
+    async function sendSettingsPasswordReset(button) {
+      const email = (activeUser && activeUser.email) || (state.userProfile && state.userProfile.email) || '';
+      if (!email) {
+        showToast('No account email is available for a password reset link.', 'error');
+        return;
+      }
+      const originalText = button ? button.textContent : '';
+      if (button) { button.disabled = true; button.textContent = 'Sending…'; }
+      try {
+        const { error } = await window.CRIC_SUPABASE_CLIENT.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.href.split('#')[0]
+        });
+        if (error) throw error;
+        showToast('If a matching account exists, password reset instructions have been sent.', 'verified');
+      } catch (error) {
+        console.error('Could not send password reset email.', error);
+        showToast('Password reset email could not be sent. Please retry or contact support.', 'error');
+      } finally {
+        if (button) { button.disabled = false; button.textContent = originalText || 'Email password reset link'; }
+      }
+    }
 
     async function saveUserSettings() {
       // Language uses existing saved + remote preferences, not the app_user_settings JSON.
@@ -9136,6 +9280,7 @@ function renderOwnedTeamsPanel() {
       if (loadingAccountUserId === user.id) return;
       const revision = ++ctcAuthRevision;
       loadingAccountUserId = user.id;
+      ctcAuthReady = false;
       stopRealtimeSubscriptions();
       activeUser = null;
       state = freshAccountState();
