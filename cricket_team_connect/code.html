@@ -7317,7 +7317,7 @@ function renderOwnedTeamsPanel() {
                 </div>
               `).join('')}
             </section>
-          
+
 <form onsubmit="saveUserProfile(event)" class="rounded-xl bg-surface/90 border border-outline-variant/60 p-gutter-lg flex flex-col gap-gutter-md">
             <label class="flex flex-col gap-1"><span class="font-label text-label-md">Full Name</span><input id="up-name" type="text" value="${escapeHtml(p.name)}" required class="rounded-lg border-outline-variant" /></label>
             <label class="flex flex-col gap-1"><span class="font-label text-label-md">Cricket User ID</span><input id="up-cricket-user-id" type="text" value="${escapeHtml(p.cricketUserId || '')}" readonly class="rounded-lg border-outline-variant bg-surface-container-low" /><span class="font-body text-label-sm text-on-surface-variant">Your unique Cricket User ID chosen at registration.</span></label>
@@ -7328,8 +7328,8 @@ function renderOwnedTeamsPanel() {
             <label class="flex flex-col gap-1"><span class="font-label text-label-md">Gender</span><select id="up-gender" class="rounded-lg border-outline-variant"><option value="male" ${p.gender === 'male' || p.gender === 'man' ? 'selected' : ''}>Male</option><option value="female" ${p.gender === 'female' || p.gender === 'woman' ? 'selected' : ''}>Female</option></select></label>
             <label class="flex flex-col gap-1"><span class="font-label text-label-md">Age (optional)</span><input id="up-age" type="number" min="1" max="120" step="1" value="${escapeHtml(p.age)}" class="rounded-lg border-outline-variant" /></label>
             <p class="font-body text-label-sm text-on-surface-variant">Your age is private to your account. It is not shown in public team listings and does not restrict match requests.</p>
-            
-            
+
+
             <label class="flex flex-col gap-1"><span class="font-label text-label-md">Playing Experience</span><select id="up-experience" class="rounded-lg border-outline-variant"><option value="" ${!p.experience ? 'selected' : ''}>Select experience</option><option value="Beginner" ${p.experience === 'Beginner' ? 'selected' : ''}>Beginner</option><option value="Less than 1 Year" ${p.experience === 'Less than 1 Year' ? 'selected' : ''}>Less than 1 Year</option><option value="1-2 Years" ${p.experience === '1-2 Years' || p.experience === '1-2 Years' ? 'selected' : ''}>1-2 Years</option><option value="3-5 Years" ${p.experience === '3-5 Years' || p.experience === '3-5 Years' ? 'selected' : ''}>3-5 Years</option><option value="6-10 Years" ${p.experience === '6-10 Years' || p.experience === '6-10 Years' ? 'selected' : ''}>6-10 Years</option><option value="More than 10 Years" ${p.experience === 'More than 10 Years' ? 'selected' : ''}>More than 10 Years</option></select></label>
             <label class="flex flex-col gap-1"><span class="font-label text-label-md">Bio</span><textarea id="up-bio" rows="3" class="rounded-lg border-outline-variant">${escapeHtml(p.bio)}</textarea></label>
             <div class="flex justify-end">
