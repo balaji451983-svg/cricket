@@ -2481,8 +2481,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           : Promise.resolve({ data: [], error: null }),
         chatConversationIds.length
           ? client.from('chat_conversation_reads')
-            .select('conversation_id,last_read_at,cleared_at')
-            .eq('user_id', user.id)
+            .select('conversation_id,user_id,last_read_at,cleared_at')
             .in('conversation_id', chatConversationIds)
           : Promise.resolve({ data: [], error: null })
       ]);
@@ -2712,8 +2711,15 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         });
         callRequestsByConversation.set(row.conversation_id, requests);
       }
-      const chatReadMarkers = new Map((chatReadsResult.data || []).map(row => [row.conversation_id, row.last_read_at]));
-      const chatClearedMarkers = new Map((chatReadsResult.data || []).map(row => [row.conversation_id, Date.parse(row.cleared_at || '')]));
+      const ownReadRows = (chatReadsResult.data || []).filter(row => row.user_id === user.id);
+      const chatReadMarkers = new Map(ownReadRows.map(row => [row.conversation_id, row.last_read_at]));
+      const chatClearedMarkers = new Map(ownReadRows.map(row => [row.conversation_id, Date.parse(row.cleared_at || '')]));
+      const partnerReadMarkers = new Map();
+      for (const row of chatReadsResult.data || []) {
+        if (row.user_id === user.id) continue;
+        const prev = partnerReadMarkers.get(row.conversation_id) || '';
+        if (Date.parse(row.last_read_at || '') > Date.parse(prev || '')) partnerReadMarkers.set(row.conversation_id, row.last_read_at);
+      }
       for (const row of chatConversationRows) {
         const ownTeamId = ownedTeamIds.has(row.team_id)
           ? row.team_id
@@ -2739,7 +2745,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
               text: message.content,
               createdAt: message.created_at,
               time: Number.isNaN(text.getTime()) ? '' : text.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              status: 'Delivered'
+              status: ownMessage
+                ? (partnerReadMarkers.get(row.id) && Date.parse(message.created_at) <= Date.parse(partnerReadMarkers.get(row.id)) ? 'Read' : 'Delivered')
+                : 'Delivered'
             };
           });
         const lastReadAt = Date.parse(chatReadMarkers.get(row.id) || '');
@@ -2755,6 +2763,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           messages,
           callRequests: callRequestsByConversation.get(row.id) || [],
           lastReadAt: chatReadMarkers.get(row.id) || '',
+          partnerLastReadAt: partnerReadMarkers.get(row.id) || '',
           contactAuthorized: (callRequestsByConversation.get(row.id) || []).some(request =>
             request.status === 'accepted' && request.requestedBy === user.id)
         };
@@ -4236,8 +4245,8 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       const { data: rows, error: messagesError } = await client.from('chat_messages')
         .select('id,conversation_id,user_id,content,attachment_path,created_at')
         .eq('conversation_id', row.id)
-        .order('created_at', { ascending: true })
-        .limit(1000);
+        .order('created_at', { ascending: false })
+        .limit(100);
       if (messagesError) throw messagesError;
       const [callRequestsResult, readMarkerResult] = await Promise.all([
         client.from('chat_call_requests')
@@ -4245,15 +4254,19 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           .eq('conversation_id', row.id)
           .order('created_at', { ascending: true }),
         client.from('chat_conversation_reads')
-          .select('last_read_at')
+          .select('user_id,last_read_at,cleared_at')
           .eq('conversation_id', row.id)
-          .eq('user_id', activeUser.id)
-          .maybeSingle()
       ]);
       if (callRequestsResult.error) throw callRequestsResult.error;
       if (readMarkerResult.error) throw readMarkerResult.error;
+      const readRows = Array.isArray(readMarkerResult.data) ? readMarkerResult.data : [];
+      const ownReadRow = readRows.find(marker => marker.user_id === activeUser.id) || null;
+      const partnerLastReadAt = readRows
+        .filter(marker => marker.user_id !== activeUser.id)
+        .reduce((latest, marker) => (Date.parse(marker.last_read_at || '') > Date.parse(latest || '') ? marker.last_read_at : latest), '');
+      const orderedRows = [...(rows || [])].reverse();
 
-      const messages = await Promise.all((rows || []).map(async message => {
+      const messages = await Promise.all(orderedRows.map(async message => {
         let imageData = null;
         if (message.attachment_path) {
           const { data: image, error: imageError } = await client.storage
@@ -4278,11 +4291,13 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           createdAt: message.created_at,
           imageData,
           time: Number.isNaN(timestamp.getTime()) ? '' : timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          status: 'Delivered'
+          status: ownMessage
+            ? (partnerLastReadAt && Date.parse(message.created_at) <= Date.parse(partnerLastReadAt) ? 'Read' : 'Delivered')
+            : 'Delivered'
         };
       }));
 
-      const lastReadAt = Date.parse(readMarkerResult.data?.last_read_at || '');
+      const lastReadAt = Date.parse(ownReadRow?.last_read_at || '');
       const callRequests = (callRequestsResult.data || []).map(callRequest => {
         const createdAt = new Date(callRequest.created_at);
         const respondedAt = callRequest.responded_at ? new Date(callRequest.responded_at) : null;
@@ -4304,8 +4319,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           return message.sender === 'them' && (!Number.isFinite(lastReadAt) || createdAt > lastReadAt);
         }).length,
         messages,
+        hasOlderMessages: (rows || []).length === 100,
         callRequests,
-        lastReadAt: readMarkerResult.data?.last_read_at || '',
+        lastReadAt: ownReadRow?.last_read_at || '',
+        partnerLastReadAt,
         contactAuthorized: callRequests.some(request =>
           request.status === 'accepted' && request.requestedBy === activeUser.id)
       };
@@ -4355,16 +4372,55 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
             table: 'chat_messages',
             filter: `conversation_id=eq.${state.conversations[teamId].conversationId}`
           }, async payload => {
-            if (payload.new.user_id === activeUser?.id || state.activeChatTeamId !== teamId) return;
+            if (!payload.new || payload.new.user_id === activeUser?.id || state.activeChatTeamId !== teamId) return;
             try {
-              await ensureTeamChat(teamId);
+              const incoming = payload.new;
+              if (incoming.content == null || incoming.created_at == null) throw new Error('Incomplete realtime message payload.');
+              const conv = state.conversations[teamId];
+              const otherTeam = state.teams.find(team => team.id === teamId);
+              const senderName = otherTeam?.captain || otherTeam?.name || 'Team member';
+              const timestamp = new Date(incoming.created_at);
+              const msg = {
+                id: incoming.id,
+                conversationId: incoming.conversation_id,
+                sender: 'them',
+                senderName,
+                initials: initialsFromName(senderName),
+                text: incoming.content,
+                createdAt: incoming.created_at,
+                time: Number.isNaN(timestamp.getTime()) ? '' : timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                status: 'Delivered'
+              };
+              if (conv && !conv.messages.some(existing => existing.id === msg.id)) {
+                conv.messages.push(msg);
+                appendChatMessageToFeed(msg);
+                updateChatListPreview(teamId, msg);
+              }
+              updateChatTypingIndicator(false);
               if (state.currentView === 'chat' && state.activeChatTeamId === teamId) {
                 await markTeamChatRead(teamId);
-                renderCurrentView();
               }
             } catch (error) {
-              console.error('Could not load a realtime team-chat message.', error);
-              showToast('A new team message could not be loaded. Please retry.', 'error');
+              console.error('Could not append realtime team-chat message.', error);
+              try {
+                await ensureTeamChat(teamId);
+                if (state.currentView === 'chat' && state.activeChatTeamId === teamId) renderCurrentView();
+              } catch (fallbackError) {
+                showToast('A new team message could not be loaded. Please retry.', 'error');
+              }
+            }
+          })
+          .on('postgres_changes', {
+            event: '*',
+            schema: 'public',
+            table: 'chat_conversation_reads',
+            filter: `conversation_id=eq.${state.conversations[teamId].conversationId}`
+          }, payload => {
+            if (!payload.new || payload.new.user_id === activeUser?.id || state.activeChatTeamId !== teamId) return;
+            const conv = state.conversations[teamId];
+            if (conv) {
+              conv.partnerLastReadAt = payload.new.last_read_at || conv.partnerLastReadAt || '';
+              refreshChatReadReceipts();
             }
           })
           .on('postgres_changes', {
@@ -4397,11 +4453,14 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
             const presenceState = activeChatPresenceChannel ? activeChatPresenceChannel.presenceState() : {};
             const online = Object.keys(presenceState).some(key => key && key !== activeUser.id && (presenceState[key] || []).length > 0);
             updateChatPresence(teamId, online);
+            const typingNow = Object.entries(presenceState).some(([key, metas]) => key && key !== activeUser.id
+              && (metas || []).some(meta => meta.typing_until && Date.parse(meta.typing_until) > Date.now()));
+            if (state.activeChatTeamId === teamId) updateChatTypingIndicator(typingNow);
           })
           .subscribe(async status => {
             if (status === 'SUBSCRIBED' && activeChatPresenceChannel) {
               try {
-                await activeChatPresenceChannel.track({ user_id: activeUser.id, online_at: new Date().toISOString() });
+                await activeChatPresenceChannel.track({ user_id: activeUser.id, online_at: new Date().toISOString(), typing: false, typing_until: null });
               } catch (error) {
                 console.error('Could not publish chat presence.', error);
               }
@@ -4420,10 +4479,145 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       await openChatWithTeam(teamId);
     }
 
+    let mobileChatPaneSaveTimer = null;
     function setMobileChatPane(pane) {
       state.mobileChatPane = pane;
-      saveState();
+      clearTimeout(mobileChatPaneSaveTimer);
+      mobileChatPaneSaveTimer = setTimeout(() => { mobileChatPaneSaveTimer = null; saveState(); }, 700);
       renderCurrentView();
+    }
+
+    function chatGoBackToList() {
+      // Conversation + history stay in state; only the mobile pane changes.
+      setMobileChatPane('list');
+    }
+
+    let chatTypingLastSentAt = 0;
+    function publishChatTyping(typing) {
+      if (!activeChatPresenceChannel || !activeUser) return;
+      const now = Date.now();
+      if (typing && now - chatTypingLastSentAt < 2000) return;
+      chatTypingLastSentAt = typing ? now : 0;
+      try {
+        const result = activeChatPresenceChannel.track({
+          user_id: activeUser.id,
+          online_at: new Date().toISOString(),
+          typing: Boolean(typing),
+          typing_until: typing ? new Date(now + 3000).toISOString() : null
+        });
+        if (result && result.catch) result.catch(() => {});
+      } catch (e) { /* presence is best-effort */ }
+    }
+
+    function handleChatTyping(input) {
+      publishChatTyping(Boolean((input.value || '').trim()));
+    }
+
+    function updateChatTypingIndicator(show) {
+      const el = document.getElementById('ctc-chat-typing');
+      if (!el) return;
+      el.classList.toggle('hidden', !show);
+      el.classList.toggle('flex', show);
+    }
+
+    function appendChatMessageToFeed(msg) {
+      const feed = document.getElementById('ctc-chat-scroll');
+      if (!feed) return null;
+      const nearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 120;
+      const typingEl = document.getElementById('ctc-chat-typing');
+      if (typingEl) typingEl.insertAdjacentHTML('beforebegin', chatMessageBubbleHtml(msg));
+      else feed.insertAdjacentHTML('beforeend', chatMessageBubbleHtml(msg));
+      const selectorId = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(msg.id || '') : (msg.id || '');
+      const el = feed.querySelector(`[data-message-id="${selectorId}"]`);
+      if (msg.sender === 'me' || nearBottom) feed.scrollTop = feed.scrollHeight;
+      return el;
+    }
+
+    function updateChatListPreview(teamId, msg, unreadCount) {
+      const esc = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(teamId) : teamId;
+      const timeEl = document.querySelector(`[data-chat-time="${esc}"]`);
+      if (timeEl) timeEl.textContent = msg.time || '';
+      const previewEl = document.querySelector(`[data-chat-preview="${esc}"]`);
+      if (previewEl) previewEl.textContent = msg.text || '';
+      if (typeof unreadCount === 'number') {
+        const badge = document.querySelector(`[data-chat-unread="${esc}"]`);
+        if (badge) {
+          badge.textContent = unreadCount;
+          badge.classList.toggle('hidden', unreadCount === 0);
+        }
+      }
+    }
+
+    function refreshChatReadReceipts() {
+      const conv = state.conversations[state.activeChatTeamId];
+      if (!conv || !conv.partnerLastReadAt) return;
+      const partnerLastRead = Date.parse(conv.partnerLastReadAt);
+      if (!Number.isFinite(partnerLastRead)) return;
+      document.querySelectorAll('#ctc-chat-scroll [data-message-id]').forEach(el => {
+        const msg = (conv.messages || []).find(item => item.id === el.dataset.messageId);
+        const statusEl = el.querySelector('.ctc-msg-status');
+        if (!msg || msg.sender !== 'me' || !statusEl) return;
+        const created = Date.parse(el.dataset.createdAt || msg.createdAt || '');
+        if (Number.isFinite(created) && created <= partnerLastRead) {
+          msg.status = 'Read';
+          statusEl.textContent = '• Read';
+        }
+      });
+    }
+
+    async function loadOlderChatMessages(teamId) {
+      const conv = state.conversations[teamId];
+      const feed = document.getElementById('ctc-chat-scroll');
+      if (!conv || !feed || !conv.messages.length) return;
+      const oldestCreatedAt = conv.messages[0].createdAt;
+      if (!oldestCreatedAt) return;
+      const client = window.CRIC_SUPABASE_CLIENT;
+      const { data, error } = await client.from('chat_messages')
+        .select('id,conversation_id,user_id,content,attachment_path,created_at')
+        .eq('conversation_id', conv.conversationId)
+        .lt('created_at', oldestCreatedAt)
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (error) { showToast('Older messages could not be loaded. Please retry.', 'error'); return; }
+      const rows = [...(data || [])].reverse();
+      const otherTeam = state.teams.find(team => team.id === teamId);
+      const older = await Promise.all(rows.map(async message => {
+        let imageData = null;
+        if (message.attachment_path) {
+          try {
+            const { data: image, error: imageError } = await client.storage.from('team-chat-attachments').createSignedUrl(message.attachment_path, 3600);
+            if (!imageError) imageData = image.signedUrl;
+          } catch (e) { /* attachment remains unavailable */ }
+        }
+        const ownMessage = message.user_id === activeUser.id;
+        const senderName = ownMessage ? state.userProfile.name : (otherTeam?.captain || otherTeam?.name || 'Team member');
+        const timestamp = new Date(message.created_at);
+        return {
+          id: message.id,
+          conversationId: conv.conversationId,
+          sender: ownMessage ? 'me' : 'them',
+          senderName,
+          initials: initialsFromName(senderName),
+          text: message.content,
+          createdAt: message.created_at,
+          imageData,
+          time: Number.isNaN(timestamp.getTime()) ? '' : timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          status: ownMessage
+            ? (conv.partnerLastReadAt && Date.parse(message.created_at) <= Date.parse(conv.partnerLastReadAt) ? 'Read' : 'Delivered')
+            : 'Delivered'
+        };
+      }));
+      const fresh = older.filter(message => !conv.messages.some(existing => existing.id === message.id));
+      conv.messages = [...fresh, ...conv.messages];
+      conv.hasOlderMessages = rows.length === 100;
+      const prevHeight = feed.scrollHeight;
+      const prevTop = feed.scrollTop;
+      const anchor = document.getElementById('ctc-chat-load-older');
+      const html = fresh.map(msg => chatMessageBubbleHtml(msg)).join('');
+      if (anchor) anchor.insertAdjacentHTML('afterend', html);
+      else feed.insertAdjacentHTML('afterbegin', html);
+      feed.scrollTop = prevTop + (feed.scrollHeight - prevHeight);
+      if (!conv.hasOlderMessages) anchor?.remove();
     }
 
     async function sendCallRequest() {
@@ -4570,6 +4764,23 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           await refreshModerationState();
           return;
         }
+        const optimisticNow = new Date();
+        const optimisticMsg = {
+          id: 'pending-' + clientId,
+          conversationId,
+          sender: 'me',
+          senderName: state.userProfile.name,
+          initials: state.userProfile.initials,
+          text,
+          createdAt: optimisticNow.toISOString(),
+          time: optimisticNow.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          status: 'Sending'
+        };
+        conversation.messages.push(optimisticMsg);
+        input.value = '';
+        publishChatTyping(false);
+        const optimisticEl = appendChatMessageToFeed(optimisticMsg);
+        updateChatListPreview(teamId, optimisticMsg);
         const { data: savedMessage, error } = await window.CRIC_SUPABASE_CLIENT
           .from('chat_messages')
           .insert({
@@ -4579,23 +4790,23 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           })
           .select('id,conversation_id,user_id,content,created_at')
           .single();
-        if (error) throw error;
+        if (error) {
+          conversation.messages = conversation.messages.filter(item => item !== optimisticMsg);
+          optimisticEl?.remove();
+          input.value = text;
+          throw error;
+        }
         const timestamp = new Date(savedMessage.created_at);
-        conversation.messages.push({
-          id: savedMessage.id,
-          conversationId: savedMessage.conversation_id,
-          sender: 'me',
-          senderName: state.userProfile.name,
-          initials: state.userProfile.initials,
-          text: savedMessage.content,
-          createdAt: savedMessage.created_at,
-          time: Number.isNaN(timestamp.getTime()) ? '' : timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          status: 'Delivered'
-        });
-        input.value = '';
-        renderCurrentView();
-        const scrollEl = document.getElementById('ctc-chat-scroll');
-        if (scrollEl) scrollEl.scrollTop = scrollEl.scrollHeight;
+        optimisticMsg.id = savedMessage.id;
+        optimisticMsg.createdAt = savedMessage.created_at;
+        optimisticMsg.time = Number.isNaN(timestamp.getTime()) ? optimisticMsg.time : timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        optimisticMsg.status = 'Delivered';
+        if (optimisticEl) {
+          optimisticEl.dataset.messageId = savedMessage.id;
+          optimisticEl.dataset.createdAt = savedMessage.created_at;
+          const statusEl = optimisticEl.querySelector('.ctc-msg-status');
+          if (statusEl) statusEl.textContent = '• Delivered';
+        }
       } catch (error) {
         console.error('Could not save the team-chat message.', error);
         const message = error.message || 'Your message could not be sent. Please retry.';
@@ -4615,6 +4826,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       if (!input) return;
       input.value = (input.value || '') + emoji;
       input.focus();
+      handleChatTyping(input);
       const picker = document.getElementById('ctc-emoji-picker');
       if (picker) picker.classList.add('hidden');
     }
@@ -7482,6 +7694,25 @@ function renderOwnedTeamsPanel() {
       `;
     }
 
+    function chatMessageBubbleHtml(msg) {
+      const isMe = msg.sender === 'me';
+      return `
+        <div data-message-id="${escapeHtml(msg.id || '')}" data-created-at="${escapeHtml(msg.createdAt || '')}" class="flex items-end gap-2 ${isMe ? 'justify-end' : 'justify-start'} ctc-msg-enter">
+          ${!isMe ? `<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-title text-label-sm shrink-0">${escapeHtml(msg.initials || '')}</div>` : ''}
+          <div class="max-w-[78%] rounded-2xl px-4 py-2.5 ${isMe ? 'bg-primary text-on-primary rounded-br-sm' : 'bg-surface-container border border-outline-variant/60 text-on-surface rounded-bl-sm'}">
+            <p class="font-label text-label-sm ${isMe ? 'text-primary-container' : 'text-primary'} mb-0.5">${escapeHtml(msg.senderName || '')}</p>
+            ${msg.imageData ? `<img src="${msg.imageData}" alt="Shared attachment" class="rounded-lg max-h-44 mb-1.5 object-cover" />` : ''}
+            <p class="font-body text-body-md text-pretty">${escapeHtml(msg.text || '')}</p>
+            ${!isMe && msg.id && !String(msg.id).startsWith('pending-') ? `<button type="button" onclick="openMessageReportModal('${escapeHtml(msg.id)}')" aria-label="Report this message" class="mt-1 inline-flex min-h-8 items-center gap-1 rounded-full px-2 py-1 text-label-sm text-on-surface-variant hover:bg-error/10 hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><span class="material-symbols-outlined text-body-md" aria-hidden="true">flag</span>Report</button>` : ''}
+            <div class="flex items-center justify-end gap-1 mt-1 text-label-sm ${isMe ? 'text-primary-container/90' : 'text-on-surface-variant'}">
+              <span>${escapeHtml(msg.time || '')}</span>
+              ${isMe ? `<span class="ctc-msg-status">• ${escapeHtml(msg.status || '')}</span>` : ''}
+            </div>
+          </div>
+          ${isMe ? `<div class="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-title text-label-sm shrink-0">${escapeHtml(msg.initials || '')}</div>` : ''}
+        </div>`;
+    }
+
     function renderChatView() {
       const teamIds = Object.keys(state.conversations);
       const activeTeam = state.teams.find(t => t.id === state.activeChatTeamId) || state.teams[0];
@@ -7538,11 +7769,11 @@ function renderOwnedTeamsPanel() {
                       <div class="flex-1 min-w-0">
                         <div class="flex items-center justify-between gap-1">
                           <span class="font-title text-label-lg text-on-surface truncate">${escapeHtml(t.name)}</span>
-                          <span class="font-mono text-label-sm text-on-surface-variant shrink-0">${last ? escapeHtml(last.time) : ''}</span>
+                          <span data-chat-time="${escapeHtml(tid)}" class="font-mono text-label-sm text-on-surface-variant shrink-0">${last ? escapeHtml(last.time) : ''}</span>
                         </div>
                         <div class="flex items-center justify-between gap-1">
-                          <p class="font-body text-label-md text-on-surface-variant truncate">${last ? escapeHtml(last.text) : 'No messages yet'}</p>
-                          ${c.unread > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-primary text-on-primary text-label-sm tabular-nums">${c.unread}</span>` : ''}
+                          <p data-chat-preview="${escapeHtml(tid)}" class="font-body text-label-md text-on-surface-variant truncate">${last ? escapeHtml(last.text) : 'No messages yet'}</p>
+                          ${c.unread > 0 ? `<span data-chat-unread="${escapeHtml(tid)}" class="px-1.5 py-0.5 rounded-full bg-primary text-on-primary text-label-sm tabular-nums">${c.unread}</span>` : `<span data-chat-unread="${escapeHtml(tid)}" class="hidden px-1.5 py-0.5 rounded-full bg-primary text-on-primary text-label-sm tabular-nums">0</span>`}
                         </div>
                       </div>
                     </button>
@@ -7556,6 +7787,7 @@ function renderOwnedTeamsPanel() {
               <!-- Chat Header -->
               <div class="px-gutter-md py-3 border-b border-outline-variant/50 flex items-center justify-between gap-2 bg-surface-container-low/60">
                 <div class="flex items-center gap-3 min-w-0">
+                  <button type="button" onclick="chatGoBackToList()" aria-label="Back to chat list" class="lg:hidden inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-on-surface-variant hover:bg-primary-container/60 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></button>
                   <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-title text-label-lg shrink-0 overflow-hidden">${teamAvatarMarkup(activeTeam) || escapeHtml(activeTeam.short)}</div>
                   <div class="min-w-0">
                     <p class="font-title text-title-md text-on-surface truncate">${escapeHtml(activeTeam.name)}</p>
@@ -7578,25 +7810,10 @@ function renderOwnedTeamsPanel() {
 
               <!-- Messages Feed -->
               <div id="ctc-chat-scroll" class="flex-1 p-gutter-md overflow-y-auto flex flex-col gap-gutter-md max-h-[430px]">
-                ${conv.messages.map(msg => {
-                  const isMe = msg.sender === 'me';
-                  return `
-                    <div class="flex items-end gap-2 ${isMe ? 'justify-end' : 'justify-start'} ctc-msg-enter">
-                      ${!isMe ? `<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-title text-label-sm shrink-0">${escapeHtml(msg.initials)}</div>` : ''}
-                      <div class="max-w-[78%] rounded-2xl px-4 py-2.5 ${isMe ? 'bg-primary text-on-primary rounded-br-sm' : 'bg-surface-container border border-outline-variant/60 text-on-surface rounded-bl-sm'}">
-                        <p class="font-label text-label-sm ${isMe ? 'text-primary-container' : 'text-primary'} mb-0.5">${escapeHtml(msg.senderName)}</p>
-                        ${msg.imageData ? `<img src="${msg.imageData}" alt="Shared attachment" class="rounded-lg max-h-44 mb-1.5 object-cover" />` : ''}
-                        <p class="font-body text-body-md text-pretty">${escapeHtml(msg.text)}</p>
-                        ${!isMe && msg.id ? `<button type="button" onclick="openMessageReportModal('${escapeHtml(msg.id)}')" aria-label="Report this message" class="mt-1 inline-flex min-h-8 items-center gap-1 rounded-full px-2 py-1 text-label-sm text-on-surface-variant hover:bg-error/10 hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><span class="material-symbols-outlined text-body-md" aria-hidden="true">flag</span>Report</button>` : ''}
-                        <div class="flex items-center justify-end gap-1 mt-1 text-label-sm ${isMe ? 'text-primary-container/90' : 'text-on-surface-variant'}">
-                          <span>${escapeHtml(msg.time)}</span>
-                          ${isMe ? `<span>• ${escapeHtml(msg.status)}</span>` : ''}
-                        </div>
-                      </div>
-                      ${isMe ? `<div class="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-title text-label-sm shrink-0">${escapeHtml(msg.initials)}</div>` : ''}
-                    </div>
-                  `;
-                }).join('')}
+                ${conv.hasOlderMessages ? `<div id="ctc-chat-load-older" class="flex justify-center"><button type="button" onclick="loadOlderChatMessages('${escapeHtml(activeTeam.id)}')" class="min-h-11 rounded-full border border-outline-variant px-4 py-2 text-label-md text-on-surface-variant hover:bg-surface-container">Load older messages</button></div>` : ''}
+                ${conv.messages.map(msg => chatMessageBubbleHtml(msg)).join('')}
+                ${conv.messages.length === 0 ? '<p class="text-center font-body text-body-sm text-on-surface-variant">No messages yet. Say hello to this team.</p>' : ''}
+                <div id="ctc-chat-typing" class="hidden items-end gap-2" aria-live="polite"><div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-title text-label-sm shrink-0">${escapeHtml(activeTeam.short || '')}</div><div class="rounded-2xl rounded-bl-sm border border-outline-variant/60 bg-surface-container px-4 py-2.5 text-label-sm text-on-surface-variant"><span class="ctc-typing-dot">•</span> <span class="ctc-typing-dot">•</span> <span class="ctc-typing-dot">•</span> Typing…</div></div>
                 ${(conv.callRequests || []).length ? `
                   <section class="mt-2 border-t border-outline-variant/60 pt-3" aria-label="Contact request history" aria-live="polite">
                     <h3 class="mb-2 font-title text-title-md text-on-surface">Contact Requests</h3>
@@ -7625,7 +7842,7 @@ function renderOwnedTeamsPanel() {
               </div>
 
               <!-- Bottom Chat Message Box with Animated Green Glowing Focus Border -->
-              <div class="p-gutter-md border-t border-outline-variant/50 relative">
+              <div class="sticky bottom-0 z-10 bg-surface p-gutter-md border-t border-outline-variant/50 relative">
                 <div id="ctc-emoji-picker" class="hidden absolute bottom-20 left-4 bg-surface border border-outline-variant rounded-xl shadow-lg p-2 flex items-center gap-1.5 z-20">
                   ${['🏏', '🏆', '👏', '🔥', '🙌', '⚾'].map(em => `<button type="button" onclick="insertChatEmoji('${em}')" class="w-8 h-8 rounded-lg hover:bg-primary-container text-title-md">${em}</button>`).join('')}
                 </div>
@@ -7637,7 +7854,7 @@ function renderOwnedTeamsPanel() {
                   <button type="button" onclick="shareGroundLocationInChat()" aria-label="Share saved ground location" title="Share ground location" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-primary-container/60 hover:text-primary transition-colors">
                     <span class="material-symbols-outlined text-title-md">location_on</span>
                   </button>
-                  <input id="ctc-chat-input" type="text" placeholder="Type your message..." class="flex-1 border-0 bg-transparent text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0" />
+                  <input id="ctc-chat-input" type="text" placeholder="Type your message..." autocomplete="off" oninput="handleChatTyping(this)" onblur="publishChatTyping(false)" class="flex-1 min-w-0 border-0 bg-transparent text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0" />
                   <button type="submit" aria-label="Send message" class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center hover:bg-secondary active:scale-95 transition-all">
                     <span class="material-symbols-outlined text-title-md">send</span>
                   </button>
