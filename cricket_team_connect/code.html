@@ -1493,6 +1493,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         <option value="abusive-conduct">Abusive language or bullying</option>
         <option value="harassment">Harassment or threats</option>
         <option value="inappropriate-content">Inappropriate content</option>
+        <option value="sexual-content">Sexual or explicit content</option>
         <option value="scam">Scams or malicious links</option>
         <option value="repeated-unwanted">Repeated unwanted messages</option>
         <option value="spam">Spam</option>
@@ -3105,7 +3106,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       if (shouldOpen && frame && frame.src === 'about:blank') {
         frame.src = frame.dataset.src;
       }
-      if (!shouldOpen) fab?.focus();
+      if (!shouldOpen) {
+        try { frame?.contentWindow?.postMessage({ type: 'batzilo-ai-stop-speech' }, '*'); } catch (e) {}
+        fab?.focus();
+      }
     }
     document.addEventListener('keydown', event => {
       if (event.key !== 'Escape') return;
@@ -7799,7 +7803,7 @@ function renderOwnedTeamsPanel() {
             <p class="font-label text-label-sm ${isMe ? 'text-primary-container' : 'text-primary'} mb-0.5">${escapeHtml(msg.senderName || '')}</p>
             ${msg.imageData ? `<img src="${msg.imageData}" alt="Shared attachment" class="rounded-lg max-h-44 mb-1.5 object-cover" />` : ''}
             <p class="font-body text-body-md text-pretty">${escapeHtml(msg.text || '')}</p>
-            ${!isMe && msg.id && !String(msg.id).startsWith('pending-') ? `<button type="button" onclick="openMessageReportModal('${escapeHtml(msg.id)}')" aria-label="Report this message" class="mt-1 inline-flex min-h-8 items-center gap-1 rounded-full px-2 py-1 text-label-sm text-on-surface-variant hover:bg-error/10 hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><span class="material-symbols-outlined text-body-md" aria-hidden="true">flag</span>Report</button>` : ''}
+            ${!isMe && msg.id && !String(msg.id).startsWith('pending-') ? (reportedChatMessageIds().has(String(msg.id)) ? `<button type="button" disabled aria-disabled="true" title="You already reported this message" class="mt-1 inline-flex min-h-8 items-center gap-1 rounded-full px-2 py-1 text-label-sm text-on-surface-variant opacity-70 cursor-not-allowed"><span class="material-symbols-outlined text-body-md" aria-hidden="true">check_circle</span>Reported</button>` : `<button type="button" onclick="openMessageReportModal('${escapeHtml(msg.id)}')" aria-label="Report this message" class="mt-1 inline-flex min-h-8 items-center gap-1 rounded-full px-2 py-1 text-label-sm text-on-surface-variant hover:bg-error/10 hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><span class="material-symbols-outlined text-body-md" aria-hidden="true">flag</span>Report</button>`) : ''}
             <div class="flex items-center justify-end gap-1 mt-1 text-label-sm ${isMe ? 'text-primary-container/90' : 'text-on-surface-variant'}">
               <span>${escapeHtml(msg.time || '')}</span>
               ${isMe ? `<span class="ctc-msg-status">• ${escapeHtml(msg.status || '')}</span>` : ''}
@@ -9269,21 +9273,62 @@ function renderOwnedTeamsPanel() {
     }
 
     // ------------------------------ Reporting -------------------------------
+    let reportMessageContext = null;
+    let reportSubmitting = false;
+    let reportedChatMessageCache = null;
+    function reportedChatMessageIds() {
+      const uid = activeUser && activeUser.id;
+      if (!uid) return new Set();
+      if (reportedChatMessageCache && reportedChatMessageCache.userId === uid) return reportedChatMessageCache.ids;
+      let ids = new Set();
+      try {
+        const raw = localStorage.getItem('batzilo.reportedMessages.' + uid);
+        if (raw) ids = new Set(JSON.parse(raw).filter(item => typeof item === 'string'));
+      } catch (e) { ids = new Set(); }
+      reportedChatMessageCache = { userId: uid, ids };
+      return ids;
+    }
+    function rememberReportedChatMessage(messageId) {
+      if (!messageId || !activeUser) return;
+      const ids = reportedChatMessageIds();
+      ids.add(String(messageId));
+      try { localStorage.setItem('batzilo.reportedMessages.' + activeUser.id, JSON.stringify(Array.from(ids).slice(-200))); } catch (e) {}
+      const bubble = document.querySelector(`#ctc-main-view [data-message-id="${String(messageId).replace(/"/g, '')}"]`);
+      const button = bubble && bubble.querySelector('button[aria-label="Report this message"]');
+      if (button) {
+        button.disabled = true;
+        button.setAttribute('aria-disabled', 'true');
+        button.title = 'You already reported this message';
+        button.innerHTML = '<span class="material-symbols-outlined text-body-md" aria-hidden="true">check_circle</span>Reported';
+      }
+    }
+    function isUuidValue(value) {
+      return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value || ''));
+    }
     function openMessageReportModal(messageId) {
       const teamId = state.activeChatTeamId;
       const conversation = state.conversations[teamId];
       const message = conversation && (conversation.messages || []).find(item => item.id === messageId);
       if (!teamId || !message) return;
+      if (reportedChatMessageIds().has(String(messageId))) {
+        showToast('You already reported this message. A Supervisor will review it.', 'verified');
+        return;
+      }
       openTeamReportModal(teamId);
+      reportMessageContext = {
+        messageId: String(message.id || ''),
+        conversationId: conversation.conversationId || null
+      };
       const reason = document.getElementById('report-reason'); if (reason) reason.value = 'abusive-conduct';
       const description = document.getElementById('report-description');
       if (description) {
-        description.value = `Message ID: ${message.id || 'Not recorded'}\nMessage time: ${message.createdAt || message.time || 'Not recorded'}\nMessage content:\n${String(message.text || '').slice(0, 1200)}\n\nPlease review this message in conversation ${conversation.conversationId || 'Not recorded'}.`;
+        description.value = `Message ID: ${message.id || 'Not recorded'}\nMessage time: ${message.createdAt || message.time || 'Not recorded'}\nMessage content:\n${String(message.text || '').slice(0, 1200)}\n\nI voluntarily submit this message as moderation evidence for Supervisor review.`;
       }
       const title = document.getElementById('ctc-report-title'); if (title) title.textContent = 'Report Message';
     }
 
     function openTeamReportModal(teamId) {
+      reportMessageContext = null;
       const team = (state.teams || []).find(item => item.id === teamId);
       if (!team) return;
       document.getElementById('report-target-team-id').value = teamId;
@@ -9302,7 +9347,9 @@ function renderOwnedTeamsPanel() {
 
     async function submitTeamReport(event) {
       event.preventDefault();
+      if (reportSubmitting) return;
       const button = document.getElementById('report-submit-btn');
+      const messageContext = reportMessageContext;
       const payload = {
         p_reporter_team_id: document.getElementById('report-reporter-team').value,
         p_reported_team_id: document.getElementById('report-target-team-id').value,
@@ -9313,18 +9360,47 @@ function renderOwnedTeamsPanel() {
       };
       if (!payload.p_reporter_team_id) { showToast('Create or select one of your teams first.', 'error'); return; }
       if (payload.p_description.length < 10) { showToast('Please describe what happened (at least 10 characters).', 'error'); return; }
+      reportSubmitting = true;
       if (button) button.disabled = true;
       try {
-        const { error } = await window.CRIC_SUPABASE_CLIENT.rpc('submit_team_report', payload);
+        let error = null;
+        let submitted = false;
+        if (messageContext && isUuidValue(messageContext.messageId) && isUuidValue(messageContext.conversationId)) {
+          const messageResult = await window.CRIC_SUPABASE_CLIENT.rpc('submit_message_report', Object.assign({}, payload, {
+            p_conversation_id: messageContext.conversationId,
+            p_message_id: messageContext.messageId
+          }));
+          if (!messageResult.error) {
+            submitted = true;
+          } else if (messageResult.error.code === 'PGRST202' || (/submit_message_report/.test(messageResult.error.message || '') && /not exist|Could not find/i.test(messageResult.error.message || ''))) {
+            error = null; // Message-report RPC not deployed yet: fall back to the team report RPC below.
+          } else {
+            error = messageResult.error;
+          }
+        }
+        if (!submitted && !error) {
+          const teamResult = await window.CRIC_SUPABASE_CLIENT.rpc('submit_team_report', payload);
+          if (!teamResult.error) submitted = true;
+          else error = teamResult.error;
+        }
         if (error) throw error;
+        if (!submitted) throw new Error('Could not submit report.');
+        if (messageContext) rememberReportedChatMessage(messageContext.messageId);
+        reportMessageContext = null;
         closeModal('ctc-report-modal');
-        showToast('Report submitted for Supervisor review.', 'verified');
+        showToast(messageContext ? 'Message reported. A Supervisor will review your evidence.' : 'Report submitted for Supervisor review.', 'verified');
       } catch (error) {
         const message = error.message || 'Could not submit report.';
-        if (/REPORT_ALREADY_SUBMITTED/.test(message)) showToast('A report for this team incident was already submitted.', 'error');
+        if (/REPORT_ALREADY_SUBMITTED/.test(message)) {
+          if (messageContext) rememberReportedChatMessage(messageContext.messageId);
+          showToast('This report was already submitted. Duplicate reports are blocked.', 'error');
+        }
         else if (/REPORT_RATE_LIMIT/.test(message)) showToast('Reporting rate limit reached. Please try again later.', 'error');
         else showToast(message, 'error');
-      } finally { if (button) button.disabled = false; }
+      } finally {
+        reportSubmitting = false;
+        if (button) button.disabled = false;
+      }
     }
 
     // ------------------------- Profile privacy popup ------------------------
@@ -9810,7 +9886,10 @@ function renderOwnedTeamsPanel() {
         panel = `<table class="w-full text-left"><thead><tr class="text-on-surface-variant"><th class="px-3 py-2">Reported team</th><th class="px-3 py-2">Reason</th><th class="px-3 py-2">Status</th><th class="px-3 py-2">Evidence</th><th class="px-3 py-2">Actions</th></tr></thead><tbody>
           ${(data.teamReports || []).map(item => {
             const teamName = escapeHtml(item.reported_team_name || item.reported_team_id || 'team');
-            const evidence = item.evidence_url ? `<a class="text-primary underline" href="${escapeHtml(item.evidence_url)}" target="_blank" rel="noopener noreferrer">Open evidence</a>` : '—';
+            const evidence = [
+              item.reported_message_excerpt ? `<span class="block max-w-xs whitespace-pre-wrap break-words">“${escapeHtml(item.reported_message_excerpt)}” (submitted message)</span>` : '',
+              item.evidence_url ? `<a class="text-primary underline" href="${escapeHtml(item.evidence_url)}" target="_blank" rel="noopener noreferrer">Open evidence</a>` : ''
+            ].filter(Boolean).join('') || '—';
             const pending = item.status === 'pending';
             return `<tr class="border-t border-outline-variant/50 align-top"><td class="px-3 py-2"><div class="font-body text-label-md break-all">${teamName}</div><p class="mt-1 max-w-xs font-body text-label-sm text-on-surface-variant">${escapeHtml(item.description || '')}</p><p class="mt-1 font-mono text-[11px] text-on-surface-variant">${escapeHtml(item.id)}</p></td><td class="px-3 py-2">${escapeHtml(item.reason || '')}${item.ai_category ? `<p class="mt-1 font-body text-label-sm text-on-surface-variant">AI assessment: ${escapeHtml(item.ai_category)} · ${escapeHtml(item.ai_severity || '')}</p>` : ''}</td><td class="px-3 py-2">${escapeHtml(item.status)}</td><td class="px-3 py-2">${evidence}</td><td class="px-3 py-2"><div class="flex flex-wrap gap-1">${pending ? `<button type="button" onclick="supervisorVerifyReport('${item.id}','team',true)" class="rounded-full bg-primary px-3 py-1.5 text-label-sm text-on-primary">Verify</button><button type="button" onclick="supervisorVerifyReport('${item.id}','team',false)" class="rounded-full border border-outline-variant px-3 py-1.5 text-label-sm">Reject</button>` : '<span class="text-label-sm text-on-surface-variant">Decided</span>'}</div></td></tr>`;
           }).join('') || '<tr><td class="p-4 text-on-surface-variant" colspan="5">No team reports.</td></tr>'}</tbody></table>`;

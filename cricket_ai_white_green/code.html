@@ -1970,10 +1970,19 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
       closeList();
       return output.join('');
     }
+    function wgHashText(value) {
+      let hash = 5381;
+      const text = String(value || '');
+      for (let i = 0; i < text.length; i++) hash = ((hash << 5) + hash + text.charCodeAt(i)) | 0;
+      return (hash >>> 0).toString(36);
+    }
+    function wgStableMessageKey(seed) {
+      return 'wg-' + wgHashText(seed);
+    }
     function renderWgVoiceControls(text, id) {
       const rawText = text || '';
       const safeText = escapeWgHtml(rawText);
-      const messageKey = id || ('wg-ai-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8));
+      const messageKey = id || wgStableMessageKey(rawText + '|' + Date.now());
       const key = escapeWgHtml(messageKey);
       return `<div class="mt-2 flex items-center gap-1.5 font-label text-label-sm" aria-label="Message actions" data-message-key="${key}">
         <button type="button" data-wg-feedback="like" aria-pressed="false" aria-label="Like response" title="Like" onclick="wgSetFeedback(this.closest('[data-message-key]').dataset.messageKey, 'like')" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant hover:bg-primary-container/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><span class="material-symbols-outlined text-body-md" aria-hidden="true">thumb_up</span></button>
@@ -1993,23 +2002,92 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
       </div>`;
     }
 
+    const wgFeedbackInFlight = new Set();
+    function wgApplyFeedbackVisual(groups, value) {
+      (groups || []).forEach(group => {
+        group.querySelectorAll('[data-wg-feedback]').forEach(button => {
+          const active = button.getAttribute('data-wg-feedback') === value;
+          button.setAttribute('aria-pressed', String(active));
+          button.classList.toggle('bg-primary-container', active);
+          button.classList.toggle('text-primary', active);
+          button.classList.toggle('border-primary', active);
+        });
+      });
+    }
+    function wgDedupeMessageControls() {
+      const seen = new Set();
+      document.querySelectorAll('[data-message-key]').forEach(group => {
+        const key = group.getAttribute('data-message-key');
+        if (!key) return;
+        if (seen.has(key)) group.remove();
+        else seen.add(key);
+      });
+    }
+    async function wgRefreshStoredFeedback() {
+      const integration = window.CricSupabaseIntegration;
+      if (!integration || !integration.client) return;
+      let session = null;
+      try { session = await integration.getSession(); } catch (e) { return; }
+      const userId = session && session.user && session.user.id;
+      if (!userId) return;
+      const keys = Array.from(new Set(Array.from(document.querySelectorAll('[data-message-key]')).map(group => group.getAttribute('data-message-key')).filter(Boolean)));
+      if (!keys.length) return;
+      try {
+        const { data, error } = await integration.client.from('message_feedback')
+          .select('message_key, feedback')
+          .eq('user_id', userId)
+          .eq('message_context', 'ai')
+          .in('message_key', keys.slice(0, 200));
+        if (error || !Array.isArray(data)) return;
+        const byKey = {};
+        data.forEach(row => { byKey[row.message_key] = row.feedback; });
+        document.querySelectorAll('[data-message-key]').forEach(group => {
+          const stored = byKey[group.getAttribute('data-message-key')];
+          if (stored) wgApplyFeedbackVisual([group], stored);
+        });
+      } catch (e) { /* feedback state is best-effort on render; clicking still saves */ }
+    }
     async function wgSetFeedback(messageKey, value) {
       if (!messageKey || !['like', 'dislike'].includes(value)) return;
+      const flightKey = messageKey + ':' + value;
+      if (wgFeedbackInFlight.has(flightKey)) return;
+      wgFeedbackInFlight.add(flightKey);
+      const groups = Array.from(document.querySelectorAll('[data-message-key]')).filter(group => group.getAttribute('data-message-key') === messageKey);
+      groups.forEach(group => group.querySelectorAll('[data-wg-feedback]').forEach(button => { button.disabled = true; }));
       const integration = window.CricSupabaseIntegration;
-      const session = integration ? await integration.getSession() : null;
+      let session = null;
+      try { session = integration ? await integration.getSession() : null; } catch (e) { session = null; }
       const userId = session && session.user && session.user.id;
-      if (!userId) { wgAnnounce('Sign in before saving feedback.'); return; }
+      if (!userId) {
+        wgFeedbackInFlight.delete(flightKey);
+        groups.forEach(group => group.querySelectorAll('[data-wg-feedback]').forEach(button => { button.disabled = false; }));
+        wgAnnounce('Sign in before saving feedback.');
+        return;
+      }
+      const pressedButton = groups.reduce((found, group) => found || Array.from(group.querySelectorAll('[data-wg-feedback]')).find(button => button.getAttribute('aria-pressed') === 'true'), null);
+      const previousValue = pressedButton ? pressedButton.getAttribute('data-wg-feedback') : null;
+      const toggleOff = previousValue === value;
+      wgApplyFeedbackVisual(groups, toggleOff ? null : value);
       try {
-        const { error } = await integration.client.from('message_feedback').upsert({
-          user_id: userId, message_key: messageKey, message_context: 'ai', feedback: value, updated_at: new Date().toISOString()
-        }, { onConflict: 'user_id,message_key,message_context' });
-        if (error) throw error;
-        document.querySelectorAll('[data-message-key]').forEach(group => {
-          if (group.getAttribute('data-message-key') !== messageKey) return;
-          group.querySelectorAll('[data-wg-feedback]').forEach(button => button.setAttribute('aria-pressed', String(button.getAttribute('data-wg-feedback') === value)));
-        });
-        wgAnnounce(value === 'like' ? 'Marked response as liked.' : 'Marked response as disliked.');
-      } catch (e) { wgAnnounce('Could not save feedback. Please retry.'); }
+        if (toggleOff) {
+          const { error } = await integration.client.from('message_feedback').delete()
+            .eq('user_id', userId).eq('message_key', messageKey).eq('message_context', 'ai');
+          if (error) throw error;
+          wgAnnounce('Feedback removed.');
+        } else {
+          const { error } = await integration.client.from('message_feedback').upsert({
+            user_id: userId, message_key: messageKey, message_context: 'ai', feedback: value, updated_at: new Date().toISOString()
+          }, { onConflict: 'user_id,message_key,message_context' });
+          if (error) throw error;
+          wgAnnounce(value === 'like' ? 'Marked response as liked.' : 'Marked response as disliked.');
+        }
+      } catch (e) {
+        wgApplyFeedbackVisual(groups, previousValue);
+        wgAnnounce('Could not save feedback. Please retry.');
+      } finally {
+        wgFeedbackInFlight.delete(flightKey);
+        groups.forEach(group => group.querySelectorAll('[data-wg-feedback]').forEach(button => { button.disabled = false; }));
+      }
     }
 
     async function wgCopyMessage(text) {
@@ -2100,6 +2178,7 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
       `;
     }
     function openWgHistoryPage() {
+      wgStopSpeech();
       toggleWgDrawer(false);
       const welcome = document.getElementById('wg-welcome');
       const chat = document.getElementById('wg-chat');
@@ -2165,7 +2244,7 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
         `;
       }).join('');
     }
-    function appendWgMessageEl(role, text, stamp) {
+    function appendWgMessageEl(role, text, stamp, stableSeed) {
       const msgs = document.getElementById('wg-chat-messages');
       if (!msgs) return;
       if (role === 'user') {
@@ -2174,6 +2253,8 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
         u.innerHTML = `<div class="max-w-xs rounded-xl bg-primary text-on-primary px-gutter-md py-gutter-sm shadow-sm"><p class="font-body text-body-md">${escapeWgHtml(text)}</p></div><span class="font-label text-[11px] text-on-surface-variant/75 px-1">${escapeWgHtml(stamp)}</span>`;
         msgs.appendChild(u);
       } else {
+        const messageKey = wgStableMessageKey(stableSeed || ((stamp || '') + '|' + text));
+        if (document.querySelector(`[data-message-key="${messageKey}"]`)) return;
         const a = document.createElement('div');
         a.className = 'flex items-start gap-gutter-sm';
         a.innerHTML = `
@@ -2181,27 +2262,31 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
           <div class="flex-1 flex flex-col gap-1">
             <div class="rounded-xl bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm shadow-sm">
               <div class="wg-ai-response flex flex-col gap-gutter-sm">${renderWgAssistantText(text)}</div>
-            ${renderWgVoiceControls(text)}
+            ${renderWgVoiceControls(text, messageKey)}
             </div>
             <span class="font-label text-[11px] text-on-surface-variant/75 px-1">${escapeWgHtml(stamp)}</span>
           </div>`;
         msgs.appendChild(a);
+        wgDedupeMessageControls();
       }
     }
     function reopenWgConversation(id) {
       const list = loadWgHistory();
       const conv = list.find(c => c.id === id);
       if (!conv) return;
+      wgStopSpeech();
       wgActiveChatId = conv.id;
       const msgs = document.getElementById('wg-chat-messages');
       const chat = document.getElementById('wg-chat');
       const welcome = document.getElementById('wg-welcome');
       const page = document.getElementById('wg-history-page');
       if (msgs) msgs.innerHTML = '';
-      (conv.messages || []).forEach(m => {
+      (conv.messages || []).forEach((m, index) => {
         if (m.role === 'user') wgLastPrompt = m.text;
-        appendWgMessageEl(m.role, m.text, m.stamp || '');
+        appendWgMessageEl(m.role, m.text, m.stamp || '', conv.id + ':' + index + ':' + (m.stamp || ''));
       });
+      wgDedupeMessageControls();
+      wgRefreshStoredFeedback().catch(() => {});
       if (page) page.classList.add('hidden');
       if (welcome) welcome.classList.add('hidden');
       if (chat) {
@@ -2290,6 +2375,7 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
       const chat = document.getElementById('wg-chat');
       const historyPage = document.getElementById('wg-history-page');
       const welcome = document.getElementById('wg-welcome');
+      wgStopSpeech();
       if (messages) messages.innerHTML = '';
       if (chat) chat.classList.add('hidden');
       if (historyPage) historyPage.classList.add('hidden');
@@ -2314,6 +2400,7 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
     }
     window.__wgEndingChat = false;
     function resetWgChat() {
+      wgStopSpeech();
       const chat = document.getElementById('wg-chat');
       const msgs = document.getElementById('wg-chat-messages');
       const page = document.getElementById('wg-history-page');
@@ -2336,6 +2423,7 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
       if (modal) modal.classList.add('hidden');
     }
     function confirmEndWgChat() {
+      wgStopSpeech();
       if (window.__wgEndingChat) return;
       window.__wgEndingChat = true;
       cancelEndWgChat();
@@ -2498,26 +2586,118 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
     }
 
     // ------------------------------- Voice output -------------------------------
+    let wgVoicesCache = [];
+    let wgSpeechToken = 0;
+    function wgRefreshVoices() {
+      try { wgVoicesCache = window.speechSynthesis ? window.speechSynthesis.getVoices() : []; } catch (e) { wgVoicesCache = []; }
+      return wgVoicesCache;
+    }
+    try {
+      wgRefreshVoices();
+      if (window.speechSynthesis) {
+        if (typeof window.speechSynthesis.addEventListener === 'function') window.speechSynthesis.addEventListener('voiceschanged', wgRefreshVoices);
+        else if ('onvoiceschanged' in window.speechSynthesis) window.speechSynthesis.onvoiceschanged = wgRefreshVoices;
+      }
+    } catch (e) {}
+    document.addEventListener('pointerdown', function wgWarmVoices() {
+      wgRefreshVoices();
+      document.removeEventListener('pointerdown', wgWarmVoices);
+    });
+    function wgDetectSpeechLang(text) {
+      const value = String(text || '');
+      const tamil = (value.match(/[\u0B80-\u0BFF]/g) || []).length;
+      const letters = (value.match(/[A-Za-z\u0B80-\u0BFF]/g) || []).length || 1;
+      if (wgLanguage === 'ta' || tamil / letters > 0.25) return 'ta-IN';
+      return 'en-IN';
+    }
+    function wgPickVoice(langTag) {
+      const voices = wgRefreshVoices();
+      if (!voices.length) return null;
+      const lang = String(langTag || 'en-IN').toLowerCase();
+      const femaleHints = ['heera', 'pallavi', 'veena', 'lekha', 'shruti', 'swara', 'kalyani', 'zira', 'samantha', 'female', 'ishwa', 'aishwarya', 'priya', 'isha'];
+      const maleHints = ['david', 'daniel', 'fred', 'arthur', 'brian', 'christopher', 'eric', 'george', 'guy', 'ryan', 'hemant', 'ravi'];
+      let best = null;
+      let bestScore = -1000000;
+      voices.forEach(voice => {
+        const voiceLang = String(voice.lang || '').toLowerCase().replace('_', '-');
+        const name = String(voice.name || '').toLowerCase();
+        let score = 0;
+        if (voiceLang === lang) score += 100;
+        else if (voiceLang.startsWith(lang.slice(0, 2))) score += 40;
+        else if (voiceLang.startsWith('en')) score += 5;
+        if (lang.startsWith('ta') && voiceLang.startsWith('ta')) score += 60;
+        if (lang.startsWith('ta') && !voiceLang.startsWith('ta')) score -= 80;
+        if (voiceLang === 'en-in') score += 15;
+        if (femaleHints.some(hint => name.includes(hint))) score += 30;
+        if (maleHints.some(hint => name.includes(hint))) score -= 25;
+        if (name.includes('google')) score += 10;
+        if (voice.default) score += 2;
+        if (score > bestScore) { bestScore = score; best = voice; }
+      });
+      return best;
+    }
+    function wgSpeechChunks(text) {
+      const clean = String(text || '').replace(/[*_#`>]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!clean) return [];
+      const parts = clean.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) || [clean];
+      const chunks = [];
+      let current = '';
+      parts.forEach(part => {
+        const segment = part.trim();
+        if (!segment) return;
+        if (current && (current + ' ' + segment).length > 180) { chunks.push(current); current = segment; }
+        else current = (current + ' ' + segment).trim();
+        while (current.length > 220) { chunks.push(current.slice(0, 220).trim()); current = current.slice(220).trim(); }
+      });
+      if (current) chunks.push(current);
+      return chunks.filter(Boolean);
+    }
     function wgSpeak(text, replay) {
-      if (wgMuted || !window.speechSynthesis) { wgShowVoiceMessage(window.speechSynthesis ? 'Voice output is muted.' : 'Speech output isn’t supported. Text remains available.'); return; }
-      const spoken = String(text || '').replace(/[*_#`>-]/g, ' ').replace(/\\s+/g, ' ').trim();
+      const synthesis = window.speechSynthesis;
+      if (wgMuted || !synthesis) { wgShowVoiceMessage(synthesis ? 'Voice output is muted.' : 'Speech output isn’t supported. Text remains available.'); return; }
+      const spoken = String(text || '').replace(/[*_#`>-]/g, ' ').replace(/\s+/g, ' ').trim();
       if (!spoken) return;
-      if (replay || !wgSpeaking) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      try { stopWgListening(false); } catch (e) {}
+      wgSpeechToken += 1;
+      const token = wgSpeechToken;
+      try { synthesis.cancel(); } catch (e) {}
       wgLastSpoken = spoken;
-      const utterance = new SpeechSynthesisUtterance(spoken);
-      utterance.lang = wgLanguage === 'ta' ? 'ta-IN' : 'en-IN';
-      utterance.onstart = () => { wgSpeaking = true; wgSpeechPaused = false; wgSetVoiceState('Speaking'); };
-      utterance.onend = () => { wgSpeaking = false; wgSpeechPaused = false; wgSetVoiceState('Idle'); };
-      utterance.onerror = () => { wgSpeaking = false; wgSpeechPaused = false; wgSetVoiceState('Error'); };
-      wgSpeaking = true; wgSetVoiceState('Speaking');
-      try { window.speechSynthesis.speak(utterance); } catch (e) { wgSpeaking = false; }
+      const lang = wgDetectSpeechLang(spoken);
+      const voice = wgPickVoice(lang);
+      const chunks = wgSpeechChunks(spoken);
+      if (!chunks.length) return;
+      wgSpeaking = true; wgSpeechPaused = false; wgSetVoiceState('Speaking');
+      chunks.forEach((chunk, index) => {
+        const utterance = new SpeechSynthesisUtterance(chunk);
+        utterance.lang = lang;
+        if (voice) utterance.voice = voice;
+        utterance.rate = 0.98;
+        utterance.pitch = 1.05;
+        utterance.volume = 1;
+        if (index === 0) {
+          utterance.onstart = () => { if (token === wgSpeechToken) { wgSpeaking = true; wgSpeechPaused = false; wgSetVoiceState('Speaking'); } };
+        }
+        utterance.onend = () => {
+          if (token !== wgSpeechToken) return;
+          if (index === chunks.length - 1) { wgSpeaking = false; wgSpeechPaused = false; wgSetVoiceState('Idle'); }
+        };
+        utterance.onerror = () => {
+          if (token !== wgSpeechToken) return;
+          if (index === chunks.length - 1) { wgSpeaking = false; wgSpeechPaused = false; wgSetVoiceState('Error'); }
+        };
+        try { synthesis.speak(utterance); } catch (e) { if (index === 0) { wgSpeaking = false; wgSetVoiceState('Error'); } }
+      });
     }
     function wgToggleSpeechPause() {
       if (!window.speechSynthesis) return;
       if (window.speechSynthesis.paused) { window.speechSynthesis.resume(); wgSpeechPaused = false; wgSetVoiceState('Speaking'); }
       else if (wgSpeaking) { window.speechSynthesis.pause(); wgSpeechPaused = true; wgSetVoiceState('Paused'); }
     }
-    function wgStopSpeech() { try { window.speechSynthesis?.cancel(); } catch (e) {} wgSpeaking = false; wgSpeechPaused = false; wgSetVoiceState('Idle'); }
+    function wgStopSpeech() {
+      wgSpeechToken += 1;
+      try { window.speechSynthesis?.cancel(); } catch (e) {}
+      wgSpeaking = false; wgSpeechPaused = false; wgSetVoiceState('Idle');
+    }
     function wgReplaySpeech() { if (wgLastSpoken) wgSpeak(wgLastSpoken, true); }
     function wgToggleMute() { wgMuted = !wgMuted; if (wgMuted) wgStopSpeech(); document.querySelectorAll('[data-wg-mute]').forEach(el => { el.textContent = wgMuted ? 'Unmute' : 'Mute'; el.setAttribute('aria-pressed', String(wgMuted)); }); }
     function handleWgSubmit(e) {
@@ -2632,12 +2812,13 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
       upsertWgHistoryMessage('ai', replyText, aiStamp);
       const response = document.createElement('div');
       response.className = 'flex items-start gap-gutter-sm animate-msg-enter';
-      response.innerHTML = `<span aria-hidden="true" class="w-8 h-8 rounded-full bg-primary-container text-primary border border-primary/30 shrink-0 inline-flex items-center justify-center"><span class="material-symbols-outlined text-title-md">smart_toy</span></span><div class="flex-1 flex flex-col gap-1"><div class="rounded-xl bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm shadow-sm"><div class="wg-ai-response flex flex-col gap-gutter-sm">${renderWgAssistantText(replyText)}</div>${renderWgVoiceControls(replyText)}</div><span class="font-label text-[11px] text-on-surface-variant/75 px-1">${aiStamp}</span><span class="font-label text-label-sm text-on-surface-variant px-1">Built-in support guide · no backend action performed</span></div>`;
-      msgs.appendChild(response); scrollWgSmooth();
+      response.innerHTML = `<span aria-hidden="true" class="w-8 h-8 rounded-full bg-primary-container text-primary border border-primary/30 shrink-0 inline-flex items-center justify-center"><span class="material-symbols-outlined text-title-md">smart_toy</span></span><div class="flex-1 flex flex-col gap-1"><div class="rounded-xl bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm shadow-sm"><div class="wg-ai-response flex flex-col gap-gutter-sm">${renderWgAssistantText(replyText)}</div>${renderWgVoiceControls(replyText, wgStableMessageKey('anon|' + aiStamp + '|' + replyText))}</div><span class="font-label text-[11px] text-on-surface-variant/75 px-1">${aiStamp}</span><span class="font-label text-label-sm text-on-surface-variant px-1">Built-in support guide · no backend action performed</span></div>`;
+      msgs.appendChild(response); wgDedupeMessageControls(); scrollWgSmooth();
     }
 
     async function sendWgPrompt(text, isRetry, requestId, source) {
       if (wgSendingRequest) return;
+      wgStopSpeech();
       if (!(await wgChatRulesAcceptedNow())) { renderWgChatRules(); return; }
       wgSendingRequest = true;
       const chatRequestId = requestId || window.crypto.randomUUID();
@@ -2694,12 +2875,15 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
           <div class="flex-1 flex flex-col gap-1">
             <div class="rounded-xl bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm shadow-sm">
               <div class="wg-ai-response flex flex-col gap-gutter-sm">${renderWgAssistantText(replyText)}</div>
-              ${renderWgVoiceControls(replyText)}
+              ${renderWgVoiceControls(replyText, wgStableMessageKey('ai|' + (result.conversationId || wgActiveChatId || 'local') + '|' + aiStamp + '|' + replyText))}
             </div>
             <span class="font-label text-[11px] text-on-surface-variant/75 px-1">${aiStamp}</span>
           </div>`;
         msgs.appendChild(a);
+        wgDedupeMessageControls();
+        wgRefreshStoredFeedback().catch(() => {});
         await integration.refreshHistory();
+        wgDedupeMessageControls();
         scrollWgSmooth();
         } catch (error) {
           if (error.conversationId) wgActiveChatId = error.conversationId;
@@ -2803,6 +2987,19 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
     });
     document.addEventListener('visibilitychange', () => {
       document.body.classList.toggle('page-paused', document.hidden);
+      if (document.hidden) {
+        wgStopSpeech();
+        try { stopWgListening(false); } catch (e) {}
+      }
+    });
+    window.addEventListener('pagehide', () => {
+      wgStopSpeech();
+      try { if (wgRecognition && typeof wgRecognition.abort === 'function') wgRecognition.abort(); } catch (e) {}
+      try { stopWgListening(false); } catch (e) {}
+    });
+    window.addEventListener('message', event => {
+      if (event.origin && window.location.origin && event.origin !== window.location.origin) return;
+      if (event.data && event.data.type === 'batzilo-ai-stop-speech') wgStopSpeech();
     });
     // Top Header Robots: Cricket Idle/Mini-Play + Surprised Escape on Lax Move + Click Flee + Bottom Robot Chat (60fps)
     (function initHeaderCricketScene() {
