@@ -1195,6 +1195,7 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
             </div>
             <span id="wg-listening-status" class="font-label text-label-md text-on-primary-container">Listening…</span>
           </div>
+          <button type="button" onclick="wgUseRecognizedTextForReview()" class="font-label text-label-md text-primary underline shrink-0">Use text</button>
           <button type="button" onclick="stopWgListening(false)" class="font-label text-label-md text-primary underline shrink-0">Stop</button>
         </div>
         <p id="wg-recognized-preview" class="min-h-4 font-body text-label-sm text-on-primary-container break-words">Recognized text will appear here.</p>
@@ -2401,6 +2402,7 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
     }
     let wgRecognition = null;
     let wgRecognizedText = '';
+    let wgNextPromptSource = 'text';
     let wgMicDenied = false;
     let wgVoiceAvailable = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
     let wgSpeaking = false;
@@ -2472,13 +2474,24 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
       } catch (error) { wgShowVoiceMessage('Could not start voice input. Text chat still works.'); }
     }
 
+    function wgUseRecognizedTextForReview() {
+      const recognized = (wgRecognizedText || '').trim();
+      const input = document.getElementById('wg-input');
+      if (!recognized) {
+        wgShowVoiceMessage('No recognized text is available to review yet.');
+        return;
+      }
+      if (input) { input.value = recognized; input.focus(); try { input.select(); } catch (e) {} }
+      wgNextPromptSource = 'voice';
+      wgShowVoiceMessage('Review or correct the transcription, then press Send.');
+    }
+
     function stopWgListening(useRecognizedText) {
       wgListening = false;
       const bar = document.getElementById('wg-listening-bar');
       if (wgRecognition) { try { wgRecognition.stop(); } catch (e) {} wgRecognition = null; }
       if (useRecognizedText) {
-        const recognized = wgRecognizedText.trim();
-        if (recognized) sendWgPrompt(recognized);   // recognized-text preview is preserved in history/rendered message
+        wgUseRecognizedTextForReview();
       }
       // Stop leaves recognized text preview + any error message in place.
       if (bar && !wgRecognizedText) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
@@ -2514,7 +2527,9 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
       const val = inp.value.trim();
       if (!val) return;
       inp.value = '';
-      sendWgPrompt(val);
+      const source = wgNextPromptSource || 'text';
+      wgNextPromptSource = 'text';
+      sendWgPrompt(val, false, null, source);
     }
     function triggerSendRipple() {
       const layer = document.getElementById('wg-send-ripple-layer');
@@ -2621,7 +2636,7 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
       msgs.appendChild(response); scrollWgSmooth();
     }
 
-    async function sendWgPrompt(text, isRetry, requestId) {
+    async function sendWgPrompt(text, isRetry, requestId, source) {
       if (wgSendingRequest) return;
       if (!(await wgChatRulesAcceptedNow())) { renderWgChatRules(); return; }
       wgSendingRequest = true;
@@ -2666,7 +2681,7 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
         if (el) el.remove();
         try {
         const conversationId = WG_REMOTE_CONVERSATION_ID.test(wgActiveChatId || '') ? wgActiveChatId : null;
-        const result = await integration.sendMessage(text, conversationId, chatRequestId, wgLanguage);
+        const result = await integration.sendMessage(text, conversationId, chatRequestId, wgLanguage, { source: source === 'voice' ? 'voice' : 'text' });
         if (!result) return;
         wgActiveChatId = result.conversationId;
         const replyText = result.response;
@@ -2693,7 +2708,7 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
             // Remove the optimistic local rendering + local history entry.
             msgs.lastElementChild?.remove();
             removeLastWgUserHistoryMessage(text);
-            showWgRequestError(error.message || 'Sensitive or inappropriate content detected. Please follow our community guidelines.', null, null);
+            showWgModerationWarning(error, text, chatRequestId);
           } else if (error.code === 'MODERATION_UNAVAILABLE') {
             msgs.lastElementChild?.remove();
             removeLastWgUserHistoryMessage(text);
@@ -2711,6 +2726,49 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
         }
       }, 0);
     }
+    function showWgModerationWarning(error, text, requestId) {
+      const msgs = document.getElementById('wg-chat-messages');
+      const notice = document.createElement('div');
+      notice.className = 'rounded-xl border border-warning/40 bg-warning-container/30 px-4 py-3 text-sm text-on-surface';
+      notice.setAttribute('role', 'alertdialog');
+      notice.setAttribute('aria-label', 'Message Warning');
+      notice.innerHTML = '<p class="font-title text-title-md">Message Warning</p><p class="mt-1"></p><div class="mt-3 flex flex-wrap gap-2"></div>';
+      notice.querySelector('p.mt-1').textContent = (error && error.message) || 'Please maintain respectful communication. Abusive or inappropriate messages are not allowed. Do not repeat this behavior.';
+      const actions = notice.querySelector('div.mt-3');
+      const makeButton = (label, className, handler) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = className;
+        button.textContent = label;
+        button.addEventListener('click', handler);
+        actions.appendChild(button);
+        return button;
+      };
+      makeButton('Edit Message', 'min-h-11 rounded-full border border-outline-variant px-3 py-1.5 font-semibold hover:bg-surface', () => {
+        notice.remove();
+        const input = document.getElementById('wg-input');
+        if (input) { input.value = text || ''; input.focus(); try { input.select(); } catch (e) {} }
+      });
+      makeButton('Delete Message', 'min-h-11 rounded-full border border-error/40 px-3 py-1.5 font-semibold text-error hover:bg-error/10', () => {
+        notice.remove();
+        const input = document.getElementById('wg-input');
+        if (input) { input.value = ''; input.focus(); }
+      });
+      makeButton('I Understand', 'min-h-11 rounded-full bg-primary px-3 py-1.5 font-semibold text-on-primary', async () => {
+        notice.remove();
+        const clientId = (error && error.clientId) || requestId;
+        const integration = window.CricSupabaseIntegration;
+        if (clientId && integration && integration.client) {
+          try { await integration.client.rpc('acknowledge_moderation_warning', { p_client_id: clientId }); }
+          catch (e) { console.warn('Could not record warning acknowledgement.', e); }
+        }
+        const input = document.getElementById('wg-input');
+        if (input) input.focus();
+      });
+      if (msgs) msgs.appendChild(notice);
+      scrollWgSmooth();
+    }
+
     function showWgRequestError(message, retryText, requestId) {
       const msgs = document.getElementById('wg-chat-messages');
       const notice = document.createElement('div');

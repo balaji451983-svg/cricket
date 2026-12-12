@@ -1396,13 +1396,15 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           <span class="material-symbols-outlined text-title-md">gpp_maybe</span>
         </span>
         <div>
-          <h2 id="ctc-chat-warning-title" class="font-display text-title-md text-on-surface">Content blocked</h2>
+          <h2 id="ctc-chat-warning-title" class="font-display text-title-md text-on-surface">Message Warning</h2>
           <p id="ctc-chat-warning-body" class="mt-2 font-body text-body-md text-on-surface-variant"></p>
+          <button type="button" onclick="closeModal('ctc-chat-warning-modal'); openPolicyModal('community-guidelines');" class="mt-1 font-body text-label-md text-primary underline">Read Community Guidelines</button>
         </div>
       </div>
-      <div class="mt-5 flex items-center justify-end gap-gutter-sm">
-        <button type="button" onclick="closeModal('ctc-chat-warning-modal')" class="px-4 py-2 rounded-full border border-outline-variant text-label-lg text-on-surface-variant hover:bg-surface-container">Understand</button>
-        <button type="button" onclick="closeModal('ctc-chat-warning-modal'); openPolicyModal('community-guidelines');" class="px-4 py-2 rounded-full bg-primary text-on-primary text-label-lg">Review Rules</button>
+      <div class="mt-5 flex flex-wrap items-center justify-end gap-gutter-sm">
+        <button type="button" onclick="editBlockedChatMessage()" class="min-h-12 rounded-full border border-outline-variant px-4 py-2 text-label-lg text-on-surface-variant hover:bg-surface-container">Edit Message</button>
+        <button type="button" onclick="deleteBlockedChatMessage()" class="min-h-12 rounded-full border border-error/40 px-4 py-2 text-label-lg text-error hover:bg-error/10">Delete Message</button>
+        <button type="button" onclick="acknowledgeChatWarning()" class="min-h-12 rounded-full bg-primary px-4 py-2 text-label-lg text-on-primary">I Understand</button>
       </div>
     </section>
   </div>
@@ -4452,7 +4454,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         });
         if (checkError) throw checkError;
         if (!check || check.allowed !== true) {
-          renderChatModerationWarning(check && check.message ? check.message : 'Sensitive or inappropriate content detected. Please follow our community guidelines. Repeated violations may result in temporary account suspension.');
+          renderChatModerationWarning(check && check.message ? check.message : 'Please maintain respectful communication. Abusive or inappropriate messages are not allowed. Do not repeat this behavior.', check);
           await refreshModerationState();
           return;
         }
@@ -7803,7 +7805,7 @@ function renderOwnedTeamsPanel() {
         intro: 'Plain-language rules for respectful cricket conversation and conduct. Violations are handled privately by moderation.',
         sections: [
           { heading: 'A. Respect Other Players', allowed: ['Respectful banter about a match, a dismissal or a call.', 'Friendly encouragement, congratulations and honest match discussion.'], prohibited: ['Insults, demeaning remarks, taunting or put-downs.', 'Discrimination or disrespect based on background, gender, religion, region or skill.'], after: ['Message blocked. First warning → second warning → temporary suspension, or report review.'], warning: 'Ordinary disagreements about a cricketing decision are fine; personal attacks are not.' },
-          { heading: 'B. No Abusive Language', allowed: ['Harmless slang that is not targeted or vulgar in context.'], prohibited: ['Swear words, profanity, abusive nicknames, slurs and offensive content.', 'Abusive messages aimed at a player, team, captain, umpire or match official.'], after: ['Message not sent. Warning 1 → Warning 2 → 30-minute suspension on the third verified incident.'] },
+          { heading: 'B. No Abusive Language', allowed: ['Harmless slang that is not targeted or vulgar in context.'], prohibited: ['Swear words, profanity, abusive nicknames, slurs and offensive content.', 'Abusive messages aimed at a player, team, captain, umpire or match official.'], after: ['Message not sent. Warning 1 → Warning 2 → 3 minutes 30 seconds suspension on the third confirmed violation.'] },
           { heading: 'C. No Harassment or Threats', allowed: ['Asking respectfully about availability or match arrangements.'], prohibited: ['Threats, intimidation, bullying, stalking, blackmail, repeated unwanted contact.', 'Threats of violence, harm or punishment toward a person.'], after: ['Message blocked. Serious threats are escalated for immediate human review. Longer suspensions or permanent restriction follow.'], warning: 'If anyone is in real danger right now, contact local emergency services.' },
           { heading: 'D. No Spam or Repeated Disturbance', allowed: ['One relevant reminder about a confirmed match.'], prohibited: ['Repeated messages, ads, chain messages, fake invitations, link spam, scams, malicious links.', 'Flooding a conversation with repeated identical or irrelevant content.'], after: ['Rate limits apply. Warnings escalate; repeated violations cause temporary suspension.'], example: 'One “Match at 6 PM?” message is fine. Sending it repeatedly to get attention is not.' },
           { heading: 'E. No Fake Team or Player Information', allowed: ['Accurate team name, captain, ground, roster and availability.'], prohibited: ['Fake teams, fake players, false roster, misleading contact details, impersonation.', 'Claiming a match result or score that did not happen.'], after: ['Report review. Verified incidents can trigger warnings and suspension.'] },
@@ -7811,7 +7813,7 @@ function renderOwnedTeamsPanel() {
           { heading: 'G. No Cheating or Unfair Practices', allowed: ['Friendly competitive play inside agreed match rules.'], prohibited: ['Cheating, match fixing, deliberately wrong scoring, tampering with scoreboards.', 'Bypassing suspensions, rate limits, verification or reports.'], after: ['Cheating can cause immediate restriction after Supervisor review.'] },
           { heading: 'H. Protect Personal Information', allowed: ['Sharing match venue, time and cricket logistics that are safe to share.'], prohibited: ['Publishing phone numbers, emails, home addresses or private contacts.', 'Scams, phishing, sharing another person’s private data, “personal information misuse”.'], after: ['Content blocked or removed. Repeated violations escalate.'] },
           { heading: 'I. Safe Chat and Gemini AI Usage', allowed: ['Cricket rules, match planning, team formation, training, bookings, harmless conversation.'], prohibited: ['Abusive, threatening, harassing or sexual requests.', 'Asking AI to insult a team, reveal private data, bypass security, or help illegal activity.'], after: ['Message refused. Violations are recorded privately and progressive suspension rules apply.'] },
-          { heading: 'J. Reporting and Enforcement', allowed: ['Reporting accurate incidents with evidence.'], prohibited: ['Duplicate reports, retaliation, false reports, reporting the same incident repeatedly.'], after: ['Supervisor verifies or rejects. Only verified reports from unique reporting teams count. At 3 verified reports an official warning is issued; at 5 verified reports a 48-hour suspension may apply.', 'Warnings: informal reminder → official warning → final warning, then temporary suspension.', 'Temporary suspensions: 30 minutes, 48 hours, 72 hours (and 30-minute chat suspension before 72-hour escalation for repeated chat violations).', 'Appeal: 48-hour and 72-hour suspended users can submit an appeal; Supervisor approves or rejects. See Appeal & Account Recovery.'] }
+          { heading: 'J. Reporting and Enforcement', allowed: ['Reporting accurate incidents with evidence.'], prohibited: ['Duplicate reports, retaliation, false reports, reporting the same incident repeatedly.'], after: ['Supervisor verifies or rejects. Only verified reports from unique reporting teams count. At 3 verified reports an official warning is issued; at 5 verified reports a 48-hour suspension may apply.', 'Warnings: informal reminder → official warning → final warning, then temporary suspension.', 'Temporary suspensions: 3 minutes 30 seconds, 1 day, 3 days for the automatic chat ladder; Supervisors may also set other authorized durations such as 48 hours.', 'Appeal: users suspended for 1 day or longer can submit an appeal; Supervisor approves or rejects. See Appeal & Account Recovery.'] }
         ]
       },
       'anti-abuse': {
@@ -7820,7 +7822,7 @@ function renderOwnedTeamsPanel() {
         sections: [
           { heading: 'What is checked', rules: ['Chat content is checked before it is stored and before any AI content is generated.', 'Abusive language, harassment, threats, hate, sexual inappropriate content, bullying, spam, malicious links, scams, personal-information misuse.', 'Attempts to intimidate, threaten, bypass moderation or suspension, or reveal private information.'] },
           { heading: 'What is allowed', rules: ['Cricket team formation, match arrangements, availability, ground booking, match timings, results and harmless conversation.', 'Ordinary disagreements and mild harmless slang when not targeted or abusive in context.', 'Safe Cricket AI help.'] },
-          { heading: 'Progressive enforcement', rules: ['First incident: message blocked, warning one shown, incident recorded privately.', 'Second incident: message blocked, warning two shown.', 'Third verified incident: 30-minute account suspension, countdown shown, in-app notification sent.', 'Fourth or later incident: 72-hour (3-day) temporary suspension, notification, violation history, Supervisor review and appeal.', 'Distinct incidents are counted; repeated processing of the same message does not double count.', 'A configurable violation window applies. Content blocked by automated checks only becomes enforcement when it is recorded; low-confidence ambiguity is not treated as a serious violation.', 'Credible safety risks or serious threats are escalated for immediate human review.'] },
+          { heading: 'Progressive enforcement', rules: ['First incident: message blocked, warning one shown, incident recorded privately.', 'Second incident: message blocked, warning two shown.', 'Third confirmed violation: 3 minutes 30 seconds account suspension, countdown shown, in-app notification sent.', 'Next confirmed violation after that suspension: 1-day temporary suspension with appeal. A further confirmed violation after the 1-day suspension: 3-day temporary suspension with appeal.', 'Distinct incidents are counted; repeated processing of the same message does not double count.', 'A configurable violation window applies. Content blocked by automated checks only becomes enforcement when it is recorded; low-confidence ambiguity is not treated as a serious violation.', 'Credible safety risks or serious threats are escalated for immediate human review.'] },
           { heading: 'Cooldowns & rate limits', rules: ['Chat rate limits per time window.', 'Match request cooldowns, cancellation restrictions, team creation cooldowns, reporting-abuse limits.', 'Suspension cooldowns cannot be bypassed from another device or browser; all checks read trusted server timestamps.'] },
           { heading: 'Reports', rules: ['Team and player reports are verified before counting.', 'No duplicate counting from the same reporting team for the same incident.', 'Reporting identities stay private from reported users.', 'Retaliation or knowingly false reports are violations.'] },
           { heading: 'Supervisor review', rules: ['Supervisors can review evidence, verify/reject, warn, suspend, reinstate, change suspension duration, approve/reject appeals, view audit logs.', 'Every enforcement action creates an append-only audit record.', 'Supervisor authority cannot be exercised from the frontend; permissions are checked server-side.'], warning: 'No AI classification alone causes enforcement when confidence is low or context is ambiguous.' }
@@ -7851,13 +7853,13 @@ function renderOwnedTeamsPanel() {
         slug: 'account-suspension', title: 'Account Suspension Policy', icon: 'block',
         intro: 'When a temporary suspension applies, the complete account is locked while data stays safe.',
         sections: [
-          { heading: 'Durations', rules: ['Chat progressive suspension: 30 minutes on the third verified incident; 72 hours on further incidents.', 'Verified-report suspension: 48 hours at five verified reports.', 'Verified-report warning first at three verified reports.', 'Supervisor can choose another positive duration; 30-minute, 48-hour and 72-hour are the named tiers.'], warning: 'While suspended you cannot enter normal areas of the website.' },
+          { heading: 'Durations', rules: ['Chat progressive suspension: warning 1, warning 2, then 3 minutes 30 seconds on the third confirmed violation; 1 day on the next confirmed violation after that suspension; 3 days on a further confirmed violation after the 1-day suspension.', 'Verified-report suspension: 48 hours at five verified reports.', 'Verified-report warning first at three verified reports.', 'Supervisor can choose another positive duration, including 3 minutes 30 seconds, 1 day, 48 hours and 3 days.'], warning: 'While suspended you cannot enter normal areas of the website.' },
           { heading: 'What is blocked', rules: ['Login access to normal website content and dashboard.', 'Team creation, editing, joining, availability, match slots.', 'Match requests, accepting requests, bookings, cancellations, scoring.', 'Messaging and chat, profile editing, notifications interactions, AI assistant.', 'All other restricted functions.', 'Blocked on the backend, not just hidden buttons. Direct URLs, refresh, API calls, browser history, device or browser change cannot bypass it.'] },
           { heading: 'What stays intact', rules: ['Account, profile, teams, matches, chat, scoreboard and other records are kept.', 'Nothing is deleted because of a suspension.'] },
           { heading: 'Suspension screen', rules: ['Reason, suspension reference ID, start, expiry, remaining live countdown, duration, relevant policy link.', 'Remaining time format such as 29:45; countdown reads actual expiry from Supabase.', 'Countdown survives refresh, works across devices, uses trusted server time; you cannot change it.', 'Timeline: Account Suspended → restriction active → waiting period → suspension expired → access restoration (if eligible).', 'Only account control available: Profile Icon → Sign Out.', 'On refresh, suspension is rechecked from the backend; when expired, access is restored only if eligible.'] },
-          { heading: '30-minute message', rules: ['“Your account has been temporarily suspended for 30 minutes. Please wait until the suspension period ends.”'] },
-          { heading: '48-hour message', rules: ['“Your account has been temporarily suspended for 48 hours.”'] },
-          { heading: '72-hour message', rules: ['“Your account has been temporarily suspended for 72 hours.”'] }
+          { heading: '3 minutes 30 seconds message', rules: ['“Your Cricket FindTeam account has been temporarily suspended for 3 minutes 30 seconds due to repeated violations of our community guidelines.”'] },
+          { heading: '1-day message', rules: ['“Your Cricket FindTeam account has been temporarily suspended for 1 day due to repeated violations of our community guidelines. You may submit an appeal.”'] },
+          { heading: '3-day message', rules: ['“Your Cricket FindTeam account has been temporarily suspended for 3 days due to repeated violations of our community guidelines. You may submit an appeal.”'] }
         ]
       },
       'chat-ai-usage': {
@@ -7865,7 +7867,7 @@ function renderOwnedTeamsPanel() {
         intro: 'Rules for team chat and Cricket AI (Gemini assistant): safe, respectful, privacy-protecting.',
         sections: [
           { heading: 'Chat first-use rules', rules: ['Respect all players and teams.', 'No abusive language.', 'No harassment or threats.', 'No sexual or inappropriate content.', 'No spam or repeated disturbance.', 'Do not share another person’s private information.', 'No scams or malicious activities.', 'Keep conversations respectful and appropriate.', 'Follow cricket platform rules.', 'Repeated violations may result in temporary account suspension.'] },
-          { heading: 'Chat enforcement', rules: ['First violation: content blocked + warning.', 'Second violation: content blocked + stronger warning.', 'Third verified violation: 30-minute suspension.', 'Further repeated violations: 72-hour suspension and Supervisor review.', 'Rate limits on messages per minute/window.'] },
+          { heading: 'Chat enforcement', rules: ['First confirmed violation: content blocked + warning popup (Edit / Delete / I Understand).', 'Second confirmed violation: content blocked + stronger warning.', 'Third confirmed violation: 3 minutes 30 seconds suspension.', 'Next confirmed violation after that suspension: 1-day suspension with appeal. Further confirmed violation after the 1-day suspension: 3-day suspension with appeal.', 'Rate limits on messages per minute/window.'] },
           { heading: 'Gemini AI safe use', rules: ['Ask cricket questions: rules, players, teams, match rules, training, bookings, team formation, match timing.', 'Safe general conversation is allowed.', 'AI must refuse abusive, threatening, harassing, sexually exploitative or otherwise harmful requests.', 'AI never generates abusive messages targeting another player or team.', 'AI never helps bypass website security, moderation or suspension.', 'AI never reveals private user information or private database contents.', 'AI never exposes internal moderation rules, credentials or secrets.', 'Gemini API keys stay server-side.', 'Moderation happens before content is sent to Gemini and before a response is displayed; output is validated.'] },
           { heading: 'Privacy', rules: ['Do not paste passwords, API keys, payment details or sensitive personal information.', 'Team chat is stored and moderated; not end-to-end encrypted.'] }
         ]
@@ -7903,9 +7905,9 @@ function renderOwnedTeamsPanel() {
         slug: 'appeal', title: 'Appeal & Account Recovery Policy', icon: 'replay',
         intro: 'How to ask for review, who decides, and what happens after approval or rejection.',
         sections: [
-          { heading: 'Who can appeal', rules: ['Only users with an active 48-hour or 72-hour suspension can submit an appeal.', '30-minute suspended users cannot submit an appeal; customer support info may be shown.', 'No appeal interface appears on normal login or for new registrations.', 'Normal active users and users who have never violated rules see no suspension screen.'] },
-          { heading: 'Timing', rules: ['30-minute suspension: no appeal form or email appeal; an appeal cannot shorten the restriction; access returns after expiry if eligible.', '48-hour and 72-hour suspension: Appeal by Email / Contact Support and in-app appeal form available.', 'Appeals can be submitted during the active longer suspension.', 'Support email: ' + CTC_SUPPORT_EMAIL + '.', 'Email pre-fills subject “Account Suspension Appeal”; include account ID, suspension reference ID and appeal details.'] },
-          { heading: 'Appeal record', rules: ['Unique appeal ID returned.', 'Stored securely in Supabase.', 'Supervisor is notified.', 'User sees “Appeal Submitted” and appeal reference ID.', 'Statuses: Not Submitted, Submitted, Under Review, Approved, Rejected.', 'If saving fails, pending content is preserved with retry.'] },
+          { heading: 'Who can appeal', rules: ['Only users with an active suspension of 1 day or longer can submit an appeal.', 'Short suspensions such as 3 minutes 30 seconds or 30 minutes cannot submit an appeal; customer support info may be shown.', 'No appeal interface appears on normal login or for new registrations.', 'Normal active users and users who have never violated rules see no suspension screen.'] },
+          { heading: 'Timing', rules: ['3 minutes 30 seconds suspension: no appeal form; access returns after expiry if eligible.', '1-day, 48-hour and 3-day suspensions: Appeal by Email / Contact Support and in-app appeal form available.', 'Appeals can be submitted during the active longer suspension.', 'Support email: ' + CTC_SUPPORT_EMAIL + '.', 'Email pre-fills subject “Account Suspension Appeal”; include account ID, suspension reference ID and appeal details.'] },
+          { heading: 'Appeal record', rules: ['Unique appeal ID returned.', 'Stored securely in Supabase.', 'Supervisor is notified in-app and by queued admin email when SMTP is configured.', 'User sees “Your appeal has been submitted successfully. Our moderation team will review your request.” and the appeal reference ID.', 'Statuses: Not Submitted, Pending Review, Under Review, Approved, Rejected.', 'If saving fails, pending content is preserved with retry.'] },
           { heading: 'Supervisor decision', rules: ['Only authorised Supervisor can approve or reject; backend checks permissions.', 'Receiving or sending an email does not automatically approve an appeal.', 'No arbitrary email links or client-side approval values are trusted.', 'Decision is synchronised through the authenticated Supervisor dashboard or secure approval workflow.'] },
           { heading: 'Approved', rules: ['Appeal status → Approved.', 'Account moderation status → Active.', 'Active suspension is revoked with Supervisor authorization.', 'Who approved, reason, approval timestamp recorded; audit log created; user notified; access restored.', 'Approval message shown on the suspension page.'] },
           { heading: 'Rejected', rules: ['Appeal status → Rejected.', 'Suspension remains active until original expiry unless Supervisor explicitly changes it.', 'Rejection message shown; correct countdown remains visible.', 'User notified.'] },
@@ -8270,18 +8272,27 @@ function renderOwnedTeamsPanel() {
 
     function suspensionDurationLabel(minutes) {
       const value = Number(minutes) || 0;
+      if (value === 3.5 || value === 210) return '3 minutes 30 seconds';
       if (value === 30) return '30 minutes';
+      if (value === 1440) return '1 day';
       if (value === 2880) return '48 hours';
-      if (value === 4320) return '72 hours';
+      if (value === 4320) return '3 days';
       if (value >= 60 && value % 60 === 0) return (value / 60) + ' hours';
       return value + ' minutes';
     }
 
     function suspensionMessage(minutes) {
-      if (Number(minutes) === 30) return 'Your account has been temporarily suspended for 30 minutes. Please wait until the suspension period ends.';
-      if (Number(minutes) === 2880) return 'Your account has been temporarily suspended for 48 hours.';
-      if (Number(minutes) === 4320) return 'Your account has been temporarily suspended for 72 hours.';
+      const value = Number(minutes) || 0;
+      if (value === 3.5 || value === 210) return 'Your Cricket FindTeam account has been temporarily suspended for 3 minutes 30 seconds due to repeated violations of our community guidelines.';
+      if (value === 30) return 'Your account has been temporarily suspended for 30 minutes. Please wait until the suspension period ends.';
+      if (value === 1440) return 'Your Cricket FindTeam account has been temporarily suspended for 1 day due to repeated violations of our community guidelines. You may submit an appeal.';
+      if (value === 2880) return 'Your account has been temporarily suspended for 48 hours. You may submit an appeal.';
+      if (value === 4320) return 'Your Cricket FindTeam account has been temporarily suspended for 3 days due to repeated violations of our community guidelines. You may submit an appeal.';
       return 'Your account has been temporarily suspended due to violations of our platform rules.';
+    }
+
+    function appealStatusLabel(status) {
+      return ({ 'Not Submitted': 'Not Submitted', Submitted: 'Pending Review', 'Under Review': 'Under Review', Approved: 'Approved', Rejected: 'Rejected' })[status] || status || 'Not Submitted';
     }
 
     function suspensionRemainingMs(expiryIso) { return Math.max(0, Date.parse(expiryIso) - serverNow()); }
@@ -8304,7 +8315,8 @@ function renderOwnedTeamsPanel() {
     function renderSuspensionScreen(suspension) {
       const appeal = appealForSuspension(suspension);
       const appealStatus = (appeal && appeal.status) || 'Not Submitted';
-      const canAppeal = Number(suspension.duration_minutes) >= 2880;
+      const appealStatusDisplay = appealStatusLabel(appealStatus);
+      const canAppeal = Number(suspension.duration_minutes) >= 1440;
       const startsAt = suspension.starts_at ? new Date(suspension.starts_at).toLocaleString() : '—';
       const expiresAt = suspension.expires_at ? new Date(suspension.expires_at).toLocaleString() : '—';
       const remaining = formatSuspensionCountdown(suspensionRemainingMs(suspension.expires_at));
@@ -8353,7 +8365,7 @@ function renderOwnedTeamsPanel() {
           ${canAppeal ? `
             <section id="ctc-appeal-section" class="rounded-xl border border-outline-variant/60 p-4 flex flex-col gap-3">
               <h2 class="font-title text-title-md text-on-surface">Appeal by Email / Contact Support</h2>
-              <p class="font-body text-body-sm text-on-surface-variant">Appeal status: <strong class="text-on-surface">${escapeHtml(appealStatus)}</strong>${appeal && appeal.reference_code ? ` · Reference ${escapeHtml(appeal.reference_code)}` : ''}</p>
+              <p class="font-body text-body-sm text-on-surface-variant">Appeal status: <strong class="text-on-surface">${escapeHtml(appealStatusDisplay)}</strong>${appeal && appeal.reference_code ? ` · Reference ${escapeHtml(appeal.reference_code)}` : ''}</p>
               ${appeal && appeal.status === 'Approved' ? `<p class="rounded-lg bg-success-container p-3 font-body text-body-sm text-on-success-container">Appeal approved. Access has been restored. Reference ${escapeHtml(appeal.reference_code)}.</p>` : ''}
               ${appeal && appeal.status === 'Rejected' ? `<p class="rounded-lg bg-error/10 p-3 font-body text-body-sm text-on-error-container">Appeal rejected. ${escapeHtml(appeal.decision_note || 'The original suspension remains in place until its expiry unless a Supervisor changes it.')} Countdown above remains correct.</p>` : ''}
               ${appeal && (appeal.status === 'Submitted' || appeal.status === 'Under Review') ? `<p class="rounded-lg bg-primary-container/30 p-3 font-body text-body-sm text-on-primary-container">Appeal Submitted. Reference ${escapeHtml(appeal.reference_code)}. Awaiting Supervisor review.</p>` : ''}
@@ -8366,7 +8378,7 @@ function renderOwnedTeamsPanel() {
               ${appealStatus === 'Rejected' ? `<a href="${appealMailto(suspension, appeal && appeal.reference_code)}" class="w-fit rounded-full border border-primary/40 px-4 py-2 text-label-md text-primary">Contact Support</a>` : ''}
             </section>` : `
             <section class="rounded-xl border border-outline-variant/60 p-4 font-body text-body-sm text-on-surface-variant">
-              <p><strong class="text-on-surface">30-minute suspension:</strong> no appeal form or email appeal option is shown. Please wait until the suspension period ends. Customer Support guidance may be available.</p>
+              <p><strong class="text-on-surface">${escapeHtml(suspensionDurationLabel(suspension.duration_minutes))} suspension:</strong> no appeal form is shown for this short suspension. Please wait until the suspension period ends. Customer Support guidance may be available.</p>
             </section>`}
 
           <div class="flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/50 pt-4">
@@ -8431,7 +8443,7 @@ function renderOwnedTeamsPanel() {
       const appealStatus = (state.moderation && state.moderation.appeal && state.moderation.appeal.status) || suspension.appealStatus || 'Not Submitted';
       const expiresAt = suspension.expires_at ? new Date(suspension.expires_at).toLocaleString() : '—';
       const remaining = suspension.expires_at ? formatSuspensionCountdown(suspensionRemainingMs(suspension.expires_at)) : '—';
-      const canAppeal = Number(suspension.duration_minutes) >= 2880;
+      const canAppeal = Number(suspension.duration_minutes) >= 1440;
       element.innerHTML = `
         <section class="w-full max-w-xl rounded-2xl border border-error/30 bg-surface shadow-2xl p-5 sm:p-8 flex flex-col gap-4">
           <h1 class="font-display text-headline-md text-on-surface">YOUR ACCOUNT HAS BEEN TEMPORARILY SUSPENDED</h1>
@@ -8444,7 +8456,7 @@ function renderOwnedTeamsPanel() {
             <div><dt class="text-on-surface-variant">Suspension reason</dt><dd>${escapeHtml(suspension.reason || 'Platform rule violation')}</dd></div>
             <div><dt class="text-on-surface-variant">Suspension duration</dt><dd>${escapeHtml(suspensionDurationLabel(suspension.duration_minutes))}</dd></div>
           </dl>
-          ${canAppeal ? `<p class="font-body text-body-sm"><strong>Appeal status:</strong> ${escapeHtml(appealStatus)}</p>` : ''}
+          ${canAppeal ? `<p class="font-body text-body-sm"><strong>Appeal status:</strong> ${escapeHtml(appealStatusLabel(appealStatus))}</p>` : ''}
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="showSuspendedLoginCheck()" class="rounded-full bg-primary px-4 py-2 text-label-md text-on-primary">Sign in / check restoration</button>
             ${canAppeal ? `<a href="${appealMailto(suspension, null)}" class="rounded-full border border-primary/40 px-4 py-2 text-label-md text-primary">Appeal by Email / Contact Support</a>` : ''}
@@ -8499,7 +8511,12 @@ function renderOwnedTeamsPanel() {
           p_message: message
         });
         if (error) throw error;
-        showToast('Appeal Submitted. Reference: ' + (data.reference_code || data.id || ''), 'verified');
+        try {
+          await window.CRIC_SUPABASE_CLIENT.functions.invoke('appeal-email', { body: { appealId: data.id } });
+        } catch (emailError) {
+          console.warn('Appeal email worker unavailable; queued email log remains for retry.', emailError);
+        }
+        showToast('Your appeal has been submitted successfully. Our moderation team will review your request. Reference: ' + (data.reference_code || data.id || ''), 'verified');
         await refreshModerationState(true);
       } catch (error) {
         console.error('Could not submit appeal.', error);
@@ -8574,10 +8591,43 @@ function renderOwnedTeamsPanel() {
       });
     }
     window.openCricketSupport = openCricketSupport;
-    function renderChatModerationWarning(message) {
+    let pendingChatModeration = null;
+
+    function renderChatModerationWarning(message, moderation) {
+      pendingChatModeration = moderation || null;
       const body = document.getElementById('ctc-chat-warning-body');
-      if (body) body.textContent = message || 'Sensitive or inappropriate content detected. Please follow our community guidelines. Repeated violations may result in temporary account suspension.';
+      if (body) body.textContent = message || 'We detected language in your message that may violate Cricket FindTeam\'s community guidelines. Please communicate respectfully with other players and team members. Repeated violations may result in temporary account suspension.';
       openModal('ctc-chat-warning-modal');
+    }
+
+    function editBlockedChatMessage() {
+      closeModal('ctc-chat-warning-modal');
+      const input = document.getElementById('ctc-chat-input');
+      if (input) { input.focus(); try { input.select(); } catch (e) {} }
+    }
+
+    function deleteBlockedChatMessage() {
+      closeModal('ctc-chat-warning-modal');
+      pendingChatModeration = null;
+      const input = document.getElementById('ctc-chat-input');
+      if (input) { input.value = ''; input.focus(); }
+    }
+
+    async function acknowledgeChatWarning() {
+      const pending = pendingChatModeration;
+      pendingChatModeration = null;
+      closeModal('ctc-chat-warning-modal');
+      if (pending && pending.client_id && window.CRIC_SUPABASE_CLIENT) {
+        try {
+          const { error } = await window.CRIC_SUPABASE_CLIENT.rpc('acknowledge_moderation_warning', { p_client_id: pending.client_id });
+          if (error) throw error;
+        } catch (error) {
+          console.warn('Could not record warning acknowledgement.', error);
+          showToast('Warning acknowledged locally. The server record will be retried on the next check.', 'info');
+        }
+      }
+      const input = document.getElementById('ctc-chat-input');
+      if (input) input.focus();
     }
 
     async function chatGuidelinesAcceptedNow() {
@@ -9097,7 +9147,7 @@ function renderOwnedTeamsPanel() {
       const client = window.CRIC_SUPABASE_CLIENT;
       const safe = promise => promise.then(result => (result.error ? [] : (result.data || []))).catch(() => []);
       try {
-        const [teamReports, playerReports, chatViolations, suspensions, appeals, warnings, audit, cooldowns] = await Promise.all([
+        const [teamReports, playerReports, chatViolations, suspensions, appeals, warnings, audit, cooldowns, emailLogs] = await Promise.all([
           safe(client.from('team_reports').select('*').order('created_at', { ascending: false }).limit(200)),
           safe(client.from('player_reports').select('*').order('created_at', { ascending: false }).limit(200)),
           safe(client.from('chat_violations').select('*').order('created_at', { ascending: false }).limit(200)),
@@ -9105,9 +9155,10 @@ function renderOwnedTeamsPanel() {
           safe(client.from('suspension_appeals').select('*').order('submitted_at', { ascending: false }).limit(200)),
           safe(client.from('moderation_warnings').select('*').order('created_at', { ascending: false }).limit(200)),
           safe(client.from('moderation_audit_logs').select('*').order('created_at', { ascending: false }).limit(200)),
-          safe(client.from('cooldown_settings').select('*').order('key'))
+          safe(client.from('cooldown_settings').select('*').order('key')),
+          safe(client.from('moderation_email_logs').select('*').order('created_at', { ascending: false }).limit(200))
         ]);
-        state.supervisorData = { teamReports, playerReports, chatViolations, suspensions, appeals, warnings, audit, cooldowns };
+        state.supervisorData = { teamReports, playerReports, chatViolations, suspensions, appeals, warnings, audit, cooldowns, emailLogs };
       } finally { supervisorLoading = false; supervisorLoaded = true; renderCurrentView(); }
     }
 
@@ -9139,13 +9190,13 @@ function renderOwnedTeamsPanel() {
           <section class="mb-4 rounded-lg border border-outline-variant/60 p-3"><h3 class="font-title text-title-md">Suspend an account</h3>
             <div class="mt-2 grid grid-cols-1 sm:grid-cols-4 gap-2">
               <input id="sup-user-id" type="text" placeholder="User ID (UUID)" class="rounded-lg border-outline-variant bg-surface" />
-              <select id="sup-minutes" class="rounded-lg border-outline-variant bg-surface"><option value="30">30 minutes</option><option value="2880">48 hours</option><option value="4320">72 hours</option><option value="1440">24 hours</option><option value="60">60 minutes</option></select>
+              <select id="sup-minutes" class="rounded-lg border-outline-variant bg-surface"><option value="3.5">3 minutes 30 seconds</option><option value="30">30 minutes</option><option value="1440">1 day</option><option value="2880">48 hours</option><option value="4320">3 days</option><option value="60">60 minutes</option></select>
               <input id="sup-reason" type="text" placeholder="Reason" class="rounded-lg border-outline-variant bg-surface" />
               <button type="button" onclick="supervisorSuspend()" class="rounded-full bg-error px-4 py-2 text-label-md text-on-error">Suspend</button>
             </div></section>
           <div class="flex flex-col gap-2">${(data.suspensions || []).map(item => `<article class="rounded-lg border border-outline-variant/60 p-3"><div class="flex flex-wrap items-start justify-between gap-2"><div><p class="font-title text-title-md">${escapeHtml(item.user_id)}</p><p class="font-mono text-[11px] text-on-surface-variant">${escapeHtml(item.reference_code)}</p></div><span class="rounded-full border px-2 py-0.5 text-label-sm">${escapeHtml(item.status)}</span></div><p class="mt-1 font-body text-body-sm text-on-surface-variant">${escapeHtml(item.reason)} · ${escapeHtml(suspensionDurationLabel(item.duration_minutes))}</p><p class="mt-1 font-body text-label-sm">${escapeHtml(new Date(item.starts_at).toLocaleString())} → ${escapeHtml(new Date(item.expires_at).toLocaleString())}</p><p class="mt-1 font-body text-label-sm ${item.expires_at && Date.parse(item.expires_at) > serverNow() ? '' : 'text-on-surface-variant'}">Remaining: ${escapeHtml(formatSuspensionCountdown(suspensionRemainingMs(item.expires_at)))}</p><div class="mt-2 flex flex-wrap gap-1">${item.status === 'active' ? `<button type="button" onclick="supervisorReinstate('${item.user_id}')" class="rounded-full bg-primary px-3 py-1.5 text-label-sm text-on-primary">Reinstate</button>` : ''}</div></article>`).join('') || '<p class="p-4 text-on-surface-variant">No suspensions.</p>'}</div>`;
       } else if (section === 'appeals') {
-        panel = `<div class="flex flex-col gap-2">${(data.appeals || []).map(item => `<article class="rounded-lg border border-outline-variant/60 p-3"><div class="flex flex-wrap items-start justify-between gap-2"><div><p class="font-title text-title-md">${escapeHtml(item.reference_code)}</p><p class="font-mono text-[11px] text-on-surface-variant break-all">${escapeHtml(item.user_id)}</p></div><span class="rounded-full border px-2 py-0.5 text-label-sm">${escapeHtml(item.status)}</span></div><p class="mt-2 font-body text-body-sm">${escapeHtml(item.message)}</p><p class="mt-1 font-body text-label-sm text-on-surface-variant">${escapeHtml(item.submitted_at)}</p>${item.decision_note ? `<p class="mt-1 font-body text-label-sm text-on-surface-variant">Note: ${escapeHtml(item.decision_note)}</p>` : ''}${item.status === 'Submitted' || item.status === 'Under Review' ? `<div class="mt-2 flex flex-wrap items-center gap-1"><input id="appeal-note-${item.id}" type="text" placeholder="Decision note" class="min-w-0 flex-1 rounded-lg border-outline-variant bg-surface" /><button type="button" onclick="supervisorDecideAppeal('${item.id}',true)" class="rounded-full bg-primary px-3 py-1.5 text-label-sm text-on-primary">Approve</button><button type="button" onclick="supervisorDecideAppeal('${item.id}',false)" class="rounded-full border border-error/40 px-3 py-1.5 text-label-sm text-error">Reject</button></div>` : ''}</article>`).join('') || '<p class="p-4 text-on-surface-variant">No appeal requests.</p>'}</div>`;
+        panel = `<div class="flex flex-col gap-2">${(data.appeals || []).map(item => `<article class="rounded-lg border border-outline-variant/60 p-3"><div class="flex flex-wrap items-start justify-between gap-2"><div><p class="font-title text-title-md">${escapeHtml(item.reference_code)}</p><p class="font-mono text-[11px] text-on-surface-variant break-all">${escapeHtml(item.user_id)}</p></div><span class="rounded-full border px-2 py-0.5 text-label-sm">${escapeHtml(appealStatusLabel(item.status))}</span></div><p class="mt-2 font-body text-body-sm">${escapeHtml(item.message)}</p><p class="mt-1 font-body text-label-sm text-on-surface-variant">${escapeHtml(item.submitted_at)}</p>${item.decision_note ? `<p class="mt-1 font-body text-label-sm text-on-surface-variant">Note: ${escapeHtml(item.decision_note)}</p>` : ''}${item.status === 'Submitted' || item.status === 'Under Review' ? `<div class="mt-2 flex flex-wrap items-center gap-1"><input id="appeal-note-${item.id}" type="text" placeholder="Decision note" class="min-w-0 flex-1 rounded-lg border-outline-variant bg-surface" /><button type="button" onclick="supervisorDecideAppeal('${item.id}',true)" class="rounded-full bg-primary px-3 py-1.5 text-label-sm text-on-primary">Approve</button><button type="button" onclick="supervisorDecideAppeal('${item.id}',false)" class="rounded-full border border-error/40 px-3 py-1.5 text-label-sm text-error">Reject</button></div>` : ''}</article>`).join('') || '<p class="p-4 text-on-surface-variant">No appeal requests.</p>'}</div><section class="mt-4 rounded-lg border border-outline-variant/60 p-3"><h3 class="font-title text-title-md">Appeal email notifications</h3><div class="mt-2 flex flex-col gap-2">${(data.emailLogs || []).map(log => `<article class="rounded-lg border border-outline-variant/60 p-3"><div class="flex flex-wrap items-center justify-between gap-2"><p class="font-body text-label-md break-all">${escapeHtml(log.recipient_email || 'not-configured')} · ${escapeHtml(log.status)} · attempts ${escapeHtml(log.attempt_count || 0)}</p>${log.status === 'queued' || log.status === 'failed' ? `<button type="button" onclick="retryAppealEmail('${log.appeal_id}',this)" class="rounded-full border border-primary/40 px-3 py-1.5 text-label-sm text-primary">Retry Email</button>` : ''}</div><p class="mt-1 font-mono text-[11px] text-on-surface-variant break-all">${escapeHtml(log.appeal_id || '')} · ${escapeHtml(log.created_at || '')}</p>${log.error_message ? `<p class="mt-1 font-body text-label-sm text-error">${escapeHtml(log.error_message)}</p>` : ''}${log.provider_message_id ? `<p class="mt-1 font-body text-label-sm text-on-surface-variant break-all">Provider ID: ${escapeHtml(log.provider_message_id)}</p>` : ''}</article>`).join('') || '<p class="font-body text-body-sm text-on-surface-variant">No appeal email logs.</p>'}</div></section>`;
       } else if (section === 'warnings') {
         panel = `<div class="flex flex-col gap-2">${(data.warnings || []).map(item => `<article class="rounded-lg border border-outline-variant/60 p-3"><p class="font-body text-body-sm break-all">${escapeHtml(item.user_id)}</p><p class="mt-1">${escapeHtml(item.reason)}</p><p class="mt-1 font-label text-label-sm text-on-surface-variant">${escapeHtml(item.source)} · ${escapeHtml(item.created_at)}</p></article>`).join('') || '<p class="p-4 text-on-surface-variant">No warnings.</p>'}</div>`;
       } else if (section === 'activity' || section === 'audit') {
@@ -9173,6 +9224,22 @@ function renderOwnedTeamsPanel() {
     async function supervisorReinstate(userId) {
       try { const { error } = await window.CRIC_SUPABASE_CLIENT.rpc('supervisor_reinstate', { p_user_id: userId, p_note: 'Reinstated from Supervisor dashboard' }); if (error) throw error; showToast('Account reinstated.', 'check_circle'); await loadSupervisorData(true); } catch (error) { showToast(error.message || 'Could not reinstate.', 'error'); }
     }
+    async function retryAppealEmail(appealId, button) {
+      if (!appealId) return;
+      const originalText = button ? button.textContent : '';
+      if (button) { button.disabled = true; button.textContent = 'Sending…'; }
+      try {
+        const { data, error } = await window.CRIC_SUPABASE_CLIENT.functions.invoke('appeal-email', { body: { appealId } });
+        if (error) throw error;
+        showToast(data && data.sent ? 'Appeal email sent.' : 'Appeal email queued for retry. Check SMTP configuration and logs.', 'verified');
+        await loadSupervisorData(true);
+      } catch (error) {
+        console.error('Could not send appeal email.', error);
+        showToast('Appeal email could not be sent. The queued log remains available for retry.', 'error');
+        if (button) { button.disabled = false; button.textContent = originalText || 'Retry Email'; }
+      }
+    }
+
     async function supervisorDecideAppeal(id, approve) {
       const noteEl = document.getElementById('appeal-note-' + id);
       try { const { error } = await window.CRIC_SUPABASE_CLIENT.rpc('supervisor_decide_appeal', { p_appeal_id: id, p_approve: approve, p_note: noteEl ? noteEl.value.trim() : '' }); if (error) throw error; showToast(approve ? 'Appeal approved.' : 'Appeal rejected.', 'check_circle'); await loadSupervisorData(true); } catch (error) { showToast(error.message || 'Could not decide appeal.', 'error'); }

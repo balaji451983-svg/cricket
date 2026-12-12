@@ -648,7 +648,7 @@
       if (!data) throw new Error("Your preferences were not saved.");
       return true;
     },
-    async sendMessage(text, conversationId, requestId, language) {
+    async sendMessage(text, conversationId, requestId, language, options = {}) {
       const user = await requireUser();
       if (!user) return null;
       const loaded = await loadCricketProfile();
@@ -656,10 +656,11 @@
       // Server-side moderation BEFORE any content is forwarded to Gemini.
       const moderationRequestId = requestId ||
         (window.crypto && typeof window.crypto.randomUUID === "function" ? window.crypto.randomUUID() : null);
+      const moderationContext = options && options.source === "voice" ? "voice" : "ai";
       const moderation = await client.rpc("moderate_chat_content", {
         p_text: String(text || ""),
         p_client_id: moderationRequestId,
-        p_context: "ai",
+        p_context: moderationContext,
         p_conversation_id: conversationId || null,
       });
       if (moderation.error) {
@@ -678,6 +679,11 @@
         const failure = new Error(verdict.message || "Sensitive or inappropriate content detected. Please follow our community guidelines. Repeated violations may result in temporary account suspension.");
         failure.code = "MODERATION_BLOCKED";
         failure.categories = verdict.flags || [];
+        failure.clientId = verdict.client_id || moderationRequestId;
+        failure.violationId = verdict.violation_id || null;
+        failure.confidence = verdict.confidence ?? null;
+        failure.requiresReview = Boolean(verdict.requires_review);
+        failure.action = verdict.action || null;
         throw failure;
       }
       const result = await invoke("chat", {
