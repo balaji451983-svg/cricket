@@ -385,6 +385,18 @@
     if (expectedUserId && user.id !== expectedUserId) {
       throw new Error("The signed-in account changed before these profile changes could be saved.");
     }
+    // Merge rather than replace: a profile save must not silently discard
+    // saved theme, accessibility or other preferences the caller omitted.
+    const prefsResult = await client
+      .from("profiles")
+      .select("preferences")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (prefsResult.error) throw prefsResult.error;
+    const currentPreferences = prefsResult.data && prefsResult.data.preferences && typeof prefsResult.data.preferences === "object"
+      ? prefsResult.data.preferences
+      : {};
+    const mergedPreferences = Object.assign({}, currentPreferences, preferences || {});
     const optionalAge = (value) => {
       if (value === null || value === undefined || value === "") return null;
       const age = Number(value);
@@ -404,7 +416,7 @@
         age,
         experience: String(profile.experience || "").trim(),
         bio: String(profile.bio || "").trim(),
-        preferences: preferences || {},
+        preferences: mergedPreferences,
         updated_at: new Date().toISOString(),
       })
       .eq("id", user.id)
@@ -472,12 +484,55 @@
       if (!user) return null;
       const loaded = await loadCricketProfile();
       const preferences = loaded?.profile?.preferences || {};
-      return invoke("chat", {
+      // Server-side moderation BEFORE any content is forwarded to Gemini.
+      const moderationRequestId = requestId ||
+        (window.crypto && typeof window.crypto.randomUUID === "function" ? window.crypto.randomUUID() : null);
+      const moderation = await client.rpc("moderate_chat_content", {
+        p_text: String(text || ""),
+        p_client_id: moderationRequestId,
+        p_context: "ai",
+        p_conversation_id: conversationId || null,
+      });
+      if (moderation.error) {
+        const message = moderation.error.message || "";
+        if (/ACCOUNT_SUSPENDED/.test(message)) {
+          const failure = new Error("Your account is temporarily suspended.");
+          failure.code = "ACCOUNT_SUSPENDED";
+          throw failure;
+        }
+        const failure = new Error("Content safety checks are unavailable. Please retry.");
+        failure.code = "MODERATION_UNAVAILABLE";
+        throw failure;   // fail closed; never forward unchecked content
+      }
+      const verdict = moderation.data || {};
+      if (verdict.allowed !== true) {
+        const failure = new Error(verdict.message || "Sensitive or inappropriate content detected. Please follow our community guidelines. Repeated violations may result in temporary account suspension.");
+        failure.code = "MODERATION_BLOCKED";
+        failure.categories = verdict.flags || [];
+        throw failure;
+      }
+      const result = await invoke("chat", {
         text,
         conversationId: conversationId || null,
         requestId,
         language: language || preferences.language || "en",
       });
+      // Safe output validation before anything is rendered.
+      const replyText = typeof result?.response === "string" ? result.response : "";
+      if (replyText) {
+        const outputCheck = await client.rpc("validate_chat_output", { p_text: replyText });
+        if (outputCheck.error) {
+          const failure = new Error("AI output could not be safety-checked. Please retry.");
+          failure.code = "MODERATION_UNAVAILABLE";
+          throw failure;   // fail closed
+        }
+        if (outputCheck.data !== true) {
+          return Object.assign({}, result, {
+            response: "I can’t provide that response because it isn’t safe or appropriate. I can help with cricket, team formation, match rules, training, bookings or a respectful question instead."
+          });
+        }
+      }
+      return result;
     },
     async deleteConversation(conversationId) {
       const user = await requireUser();

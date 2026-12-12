@@ -613,7 +613,34 @@
     body.wg-dark { scrollbar-color: #829BB9 #111C30; }
     body.wg-dark ::-webkit-scrollbar-track { background: #111C30; }
     body.wg-dark ::-webkit-scrollbar-thumb { background: #55698A; border-color: #111C30; }
-  </style>
+
+/* Sunset Orange — BATZILO shared brand theme (Royal Blue remains default). */
+body.wg-sunset { background-color: #251A1A !important; color: #FFFFFF !important; }
+body.wg-sunset .bg-surface,
+body.wg-sunset .bg-surface-container,
+body.wg-sunset .bg-surface-container-low,
+body.wg-sunset .bg-surface-container-high,
+body.wg-sunset .bg-surface-container-lowest,
+body.wg-sunset .bg-surface\/90,
+body.wg-sunset .bg-surface\/95 { background-color: #3B2925 !important; }
+body.wg-sunset .bg-primary { background-color: #E87935 !important; }
+body.wg-sunset .bg-primary-container { background-color: #F5B477 !important; color: #251A1A !important; }
+body.wg-sunset .bg-primary-container\/30,
+body.wg-sunset .bg-primary-container\/40 { background-color: rgba(245,180,119,0.24) !important; }
+body.wg-sunset .text-primary { color: #F29A52 !important; }
+body.wg-sunset .text-on-primary { color: #FFFFFF !important; }
+body.wg-sunset .text-on-primary-container { color: #251A1A !important; }
+body.wg-sunset .text-on-surface { color: #FFFFFF !important; }
+body.wg-sunset .text-on-surface-variant { color: #F4E9E2 !important; }
+body.wg-sunset .border-outline-variant,
+body.wg-sunset .border-primary\/30,
+body.wg-sunset .border-primary\/35 { border-color: rgba(244,233,226,0.24) !important; }
+body.wg-sunset input,
+body.wg-sunset textarea,
+body.wg-sunset select { background-color: #3B2925 !important; color: #FFFFFF !important; border-color: rgba(244,233,226,0.28) !important; }
+body.wg-sunset .wg-composer-pill { background-color: rgba(59, 41, 37, 0.97) !important; }
+body.wg-sunset .wg-ai-response { color: #F4E9E2; }
+</style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased">
 
@@ -1817,6 +1844,11 @@
       const m = mode === 'dark' ? 'dark' : 'light';
       window.__wgThemeMode = m;
       document.body.classList.toggle('wg-dark', m === 'dark');
+      // Brand theme is independently saved; never infer it from device prefs.
+      try {
+        const savedBrand = JSON.parse(localStorage.getItem('batzilo.preferences.v1') || '{}');
+        document.body.classList.toggle('wg-sunset', savedBrand.theme === 'sunset-orange');
+      } catch (e) {}
       const btnL = document.getElementById('wg-btn-light');
       const btnD = document.getElementById('wg-btn-dark');
       if (btnL && btnD) {
@@ -2918,8 +2950,25 @@
       const main = document.getElementById('wg-main');
       if (main) main.scrollTo({ top: main.scrollHeight, behavior: 'smooth' });
     }
+    function removeLastWgUserHistoryMessage(text) {
+      const list = loadWgHistory();
+      for (let i = list.length - 1; i >= 0; i--) {
+        const conv = list[i];
+        if (!conv || !Array.isArray(conv.messages)) continue;
+        for (let j = conv.messages.length - 1; j >= 0; j--) {
+          if (conv.messages[j].role === 'user' && conv.messages[j].text === text) {
+            conv.messages.splice(j, 1);
+            if (!conv.messages.length) list.splice(i, 1);
+            saveWgHistory(list);
+            renderWgDrawerHistory();
+            return;
+          }
+        }
+      }
+    }
     async function sendWgPrompt(text, isRetry, requestId) {
       if (wgSendingRequest) return;
+      if (!(await wgChatRulesAcceptedNow())) { renderWgChatRules(); return; }
       wgSendingRequest = true;
       const chatRequestId = requestId || window.crypto.randomUUID();
       const integration = window.CricSupabaseIntegration;
@@ -2990,7 +3039,23 @@
         scrollWgSmooth();
         } catch (error) {
           if (error.conversationId) wgActiveChatId = error.conversationId;
-          showWgRequestError(error.message || 'The AI request failed. Please retry.', text, chatRequestId);
+          if (error.code === 'MODERATION_BLOCKED') {
+            // Content was rejected before Gemini; nothing was saved remotely.
+            // Remove the optimistic local rendering + local history entry.
+            msgs.lastElementChild?.remove();
+            removeLastWgUserHistoryMessage(text);
+            showWgRequestError(error.message || 'Sensitive or inappropriate content detected. Please follow our community guidelines.', null, null);
+          } else if (error.code === 'MODERATION_UNAVAILABLE') {
+            msgs.lastElementChild?.remove();
+            removeLastWgUserHistoryMessage(text);
+            showWgRequestError(error.message || 'Content safety checks are unavailable. Please retry.', text, chatRequestId);
+          } else if (error.code === 'ACCOUNT_SUSPENDED') {
+            msgs.lastElementChild?.remove();
+            removeLastWgUserHistoryMessage(text);
+            showWgRequestError(error.message || 'Your account is temporarily suspended.', null, null);
+          } else {
+            showWgRequestError(error.message || 'The AI request failed. Please retry.', text, chatRequestId);
+          }
         } finally {
           setWgSending(false);
           wgSendingRequest = false;
@@ -4827,5 +4892,114 @@
     })();
 
   </script>
-  <script src="../shared/cricket-supabase.js"></script>
+
+  <!-- MANDATORY COMMUNITY GUIDELINES (first chatbox use) -->
+  <div id="wg-chat-rules-modal" role="dialog" aria-modal="true" aria-labelledby="wg-chat-rules-title" class="hidden fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-scrim/50 backdrop-blur-sm">
+    <section class="w-full max-w-xl rounded-xl border border-outline-variant bg-surface shadow-xl flex flex-col max-h-[88vh]">
+      <div class="p-5 pb-0">
+        <h2 id="wg-chat-rules-title" class="font-display text-headline-md text-on-surface">Before You Start Chatting</h2>
+        <p class="mt-1 font-body text-body-sm text-on-surface-variant">Read the rules. Scroll to the end to enable acceptance.</p>
+      </div>
+      <div id="wg-chat-rules-content" class="mx-4 mt-4 flex-1 overflow-y-auto rounded-lg border border-outline-variant/60 bg-surface-container-low p-4 font-body text-body-sm leading-relaxed text-on-surface-variant" tabindex="0"></div>
+      <div class="p-4 flex items-center justify-end gap-2">
+        <button id="wg-chat-rules-disagree" type="button" class="px-4 py-2 rounded-full border border-outline-variant text-label-lg text-on-surface-variant">I Disagree</button>
+        <button id="wg-chat-rules-agree" type="button" disabled class="px-5 py-2 rounded-full bg-primary text-on-primary text-label-lg disabled:cursor-not-allowed disabled:opacity-50">I Agree</button>
+      </div>
+    </section>
+  </div>
+
+<script src="../shared/cricket-supabase.js"></script>
+
+  <script>
+  (function () {
+    const WG_CHAT_POLICY_VERSION = '2026-12-12';
+    const WG_CHAT_RULES = [
+      'Respect all players and teams.',
+      'Do not use abusive language.',
+      'Do not harass or threaten other users.',
+      'Do not send sexual or inappropriate content.',
+      'Do not spam or repeatedly disturb users.',
+      'Do not share another person’s private information.',
+      'Do not use the chat system for scams or malicious activities.',
+      'Keep conversations respectful and appropriate.',
+      'Follow cricket platform rules.',
+      'Repeated violations may result in temporary account suspension.'
+    ];
+
+    function wgRulesModal() { return document.getElementById('wg-chat-rules-modal'); }
+    function renderWgChatRules() {
+      const content = document.getElementById('wg-chat-rules-content');
+      if (content) {
+        const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+        content.innerHTML = '<ol class="flex flex-col gap-2">' + WG_CHAT_RULES.map((rule, index) =>
+          '<li class="flex gap-2"><span class="font-bold text-primary">' + (index + 1) + '.</span><span>' + esc(rule) + '</span></li>'
+        ).join('') + '</ol>';
+        if (!content.dataset.scrollGateAttached) {
+          content.addEventListener('scroll', updateWgChatRulesScrollGate);
+          content.dataset.scrollGateAttached = '1';
+        }
+        content.scrollTop = 0;
+      }
+      const agree = document.getElementById('wg-chat-rules-agree'); if (agree) agree.disabled = true;
+      const modal = wgRulesModal(); if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+      requestAnimationFrame(updateWgChatRulesScrollGate);
+      setTimeout(updateWgChatRulesScrollGate, 150);
+    }
+    window.renderWgChatRules = renderWgChatRules;
+
+    function updateWgChatRulesScrollGate() {
+      const content = document.getElementById('wg-chat-rules-content');
+      const agree = document.getElementById('wg-chat-rules-agree');
+      if (!content || !agree) return;
+      agree.disabled = !(content.scrollTop + content.clientHeight >= content.scrollHeight - 8);
+    }
+
+    async function wgChatRulesAcceptedNow() {
+      if (window.__wgChatRulesAccepted) return true;
+      const integration = window.CricSupabaseIntegration;
+      if (!integration) return false;
+      try {
+        const session = await integration.getSession();
+        const userId = session && session.user && session.user.id;
+        if (!userId) return true;   // let the normal sign-in flow proceed; sendMessage rechecks
+        const client = integration.client;
+        const { data, error } = await client.from('policy_acceptances').select('id')
+          .eq('user_id', userId)
+          .eq('policy_slug', 'chat-ai-usage')
+          .eq('policy_version', WG_CHAT_POLICY_VERSION)
+          .maybeSingle();
+        if (error) throw error;
+        if (data) { window.__wgChatRulesAccepted = true; return true; }
+      } catch (e) { /* show the mandatory popup */ }
+      return false;
+    }
+    window.wgChatRulesAcceptedNow = wgChatRulesAcceptedNow;
+
+    async function acceptWgChatRules() {
+      const integration = window.CricSupabaseIntegration;
+      if (!integration) return;
+      try {
+        const { error } = await integration.client.rpc('accept_policy_document', {
+          p_slug: 'chat-ai-usage', p_version: WG_CHAT_POLICY_VERSION
+        });
+        if (error) throw error;
+        window.__wgChatRulesAccepted = true;
+        const modal = wgRulesModal(); if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+      } catch (e) { console.error('Could not record chat rules acceptance.', e); }
+    }
+
+    function disagreeWgChatRules() {
+      const modal = wgRulesModal(); if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+      const chat = document.getElementById('wg-chat'); if (chat) chat.classList.add('hidden');
+      const welcome = document.getElementById('wg-welcome'); if (welcome) welcome.classList.remove('hidden');
+      if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'ctc-close-ai' }, '*');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('wg-chat-rules-agree')?.addEventListener('click', acceptWgChatRules);
+      document.getElementById('wg-chat-rules-disagree')?.addEventListener('click', disagreeWgChatRules);
+      setTimeout(async () => { if (!(await wgChatRulesAcceptedNow())) renderWgChatRules(); }, 900);
+    });
+  })();
+  </script>
 </body></html>

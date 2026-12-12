@@ -535,7 +535,283 @@
         animation: none !important;
       }
     }
-  </style>
+
+/* ---------------------------------------------------------------------------
+   BATZILO — Sunset Orange theme + accessibility + trust & safety screens.
+   Scoped; the default Royal Blue theme is untouched.
+   --------------------------------------------------------------------------- */
+
+/* ==== Sunset Orange theme ==== */
+body.ctc-theme-sunset { background-color: #251A1A !important; color: #FFFFFF !important; }
+body.ctc-theme-sunset .ctc-bg-mesh {
+  background: linear-gradient(180deg, #251A1A 0%, #2E1F1B 50%, #251A1A 100%) !important;
+}
+body.ctc-theme-sunset #ctc-3d-stadium-canvas { opacity: 0.10 !important; }
+
+/* Surfaces */
+body.ctc-theme-sunset .bg-surface,
+body.ctc-theme-sunset .bg-surface\/80,
+body.ctc-theme-sunset .bg-surface\/85,
+body.ctc-theme-sunset .bg-surface\/90,
+body.ctc-theme-sunset .bg-surface\/95,
+body.ctc-theme-sunset .bg-surface\/98 { background-color: #3B2925 !important; }
+body.ctc-theme-sunset .bg-surface-container,
+body.ctc-theme-sunset .bg-surface-container-low,
+body.ctc-theme-sunset .bg-surface-container-low\/60,
+body.ctc-theme-sunset .bg-surface-container-low\/70,
+body.ctc-theme-sunset .bg-surface-container-low\/90,
+body.ctc-theme-sunset .bg-surface-container-high,
+body.ctc-theme-sunset .bg-surface-container-lowest { background-color: #2C1E1B !important; }
+body.ctc-theme-sunset .bg-surface-container { background-color: #3B2925 !important; }
+
+/* Primary + accent */
+body.ctc-theme-sunset .bg-primary { background-color: #E87935 !important; }
+body.ctc-theme-sunset .bg-primary:hover { background-color: #F29A52 !important; }
+body.ctc-theme-sunset .hover\:bg-primary:hover { background-color: #E87935 !important; }
+body.ctc-theme-sunset .hover\:bg-secondary:hover { background-color: #F29A52 !important; }
+body.ctc-theme-sunset .bg-primary-container { background-color: #F5B477 !important; }
+body.ctc-theme-sunset .bg-primary-container\/30,
+body.ctc-theme-sunset .bg-primary-container\/40,
+body.ctc-theme-sunset .bg-primary-container\/50,
+body.ctc-theme-sunset .bg-primary-container\/60,
+body.ctc-theme-sunset .bg-primary-container\/70 { background-color: rgba(245, 180, 119, 0.28) !important; }
+body.ctc-theme-sunset .bg-primary-container\/30 { background-color: rgba(245, 180, 119, 0.16) !important; }
+body.ctc-theme-sunset .hover\:bg-primary-container:hover,
+body.ctc-theme-sunset .hover\:bg-primary-container\/40:hover,
+body.ctc-theme-sunset .hover\:bg-primary-container\/50:hover { background-color: rgba(245, 180, 119, 0.28) !important; }
+body.ctc-theme-sunset .bg-secondary { background-color: #F29A52 !important; }
+body.ctc-theme-sunset .bg-secondary-container { background-color: #F5B477 !important; }
+body.ctc-theme-sunset .bg-on-surface { background-color: #FFFFFF !important; color: #251A1A !important; }
+body.ctc-theme-sunset .bg-on-primary-container { background-color: #3B2925 !important; }
+body.ctc-theme-sunset .bg-\[#D96846\],
+body.ctc-theme-sunset .bg-\[#D96846\]\/10,
+body.ctc-theme-sunset .bg-\[#D96846\]\/15 { background-color: rgba(232, 121, 53, 0.22) !important; }
+body.ctc-theme-sunset .bg-\[#D96846\] { background-color: #E87935 !important; }
+body.ctc-theme-sunset .hover\:bg-\[#D96846\]\/20:hover { background-color: rgba(232, 121, 53, 0.28) !important; }
+body.ctc-theme-sunset .hover\:bg-\[#E08A6F\]:hover { background-color: #F29A52 !important; }
+body.ctc-theme-sunset .hover\:bg-\[#C25435\]:hover { background-color: #F29A52 !important; }
+body.ctc-theme-sunset .text-\[#D96846\] { color: #F29A52 !important; }
+body.ctc-theme-sunset .text-\[#F0A88F\] { color: #F5B477 !important; }
+body.ctc-theme-sunset .text-\[#C7D4A4\] { color: #F4E9E2 !important; }
+body.ctc-theme-sunset .text-accent-glow { color: #F29A52 !important; }
+body.ctc-theme-sunset .bg-accent-glow { background-color: #E87935 !important; }
+
+/* Feedback colours */
+body.ctc-theme-sunset .bg-error { background-color: #FF8293 !important; color: #251A1A !important; }
+body.ctc-theme-sunset .text-error { color: #FF8293 !important; }
+body.ctc-theme-sunset .bg-error\/10 { background-color: rgba(255, 130, 147, 0.14) !important; }
+body.ctc-theme-sunset .bg-error-container { background-color: #3B2925 !important; }
+body.ctc-theme-sunset .bg-success { background-color: #50B9A5 !important; }
+body.ctc-theme-sunset .bg-success-container { background-color: rgba(80, 185, 165, 0.18) !important; }
+body.ctc-theme-sunset .bg-warning { background-color: #E6C77A !important; }
+body.ctc-theme-sunset .bg-warning-container { background-color: rgba(230, 199, 122, 0.18) !important; }
+
+/* Text */
+body.ctc-theme-sunset .text-primary { color: #F29A52 !important; }
+body.ctc-theme-sunset .text-on-primary { color: #FFFFFF !important; }
+body.ctc-theme-sunset .text-on-primary-container { color: #3B2925 !important; }
+body.ctc-theme-sunset .text-on-primary-container:hover { color: #3B2925 !important; }
+body.ctc-theme-sunset .text-on-surface { color: #FFFFFF !important; }
+body.ctc-theme-sunset .text-on-surface-variant { color: #F4E9E2 !important; }
+body.ctc-theme-sunset .text-on-surface-variant\/75 { color: rgba(244, 233, 226, 0.75) !important; }
+body.ctc-theme-sunset .text-on-surface-variant\/80 { color: rgba(244, 233, 226, 0.8) !important; }
+body.ctc-theme-sunset .text-on-secondary { color: #251A1A !important; }
+body.ctc-theme-sunset .text-on-secondary-container { color: #251A1A !important; }
+body.ctc-theme-sunset .text-on-error { color: #251A1A !important; }
+body.ctc-theme-sunset .text-on-error-container { color: #FF8293 !important; }
+body.ctc-theme-sunset .text-on-success-container { color: #50B9A5 !important; }
+body.ctc-theme-sunset .text-on-warning-container { color: #E6C77A !important; }
+
+/* Borders + rings */
+body.ctc-theme-sunset .border-outline-variant,
+body.ctc-theme-sunset .border-outline-variant\/40,
+body.ctc-theme-sunset .border-outline-variant\/50,
+body.ctc-theme-sunset .border-outline-variant\/60,
+body.ctc-theme-sunset .border-outline-variant\/70,
+body.ctc-theme-sunset .border-outline-variant\/80 { border-color: rgba(244, 233, 226, 0.22) !important; }
+body.ctc-theme-sunset .border-outline { border-color: #F5B477 !important; }
+body.ctc-theme-sunset .border-primary,
+body.ctc-theme-sunset .border-primary\/20,
+body.ctc-theme-sunset .border-primary\/25,
+body.ctc-theme-sunset .border-primary\/30,
+body.ctc-theme-sunset .border-primary\/40,
+body.ctc-theme-sunset .border-primary\/50 { border-color: rgba(242, 154, 82, 0.5) !important; }
+body.ctc-theme-sunset .border-\[#D96846\]\/30,
+body.ctc-theme-sunset .border-\[#D96846\]\/40 { border-color: rgba(232, 121, 53, 0.45) !important; }
+body.ctc-theme-sunset .ring-primary,
+body.ctc-theme-sunset .ring-primary\/30,
+body.ctc-theme-sunset .ring-primary\/40 { --tw-ring-color: rgba(242, 154, 82, 0.4) !important; }
+body.ctc-theme-sunset .divide-outline-variant\/30 { border-color: rgba(244, 233, 226, 0.18) !important; }
+body.ctc-theme-sunset .ring-\[#211832\]\/10 { --tw-ring-color: rgba(244, 233, 226, 0.12) !important; }
+body.ctc-theme-sunset .focus\:border-primary:focus { border-color: #E87935 !important; }
+body.ctc-theme-sunset .focus\:ring-primary:focus { --tw-ring-color: rgba(232, 121, 53, 0.3) !important; }
+body.ctc-theme-sunset .focus\:ring-primary\/20:focus { --tw-ring-color: rgba(232, 121, 53, 0.2) !important; }
+
+/* Native form controls */
+body.ctc-theme-sunset input,
+body.ctc-theme-sunset select,
+body.ctc-theme-sunset textarea {
+  background-color: #3B2925 !important;
+  color: #FFFFFF !important;
+  border-color: rgba(244, 233, 226, 0.28) !important;
+}
+body.ctc-theme-sunset input::placeholder,
+body.ctc-theme-sunset textarea::placeholder { color: rgba(244, 233, 226, 0.55) !important; }
+body.ctc-theme-sunset input[type="checkbox"],
+body.ctc-theme-sunset input[type="radio"] { accent-color: #E87935; background-color: transparent !important; }
+
+/* Homepage Royal Blue scoped overrides must not leak into Sunset. */
+body.ctc-theme-sunset.ctc-home-page:not(.ctc-night) #ctc-main-view.ctc-home-theme,
+body.ctc-theme-sunset.ctc-home-page:not(.ctc-night) #ctc-main-view.ctc-home-theme h1,
+body.ctc-theme-sunset.ctc-home-page:not(.ctc-night) #ctc-main-view.ctc-home-theme h2,
+body.ctc-theme-sunset.ctc-home-page:not(.ctc-night) #ctc-main-view.ctc-home-theme h3,
+body.ctc-theme-sunset.ctc-home-page:not(.ctc-night) #ctc-main-view.ctc-home-theme .text-on-surface { color: #FFFFFF !important; }
+body.ctc-theme-sunset.ctc-home-page:not(.ctc-night) #ctc-main-view.ctc-home-theme .text-on-surface-variant { color: #F4E9E2 !important; }
+body.ctc-theme-sunset.ctc-home-page:not(.ctc-night) #ctc-main-view.ctc-home-theme .ctc-home-card,
+body.ctc-theme-sunset.ctc-home-page:not(.ctc-night) #ctc-main-view.ctc-home-theme article { background-color: #3B2925 !important; border-color: rgba(244,233,226,0.2) !important; }
+
+/* Sidebar rail (sunset palette) */
+body.ctc-theme-sunset #ctc-sidebar { background: #251A1A !important; border-color: rgba(244,233,226,0.16) !important; }
+body.ctc-theme-sunset #ctc-sidebar .ctc-nav-btn { color: #F4E9E2 !important; }
+body.ctc-theme-sunset #ctc-sidebar .ctc-nav-btn.is-active,
+body.ctc-theme-sunset #ctc-sidebar .ctc-nav-btn.active { background-color: rgba(245, 180, 119, 0.28) !important; color: #FFFFFF !important; }
+
+/* Auth modal */
+body.ctc-theme-sunset #cric-auth-modal > section { background: #3B2925 !important; color: #FFFFFF !important; }
+body.ctc-theme-sunset #cric-auth-modal h2,
+body.ctc-theme-sunset #cric-auth-modal label { color: #FFFFFF !important; }
+body.ctc-theme-sunset #cric-auth-modal p { color: #F4E9E2 !important; }
+body.ctc-theme-sunset #cric-auth-modal .bg-emerald-700 { background-color: #E87935 !important; }
+
+/* AI panel + standalone assistant propagation target */
+body.ctc-theme-sunset #ctc-ai-panel { border-color: rgba(244,233,226,0.2) !important; }
+
+/* ==== Accessibility preferences (applied only after explicit Save) ==== */
+html.ctc-a11y-text-small { font-size: 15px; }
+html.ctc-a11y-text-large { font-size: 18px; }
+html.ctc-a11y-text-xlarge { font-size: 20px; }
+
+body.ctc-a11y-spacing p,
+body.ctc-a11y-spacing li,
+body.ctc-a11y-spacing span,
+body.ctc-a11y-spacing label,
+body.ctc-a11y-spacing input,
+body.ctc-a11y-spacing textarea,
+body.ctc-a11y-spacing button { line-height: 1.85; }
+body.ctc-a11y-spacing p { margin-bottom: 0.65em; }
+body.ctc-a11y-spacing p + p { margin-top: 0.45em; }
+body.ctc-a11y-spacing label { margin-bottom: 0.35em; }
+
+body.ctc-a11y-easy-read,
+body.ctc-a11y-easy-read input,
+body.ctc-a11y-easy-read textarea,
+body.ctc-a11y-easy-read select,
+body.ctc-a11y-easy-read button { font-family: Arial, Helvetica, "Trebuchet MS", sans-serif !important; letter-spacing: 0.01em; }
+
+body.ctc-a11y-contrast .text-on-surface-variant { color: inherit !important; filter: brightness(1.08); }
+body.ctc-a11y-contrast .text-on-surface,
+body.ctc-a11y-contrast .text-on-surface-variant { color: #FFFFFF !important; }
+body.ctc-a11y-contrast:not(.ctc-night) .text-on-surface,
+body.ctc-a11y-contrast:not(.ctc-night) .text-on-surface-variant { color: #211832 !important; }
+body.ctc-a11y-contrast.ctc-theme-sunset .text-on-surface,
+body.ctc-a11y-contrast.ctc-theme-sunset .text-on-surface-variant { color: #FFFFFF !important; }
+body.ctc-a11y-contrast.ctc-theme-sunset .text-primary { color: #F5B477 !important; }
+body.ctc-a11y-contrast.ctc-theme-sunset:not(.ctc-night) .text-primary { color: #F5B477 !important; }
+body.ctc-a11y-contrast .border-outline-variant,
+body.ctc-a11y-contrast .border-outline-variant\/60,
+body.ctc-a11y-contrast .border-primary\/20 { border-color: currentColor !important; }
+body.ctc-a11y-contrast .border-outline-variant { border-color: #211832 !important; }
+body.ctc-a11y-contrast.ctc-night .border-outline-variant { border-color: #FFFFFF !important; }
+body.ctc-a11y-contrast.ctc-theme-sunset .border-outline-variant { border-color: #F4E9E2 !important; }
+body.ctc-a11y-contrast [disabled],
+body.ctc-a11y-contrast [aria-disabled="true"],
+body.ctc-a11y-contrast button:disabled { opacity: 0.85 !important; }
+
+body.ctc-a11y-focus *:focus-visible { outline: 3px solid #F07836 !important; outline-offset: 3px !important; }
+body.ctc-theme-sunset.ctc-a11y-focus *:focus-visible { outline-color: #F5B477 !important; }
+
+body.ctc-a11y-reduce-motion *,
+body.ctc-a11y-reduce-motion *::before,
+body.ctc-a11y-reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+body.ctc-a11y-targets button,
+body.ctc-a11y-targets a,
+body.ctc-a11y-targets [role="button"],
+body.ctc-a11y-targets [role="menuitem"],
+body.ctc-a11y-targets summary { min-height: 48px; }
+body.ctc-a11y-targets button { min-width: 44px; padding-top: 0.5rem; padding-bottom: 0.5rem; }
+body.ctc-a11y-targets input[type="checkbox"],
+body.ctc-a11y-targets input[type="radio"] { width: 22px; height: 22px; margin: 4px; }
+body.ctc-a11y-targets select,
+body.ctc-a11y-targets input[type="text"],
+body.ctc-a11y-targets input[type="email"],
+body.ctc-a11y-targets input[type="tel"],
+body.ctc-a11y-targets input[type="search"],
+body.ctc-a11y-targets input[type="number"],
+body.ctc-a11y-targets textarea { min-height: 48px; }
+
+/* ==== Policy Center / FAQ / Cooldown shared components ==== */
+.ctc-policy-card { scroll-margin-top: 80px; }
+.ctc-policy-card__body { border-top: 1px solid var(--ctc-outline, currentColor); }
+.ctc-policy-nav { position: sticky; top: 72px; }
+.ctc-prose { font-size: 0.9375rem; line-height: 1.55; }
+.ctc-prose p { margin: 0.35rem 0; }
+.ctc-numbered-rule { display: grid; grid-template-columns: 1.75rem 1fr; gap: 0.5rem; align-items: start; padding: 0.45rem 0; }
+.ctc-numbered-rule__num { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ctc-accent, inherit); }
+.ctc-warning-box { border-radius: 0.5rem; padding: 0.75rem 1rem; border: 1px solid; margin: 0.5rem 0; }
+.ctc-faq details { margin: 0; }
+.ctc-faq summary { cursor: pointer; list-style: none; }
+.ctc-faq summary::-webkit-details-marker { display: none; }
+.ctc-search-input { min-height: 48px; }
+
+/* ==== Suspension locked screen ==== */
+#ctc-suspension-lock { z-index: 200; }
+#ctc-suspension-lock .ctc-suspension-panel { max-width: 44rem; width: 100%; }
+body.ctc-suspended { overflow: hidden; }
+body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
+#ctc-suspension-lock button { min-height: 48px; }
+#ctc-suspension-lock a { color: inherit; }
+
+#ctc-suspended-login { z-index: 200; }
+
+.ctc-timeline { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.ctc-timeline__step { padding: 0.4rem 0.75rem; border-radius: 999px; border: 1px solid; font-size: 0.8125rem; }
+.ctc-timeline__step.is-done { opacity: 0.55; }
+.ctc-timeline__step.is-active { font-weight: 700; }
+.ctc-timeline__arrow { opacity: 0.5; }
+
+/* ==== Chat warning + report + privacy + chat-rules popups ==== */
+.ctc-moderation-popup { max-width: 32rem; }
+.ctc-report-form { max-width: 32rem; }
+
+/* ==== Settings redesign ==== */
+.ctc-settings-layout { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+@media (min-width: 768px) { .ctc-settings-layout { grid-template-columns: 13rem 1fr; } }
+.ctc-settings-nav button { width: 100%; text-align: left; padding: 0.5rem 0.75rem; border-radius: 0.5rem; min-height: 44px; display: flex; align-items: center; gap: 0.5rem; }
+.ctc-settings-nav button.is-active { background: var(--ctc-accent-soft, currentColor); }
+.ctc-theme-card { border-radius: 0.75rem; border: 1px solid; padding: 1rem; cursor: pointer; min-height: 8rem; }
+.ctc-theme-card.is-selected { outline: 2px solid var(--ctc-accent, currentColor); outline-offset: 2px; }
+.ctc-theme-swatches { display: flex; gap: 0.35rem; margin-bottom: 0.5rem; }
+.ctc-theme-swatches span { width: 1.5rem; height: 1.5rem; border-radius: 999px; border: 1px solid rgba(255,255,255,0.3); }
+.ctc-unsaved { border-radius: 999px; padding: 0.15rem 0.65rem; font-size: 0.75rem; border: 1px solid; }
+
+/* Supervisor */
+.ctc-supervisor-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+.ctc-tabbar { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.ctc-tabbar button { border-radius: 999px; border: 1px solid; padding: 0.4rem 0.9rem; min-height: 44px; }
+.ctc-tabbar button.is-active { font-weight: 700; }
+
+@media (max-width: 480px) {
+  .ctc-timeline { gap: 0.25rem; }
+  .ctc-timeline__step { font-size: 0.7rem; padding: 0.3rem 0.55rem; }
+}
+
+</style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
   <script>
@@ -565,7 +841,7 @@
   </div>
 
   <!-- App Shell -->
-  <div class="relative z-10 min-h-screen flex flex-col">
+  <div id="ctc-app-shell" class="relative z-10 min-h-screen flex flex-col">
 
     <!-- TOP NAVIGATION BAR -->
     <header class="sticky top-0 z-40 bg-surface/85 backdrop-blur-md border-b border-outline-variant/60 shadow-sm">
@@ -728,6 +1004,21 @@
               <span class="flex items-center gap-3"><span class="material-symbols-outlined text-title-md">notifications</span><span>Notifications</span></span>
               <span id="ctc-side-notif-badge" class="hidden px-2 py-0.5 rounded-full bg-error text-on-error text-label-sm tabular-nums">0</span>
             </button>
+            <button type="button" data-nav="policy-center" onclick="navigateTo(&#39;policy-center&#39;)" class="ctc-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-label-lg transition-all">
+              <span class="flex items-center gap-3"><span class="material-symbols-outlined text-title-md">menu_book</span><span>Policy Center</span></span>
+            </button>
+            <button type="button" data-nav="community-guidelines" onclick="navigateTo(&#39;community-guidelines&#39;)" class="ctc-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-label-lg transition-all">
+              <span class="flex items-center gap-3"><span class="material-symbols-outlined text-title-md">groups_3</span><span>Community Guidelines</span></span>
+            </button>
+            <button type="button" data-nav="faq" onclick="navigateTo(&#39;faq&#39;)" class="ctc-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-label-lg transition-all">
+              <span class="flex items-center gap-3"><span class="material-symbols-outlined text-title-md">help</span><span>Frequently Asked Questions (FAQ)</span></span>
+            </button>
+            <button type="button" data-nav="cooldowns" onclick="navigateTo(&#39;cooldowns&#39;)" class="ctc-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-label-lg transition-all">
+              <span class="flex items-center gap-3"><span class="material-symbols-outlined text-title-md">timer</span><span>Cooldown &amp; Restrictions</span></span>
+            </button>
+            <button id="ctc-supervisor-nav" type="button" data-nav="supervisor" onclick="navigateTo(&#39;supervisor&#39;)" class="hidden ctc-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-label-lg transition-all">
+              <span class="flex items-center gap-3"><span class="material-symbols-outlined text-title-md">shield_person</span><span>Supervisor Dashboard</span></span>
+            </button>
             <button type="button" onclick="toggleSidebar(false); toggleAiChatPanel(true)" class="ctc-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-label-lg transition-all">
               <span class="flex items-center gap-3"><span class="material-symbols-outlined text-title-md text-accent-glow">smart_toy</span><span>AI Assistant</span></span>
             </button>
@@ -797,13 +1088,24 @@
           </div>
         </div>
         <div>
-          <h3 class="font-title text-label-lg text-on-surface">Policies</h3>
+          <h3 class="font-title text-label-lg text-on-surface">Policy Center</h3>
           <div class="mt-2 grid grid-cols-1 gap-1 sm:grid-cols-2">
-            <button type="button" onclick="openPolicyModal('terms')" class="text-left font-body text-body-sm text-primary hover:underline">Terms and Conditions</button>
-            <button type="button" onclick="openPolicyModal('privacy')" class="text-left font-body text-body-sm text-primary hover:underline">Privacy Policy</button>
-            <button type="button" onclick="openPolicyModal('cancellation')" class="text-left font-body text-body-sm text-primary hover:underline">Match Cancellation</button>
-            <button type="button" onclick="openPolicyModal('booking')" class="text-left font-body text-body-sm text-primary hover:underline">Booking Policy</button>
-            <button type="button" onclick="openPolicyModal('cooldown')" class="text-left font-body text-body-sm text-primary hover:underline">Cooldown Policy</button>
+            <button type="button" onclick="navigateTo('policy-center')" class="text-left font-body text-body-sm text-primary hover:underline">Policy Center</button>
+            <button type="button" onclick="navigateTo('community-guidelines')" class="text-left font-body text-body-sm text-primary hover:underline">Community Guidelines</button>
+            <button type="button" onclick="navigateTo('faq')" class="text-left font-body text-body-sm text-primary hover:underline">Frequently Asked Questions</button>
+            <button type="button" onclick="navigateTo('policy-center'); state.policySlug='terms'; renderCurrentView();" class="text-left font-body text-body-sm text-primary hover:underline">Terms &amp; Conditions</button>
+            <button type="button" onclick="navigateTo('policy-center'); state.policySlug='privacy'; renderCurrentView();" class="text-left font-body text-body-sm text-primary hover:underline">Privacy Policy</button>
+            <button type="button" onclick="navigateTo('policy-center'); state.policySlug='match-cancellation'; renderCurrentView();" class="text-left font-body text-body-sm text-primary hover:underline">Match Cancellation</button>
+            <button type="button" onclick="navigateTo('cooldowns')" class="text-left font-body text-body-sm text-primary hover:underline">Cooldown Policy</button>
+            <button type="button" onclick="navigateTo('policy-center'); state.policySlug='appeal'; renderCurrentView();" class="text-left font-body text-body-sm text-primary hover:underline">Appeal Policy</button>
+            <button type="button" onclick="navigateTo('policy-center'); state.policySlug='account-suspension'; renderCurrentView();" class="text-left font-body text-body-sm text-primary hover:underline">Account Suspension</button>
+          </div>
+          <h3 class="mt-4 font-title text-label-lg text-on-surface">Help &amp; Support</h3>
+          <div class="mt-2 flex flex-col items-start gap-1">
+            <button type="button" onclick="navigateTo('faq')" class="font-body text-body-sm text-primary hover:underline">Frequently Asked Questions</button>
+            <button type="button" onclick="openPolicyModal('contact')" class="font-body text-body-sm text-primary hover:underline">Customer Support</button>
+            <button type="button" onclick="navigateTo('policy-center'); state.policySlug='appeal'; renderCurrentView();" class="font-body text-body-sm text-primary hover:underline">Account Recovery</button>
+            <button type="button" onclick="openPolicyModal('contact')" class="font-body text-body-sm text-primary hover:underline">Contact Us</button>
           </div>
         </div>
         <p class="self-end font-body text-label-sm text-on-surface-variant lg:text-right">Match times are shown in India Standard Time.</p>
@@ -977,23 +1279,25 @@
     </section>
   </div>
 
-  <!-- MODAL: REQUIRED POLICY CONSENT -->
+    <!-- MODAL: REQUIRED POLICY CONSENT (mandatory first-login agreement) -->
   <div id="ctc-consent-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-consent-title" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-gutter-md bg-scrim/60 backdrop-blur-sm">
     <section class="w-full max-w-2xl rounded-xl border border-outline-variant bg-surface shadow-xl ctc-page-enter flex flex-col max-h-[90vh]">
       <div class="p-gutter-lg pb-0">
-        <p class="font-label text-label-sm uppercase tracking-[0.16em] text-primary">Before you continue</p>
-        <h2 id="ctc-consent-title" class="mt-1 font-display text-headline-md text-on-surface">Terms, privacy and fair-play agreement</h2>
-        <p class="mt-1 font-body text-body-sm text-on-surface-variant">Please read the summary below. You must agree before creating a profile or team.</p>
+        <p class="font-label text-label-sm uppercase tracking-[0.16em] text-primary">Mandatory agreement</p>
+        <h2 id="ctc-consent-title" class="mt-1 font-display text-headline-md text-on-surface">Welcome to Cricket Team Finder</h2>
+        <p class="mt-1 font-body text-body-sm text-on-surface-variant">Please read and accept our Terms &amp; Conditions and Community Guidelines before continuing.</p>
       </div>
-      <div id="ctc-consent-content" class="mx-gutter-lg mt-4 flex-1 overflow-y-auto rounded-lg border border-outline-variant/60 bg-surface-container-low p-gutter-md font-body text-body-sm leading-relaxed text-on-surface-variant"></div>
+      <div id="ctc-consent-content" class="mx-gutter-lg mt-4 flex-1 overflow-y-auto rounded-lg border border-outline-variant/60 bg-surface-container-low p-gutter-md font-body text-body-sm leading-relaxed text-on-surface-variant" tabindex="0"></div>
       <div class="p-gutter-lg flex flex-col gap-3">
+        <button type="button" onclick="openFullPolicyFromConsent()" class="w-fit rounded-full border border-primary/40 px-4 py-2 text-label-md text-primary hover:bg-primary-container/40">Read the complete policy</button>
         <label class="flex items-start gap-2 font-body text-body-sm text-on-surface">
-          <input id="ctc-consent-checkbox" type="checkbox" onchange="updateConsentButton()" class="mt-0.5 h-4 w-4 rounded border-outline-variant text-primary focus:ring-primary" />
-          <span>I have read and agree to the Terms and Conditions, Privacy Policy, Booking Policy, Cancellation Policy and Cooldown Policy. I understand I am responsible for the information I choose to share.</span>
+          <input id="ctc-consent-checkbox" type="checkbox" onchange="updateConsentButton()" disabled class="mt-0.5 h-4 w-4 rounded border-outline-variant text-primary focus:ring-primary" />
+          <span>I have read and agree to the Terms &amp; Conditions and Community Guidelines.</span>
         </label>
+        <p id="ctc-consent-scroll-hint" class="font-body text-label-sm text-on-surface-variant">Scroll through the content to enable acceptance.</p>
         <div class="flex items-center justify-end gap-2">
-          <button type="button" onclick="signOutCtc()" class="px-4 py-2 rounded-full border border-outline-variant text-label-lg text-on-surface-variant hover:bg-surface-container">Sign out</button>
-          <button id="ctc-consent-accept" type="button" disabled onclick="acceptPolicyConsent()" class="px-5 py-2 rounded-full bg-primary text-on-primary text-label-lg disabled:cursor-not-allowed disabled:opacity-50">Agree and Continue</button>
+          <button id="ctc-consent-disagree" type="button" onclick="disagreePolicyConsent()" class="px-4 py-2 rounded-full border border-outline-variant text-label-lg text-on-surface-variant hover:bg-surface-container">Disagree</button>
+          <button id="ctc-consent-accept" type="button" disabled onclick="acceptPolicyConsent()" class="px-5 py-2 rounded-full bg-primary text-on-primary text-label-lg disabled:cursor-not-allowed disabled:opacity-50">Agree</button>
         </div>
       </div>
     </section>
@@ -1018,7 +1322,112 @@
     </section>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
+
+  <!-- MODAL: CHAT COMMUNITY GUIDELINES (first-use) -->
+  <div id="ctc-chat-rules-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-chat-rules-title" class="hidden fixed inset-0 z-[75] flex items-center justify-center p-gutter-md bg-scrim/50 backdrop-blur-sm">
+    <section class="w-full max-w-xl rounded-xl border border-outline-variant bg-surface shadow-xl ctc-page-enter flex flex-col max-h-[88vh]">
+      <div class="p-gutter-lg pb-0">
+        <h2 id="ctc-chat-rules-title" class="font-display text-headline-md text-on-surface">Before You Start Chatting</h2>
+        <p class="mt-1 font-body text-body-sm text-on-surface-variant">Read the community rules for chat. Scroll to the end to enable acceptance.</p>
+      </div>
+      <div id="ctc-chat-rules-content" class="mx-gutter-lg mt-4 flex-1 overflow-y-auto rounded-lg border border-outline-variant/60 bg-surface-container-low p-gutter-md font-body text-body-sm leading-relaxed text-on-surface-variant" tabindex="0"></div>
+      <div class="p-gutter-lg flex flex-col gap-3">
+        <div class="flex items-center justify-end gap-2">
+          <button id="ctc-chat-rules-disagree" type="button" onclick="disagreeChatRules()" class="px-4 py-2 rounded-full border border-outline-variant text-label-lg text-on-surface-variant hover:bg-surface-container">I Disagree</button>
+          <button id="ctc-chat-rules-agree" type="button" disabled onclick="acceptChatRules()" class="px-5 py-2 rounded-full bg-primary text-on-primary text-label-lg disabled:cursor-not-allowed disabled:opacity-50">I Agree</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: CHAT MODERATION WARNING -->
+  <div id="ctc-chat-warning-modal" role="alertdialog" aria-modal="true" aria-labelledby="ctc-chat-warning-title" class="hidden fixed inset-0 z-[76] flex items-center justify-center p-gutter-md bg-scrim/50 backdrop-blur-sm">
+    <section class="ctc-moderation-popup w-full rounded-xl border border-warning/40 bg-surface shadow-xl p-gutter-lg ctc-page-enter">
+      <div class="flex items-start gap-3">
+        <span class="w-10 h-10 shrink-0 rounded-full bg-warning-container text-on-warning-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md">gpp_maybe</span>
+        </span>
+        <div>
+          <h2 id="ctc-chat-warning-title" class="font-display text-title-md text-on-surface">Content blocked</h2>
+          <p id="ctc-chat-warning-body" class="mt-2 font-body text-body-md text-on-surface-variant"></p>
+        </div>
+      </div>
+      <div class="mt-5 flex items-center justify-end gap-gutter-sm">
+        <button type="button" onclick="closeModal('ctc-chat-warning-modal')" class="px-4 py-2 rounded-full border border-outline-variant text-label-lg text-on-surface-variant hover:bg-surface-container">Understand</button>
+        <button type="button" onclick="closeModal('ctc-chat-warning-modal'); openPolicyModal('community-guidelines');" class="px-4 py-2 rounded-full bg-primary text-on-primary text-label-lg">Review Rules</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: REPORT TEAM -->
+  <div id="ctc-report-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-report-title" class="hidden fixed inset-0 z-[55] flex items-center justify-center p-gutter-md bg-scrim/50 backdrop-blur-sm">
+    <form class="ctc-report-form w-full rounded-xl border border-outline-variant bg-surface shadow-xl p-gutter-lg flex flex-col gap-gutter-md ctc-page-enter" onsubmit="submitTeamReport(event)">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="ctc-report-title" class="font-display text-title-md text-on-surface">Report Team</h2>
+          <p class="mt-1 font-body text-body-sm text-on-surface-variant">Reports are private and reviewed by a Supervisor. Unverified reports are not counted.</p>
+        </div>
+        <button type="button" onclick="closeModal('ctc-report-modal')" aria-label="Close report dialog" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <input type="hidden" id="report-target-team-id">
+      <label class="flex flex-col gap-1"><span class="font-label text-label-md">Reported team</span><input id="report-target-name" type="text" readonly class="rounded-lg border-outline-variant bg-surface-container-low text-body-md text-on-surface"></label>
+      <label class="flex flex-col gap-1"><span class="font-label text-label-md">Report on your team</span><select id="report-reporter-team" required class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface"></select></label>
+      <label class="flex flex-col gap-1"><span class="font-label text-label-md">Reason</span><select id="report-reason" required class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface">
+        <option value="abusive-conduct">Abusive conduct</option>
+        <option value="harassment">Harassment or threats</option>
+        <option value="fake-info">Fake team or player information</option>
+        <option value="match-no-show">Match no-show</option>
+        <option value="cheating">Cheating or unfair practices</option>
+        <option value="spam">Spam or repeated disturbance</option>
+        <option value="other">Other</option>
+      </select></label>
+      <label class="flex flex-col gap-1"><span class="font-label text-label-md">Incident date</span><input id="report-incident-date" type="date" required class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface"></label>
+      <label class="flex flex-col gap-1"><span class="font-label text-label-md">What happened?</span><textarea id="report-description" rows="4" required minlength="10" maxlength="2000" placeholder="Describe what happened, when, where and which match was involved." class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface"></textarea></label>
+      <label class="flex flex-col gap-1"><span class="font-label text-label-md">Evidence link (optional)</span><input id="report-evidence" type="url" placeholder="https://..." class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface"></label>
+      <div class="flex items-center justify-end gap-gutter-sm">
+        <button type="button" onclick="closeModal('ctc-report-modal')" class="px-4 py-2 rounded-full border border-outline-variant text-label-lg text-on-surface-variant">Cancel</button>
+        <button id="report-submit-btn" type="submit" class="px-5 py-2 rounded-full bg-error text-on-error text-label-lg disabled:opacity-60">Submit Report</button>
+      </div>
+    </form>
+  </div>
+
+
+
+  <!-- MODAL: ACTION-SPECIFIC CONFIRMATION -->
+  <div id="ctc-action-confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="ctc-action-confirm-title" class="hidden fixed inset-0 z-[76] flex items-center justify-center p-gutter-md bg-scrim/50 backdrop-blur-sm">
+    <section class="w-full max-w-md rounded-xl border border-outline-variant bg-surface shadow-xl p-gutter-lg ctc-page-enter">
+      <h2 id="ctc-action-confirm-title" class="font-display text-title-md text-on-surface">Confirm action</h2>
+      <p id="ctc-action-confirm-body" class="mt-2 font-body text-body-md text-on-surface-variant"></p>
+      <div class="mt-5 flex items-center justify-end gap-gutter-sm">
+        <button id="ctc-action-confirm-cancel" type="button" class="px-4 py-2 rounded-full border border-outline-variant text-label-lg text-on-surface-variant hover:bg-surface-container">Keep Team</button>
+        <button id="ctc-action-confirm-confirm" type="button" class="px-4 py-2 rounded-full bg-error text-on-error text-label-lg">Archive Team</button>
+      </div>
+    </section>
+  </div>
+  <!-- MODAL: TEAM CREATION COOLDOWN -->
+  <div id="ctc-team-cooldown-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-team-cooldown-title" class="hidden fixed inset-0 z-[76] flex items-center justify-center p-gutter-md bg-scrim/50 backdrop-blur-sm">
+    <section class="w-full max-w-md rounded-xl border border-warning/40 bg-surface shadow-xl p-gutter-lg ctc-page-enter">
+      <h2 id="ctc-team-cooldown-title" class="font-display text-title-md text-on-surface">Team creation is temporarily unavailable</h2>
+      <p class="mt-2 font-body text-body-md text-on-surface-variant">Team creation is temporarily unavailable. Please wait until your cooldown period ends.</p>
+      <p id="ctc-team-cooldown-reason" class="mt-2 font-body text-body-sm text-on-surface-variant"></p>
+      <p class="mt-3 rounded-lg bg-surface-container-low p-3 text-center font-title text-title-md text-on-surface">Remaining: <span id="ctc-team-cooldown-remaining" class="tabular-nums">0</span></p>
+      <div class="mt-5 flex items-center justify-end gap-gutter-sm">
+        <button type="button" onclick="closeModal('ctc-team-cooldown-modal')" class="px-4 py-2 rounded-full border border-outline-variant text-label-lg text-on-surface-variant">Close</button>
+      </div>
+    </section>
+  </div>
+  <!-- MODAL: PROFILE PRIVACY CONFIRMATION -->
+  <div id="ctc-profile-privacy-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-profile-privacy-title" class="hidden fixed inset-0 z-[76] flex items-center justify-center p-gutter-md bg-scrim/50 backdrop-blur-sm">
+    <section class="w-full max-w-md rounded-xl border border-outline-variant bg-surface shadow-xl p-gutter-lg ctc-page-enter">
+      <h2 id="ctc-profile-privacy-title" class="font-display text-title-md text-on-surface">Profile privacy</h2>
+      <p class="mt-2 font-body text-body-md text-on-surface-variant">Your profile information is protected by our platform security measures. We use your information to provide team discovery, match coordination and related services. Please avoid sharing sensitive personal information in public profiles or chat messages.</p>
+      <div class="mt-5 flex items-center justify-end gap-gutter-sm">
+        <button id="ctc-privacy-cancel" type="button" class="px-4 py-2 rounded-full border border-outline-variant text-label-lg text-on-surface-variant hover:bg-surface-container">Cancel</button>
+        <button id="ctc-privacy-confirm" type="button" class="px-5 py-2 rounded-full bg-primary text-on-primary text-label-lg">Confirm &amp; Save</button>
+      </div>
+    </section>
+  </div>
+<!-- TOAST NOTIFICATION -->
   <div id="ctc-toast" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-xl bg-on-surface text-surface px-4 py-3 shadow-lg flex items-center gap-3 ctc-msg-enter">
     <span id="ctc-toast-icon" class="material-symbols-outlined text-title-md text-accent-glow">check_circle</span>
     <p id="ctc-toast-msg" class="font-body text-body-md">Notification</p>
@@ -1141,6 +1550,7 @@
         liveScoreboard: null,
         conversations: {},
         notifications: [],
+        preferences: {},            // server-backed theme + accessibility preferences
         settings: {
           notifyRequests: true,
           notifyMessages: true,
@@ -1207,7 +1617,7 @@
     }
 
     function ctcHasOpenBlockingModal() {
-      return ['cric-auth-modal', 'ctc-request-modal', 'ctc-team-modal', 'ctc-match-modal', 'ctc-cancel-modal', 'ctc-policy-modal', 'ctc-consent-modal'].some(id => {
+      return ['cric-auth-modal', 'ctc-request-modal', 'ctc-team-modal', 'ctc-match-modal', 'ctc-cancel-modal', 'ctc-policy-modal', 'ctc-consent-modal', 'ctc-chat-warning-modal', 'ctc-chat-rules-modal', 'ctc-report-modal', 'ctc-profile-privacy-modal', 'ctc-sensitive-modal', 'ctc-team-cooldown-modal', 'ctc-action-confirm-modal'].some(id => {
         const element = document.getElementById(id);
         return element && !element.classList.contains('hidden');
       });
@@ -1328,6 +1738,13 @@
       const ownerId = activeUser.id;
       const snapshot = JSON.parse(JSON.stringify(state));
       snapshot.conversations = {};
+      // Do not persist transient moderation, supervisor or cached policy data.
+      snapshot.moderation = null;
+      snapshot.suspensionLogin = null;
+      snapshot.supervisorData = null;
+      snapshot.faqDbQuestions = null;
+      snapshot.cooldownSettings = null;
+      snapshot.preferences = {};   // server app_user_settings is canonical
       stateSaveQueue = stateSaveQueue.then(async () => {
         if (!activeUser || activeUser.id !== ownerId) return false;
         await syncOwnedTeam(ownerId);
@@ -2129,12 +2546,23 @@
       syncCtcLanguageControl();
       updateAccountMenu(user);
       renderCurrentView();
-      ensurePolicyConsent(user);
+      await applyServerPreferences();
+      await refreshModerationState();
     }
 
     function resetSignedOutState() {
+      // Remember suspension context for the suspended-specific login screen,
+      // but only when the backend itself confirmed it for this account.
+      const priorSuspension = state && state.suspensionLogin
+        ? state.suspensionLogin
+        : (suspensionActive() ? (state.moderation && state.moderation.suspension) : null);
       activeUser = null;
       state = freshAccountState();
+      if (priorSuspension && Date.parse(priorSuspension.expires_at) > serverNow()) {
+        state.suspensionLogin = priorSuspension;
+      } else if (priorSuspension) {
+        state.suspensionLogin = priorSuspension; // keep countdown / restoration info
+      }
       updateAccountMenu(null);
       applyCtcTheme(preferredCtcTheme(), false);
       renderCurrentView();
@@ -2338,6 +2766,11 @@
     }
 
     function openCtcSignIn() {
+      if (suspensionActive()) return;
+      if (state && state.suspensionLogin && !activeUser) {
+        renderSuspendedLoginOverlay();
+        return;
+      }
       const integration = window.CricSupabaseIntegration;
       if (integration) integration.openAuth('Sign in to access your personal BATZILO account.');
     }
@@ -2346,7 +2779,8 @@
       closeAccountMenu();
       try {
         await window.CricSupabaseIntegration.signOut();
-        openCtcSignIn();
+        if (state.suspensionLogin) renderSuspendedLoginOverlay();
+        else openCtcSignIn();
       } catch (error) {
         console.error('Sign out failed.', error);
         showToast('Sign out failed. Please retry.', 'error');
@@ -2495,6 +2929,13 @@
     };
 
     function openPolicyModal(policyId) {
+      const library = CTC_POLICY_LIBRARY[policyId] || CTC_POLICY_LIBRARY[policyAlias(policyId)];
+      if (library) {
+        document.getElementById('ctc-policy-title').textContent = library.title;
+        document.getElementById('ctc-policy-content').innerHTML = renderPolicyDetailsHtml(library);
+        openModal('ctc-policy-modal');
+        return;
+      }
       const policy = CTC_POLICY_CONTENT[policyId];
       if (!policy) {
         showToast('This policy page is not available.', 'error');
@@ -2502,90 +2943,116 @@
       }
       document.getElementById('ctc-policy-title').textContent = policy.title;
       const contactLink = policy.phone
-        ? `<p class="mt-1"><a href="${escapeHtml(policy.telHref || '')}" class="inline-flex items-center gap-2 font-label text-primary underline"><span class="material-symbols-outlined text-title-md">call</span>Call ${escapeHtml(policy.phone)}</a></p>`
+        ? '<p class="mt-1"><a href="' + escapeHtml(policy.telHref || '') + '" class="inline-flex items-center gap-2 font-label text-primary underline"><span class="material-symbols-outlined text-title-md">call</span>Call ' + escapeHtml(policy.phone) + '</a></p>'
         : '';
       document.getElementById('ctc-policy-content').innerHTML = policy.paragraphs
-        .map(paragraph => `<p>${escapeHtml(paragraph)}</p>`)
+        .map(paragraph => '<p>' + escapeHtml(paragraph) + '</p>')
         .join('') + contactLink;
       openModal('ctc-policy-modal');
     }
 
-    const CTC_POLICY_VERSION = '2026-12-11';
+    function policyAlias(policyId) {
+      const aliases = { cancellation: 'match-cancellation', cooldown: 'cooldown', terms: 'terms', privacy: 'privacy', booking: 'match-cancellation', match: 'match-cancellation' };
+      return aliases[policyId] || policyId;
+    }
+    const CTC_POLICY_VERSION = '2026-12-12';
     let policyConsentGrantedThisSession = false;
 
     function renderConsentSummary() {
       const container = document.getElementById('ctc-consent-content');
       if (!container) return;
-      const sections = ['terms', 'privacy', 'booking', 'cancellation', 'cooldown'];
-      container.innerHTML = sections.map(key => {
-        const policy = CTC_POLICY_CONTENT[key];
-        return `<section class="mb-4 last:mb-0">
-          <h3 class="font-title text-title-md text-on-surface">${escapeHtml(policy.title)}</h3>
-          ${policy.paragraphs.map(paragraph => `<p class="mt-1">${escapeHtml(paragraph)}</p>`).join('')}
-        </section>`;
-      }).join('') + '<p class="mt-3 text-on-surface">By agreeing, you confirm that you understand these policies and accept responsibility for the personal information you choose to share with other teams.</p>';
+      const terms = getPolicy('terms');
+      const community = getPolicy('community-guidelines');
+      container.innerHTML = renderPolicyDetailsHtml(terms) + renderPolicyDetailsHtml(community);
+      if (!container.dataset.scrollGateAttached) { container.addEventListener('scroll', updateConsentScrollGate); container.dataset.scrollGateAttached = '1'; }
+      container.scrollTop = 0;
+      requestAnimationFrame(updateConsentScrollGate);
+    }
+
+    function updateConsentScrollGate() {
+      const container = document.getElementById('ctc-consent-content');
+      const checkbox = document.getElementById('ctc-consent-checkbox');
+      const hint = document.getElementById('ctc-consent-scroll-hint');
+      if (!container || !checkbox) return;
+      const atEnd = container.scrollTop + container.clientHeight >= container.scrollHeight - 8;
+      checkbox.disabled = !atEnd;
+      if (hint) hint.textContent = atEnd ? 'You have reached the end. Review the checkbox to continue.' : 'Scroll through the content to enable acceptance.';
+      updateConsentButton();
     }
 
     function updateConsentButton() {
       const checkbox = document.getElementById('ctc-consent-checkbox');
       const button = document.getElementById('ctc-consent-accept');
-      if (button) button.disabled = !(checkbox && checkbox.checked);
+      if (button) button.disabled = !(checkbox && checkbox.checked && !checkbox.disabled);
     }
 
     function showPolicyConsentModal() {
       renderConsentSummary();
       const checkbox = document.getElementById('ctc-consent-checkbox');
-      if (checkbox) checkbox.checked = false;
+      if (checkbox) { checkbox.checked = false; checkbox.disabled = true; }
       updateConsentButton();
       openModal('ctc-consent-modal');
+      setTimeout(updateConsentScrollGate, 120);
+    }
+
+    function openFullPolicyFromConsent() {
+      renderPolicyDetail('terms');
+      openModal('ctc-policy-modal');
+    }
+
+    async function disagreePolicyConsent() {
+      policyConsentGrantedThisSession = false;
+      closeModal('ctc-consent-modal');
+      await signOutCtc();
+    }
+    async function requiredPolicyVersion(slug) {
+      try {
+        const { data } = await window.CRIC_SUPABASE_CLIENT
+          .from('policy_documents').select('version').eq('slug', slug || 'terms').maybeSingle();
+        return (data && data.version) || CTC_POLICY_VERSION;
+      } catch (e) { return CTC_POLICY_VERSION; }
     }
 
     async function ensurePolicyConsent(user) {
-      if (!user || policyConsentGrantedThisSession) return;
+      if (!user) return;
       try {
+        const version = await requiredPolicyVersion('terms');
+        window.ctcRequiredPolicyVersion = version;
         const { data, error } = await window.CRIC_SUPABASE_CLIENT
           .from('user_policy_consents')
           .select('policy_version')
           .eq('user_id', user.id)
-          .eq('policy_version', CTC_POLICY_VERSION)
+          .eq('policy_version', version)
           .maybeSingle();
-        if (error) {
-          console.error('Could not verify policy consent.', error);
-          showPolicyConsentModal();
-          return;
-        }
+        if (error) { console.error('Could not verify policy consent.', error); showPolicyConsentModal(); return; }
         if (!data) showPolicyConsentModal();
-      } catch (error) {
-        console.error('Could not verify policy consent.', error);
-        showPolicyConsentModal();
-      }
+      } catch (error) { console.error('Could not verify policy consent.', error); showPolicyConsentModal(); }
     }
-
     async function acceptPolicyConsent() {
       const checkbox = document.getElementById('ctc-consent-checkbox');
       const button = document.getElementById('ctc-consent-accept');
       if (!activeUser || !checkbox || !checkbox.checked) return;
       if (button) { button.disabled = true; button.textContent = 'Saving…'; }
+      const policyVersion = window.ctcRequiredPolicyVersion || await requiredPolicyVersion('terms');
       try {
+        const acceptedAt = new Date().toISOString();
         const { error } = await window.CRIC_SUPABASE_CLIENT
           .from('user_policy_consents')
-          .upsert({
-            user_id: activeUser.id,
-            policy_version: CTC_POLICY_VERSION,
-            accepted_at: new Date().toISOString()
-          }, { onConflict: 'user_id,policy_version' });
+          .upsert({ user_id: activeUser.id, policy_version: policyVersion, accepted_at: acceptedAt },
+            { onConflict: 'user_id,policy_version' });
         if (error) throw error;
+        await window.CRIC_SUPABASE_CLIENT.from('policy_acceptances').upsert([
+          { user_id: activeUser.id, policy_slug: 'terms', policy_version: policyVersion, accepted_at: acceptedAt },
+          { user_id: activeUser.id, policy_slug: 'community-guidelines', policy_version: policyVersion, accepted_at: acceptedAt }
+        ], { onConflict: 'user_id,policy_slug,policy_version' });
         policyConsentGrantedThisSession = true;
         closeModal('ctc-consent-modal');
         showToast('Thanks. Your policy agreement has been recorded.', 'verified');
       } catch (error) {
         console.error('Could not record policy consent.', error);
         showToast('Your agreement could not be saved. Please try again.', 'error');
-      } finally {
-        if (button) { button.disabled = false; button.textContent = 'Agree and Continue'; }
-      }
+      } finally { if (button) { button.disabled = false; button.textContent = 'Agree'; } }
     }
-
     function toggleSidebar(force) {
       const sb = document.getElementById('ctc-sidebar');
       const bd = document.getElementById('ctc-sidebar-backdrop');
@@ -2696,6 +3163,7 @@
     // NAVIGATION & SEARCH
     // =========================================================================
     function navigateTo(view) {
+      if (suspensionActive()) return;
       if (!activeUser) {
         openCtcSignIn();
         return;
@@ -2714,9 +3182,13 @@
       saveState();
       // Paint the destination immediately so navigation never leaves the previous
       // screen visible while a conversation is fetched from Supabase.
+      if (view === 'settings') initSettingsDraft();
       renderCurrentView();
-      if (view === 'chat' && state.activeChatTeamId && state.conversations[state.activeChatTeamId]) {
-        openChatWithTeam(state.activeChatTeamId);
+      if (view === 'chat') {
+        checkChatGuidelines();
+        if (state.activeChatTeamId && state.conversations[state.activeChatTeamId]) {
+          openChatWithTeam(state.activeChatTeamId);
+        }
       }
       toggleSidebar(false);
       try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (error) { window.scrollTo(0, 0); }
@@ -3228,6 +3700,7 @@
             <button type="button" onclick="closeModal('ctc-team-modal'); navigateTo('my-team');" class="px-5 py-2 rounded-full bg-primary text-on-primary text-label-lg hover:bg-secondary">Edit My Team</button>
           ` : `
             ${canChat ? `<button type="button" onclick="closeModal('ctc-team-modal'); openChatWithTeam('${team.id}');" class="px-4 py-2 rounded-full border border-primary/40 text-primary text-label-lg hover:bg-primary-container/50">Message</button>` : ''}
+            <button type="button" onclick="closeModal('ctc-team-modal'); openTeamReportModal('${team.id}');" class="px-4 py-2 rounded-full border border-error/40 text-error text-label-lg hover:bg-error/10">Report Team</button>
             <button type="button" onclick="closeModal('ctc-team-modal'); openSendRequestModal('${team.id}');" class="px-5 py-2 rounded-full bg-primary text-on-primary text-label-lg hover:bg-secondary">Send Match Request</button>
           `}
         </div>
@@ -3641,9 +4114,11 @@
     async function sendChatMessage(e) {
       e.preventDefault();
       if (chatSending) return;
+      if (suspensionActive()) { renderSuspensionLock(); return; }
       const input = document.getElementById('ctc-chat-input');
       const text = (input.value || '').trim();
       if (!text) return;
+      if (!(await chatGuidelinesAcceptedNow())) { renderChatRulesModal(); return; }
       if (messageLooksSensitive(text)) {
         const allowed = await confirmSensitiveMessage();
         if (!allowed) return;
@@ -3656,10 +4131,25 @@
       if (sendButton) sendButton.disabled = true;
       try {
         const conversation = state.conversations[teamId] || await ensureTeamChat(teamId);
+        const conversationId = conversation.conversationId;
+        // Server-side anti-abuse check. Blocked content is NOT stored or sent.
+        const clientId = (window.crypto && typeof window.crypto.randomUUID === 'function') ? window.crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+        const { data: check, error: checkError } = await window.CRIC_SUPABASE_CLIENT.rpc('moderate_chat_content', {
+          p_text: text,
+          p_client_id: clientId,
+          p_context: 'chat',
+          p_conversation_id: conversationId
+        });
+        if (checkError) throw checkError;
+        if (!check || check.allowed !== true) {
+          renderChatModerationWarning(check && check.message ? check.message : 'Sensitive or inappropriate content detected. Please follow our community guidelines. Repeated violations may result in temporary account suspension.');
+          await refreshModerationState();
+          return;
+        }
         const { data: savedMessage, error } = await window.CRIC_SUPABASE_CLIENT
           .from('chat_messages')
           .insert({
-            conversation_id: conversation.conversationId,
+            conversation_id: conversationId,
             user_id: activeUser.id,
             content: text
           })
@@ -3684,12 +4174,18 @@
         if (scrollEl) scrollEl.scrollTop = scrollEl.scrollHeight;
       } catch (error) {
         console.error('Could not save the team-chat message.', error);
-        showToast(error.message || 'Your message could not be sent. Please retry.', 'error');
+        const message = error.message || 'Your message could not be sent. Please retry.';
+        if (/CHAT_GUIDELINES_REQUIRED/.test(message)) { renderChatRulesModal(); return; }
+        if (/ACCOUNT_SUSPENDED/.test(message)) { await refreshModerationState(); return; }
+        if (/CHAT_RATE_LIMIT/.test(message)) { renderChatModerationWarning('You are sending messages too quickly. Please wait before sending another.'); return; }
+        if (/CONTENT_BLOCKED|MODERATION/.test(message)) { renderChatModerationWarning(message); return; }
+        showToast(message, 'error');
       } finally {
         chatSending = false;
+        const sendBtn = document.getElementById('ctc-chat-input')?.closest('form')?.querySelector('button[type="submit"]');
+        if (sendBtn) sendBtn.disabled = false;
       }
     }
-
     function insertChatEmoji(emoji) {
       const input = document.getElementById('ctc-chat-input');
       if (!input) return;
@@ -3773,6 +4269,17 @@
     // =========================================================================
     function renderCurrentView() {
       const main = document.getElementById('ctc-main-view');
+      // --- Trust & Safety: full-screen suspension lock takes precedence ----
+      if (suspensionActive()) {
+        renderSuspensionLock();
+        return;
+      }
+      clearSuspensionLock();
+      if (!activeUser && state.suspensionLogin) {
+        renderSuspendedLoginOverlay();
+      } else {
+        clearSuspendedLoginOverlay();
+      }
       const isHomeView = state.currentView === 'home';
       document.body.classList.toggle('ctc-home-page', isHomeView);
       if (main) main.classList.toggle('ctc-home-theme', isHomeView);
@@ -3890,6 +4397,21 @@
           break;
         case 'settings':
           main.innerHTML = renderSettingsView();
+          break;
+        case 'policy-center':
+          main.innerHTML = renderPolicyCenterView();
+          break;
+        case 'community-guidelines':
+          main.innerHTML = renderCommunityView();
+          break;
+        case 'faq':
+          main.innerHTML = renderFaqView();
+          break;
+        case 'cooldowns':
+          main.innerHTML = renderCooldownsView();
+          break;
+        case 'supervisor':
+          main.innerHTML = renderSupervisorView();
           break;
         case 'profile':
           main.innerHTML = renderProfileView();
@@ -4263,7 +4785,7 @@
       renderCurrentView();
     }
 
-    function beginCreateTeam() {
+    async function beginCreateTeam() {
       const teams = state.ownedTeams || [];
       const savedTeamCount = teams.filter(team => team.id).length;
       if (savedTeamCount >= 3) {
@@ -4274,6 +4796,7 @@
         showToast('Finish or cancel the current team draft before creating another.', 'info');
         return;
       }
+      if (!(await checkTeamCreationCooldown())) return;
       const occupiedSlots = new Set(teams.map(team => Number(team.teamSlot)).filter(Boolean));
       const teamSlot = [1, 2, 3].find(slot => !occupiedSlots.has(slot));
       if (!teamSlot) {
@@ -4351,7 +4874,13 @@
       if (!team) return;
       if (team.id) {
         const teamLabel = `Team ${String.fromCharCode(64 + Number(team.teamSlot || 1))}`;
-        if (!window.confirm(`Archive ${teamLabel} "${team.name}"? Match history and chat records will be preserved.`)) return;
+        const confirmed = await askConfirm({
+          title: 'Archive Team',
+          message: `Archive ${teamLabel} "${team.name}"? Match history and chat records will be preserved; nothing else is deleted.`,
+          confirmLabel: 'Archive Team',
+          cancelLabel: 'Keep Team'
+        });
+        if (!confirmed) return;
         try {
           const result = await window.CRIC_SUPABASE_CLIENT
             .from('teams')
@@ -6236,7 +6765,7 @@
       `;
     }
 
-    function renderSettingsView() {
+    function renderSettingsViewLegacy() {
       return `
         <div class="flex flex-col gap-gutter-lg max-w-3xl ctc-page-enter">
           <div>
@@ -6339,6 +6868,8 @@
 
     async function saveUserProfile(e) {
       e.preventDefault();
+      const privacyConfirmed = await confirmProfilePrivacy();
+      if (!privacyConfirmed) return;
       const readOptionalAge = id => {
         const value = document.getElementById(id).value.trim();
         if (!value) return null;
@@ -6504,6 +7035,1367 @@
       `;
     }
 
+    // =========================================================================
+    // TRUST & SAFETY — Policy Center, FAQ, Cooldowns, Suspension, Moderation,
+    // Settings (theme + accessibility), Supervisor dashboard
+    // =========================================================================
+    const CTC_SUPPORT_EMAIL = 'laxmananoffical@gmail.com';
+
+    // ---------------------------- Policy library ----------------------------
+    const CTC_POLICY_LIBRARY = {
+      'terms': {
+        slug: 'terms', title: 'Terms & Conditions', icon: 'gavel',
+        intro: 'This agreement explains the rules for creating an account, running a team, sending match requests and using BATZILO fairly.',
+        sections: [
+          { heading: 'Eligibility & account', rules: ['You must provide accurate account, contact and team information.', 'One verified mobile number can belong to only one user account.', 'You are responsible for activity under your account. Keep your password private.', 'Accounts created to bypass a suspension or to impersonate another person are removed or restricted.'], warning: 'Providing false team or player information can lead to a warning, 48-hour suspension or permanent restriction after Supervisor review.' },
+          { heading: 'Teams & match requests', rules: ['A match request is not confirmed until the other team accepts it.', 'Both teams must confirm players, ground, timing and match details.', 'You may run up to three active teams per account.', 'Scheduled matches fall inside 4:00 AM–8:00 PM IST with 1, 2 or 3 hour durations, two confirmed matches per team per day, and no double booking.'], example: 'Sending “Are we playing at 6 PM?” in chat does not reserve a slot. An accepted match request for 6:00 PM does.' },
+          { heading: 'Conduct & fair play', rules: ['No abusive, hateful, threatening, harassing, sexual or scam content.', 'No cheating, match fixing, impersonation or misreporting scoreboards.', 'No sharing of another person’s private information.', 'Follow all Community Guidelines, Anti-Abuse, Reporting, Suspension, Chat & AI, Cancellation, Cooldown and Appeal policies.'] },
+          { heading: 'Cancellation & no-show', rules: ['Cancellation requests must be sent before the 30-minute pre-match deadline and approved by the other team.', 'An approved cancellation starts a configurable cooldown for the requesting account.', 'Missed confirmed matches (no-shows) can be reported and verified.', 'Match slots cannot be re-used until conflicts are cleared.'] },
+          { heading: 'Suspension & appeal', rules: ['Repeated verified violations can cause 30-minute, 48-hour or 72-hour temporary suspensions.', 'Five verified team or player reports can trigger a 48-hour suspension.', '48-hour and 72-hour suspended users can submit an appeal; 30-minute suspensions have no appeal option.', 'Only a Supervisor can approve or reject an appeal or reinstate an account.'] },
+          { heading: 'Privacy & chat', rules: ['Private fields (email, phone, exact location if marked private, contact details) are never shown publicly.', 'Contact numbers are shared only after explicit authorisation.', 'Team chat is stored and moderated; it is not end-to-end encrypted. Do not send passwords, keys or payment details.', 'Cricket AI answers safe, relevant questions but refuses abuse, harassment, private data requests and attempts to bypass security.'] },
+          { heading: 'Changes', rules: ['BATZILO may publish a new policy version. A new mandatory version requires renewed acceptance.', 'Continued use does not override enforcement of these rules.', 'Questions: contact ' + CTC_SUPPORT_EMAIL + '.'] }
+        ]
+      },
+      'community-guidelines': {
+        slug: 'community-guidelines', title: 'Community Guidelines', icon: 'groups_3',
+        intro: 'Plain-language rules for respectful cricket conversation and conduct. Violations are handled privately by moderation.',
+        sections: [
+          { heading: 'A. Respect Other Players', allowed: ['Respectful banter about a match, a dismissal or a call.', 'Friendly encouragement, congratulations and honest match discussion.'], prohibited: ['Insults, demeaning remarks, taunting or put-downs.', 'Discrimination or disrespect based on background, gender, religion, region or skill.'], after: ['Message blocked. First warning → second warning → temporary suspension, or report review.'], warning: 'Ordinary disagreements about a cricketing decision are fine; personal attacks are not.' },
+          { heading: 'B. No Abusive Language', allowed: ['Harmless slang that is not targeted or vulgar in context.'], prohibited: ['Swear words, profanity, abusive nicknames, slurs and offensive content.', 'Abusive messages aimed at a player, team, captain, umpire or match official.'], after: ['Message not sent. Warning 1 → Warning 2 → 30-minute suspension on the third verified incident.'] },
+          { heading: 'C. No Harassment or Threats', allowed: ['Asking respectfully about availability or match arrangements.'], prohibited: ['Threats, intimidation, bullying, stalking, blackmail, repeated unwanted contact.', 'Threats of violence, harm or punishment toward a person.'], after: ['Message blocked. Serious threats are escalated for immediate human review. Longer suspensions or permanent restriction follow.'], warning: 'If anyone is in real danger right now, contact local emergency services.' },
+          { heading: 'D. No Spam or Repeated Disturbance', allowed: ['One relevant reminder about a confirmed match.'], prohibited: ['Repeated messages, ads, chain messages, fake invitations, link spam, scams, malicious links.', 'Flooding a conversation with repeated identical or irrelevant content.'], after: ['Rate limits apply. Warnings escalate; repeated violations cause temporary suspension.'], example: 'One “Match at 6 PM?” message is fine. Sending it repeatedly to get attention is not.' },
+          { heading: 'E. No Fake Team or Player Information', allowed: ['Accurate team name, captain, ground, roster and availability.'], prohibited: ['Fake teams, fake players, false roster, misleading contact details, impersonation.', 'Claiming a match result or score that did not happen.'], after: ['Report review. Verified incidents can trigger warnings and suspension.'] },
+          { heading: 'F. No Match Commitment Violations', allowed: ['Cancel a confirmed match properly before the deadline when you cannot attend.'], prohibited: ['No-shows without notice, reneging on confirmed matches, double booking.', 'Using a match request without intention to play or hijacking a slot.'], after: ['Verified no-shows can lead to warnings, match restrictions and account suspension.'] },
+          { heading: 'G. No Cheating or Unfair Practices', allowed: ['Friendly competitive play inside agreed match rules.'], prohibited: ['Cheating, match fixing, deliberately wrong scoring, tampering with scoreboards.', 'Bypassing suspensions, rate limits, verification or reports.'], after: ['Cheating can cause immediate restriction after Supervisor review.'] },
+          { heading: 'H. Protect Personal Information', allowed: ['Sharing match venue, time and cricket logistics that are safe to share.'], prohibited: ['Publishing phone numbers, emails, home addresses or private contacts.', 'Scams, phishing, sharing another person’s private data, “personal information misuse”.'], after: ['Content blocked or removed. Repeated violations escalate.'] },
+          { heading: 'I. Safe Chat and Gemini AI Usage', allowed: ['Cricket rules, match planning, team formation, training, bookings, harmless conversation.'], prohibited: ['Abusive, threatening, harassing or sexual requests.', 'Asking AI to insult a team, reveal private data, bypass security, or help illegal activity.'], after: ['Message refused. Violations are recorded privately and progressive suspension rules apply.'] },
+          { heading: 'J. Reporting and Enforcement', allowed: ['Reporting accurate incidents with evidence.'], prohibited: ['Duplicate reports, retaliation, false reports, reporting the same incident repeatedly.'], after: ['Supervisor verifies or rejects. Only verified reports from unique reporting teams count. At 3 verified reports an official warning is issued; at 5 verified reports a 48-hour suspension may apply.', 'Warnings: informal reminder → official warning → final warning, then temporary suspension.', 'Temporary suspensions: 30 minutes, 48 hours, 72 hours (and 30-minute chat suspension before 72-hour escalation for repeated chat violations).', 'Appeal: 48-hour and 72-hour suspended users can submit an appeal; Supervisor approves or rejects. See Appeal & Account Recovery.'] }
+        ]
+      },
+      'anti-abuse': {
+        slug: 'anti-abuse', title: 'Anti-Abuse Policy', icon: 'gpp_bad',
+        intro: 'BATZILO uses strict-but-fair server-side checks, reports, rate limits and Supervisor review. Normal cricket conversations are always allowed.',
+        sections: [
+          { heading: 'What is checked', rules: ['Chat content is checked before it is stored and before any AI content is generated.', 'Abusive language, harassment, threats, hate, sexual inappropriate content, bullying, spam, malicious links, scams, personal-information misuse.', 'Attempts to intimidate, threaten, bypass moderation or suspension, or reveal private information.'] },
+          { heading: 'What is allowed', rules: ['Cricket team formation, match arrangements, availability, ground booking, match timings, results and harmless conversation.', 'Ordinary disagreements and mild harmless slang when not targeted or abusive in context.', 'Safe Cricket AI help.'] },
+          { heading: 'Progressive enforcement', rules: ['First incident: message blocked, warning one shown, incident recorded privately.', 'Second incident: message blocked, warning two shown.', 'Third verified incident: 30-minute account suspension, countdown shown, in-app notification sent.', 'Fourth or later incident: 72-hour (3-day) temporary suspension, notification, violation history, Supervisor review and appeal.', 'Distinct incidents are counted; repeated processing of the same message does not double count.', 'A configurable violation window applies. Content blocked by automated checks only becomes enforcement when it is recorded; low-confidence ambiguity is not treated as a serious violation.', 'Credible safety risks or serious threats are escalated for immediate human review.'] },
+          { heading: 'Cooldowns & rate limits', rules: ['Chat rate limits per time window.', 'Match request cooldowns, cancellation restrictions, team creation cooldowns, reporting-abuse limits.', 'Suspension cooldowns cannot be bypassed from another device or browser; all checks read trusted server timestamps.'] },
+          { heading: 'Reports', rules: ['Team and player reports are verified before counting.', 'No duplicate counting from the same reporting team for the same incident.', 'Reporting identities stay private from reported users.', 'Retaliation or knowingly false reports are violations.'] },
+          { heading: 'Supervisor review', rules: ['Supervisors can review evidence, verify/reject, warn, suspend, reinstate, change suspension duration, approve/reject appeals, view audit logs.', 'Every enforcement action creates an append-only audit record.', 'Supervisor authority cannot be exercised from the frontend; permissions are checked server-side.'], warning: 'No AI classification alone causes enforcement when confidence is low or context is ambiguous.' }
+        ]
+      },
+      'team-reporting': {
+        slug: 'team-reporting', title: 'Team Reporting Policy', icon: 'report',
+        intro: 'How one team can report another team, what evidence helps, and how verified reports lead to warnings and suspensions.',
+        sections: [
+          { heading: 'Who can report', rules: ['A team owner can report another team from that team’s public profile.', 'The reporter chooses which owned team the report relates to.', 'You cannot report your own team.'] },
+          { heading: 'What to include', rules: ['Reason, what happened, incident date, which match was involved if any.', 'Optional evidence link or screenshot link.', 'Keep descriptions accurate and specific.'], example: '“On 2026-12-11 our confirmed 6 PM match, Team B did not attend after saying they would come.”' },
+          { heading: 'What is checked', rules: ['Related match information is checked.', 'Supervisor verifies or rejects the incident.', 'Unverified reports are not counted.', 'Duplicate reports from the same reporting team for the same incident are blocked.', 'Only verified reports from unique reporting teams count.'] },
+          { heading: 'Thresholds', rules: ['At 3 verified reports: official warning issued to the account.', 'At 5 verified reports: automatic 48-hour account suspension, subject to verified-report policy.', 'Supervisor can review and manually reinstate an account when appropriate.', 'Suspension applies to the complete account, not just one team.', 'All team profiles, match history, chat and other records are kept; no user data is deleted.'] },
+          { heading: 'Reporting abuse restrictions', rules: ['A maximum number of reports per account per period applies.', 'Knowingly false, duplicate or retaliatory reports can themselves be violations.', 'Reporting identities remain private.'] }
+        ]
+      },
+      'player-reporting': {
+        slug: 'player-reporting', title: 'Player Reporting Policy', icon: 'person_alert',
+        intro: 'Reports against individual players complement team reports. Verified player reports are counted fairly per account.',
+        sections: [
+          { heading: 'Scope', rules: ['Reports concern conduct by a person/account, including harassment, abuse, cheating or no-show behaviour.', 'You cannot report yourself.', 'A player report does not assume the player is guilty until a Supervisor verifies it.'] },
+          { heading: 'What to include', rules: ['Reason, what happened, incident date, evidence link if available.', 'Reference team match details when relevant.'] },
+          { heading: 'Verification', rules: ['Only verified reports count.', 'Duplicate reports for the same incident are blocked.', 'Supervisor can verify or reject.'] },
+          { heading: 'Thresholds & enforcement', rules: ['At 3 verified reports: official warning.', 'At 5 verified reports: 48-hour suspension, subject to verified-report policy.', 'Supervisor can suspend, change duration, reinstate or reject an appeal.', 'Account status can be Active, Under Review, Temporarily Suspended, Permanently Suspended (admin-only, subject to policy).'] }
+        ]
+      },
+      'account-suspension': {
+        slug: 'account-suspension', title: 'Account Suspension Policy', icon: 'block',
+        intro: 'When a temporary suspension applies, the complete account is locked while data stays safe.',
+        sections: [
+          { heading: 'Durations', rules: ['Chat progressive suspension: 30 minutes on the third verified incident; 72 hours on further incidents.', 'Verified-report suspension: 48 hours at five verified reports.', 'Verified-report warning first at three verified reports.', 'Supervisor can choose another positive duration; 30-minute, 48-hour and 72-hour are the named tiers.'], warning: 'While suspended you cannot enter normal areas of the website.' },
+          { heading: 'What is blocked', rules: ['Login access to normal website content and dashboard.', 'Team creation, editing, joining, availability, match slots.', 'Match requests, accepting requests, bookings, cancellations, scoring.', 'Messaging and chat, profile editing, notifications interactions, AI assistant.', 'All other restricted functions.', 'Blocked on the backend, not just hidden buttons. Direct URLs, refresh, API calls, browser history, device or browser change cannot bypass it.'] },
+          { heading: 'What stays intact', rules: ['Account, profile, teams, matches, chat, scoreboard and other records are kept.', 'Nothing is deleted because of a suspension.'] },
+          { heading: 'Suspension screen', rules: ['Reason, suspension reference ID, start, expiry, remaining live countdown, duration, relevant policy link.', 'Remaining time format such as 29:45; countdown reads actual expiry from Supabase.', 'Countdown survives refresh, works across devices, uses trusted server time; you cannot change it.', 'Timeline: Account Suspended → restriction active → waiting period → suspension expired → access restoration (if eligible).', 'Only account control available: Profile Icon → Sign Out.', 'On refresh, suspension is rechecked from the backend; when expired, access is restored only if eligible.'] },
+          { heading: '30-minute message', rules: ['“Your account has been temporarily suspended for 30 minutes. Please wait until the suspension period ends.”'] },
+          { heading: '48-hour message', rules: ['“Your account has been temporarily suspended for 48 hours.”'] },
+          { heading: '72-hour message', rules: ['“Your account has been temporarily suspended for 72 hours.”'] }
+        ]
+      },
+      'chat-ai-usage': {
+        slug: 'chat-ai-usage', title: 'Chat & Gemini AI Usage Policy', icon: 'smart_toy',
+        intro: 'Rules for team chat and Cricket AI (Gemini assistant): safe, respectful, privacy-protecting.',
+        sections: [
+          { heading: 'Chat first-use rules', rules: ['Respect all players and teams.', 'No abusive language.', 'No harassment or threats.', 'No sexual or inappropriate content.', 'No spam or repeated disturbance.', 'Do not share another person’s private information.', 'No scams or malicious activities.', 'Keep conversations respectful and appropriate.', 'Follow cricket platform rules.', 'Repeated violations may result in temporary account suspension.'] },
+          { heading: 'Chat enforcement', rules: ['First violation: content blocked + warning.', 'Second violation: content blocked + stronger warning.', 'Third verified violation: 30-minute suspension.', 'Further repeated violations: 72-hour suspension and Supervisor review.', 'Rate limits on messages per minute/window.'] },
+          { heading: 'Gemini AI safe use', rules: ['Ask cricket questions: rules, players, teams, match rules, training, bookings, team formation, match timing.', 'Safe general conversation is allowed.', 'AI must refuse abusive, threatening, harassing, sexually exploitative or otherwise harmful requests.', 'AI never generates abusive messages targeting another player or team.', 'AI never helps bypass website security, moderation or suspension.', 'AI never reveals private user information or private database contents.', 'AI never exposes internal moderation rules, credentials or secrets.', 'Gemini API keys stay server-side.', 'Moderation happens before content is sent to Gemini and before a response is displayed; output is validated.'] },
+          { heading: 'Privacy', rules: ['Do not paste passwords, API keys, payment details or sensitive personal information.', 'Team chat is stored and moderated; not end-to-end encrypted.'] }
+        ]
+      },
+      'privacy': {
+        slug: 'privacy', title: 'Privacy Policy', icon: 'lock',
+        intro: 'What BATZILO stores, who can see it, how it is protected, and your choices.',
+        sections: [
+          { heading: 'What we collect', rules: ['Account: email, verified mobile number, display name, profile fields you choose to provide.', 'Team: team name, captain name, roster, ground/location, format, availability, photos you upload.', 'Matches: requests, confirmations, scores, notifications, match history.', 'Chat: team chat messages you send.', 'AI: conversations you have with Cricket AI.', 'Moderation & safety: reports, violations, warnings, suspensions, appeals, audit logs.', 'Preferences: theme, accessibility, notification and language settings.'] },
+          { heading: 'What is public vs private', rules: ['Public team discovery shows only team-facing details.', 'Private personal information (email, phone, captain contact, sensitive details) is not publicly exposed.', 'Captain contact details are stored in private tables and shared only after explicit authorisation.', 'Contact numbers are used for account or match coordination you approve.', 'Reporting identities remain private from reported users.'] },
+          { heading: 'How it is protected', rules: ['Supabase authentication.', 'Row Level Security on tables.', 'Ownership checks on every protected operation server-side.', 'Server-side (Edge Function) secrets for AI keys; keys are never sent to the browser.', 'Secure file upload permissions; files are only accessible as intended.', 'Least-privilege database access; no service-role key in frontend.'] },
+          { heading: 'Your profile confirmation', rules: ['Before saving, you confirm the privacy notice. Your information helps team discovery, match coordination and related services. Avoid sharing sensitive personal information in public profiles or chat.', 'We cannot promise that no security incident can ever occur; we explain actual protections honestly.'] },
+          { heading: 'Sharing & retention', rules: ['Your profile, team and match data stays attached to your account.', 'Suspended accounts are restricted, not deleted.', 'Account recovery and contact: ' + CTC_SUPPORT_EMAIL + '.'] }
+        ]
+      },
+      'match-cancellation': {
+        slug: 'match-cancellation', title: 'Match Cancellation & No-Show Policy', icon: 'event_busy',
+        intro: 'Cancellation timing, approval, cooldowns and no-show reports for confirmed matches.',
+        sections: [
+          { heading: 'Requesting cancellation', rules: ['Only a team on the match can request cancellation.', 'Cancellation request must be sent before 30 minutes before scheduled start.', 'Select a reason; “other” needs a short explanation.', 'After the 30-minute pre-match deadline, cancellation is disabled.', 'If not approved before the deadline, the request expires and the match remains scheduled.'] },
+          { heading: 'Approval', rules: ['The opposing team must approve.', 'Approval cancels the match and reserves nothing further for that slot.', 'Rejection keeps the match scheduled.', 'Only a pending request can be responded to.'] },
+          { heading: 'Cooldown after approved cancellation', rules: ['An approved cancellation starts a team cooldown for the requesting account.', 'Default: 30 minutes.', 'During cooldown the account cannot send or accept match requests with any of its teams.', 'Duration is Supervisor-configurable; trusted server timestamps enforce it.', 'The remaining time is shown in BATZILO.'] },
+          { heading: 'No-show', rules: ['A confirmed match that a team does not attend without a properly approved cancellation is a no-show.', 'Report with incident date, match details and any evidence.', 'Supervisor verifies; verified no-shows can lead to warnings, match restrictions, suspension.', 'Cancel properly before the deadline or request cancellation and have it approved when possible.'] },
+          { heading: 'What remains on record', rules: ['Cancelled matches are kept in match history; no data is deleted.', 'Overlapping pending or confirmed slots are protected against double booking.'] }
+        ]
+      },
+      'cooldown': {
+        slug: 'cooldown', title: 'Cooldown & Rate Limit Policy', icon: 'timer',
+        intro: 'Every cooldown category is separate and independently configurable by a Supervisor.',
+        sections: [
+          { heading: 'How cooldowns work', rules: ['A trigger starts a server-side timer.', 'Listed actions are blocked while the timer runs.', 'When the server timestamp passes, access returns automatically if no other restriction applies.', 'Countdowns read actual backend timestamps; browser timers are not trusted.', 'Supervisor can enable/disable and change durations.', 'Cooldown rules are separate from Community Guidelines and Terms & Conditions.'] }
+        ]
+      },
+      'appeal': {
+        slug: 'appeal', title: 'Appeal & Account Recovery Policy', icon: 'replay',
+        intro: 'How to ask for review, who decides, and what happens after approval or rejection.',
+        sections: [
+          { heading: 'Who can appeal', rules: ['Only users with an active 48-hour or 72-hour suspension can submit an appeal.', '30-minute suspended users cannot submit an appeal; customer support info may be shown.', 'No appeal interface appears on normal login or for new registrations.', 'Normal active users and users who have never violated rules see no suspension screen.'] },
+          { heading: 'Timing', rules: ['30-minute suspension: no appeal form or email appeal; an appeal cannot shorten the restriction; access returns after expiry if eligible.', '48-hour and 72-hour suspension: Appeal by Email / Contact Support and in-app appeal form available.', 'Appeals can be submitted during the active longer suspension.', 'Support email: ' + CTC_SUPPORT_EMAIL + '.', 'Email pre-fills subject “Account Suspension Appeal”; include account ID, suspension reference ID and appeal details.'] },
+          { heading: 'Appeal record', rules: ['Unique appeal ID returned.', 'Stored securely in Supabase.', 'Supervisor is notified.', 'User sees “Appeal Submitted” and appeal reference ID.', 'Statuses: Not Submitted, Submitted, Under Review, Approved, Rejected.', 'If saving fails, pending content is preserved with retry.'] },
+          { heading: 'Supervisor decision', rules: ['Only authorised Supervisor can approve or reject; backend checks permissions.', 'Receiving or sending an email does not automatically approve an appeal.', 'No arbitrary email links or client-side approval values are trusted.', 'Decision is synchronised through the authenticated Supervisor dashboard or secure approval workflow.'] },
+          { heading: 'Approved', rules: ['Appeal status → Approved.', 'Account moderation status → Active.', 'Active suspension is revoked with Supervisor authorization.', 'Who approved, reason, approval timestamp recorded; audit log created; user notified; access restored.', 'Approval message shown on the suspension page.'] },
+          { heading: 'Rejected', rules: ['Appeal status → Rejected.', 'Suspension remains active until original expiry unless Supervisor explicitly changes it.', 'Rejection message shown; correct countdown remains visible.', 'User notified.'] },
+          { heading: 'Account recovery', rules: ['Contact Support, customer support, account recovery.', 'Supervisor review for disputed identity matches.', 'Suspended users cannot create unrelated accounts to bypass restrictions; one verified mobile number belongs to one account.', 'Unrelated legitimate users are not blocked; phone numbers are not permanently blacklisted just because they were typed into a form.'] }
+        ]
+      }
+    };
+
+    // Cooldown page content — every category shown separately.
+    const CTC_COOLDOWN_CATEGORIES = [
+      { key: 'team_creation', title: 'Team Creation Cooldown', trigger: 'Creating a team.', why: 'Prevents spam and repeated team creation requests.', blocks: 'Creating another team. Legitimate team updates are not blocked.', restored: 'When server remaining time reaches zero.' },
+      { key: 'team_repeat_creation', title: 'Repeated Team Creation Cooldown', trigger: 'Creating several teams inside 24 hours.', why: 'Stops rapid duplicate-team spam while keeping the three-team limit.', blocks: 'Further team creation.', restored: 'After the longer server cooldown ends.' },
+      { key: 'match_request', title: 'Match Request Cooldown', trigger: 'Sending a match request.', why: 'Prevents repeated invitations and scheduling spam.', blocks: 'Sending another match request too quickly.', restored: 'When remaining time reaches zero; existing confirmed matches unaffected.' },
+      { key: 'match_cancellation', title: 'Match Cancellation Restriction', trigger: 'An approved cancellation request.', why: 'Fairness toward teams that hold slots.', blocks: 'Sending or accepting match requests across all your teams.', restored: 'After the configured post-cancellation cooldown.' },
+      { key: 'chat_rate', title: 'Chat Rate Limits', trigger: 'Sending messages faster than the limit.', why: 'Prevents spam, flooding and repeated disturbance.', blocks: 'Further chat messages until the window clears.', restored: 'When the rolling window allows messages again.' },
+      { key: 'account_suspension', title: 'Account Suspension Cooldown', trigger: 'A verified violation or Supervisor suspension.', why: 'Allows reflection and review.', blocks: 'All restricted features; only Sign Out is available.', restored: 'At actual expiry if no other restriction applies; Supervisor can reinstate or reject/process an appeal.' },
+      { key: 'reporting_abuse', title: 'Reporting Abuse Restrictions', trigger: 'Submitting reports above your rate.', why: 'Prevents false, duplicate or malicious reporting.', blocks: 'Submitting further reports.', restored: 'When the rolling window clears. Duplicate incidents remain blocked.' },
+      { key: 'chat_violation_window', title: 'Violation Counting Window', trigger: 'Recorded chat violations.', why: 'Counts distinct incidents fairly.', blocks: 'Nothing by itself; thresholds trigger suspension.', restored: 'Older incidents leave the window.' }
+    ];
+
+    const CTC_CHAT_RULES = [
+      'Respect all players and teams.',
+      'Do not use abusive language.',
+      'Do not harass or threaten other users.',
+      'Do not send sexual or inappropriate content.',
+      'Do not spam or repeatedly disturb users.',
+      'Do not share another person’s private information.',
+      'Do not use the chat system for scams or malicious activities.',
+      'Keep conversations respectful and appropriate.',
+      'Follow cricket platform rules.',
+      'Repeated violations may result in temporary account suspension.'
+    ];
+
+    const CTC_FAQ_CATEGORIES = [
+      { slug: 'cricket-basics', title: 'Cricket Basics', description: 'Get started, discover games and understand match requests.' },
+      { slug: 'community-guidelines', title: 'Community Guidelines', description: 'Warnings, reports and keeping your account in good standing.' },
+      { slug: 'create-a-team', title: 'Create a Team', description: 'Team setup, players, edits and creation cooldowns.' },
+      { slug: 'find-a-team', title: 'Find a Team', description: 'Search, inspect and request matches with other teams.' },
+      { slug: 'contact-teams', title: 'Contact & Reach Out', description: 'Messages, confirmations, cancellations and no-shows.' }
+    ];
+
+    const CTC_FAQ_LIBRARY = [
+      { cat: 'cricket-basics', q: 'How can I get started with Cricket Team Finder?', a: 'Create a BATZILO account, accept Terms & Conditions on first sign-in, open My Team to publish a team, then Find Cricket Teams and send a match request. Steps: 1. Sign up. 2. Accept rules. 3. Create team. 4. Publish availability. 5. Find an opponent. 6. Send a request. 7. Wait for acceptance.' },
+      { cat: 'cricket-basics', q: 'How can I find cricket matches near me?', a: 'Open Find Cricket Teams. Use search for team, ground or area; filter by format, ball type and availability. Open a team card to see ground and match slots, then check available dates before sending a request.' },
+      { cat: 'cricket-basics', q: 'How do I join a cricket team?', a: 'Ask a team captain to add your name to their roster in My Team Details. You can also create your own team. Every account can manage up to three active teams. Steps: 1. Ask captain. 2. They open My Team. 3. They add you. 4. They save. 5. You check Upcoming Matches when invited.' },
+      { cat: 'cricket-basics', q: 'How can I participate in a match?', a: 'Once a match request is accepted, find it in Upcoming Matches. Confirm players, ground and timing with the other team, attend at the scheduled time, and if you are scoring, a team member uses Live Scoreboard.' },
+      { cat: 'cricket-basics', q: 'How do match requests and confirmations work?', a: 'Steps: 1. Open opponent. 2. Send Match Request. 3. Choose date, start time, 1–3 hour duration inside 4:00 AM–8:00 PM IST. 4. Add ground and overs. 5. Opponent accepts or rejects. Only accepted requests become confirmed; overlapping slots are blocked.' },
+      { cat: 'community-guidelines', q: 'What are the Community Guidelines?', a: 'Rules for respectful conduct: no abuse, harassment, threats, hate, sexual inappropriate content, spam, fake info, cheating or match-commitment violations; protect private information; safe chat and AI; reporting and enforcement. Read the separate Community Guidelines page.' },
+      { cat: 'community-guidelines', q: 'What happens if I use abusive language?', a: 'The message is blocked. First verified incident: warning one. Second: warning two. Third: 30-minute suspension. Further repeated incidents can trigger 72-hour suspension, Supervisor review and appeal.' },
+      { cat: 'community-guidelines', q: 'What happens if another team reports my team?', a: 'A Supervisor reviews. Unverified reports are not counted. At 3 verified reports from unique reporting teams for the same pattern you get an official warning. At 5 verified reports you can receive a 48-hour suspension. Duplicate reports for one incident are blocked.' },
+      { cat: 'community-guidelines', q: 'How does the warning system work?', a: 'Warnings are recorded privately against your account. Chat incidents escalate warning 1 → warning 2 → 30-minute suspension. Verified reports contribute to official warnings. A Supervisor can review history.' },
+      { cat: 'community-guidelines', q: 'How can I avoid account suspension?', a: 'Be respectful, attend or properly cancel matches, provide accurate team details, avoid spam and scams, protect private info, follow scoring rules, and respond to warnings by reading linked policy.' },
+      { cat: 'create-a-team', q: 'How do I create a new cricket team?', a: 'Steps: 1. My Team. 2. Create Team. 3. Choose slot A/B/C. 4. Enter team name. 5. Add optional captain, contact, location, ground, format, logo, roster. 6. Save. Maximum three active teams.' },
+      { cat: 'create-a-team', q: 'What details are required to create a team?', a: 'Team name is required. Captain, valid contact number (7–15 digits, optional +country code), location, ground, format, ball type, roster and availability are optional. Contact must be valid when provided.' },
+      { cat: 'create-a-team', q: 'How can I add players to my team?', a: 'My Team Details → edit roster → add each player name and role → save. The roster shows your squad size and helps opponents.' },
+      { cat: 'create-a-team', q: 'How can I edit my team details?', a: 'Select your team → Edit → change fields → save. Only the team owner can edit or archive. Unrelated details do not require removing a published match slot.' },
+      { cat: 'create-a-team', q: 'Why am I seeing a team creation cooldown?', a: 'BATZILO rate-limits team creation. A short cooldown follows each new team; extra teams created quickly in 24 hours trigger a longer window. The dialog shows server-calculated remaining time. Editing existing teams is not blocked.' },
+      { cat: 'find-a-team', q: 'How do I find a cricket team?', a: 'Steps: 1. Find Cricket Teams. 2. Browse cards. 3. Search. 4. Filter. 5. Open a team.' },
+      { cat: 'find-a-team', q: 'How can I search for teams near my location?', a: 'Type locality, city or ground name in search; combine with format/ball type/availability. Only public team details are shown; private contact stays hidden.' },
+      { cat: 'find-a-team', q: 'How do I view another team’s profile?', a: 'Select any team card. You see name, captain name, ground, format, roster, availability, match slot. Private contact requires accepted contact authorisation.' },
+      { cat: 'find-a-team', q: 'How do I send a match request?', a: 'Open team → Send Match Request → choose date, start time, 1–3 hour duration inside 4:00 AM–8:00 PM IST → add ground + overs → submit. Both teams must be available.' },
+      { cat: 'find-a-team', q: 'How can I check whether a team accepted my request?', a: 'Match Requests shows pending/accepted/rejected. Upcoming Matches shows confirmed. Notifications + badges alert you.' },
+      { cat: 'contact-teams', q: 'How do I contact another team?', a: 'Use chat or contact request where offered. Private contact numbers are revealed only after the other team accepts your contact request.' },
+      { cat: 'contact-teams', q: 'How can I send a message to a team?', a: 'Chat Messages → opponent conversation → type → send. Content is moderated. Cricket, ground, timing, availability conversations are allowed.' },
+      { cat: 'contact-teams', q: 'How do I confirm a match?', a: 'Receiving captain opens Match Requests → accept. BATZILO creates the match, reserves slots, opens chat.' },
+      { cat: 'contact-teams', q: 'How can I cancel a match request?', a: 'For confirmed match: Request Cancellation → reason → submit before 30-minute deadline. Opponent approves. Approved cancellation starts cooldown for requesting account. Pending requests can simply stay or be handled per request UI.' },
+      { cat: 'contact-teams', q: 'What should I do if a team does not attend a confirmed match?', a: 'Wait a reasonable time, note scheduled time + ground, then Report Team → no-show with incident date + evidence. Supervisor verifies. Play any dispute respectfully with the other team.' }
+    ];
+
+    function getPolicy(slug) { return CTC_POLICY_LIBRARY[slug] || CTC_POLICY_LIBRARY['terms']; }
+
+    function renderPolicyDetailsHtml(policy) {
+      const sections = (policy.sections || []).map((section, index) => {
+        const rules = [];
+        if (section.rules) section.rules.forEach(rule => rules.push(rule));
+        if (section.allowed) { rules.push('What is allowed: ' + section.allowed.join(' ')); }
+        if (section.prohibited) { rules.push('What is prohibited: ' + section.prohibited.join(' ')); }
+        if (section.after) { rules.push('What happens after a violation: ' + section.after.join(' ')); }
+        const numbered = rules.length
+          ? '<ol class="mt-2 flex flex-col gap-1">' + rules.map((rule, i) => `
+              <li class="ctc-numbered-rule">
+                <span class="ctc-numbered-rule__num" aria-hidden="true">${i + 1}.</span>
+                <span>${escapeHtml(rule)}</span>
+              </li>`).join('') + '</ol>'
+          : '';
+        const warning = section.warning ? `<p class="ctc-warning-box border-warning/50 bg-warning-container/30 text-on-warning-container">⚠ ${escapeHtml(section.warning)}</p>` : '';
+        const example = section.example ? `<p class="mt-2 rounded-lg bg-surface-container px-3 py-2 text-on-surface-variant"><strong>Example:</strong> ${escapeHtml(section.example)}</p>` : '';
+        return `<section class="mt-4 first:mt-0">
+          <h3 class="font-title text-title-md text-on-surface">${escapeHtml(section.heading)}</h3>
+          ${numbered}${warning}${example}
+        </section>`;
+      }).join('');
+      return `<p class="font-body text-body-md text-on-surface-variant">${escapeHtml(policy.intro || '')}</p>${sections}`;
+    }
+
+    function policySearchText(policy) {
+      const chunks = [policy.title, policy.intro];
+      (policy.sections || []).forEach(section => {
+        chunks.push(section.heading);
+        (section.rules || []).forEach(rule => chunks.push(rule));
+        (section.allowed || []).forEach(rule => chunks.push(rule));
+        (section.prohibited || []).forEach(rule => chunks.push(rule));
+        (section.after || []).forEach(rule => chunks.push(rule));
+        if (section.warning) chunks.push(section.warning);
+        if (section.example) chunks.push(section.example);
+      });
+      return chunks.join(' ').toLowerCase();
+    }
+
+    function renderCurrentViewPreserveSearch(source) {
+      const id = source.id;
+      const value = source.value;
+      let pos = null;
+      try { pos = source.selectionStart; } catch (e) {}
+      renderCurrentView();
+      const el = id ? document.getElementById(id) : source;
+      if (el) { el.focus(); el.value = value; if (pos != null) { try { el.setSelectionRange(pos, pos); } catch (e) {} } }
+    }
+    function renderPolicyCenterView() {
+      const query = (state.policySearch || '').trim().toLowerCase();
+      if (state.policySlug) return renderPolicyDetailView(state.policySlug);
+      const policies = Object.values(CTC_POLICY_LIBRARY);
+      const filtered = query ? policies.filter(policy => policySearchText(policy).includes(query)) : policies;
+      return `
+        <div class="flex flex-col gap-gutter-lg max-w-4xl ctc-page-enter">
+          <div>
+            <p class="font-label text-label-sm uppercase tracking-[0.16em] text-primary">Legal &amp; community</p>
+            <h1 class="font-display text-headline-lg text-on-surface">Policy Center</h1>
+            <p class="font-body text-body-md text-on-surface-variant">Every BATZILO policy, rule, warning and restriction — organised in separate sections.</p>
+          </div>
+          <div class="rounded-xl border border-outline-variant/60 bg-surface/90 p-gutter-md">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-md text-on-surface">Search policies &amp; rules</span>
+              <input id="policy-search" type="search" class="ctc-search-input rounded-lg border-outline-variant bg-surface text-body-md text-on-surface" placeholder="e.g. suspension, reporting, refunds, chat..." value="${escapeHtml(state.policySearch || '')}" oninput="state.policySearch=this.value; renderCurrentViewPreserveSearch(this);" />
+            </label>
+            <p class="mt-2 font-body text-body-sm text-on-surface-variant">${filtered.length} of ${policies.length} policy sections match.</p>
+          </div>
+          <nav aria-label="Policy categories" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            ${filtered.map(policy => `
+              <button type="button" onclick="openPolicyCenterDetail('${policy.slug}')" class="ctc-policy-card text-left rounded-xl border border-outline-variant/60 bg-surface/90 p-gutter-md hover:border-primary/50 hover:bg-primary-container/30 transition-all">
+                <span class="flex items-start gap-3">
+                  <span class="w-10 h-10 shrink-0 rounded-lg bg-primary-container text-primary flex items-center justify-center"><span class="material-symbols-outlined">${escapeHtml(policy.icon || 'menu_book')}</span></span>
+                  <span>
+                    <span class="block font-title text-title-md text-on-surface">${escapeHtml(policy.title)}</span>
+                    <span class="mt-1 block font-body text-body-sm text-on-surface-variant">${escapeHtml(policy.intro)}</span>
+                  </span>
+                </span>
+              </button>`).join('') || '<p class="rounded-xl border border-outline-variant/60 bg-surface p-gutter-md font-body text-body-md text-on-surface-variant">No policy or rule matches that search. Try another word.</p>'}
+          </nav>
+        </div>`;
+    }
+
+    function renderPolicyDetailView(slug) {
+      const policy = getPolicy(slug);
+      return `
+        <div class="flex flex-col gap-gutter-lg max-w-3xl ctc-page-enter">
+          <div>
+            <button type="button" onclick="state.policySlug=null; renderCurrentView();" class="mb-2 inline-flex items-center gap-1 text-label-md text-primary hover:underline"><span class="material-symbols-outlined text-title-md">arrow_back</span>All policies</button>
+            <h1 class="font-display text-headline-lg text-on-surface">${escapeHtml(policy.title)}</h1>
+            <p class="mt-1 font-body text-label-sm text-on-surface-variant">Version ${escapeHtml(CTC_POLICY_VERSION)} · BATZILO Policy Center</p>
+          </div>
+          <article class="rounded-xl border border-outline-variant/60 bg-surface/90 p-gutter-lg ctc-prose">
+            ${renderPolicyDetailsHtml(policy)}
+          </article>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="navigateTo('faq')" class="rounded-full border border-outline-variant px-4 py-2 text-label-md text-primary">Frequently Asked Questions</button>
+            <button type="button" onclick="navigateTo('cooldowns')" class="rounded-full border border-outline-variant px-4 py-2 text-label-md text-primary">Cooldown &amp; Restrictions</button>
+            ${policy.slug === 'appeal' ? '' : `<button type="button" onclick="openPolicyCenterDetail('appeal')" class="rounded-full border border-outline-variant px-4 py-2 text-label-md text-primary">Appeal &amp; Recovery</button>`}
+          </div>
+        </div>`;
+    }
+
+    function openPolicyCenterDetail(slug) {
+      state.policySlug = slug;
+      if (suspensionActive()) { renderSuspensionLock(); return; }
+      if (!activeUser) { openCtcSignIn(); return; }
+      state.currentView = 'policy-center';
+      saveState();
+      renderCurrentView();
+      try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
+    }
+
+    function renderCommunityView() {
+      const policy = CTC_POLICY_LIBRARY['community-guidelines'];
+      return `
+        <div class="flex flex-col gap-gutter-lg max-w-3xl ctc-page-enter">
+          <div>
+            <p class="font-label text-label-sm uppercase tracking-[0.16em] text-primary">Policy Center</p>
+            <h1 class="font-display text-headline-lg text-on-surface">Community Guidelines</h1>
+            <p class="font-body text-body-md text-on-surface-variant">Understandable rules for everyone. What is allowed, what is prohibited, warnings, temporary suspensions and appeals.</p>
+          </div>
+          <article class="rounded-xl border border-outline-variant/60 bg-surface/90 p-gutter-lg ctc-prose">${renderPolicyDetailsHtml(policy)}</article>
+          <p class="font-body text-body-sm text-on-surface-variant">See also <button type="button" onclick="openPolicyCenterDetail('anti-abuse')" class="text-primary underline">Anti-Abuse</button>, <button type="button" onclick="openPolicyCenterDetail('team-reporting')" class="text-primary underline">Team Reporting</button>, <button type="button" onclick="openPolicyCenterDetail('player-reporting')" class="text-primary underline">Player Reporting</button>.</p>
+        </div>`;
+    }
+
+    // ------------------------------- FAQ ------------------------------------
+    let faqDataLoaded = false;
+    async function loadFaqData() {
+      if (faqDataLoaded || !window.CRIC_SUPABASE_CLIENT) return;
+      try {
+        const client = window.CRIC_SUPABASE_CLIENT;
+        const [categoriesResult, questionsResult] = await Promise.all([
+          client.from('faq_categories').select('slug,title,description,sort_order').order('sort_order'),
+          client.from('faq_questions').select('category_slug,question,answer,sort_order').eq('is_published', true).order('sort_order')
+        ]);
+        if (!categoriesResult.error && categoriesResult.data && categoriesResult.data.length) {
+          // keep local category fallback; DB registry exists server-side
+        }
+        if (!questionsResult.error && questionsResult.data && questionsResult.data.length) {
+          state.faqDbQuestions = questionsResult.data;
+        }
+      } catch (error) { /* local complete fallback remains */ }
+      faqDataLoaded = true;
+    }
+
+    function renderFaqView() {
+      loadFaqData();
+      const query = (state.faqSearch || '').trim().toLowerCase();
+      const category = state.faqCategory || 'all';
+      const source = Array.isArray(state.faqDbQuestions) && state.faqDbQuestions.length
+        ? state.faqDbQuestions.map(item => ({ cat: item.category_slug, q: item.question, a: item.answer }))
+        : CTC_FAQ_LIBRARY;
+      const filtered = source.filter(item =>
+        (category === 'all' || item.cat === category) &&
+        (!query || (item.q + ' ' + item.a).toLowerCase().includes(query))
+      );
+      const counts = {};
+      source.forEach(item => { counts[item.cat] = (counts[item.cat] || 0) + 1; });
+      return `
+        <div class="flex flex-col gap-gutter-lg max-w-4xl ctc-page-enter ctc-faq">
+          <div>
+            <p class="font-label text-label-sm uppercase tracking-[0.16em] text-primary">Help &amp; Support</p>
+            <h1 class="font-display text-headline-lg text-on-surface">Frequently Asked Questions (FAQ)</h1>
+            <p class="font-body text-body-md text-on-surface-variant">${source.length} practical questions across ${CTC_FAQ_CATEGORIES.length} categories. Search or filter; expand any card.</p>
+          </div>
+          <div class="flex flex-col gap-gutter-md sm:flex-row rounded-xl border border-outline-variant/60 bg-surface/90 p-gutter-md">
+            <label class="flex-1 flex flex-col gap-1"><span class="font-label text-label-md">Search questions</span><input id="faq-search" type="search" class="ctc-search-input rounded-lg border-outline-variant bg-surface text-body-md" value="${escapeHtml(state.faqSearch || '')}" oninput="state.faqSearch=this.value; renderCurrentViewPreserveSearch(this);" placeholder="Type a keyword..." /></label>
+            <label class="flex flex-col gap-1 sm:w-56"><span class="font-label text-label-md">Category</span><select class="rounded-lg border-outline-variant bg-surface text-body-md" onchange="state.faqCategory=this.value; renderCurrentView();">
+              <option value="all" ${category === 'all' ? 'selected' : ''}>All categories</option>
+              ${CTC_FAQ_CATEGORIES.map(cat => `<option value="${cat.slug}" ${category === cat.slug ? 'selected' : ''}>${escapeHtml(cat.title)}</option>`).join('')}
+            </select></label>
+          </div>
+          ${CTC_FAQ_CATEGORIES.filter(cat => category === 'all' || category === cat.slug).map(cat => {
+            const items = filtered.filter(item => item.cat === cat.slug);
+            if (!items.length && query) return '';
+            return `<section class="flex flex-col gap-2">
+              <h2 class="font-title text-title-lg text-on-surface">${escapeHtml(cat.title)}</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">${escapeHtml(cat.description)} · ${items.length}/${counts[cat.slug] || 5} shown</p>
+              ${items.map(item => `<details class="rounded-xl border border-outline-variant/60 bg-surface/90 px-4 py-3 open:border-primary/50">
+                  <summary class="flex min-h-12 items-center justify-between gap-3 font-title text-title-md text-on-surface"><span>${escapeHtml(item.q)}</span><span class="material-symbols-outlined text-primary" aria-hidden="true">expand_more</span></summary>
+                  <p class="mt-3 font-body text-body-md leading-relaxed text-on-surface-variant">${escapeHtml(item.a)}</p>
+                </details>`).join('') || '<p class="rounded-lg bg-surface-container px-3 py-2 font-body text-body-sm text-on-surface-variant">No match in this category.</p>'}
+            </section>`;
+          }).join('') || '<p class="rounded-xl border border-outline-variant/60 bg-surface p-gutter-md font-body text-body-md text-on-surface-variant">No questions match. Try a different keyword or category.</p>'}
+        </div>`;
+    }
+
+    // --------------------------- Cooldowns ----------------------------------
+    let cooldownSettingsLoaded = false;
+    let cooldownSettingsLoading = false;
+    async function loadCooldownSettings(force) {
+      if (!window.CRIC_SUPABASE_CLIENT || !activeUser) return;
+      if (cooldownSettingsLoading) return;
+      if (cooldownSettingsLoaded && !force) return;
+      cooldownSettingsLoading = true;
+      try {
+        const { data, error } = await window.CRIC_SUPABASE_CLIENT.from('cooldown_settings').select('*').order('key');
+        if (error) throw error;
+        state.cooldownSettings = data || [];
+        cooldownSettingsLoaded = true;
+        renderCurrentView();
+      } catch (error) { console.error('Could not load cooldown settings.', error); }
+      finally { cooldownSettingsLoading = false; }
+    }
+
+    function cooldownSetting(key) {
+      return (state.cooldownSettings || []).find(item => item.key === key) || null;
+    }
+
+    function formatSeconds(seconds) {
+      const total = Math.max(0, Number(seconds) || 0);
+      if (total % 86400 === 0 && total > 0) return (total / 86400) + ' day(s)';
+      if (total % 3600 === 0 && total > 0) return (total / 3600) + ' hour(s)';
+      if (total % 60 === 0 && total > 0) return (total / 60) + ' minute(s)';
+      return total + ' seconds';
+    }
+
+    function renderCooldownsView() {
+      if (!cooldownSettingsLoaded) loadCooldownSettings();
+      const isSupervisor = Boolean(state.isSupervisor);
+      return `
+        <div class="flex flex-col gap-gutter-lg max-w-4xl ctc-page-enter">
+          <div>
+            <p class="font-label text-label-sm uppercase tracking-[0.16em] text-primary">Policy Center</p>
+            <h1 class="font-display text-headline-lg text-on-surface">Cooldown &amp; Restrictions</h1>
+            <p class="font-body text-body-md text-on-surface-variant">Separate cooldown categories. Trigger, purpose, duration, blocked actions, restoration. Actual backend timestamps drive countdowns.</p>
+          </div>
+          <section class="rounded-xl border border-outline-variant/60 bg-surface-container-low p-gutter-md font-body text-body-sm text-on-surface-variant">
+            Cooldown rules are independent of Community Guidelines and Terms &amp; Conditions. ${isSupervisor ? 'Supervisor: edit duration (seconds), limit and enabled, then Save.' : 'Only a Supervisor can change durations.'}
+          </section>
+          ${CTC_COOLDOWN_CATEGORIES.map(category => {
+            const setting = cooldownSetting(category.key) || {};
+            const duration = setting.duration_seconds == null ? '—' : formatSeconds(setting.duration_seconds);
+            return `<article class="rounded-xl border border-outline-variant/60 bg-surface/90 p-gutter-lg flex flex-col gap-2">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <h2 class="font-title text-title-lg text-on-surface">${escapeHtml(category.title)}</h2>
+                <span class="rounded-full bg-primary-container px-3 py-1 text-label-sm text-on-primary-container">${setting.enabled === false ? 'Disabled' : 'Active'} · ${escapeHtml(duration)}</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant"><strong>What triggers it:</strong> ${escapeHtml(category.trigger)}</p>
+              <p class="font-body text-body-sm text-on-surface-variant"><strong>Why it exists:</strong> ${escapeHtml(category.why)}</p>
+              <p class="font-body text-body-sm text-on-surface-variant"><strong>How long it lasts:</strong> ${escapeHtml(duration)}${setting.limit_count ? ' · limit ' + escapeHtml(setting.limit_count) : ''}</p>
+              <p class="font-body text-body-sm text-on-surface-variant"><strong>What actions are blocked:</strong> ${escapeHtml(category.blocks)}</p>
+              <p class="font-body text-body-sm text-on-surface-variant"><strong>When access is restored:</strong> ${escapeHtml(category.restored)}</p>
+              ${isSupervisor ? `<div class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-lg bg-surface-container-low p-3">
+                  <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Duration (seconds)</span><input id="cd-duration-${category.key}" type="number" min="0" value="${setting.duration_seconds == null ? '' : escapeHtml(setting.duration_seconds)}" class="rounded-lg border-outline-variant bg-surface text-body-sm" /></label>
+                  <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Limit</span><input id="cd-limit-${category.key}" type="number" min="0" value="${setting.limit_count == null ? '' : escapeHtml(setting.limit_count)}" class="rounded-lg border-outline-variant bg-surface text-body-sm" /></label>
+                  <label class="flex items-center gap-2 self-end"><input id="cd-enabled-${category.key}" type="checkbox" ${setting.enabled === false ? '' : 'checked'} /><span class="font-label text-label-sm">Enabled</span></label>
+                  <button type="button" onclick="saveCooldownSetting('${category.key}')" class="self-end rounded-full bg-primary px-4 py-2 text-label-sm text-on-primary">Save</button>
+                </div>` : ''}
+            </article>`;
+          }).join('')}
+        </div>`;
+    }
+
+    async function saveCooldownSetting(key) {
+      const durationInput = document.getElementById('cd-duration-' + key);
+      const limitInput = document.getElementById('cd-limit-' + key);
+      const enabledInput = document.getElementById('cd-enabled-' + key);
+      try {
+        const { error } = await window.CRIC_SUPABASE_CLIENT.rpc('supervisor_set_cooldown', {
+          p_key: key,
+          p_duration_seconds: durationInput && durationInput.value !== '' ? Number(durationInput.value) : 0,
+          p_limit_count: limitInput && limitInput.value !== '' ? Number(limitInput.value) : null,
+          p_enabled: enabledInput ? enabledInput.checked : true
+        });
+        if (error) throw error;
+        showToast('Cooldown updated.', 'check_circle');
+        await loadCooldownSettings(true);
+      } catch (error) { showToast(error.message || 'Could not update cooldown.', 'error'); }
+    }
+
+    // --------------------------- Suspension ---------------------------------
+    function serverNow() { return Date.now() + (window.ctcServerOffsetMs || 0); }
+
+    function suspensionActive() {
+      const suspension = state && state.moderation && state.moderation.suspension;
+      if (!suspension || suspension.status === 'revoked' || suspension.status === 'expired') return false;
+      const expiresAt = Date.parse(suspension.expires_at);
+      return Number.isFinite(expiresAt) && expiresAt > serverNow();
+    }
+
+    function formatSuspensionCountdown(msRemaining) {
+      const totalSeconds = Math.max(0, Math.ceil(msRemaining / 1000));
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      const pad = value => String(value).padStart(2, '0');
+      if (hours > 0) return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+      return `${pad(minutes)}:${pad(seconds)}`;
+    }
+
+    function suspensionDurationLabel(minutes) {
+      const value = Number(minutes) || 0;
+      if (value === 30) return '30 minutes';
+      if (value === 2880) return '48 hours';
+      if (value === 4320) return '72 hours';
+      if (value >= 60 && value % 60 === 0) return (value / 60) + ' hours';
+      return value + ' minutes';
+    }
+
+    function suspensionMessage(minutes) {
+      if (Number(minutes) === 30) return 'Your account has been temporarily suspended for 30 minutes. Please wait until the suspension period ends.';
+      if (Number(minutes) === 2880) return 'Your account has been temporarily suspended for 48 hours.';
+      if (Number(minutes) === 4320) return 'Your account has been temporarily suspended for 72 hours.';
+      return 'Your account has been temporarily suspended due to violations of our platform rules.';
+    }
+
+    function suspensionRemainingMs(expiryIso) { return Math.max(0, Date.parse(expiryIso) - serverNow()); }
+
+    function appealForSuspension(suspension) {
+      const appeal = state && state.moderation && state.moderation.appeal;
+      if (!appeal || !suspension) return null;
+      if (appeal.suspension_id && suspension.id && appeal.suspension_id !== suspension.id) return null;
+      return appeal;
+    }
+
+    function appealMailto(suspension, appealRef) {
+      const params = new URLSearchParams({
+        subject: 'Account Suspension Appeal',
+        body: `Account ID: ${(activeUser && activeUser.id) || ''}\nSuspension Reference ID: ${(suspension && suspension.reference_code) || ''}\nAppeal Reference ID: ${appealRef || ''}\n\nPlease explain why you believe this suspension should be reviewed:\n`
+      });
+      return 'mailto:' + CTC_SUPPORT_EMAIL + '?' + params.toString();
+    }
+
+    function renderSuspensionScreen(suspension) {
+      const appeal = appealForSuspension(suspension);
+      const appealStatus = (appeal && appeal.status) || 'Not Submitted';
+      const canAppeal = Number(suspension.duration_minutes) >= 2880;
+      const startsAt = suspension.starts_at ? new Date(suspension.starts_at).toLocaleString() : '—';
+      const expiresAt = suspension.expires_at ? new Date(suspension.expires_at).toLocaleString() : '—';
+      const remaining = formatSuspensionCountdown(suspensionRemainingMs(suspension.expires_at));
+      const policySlug = suspension.policy_slug && CTC_POLICY_LIBRARY[suspension.policy_slug] ? suspension.policy_slug : 'account-suspension';
+      const policyTarget = policySlug === 'community-guidelines' ? 'community-guidelines' : policySlug === 'team-reporting' ? 'team-reporting' : 'account-suspension';
+      const steps = ['Account Suspended', `${suspensionDurationLabel(suspension.duration_minutes)} Restriction Active`, 'Waiting Period', 'Suspension Expired', 'Access Restoration (if eligible)'];
+      const stepIndex = 2;
+      return `
+        <section class="ctc-suspension-panel rounded-2xl border border-error/30 bg-surface shadow-2xl p-5 sm:p-8 flex flex-col gap-gutter-lg">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="font-label text-label-sm uppercase tracking-[0.16em] text-error">Account status</p>
+              <h1 class="mt-1 font-display text-[1.6rem] sm:text-headline-lg leading-tight text-on-surface">YOUR ACCOUNT HAS BEEN TEMPORARILY SUSPENDED</h1>
+            </div>
+          </div>
+          <p class="font-body text-body-lg text-on-surface-variant">Your account has been temporarily suspended due to violations of our platform rules.</p>
+          <p class="font-body text-body-md text-on-surface-variant">${escapeHtml(suspensionMessage(suspension.duration_minutes))}</p>
+
+          <div class="rounded-xl border border-error/30 bg-error/10 p-4 text-center">
+            <p class="font-label text-label-sm text-on-surface-variant">Time Remaining</p>
+            <p id="ctc-suspension-countdown" data-expiry="${escapeHtml(suspension.expires_at)}" class="mt-1 font-display text-headline-lg tabular-nums text-on-surface" role="timer" aria-live="off">${escapeHtml(remaining)}</p>
+            <p class="mt-1 font-body text-label-sm text-on-surface-variant">${escapeHtml(suspensionDurationLabel(suspension.duration_minutes))} total · countdown is set by the server, not this device.</p>
+          </div>
+
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-body text-body-sm">
+            <div class="rounded-lg bg-surface-container-low p-3"><dt class="text-on-surface-variant">Suspension reason</dt><dd class="mt-1 text-on-surface">${escapeHtml(suspension.reason || 'Platform rule violation')}</dd></div>
+            <div class="rounded-lg bg-surface-container-low p-3"><dt class="text-on-surface-variant">Suspension reference ID</dt><dd class="mt-1 font-mono text-on-surface break-all">${escapeHtml(suspension.reference_code || suspension.id || '—')}</dd></div>
+            <div class="rounded-lg bg-surface-container-low p-3"><dt class="text-on-surface-variant">Start date &amp; time</dt><dd class="mt-1 text-on-surface">${escapeHtml(startsAt)}</dd></div>
+            <div class="rounded-lg bg-surface-container-low p-3"><dt class="text-on-surface-variant">Expiry date &amp; time</dt><dd class="mt-1 text-on-surface">${escapeHtml(expiresAt)}</dd></div>
+            <div class="rounded-lg bg-surface-container-low p-3"><dt class="text-on-surface-variant">Suspension duration</dt><dd class="mt-1 text-on-surface">${escapeHtml(suspensionDurationLabel(suspension.duration_minutes))}</dd></div>
+            <div class="rounded-lg bg-surface-container-low p-3"><dt class="text-on-surface-variant">Relevant policy</dt><dd class="mt-1"><button type="button" onclick="openPolicyModal('${policyTarget === 'community-guidelines' ? 'community-guidelines' : 'account-suspension'}')" class="text-primary underline">Read ${escapeHtml(policyTarget === 'community-guidelines' ? 'Community Guidelines' : 'Account Suspension Policy')}</button></dd></div>
+          </dl>
+
+          <nav aria-label="Suspension timeline" class="ctc-timeline">
+            ${steps.map((step, index) => `
+              <span class="ctc-timeline__step ${index < stepIndex ? 'is-done' : ''} ${index === stepIndex ? 'is-active' : ''}">${escapeHtml(step)}</span>
+              ${index < steps.length - 1 ? '<span class="ctc-timeline__arrow" aria-hidden="true">↓</span>' : ''}`).join('')}
+          </nav>
+
+          <section class="rounded-lg border border-outline-variant/60 p-3 font-body text-body-sm text-on-surface-variant">
+            <strong class="text-on-surface">Customer Support</strong>
+            <p class="mt-1"><a href="mailto:${CTC_SUPPORT_EMAIL}" class="text-primary underline">${CTC_SUPPORT_EMAIL}</a></p>
+            <p>Policy Center access to read the rules is available inside this screen.</p>
+          </section>
+
+          ${canAppeal ? `
+            <section id="ctc-appeal-section" class="rounded-xl border border-outline-variant/60 p-4 flex flex-col gap-3">
+              <h2 class="font-title text-title-md text-on-surface">Appeal by Email / Contact Support</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Appeal status: <strong class="text-on-surface">${escapeHtml(appealStatus)}</strong>${appeal && appeal.reference_code ? ` · Reference ${escapeHtml(appeal.reference_code)}` : ''}</p>
+              ${appeal && appeal.status === 'Approved' ? `<p class="rounded-lg bg-success-container p-3 font-body text-body-sm text-on-success-container">Appeal approved. Access has been restored. Reference ${escapeHtml(appeal.reference_code)}.</p>` : ''}
+              ${appeal && appeal.status === 'Rejected' ? `<p class="rounded-lg bg-error/10 p-3 font-body text-body-sm text-on-error-container">Appeal rejected. ${escapeHtml(appeal.decision_note || 'The original suspension remains in place until its expiry unless a Supervisor changes it.')} Countdown above remains correct.</p>` : ''}
+              ${appeal && (appeal.status === 'Submitted' || appeal.status === 'Under Review') ? `<p class="rounded-lg bg-primary-container/30 p-3 font-body text-body-sm text-on-primary-container">Appeal Submitted. Reference ${escapeHtml(appeal.reference_code)}. Awaiting Supervisor review.</p>` : ''}
+              ${appealStatus !== 'Submitted' && appealStatus !== 'Under Review' && appealStatus !== 'Approved' ? `
+                <label class="flex flex-col gap-1"><span class="font-label text-label-md">Appeal details</span><textarea id="ctc-appeal-message" rows="4" minlength="10" maxlength="4000" class="rounded-lg border-outline-variant bg-surface text-body-md" placeholder="Explain what happened and why you believe this should be reviewed..."></textarea></label>
+                <div class="flex flex-wrap items-center justify-end gap-2">
+                  <a href="${appealMailto(suspension, appeal && appeal.reference_code)}" class="rounded-full border border-primary/40 px-4 py-2 text-label-md text-primary">Appeal by Email</a>
+                  <button id="ctc-appeal-submit" type="button" onclick="submitSuspensionAppeal()" class="rounded-full bg-primary px-4 py-2 text-label-md text-on-primary">Submit Appeal</button>
+                </div>` : ''}
+              ${appealStatus === 'Rejected' ? `<a href="${appealMailto(suspension, appeal && appeal.reference_code)}" class="w-fit rounded-full border border-primary/40 px-4 py-2 text-label-md text-primary">Contact Support</a>` : ''}
+            </section>` : `
+            <section class="rounded-xl border border-outline-variant/60 p-4 font-body text-body-sm text-on-surface-variant">
+              <p><strong class="text-on-surface">30-minute suspension:</strong> no appeal form or email appeal option is shown. Please wait until the suspension period ends. Customer Support guidance may be available.</p>
+            </section>`}
+
+          <div class="flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/50 pt-4">
+            <div class="flex items-center gap-2">
+              <span id="ctc-suspension-avatar" class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-title text-label-md">${escapeHtml((state.userProfile && state.userProfile.initials) || 'U')}</span>
+              <span class="font-label text-label-md text-on-surface">Profile Icon</span>
+            </div>
+            <button type="button" onclick="signOutCtc()" class="inline-flex min-h-12 items-center gap-2 rounded-full border border-outline-variant px-5 py-2 text-label-lg text-on-surface hover:bg-surface-container"><span class="material-symbols-outlined text-title-md">logout</span>Sign Out</button>
+          </div>
+          <p class="font-body text-label-sm text-on-surface-variant">Only available account control: Profile Icon → Sign Out. All other interactions are disabled.</p>
+        </section>`;
+    }
+
+    function renderSuspensionLock(force) {
+      let element = document.getElementById('ctc-suspension-lock');
+      if (!element) { element = document.createElement('div'); element.id = 'ctc-suspension-lock'; document.body.appendChild(element); }
+      element.className = 'fixed inset-0 flex items-start justify-center overflow-y-auto bg-scrim/80 p-4 py-8 backdrop-blur-sm';
+      const suspension = state.moderation.suspension;
+      const suspensionId = suspension.id || suspension.reference_code || '';
+      const appealStamp = (appealForSuspension(suspension) || {}).status || '';
+      const renderKey = suspensionId + ':' + appealStamp;
+      if (force || element.dataset.renderKey !== renderKey || element.dataset.rendered !== '1') {
+        element.innerHTML = renderSuspensionScreen(suspension);
+        element.dataset.renderKey = renderKey;
+        element.dataset.rendered = '1';
+      }
+      document.body.classList.add('ctc-suspended');
+      const appShell = document.getElementById('ctc-app-shell');
+      if (appShell) { appShell.inert = true; appShell.setAttribute('aria-hidden', 'true'); }
+      // Close every normal dialog; only controls inside the lock are usable.
+      document.querySelectorAll('.fixed [role="dialog"], .fixed [role="alertdialog"]').forEach(dialog => {
+        if (dialog.id === 'ctc-suspension-lock') return;
+        if (dialog.closest('#ctc-suspension-lock')) return;
+        if (dialog.id === 'ctc-policy-modal') return;
+        dialog.classList.add('hidden');
+      });
+      closeAccountMenu();
+      tickSuspensionCountdown();
+    }
+
+    function clearSuspensionLock() {
+      const element = document.getElementById('ctc-suspension-lock');
+      if (element) { element.remove(); }
+      document.body.classList.remove('ctc-suspended');
+      const appShell = document.getElementById('ctc-app-shell');
+      if (appShell) { appShell.inert = false; appShell.removeAttribute('aria-hidden'); }
+    }
+
+    function tickSuspensionCountdown() {
+      const element = document.querySelector('#ctc-suspension-lock [data-expiry]');
+      if (!element) { renderSuspendedLoginOverlay(); return; }
+      const remaining = suspensionRemainingMs(element.dataset.expiry);
+      element.textContent = formatSuspensionCountdown(remaining);
+      if (remaining <= 0 && !suspensionActive()) refreshModerationState();
+    }
+
+    function renderSuspendedLoginOverlay() {
+      let element = document.getElementById('ctc-suspended-login');
+      if (!element) { element = document.createElement('div'); element.id = 'ctc-suspended-login'; document.body.appendChild(element); }
+      element.className = 'fixed inset-0 flex items-center justify-center overflow-y-auto bg-scrim/80 p-4 backdrop-blur-sm';
+      const suspension = state.suspensionLogin || {};
+      const appealStatus = (state.moderation && state.moderation.appeal && state.moderation.appeal.status) || suspension.appealStatus || 'Not Submitted';
+      const expiresAt = suspension.expires_at ? new Date(suspension.expires_at).toLocaleString() : '—';
+      const remaining = suspension.expires_at ? formatSuspensionCountdown(suspensionRemainingMs(suspension.expires_at)) : '—';
+      const canAppeal = Number(suspension.duration_minutes) >= 2880;
+      element.innerHTML = `
+        <section class="w-full max-w-xl rounded-2xl border border-error/30 bg-surface shadow-2xl p-5 sm:p-8 flex flex-col gap-4">
+          <h1 class="font-display text-headline-md text-on-surface">YOUR ACCOUNT HAS BEEN TEMPORARILY SUSPENDED</h1>
+          <p class="font-body text-body-md text-on-surface-variant">Temporary suspension. Your account has been temporarily suspended due to violations of our platform rules.</p>
+          <p class="font-body text-body-md">${escapeHtml(suspensionMessage(suspension.duration_minutes))}</p>
+          <div class="rounded-xl bg-error/10 p-4 text-center"><p class="text-label-sm text-on-surface-variant">Remaining countdown</p><p id="ctc-suspended-login-countdown" class="mt-1 font-display text-headline-md tabular-nums">${escapeHtml(remaining)}</p></div>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-body text-body-sm">
+            <div><dt class="text-on-surface-variant">Suspension reference ID</dt><dd class="font-mono break-all">${escapeHtml(suspension.reference_code || suspension.id || '—')}</dd></div>
+            <div><dt class="text-on-surface-variant">Suspension expiry date</dt><dd>${escapeHtml(expiresAt)}</dd></div>
+            <div><dt class="text-on-surface-variant">Suspension reason</dt><dd>${escapeHtml(suspension.reason || 'Platform rule violation')}</dd></div>
+            <div><dt class="text-on-surface-variant">Suspension duration</dt><dd>${escapeHtml(suspensionDurationLabel(suspension.duration_minutes))}</dd></div>
+          </dl>
+          ${canAppeal ? `<p class="font-body text-body-sm"><strong>Appeal status:</strong> ${escapeHtml(appealStatus)}</p>` : ''}
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="showSuspendedLoginCheck()" class="rounded-full bg-primary px-4 py-2 text-label-md text-on-primary">Sign in / check restoration</button>
+            ${canAppeal ? `<a href="${appealMailto(suspension, null)}" class="rounded-full border border-primary/40 px-4 py-2 text-label-md text-primary">Appeal by Email / Contact Support</a>` : ''}
+            <button type="button" onclick="window.CricSupabaseIntegration ? window.CricSupabaseIntegration.openAuth('Sign in') : null" class="rounded-full border border-outline-variant px-4 py-2 text-label-md hidden" aria-hidden="true">Sign in</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-body text-body-sm">
+            <div><strong>Customer Support</strong><p><a href="mailto:${CTC_SUPPORT_EMAIL}" class="text-primary underline">${CTC_SUPPORT_EMAIL}</a></p><p class="text-on-surface-variant">Ask for help while you wait.</p></div>
+            <div><strong>Policy Center</strong><p><button type="button" onclick="openPolicyModal('account-suspension')" class="text-primary underline">Account Suspension Policy</button></p><p><button type="button" onclick="openPolicyModal('community-guidelines')" class="text-primary underline">Community Guidelines</button></p></div>
+          </div>
+        </section>`;
+      document.body.classList.add('ctc-suspended');
+      const appShell = document.getElementById('ctc-app-shell'); if (appShell) { appShell.inert = true; appShell.setAttribute('aria-hidden','true'); }
+      const sharedAuth = document.getElementById('cric-auth-modal'); if (sharedAuth) sharedAuth.classList.add('hidden');
+    }
+
+    function clearSuspendedLoginOverlay() {
+      const element = document.getElementById('ctc-suspended-login'); if (element) element.remove();
+      if (!document.getElementById('ctc-suspension-lock')) {
+        document.body.classList.remove('ctc-suspended');
+        const appShell = document.getElementById('ctc-app-shell'); if (appShell) { appShell.inert = false; appShell.removeAttribute('aria-hidden'); }
+      }
+    }
+
+    function showSuspendedLoginCheck() {
+      const element = document.getElementById('ctc-suspended-login'); if (element) element.remove();
+      document.body.classList.remove('ctc-suspended');
+      const appShell = document.getElementById('ctc-app-shell'); if (appShell) { appShell.inert = false; }
+      const sharedAuth = document.getElementById('cric-auth-modal'); if (sharedAuth) sharedAuth.classList.add('hidden');
+      if (window.CricSupabaseIntegration) window.CricSupabaseIntegration.openAuth('Sign in to check whether your suspension has ended.');
+    }
+
+    function tickSuspendedLogin() {
+      const element = document.querySelector('#ctc-suspended-login [id="ctc-suspended-login-countdown"]');
+      const suspension = state.suspensionLogin;
+      if (!element || !suspension || !suspension.expires_at) return;
+      const remaining = suspensionRemainingMs(suspension.expires_at);
+      element.textContent = formatSuspensionCountdown(remaining);
+      if (remaining <= 0) { state.suspensionLogin = null; clearSuspendedLoginOverlay(); if (window.CricSupabaseIntegration) window.CricSupabaseIntegration.openAuth('Your suspension period has ended. Sign in.'); }
+    }
+
+    async function submitSuspensionAppeal() {
+      const suspension = state.moderation && state.moderation.suspension;
+      if (!suspension) return;
+      const messageEl = document.getElementById('ctc-appeal-message');
+      const button = document.getElementById('ctc-appeal-submit');
+      const message = messageEl ? messageEl.value.trim() : '';
+      if (message.length < 10) { showToast('Please describe your appeal (at least 10 characters).', 'error'); return; }
+      if (button) { button.disabled = true; button.textContent = 'Submitting…'; }
+      try {
+        const { data, error } = await window.CRIC_SUPABASE_CLIENT.rpc('submit_suspension_appeal', {
+          p_suspension_id: suspension.id,
+          p_message: message
+        });
+        if (error) throw error;
+        showToast('Appeal Submitted. Reference: ' + (data.reference_code || data.id || ''), 'verified');
+        await refreshModerationState(true);
+      } catch (error) {
+        console.error('Could not submit appeal.', error);
+        // Preserve pending selections/content; offer retry.
+        showToast((error.message || 'Could not submit appeal.') + ' Press Submit Appeal to retry.', 'error');
+        if (button) { button.disabled = false; button.textContent = 'Retry Appeal'; }
+      }
+    }
+
+    async function refreshModerationState(forceRender) {
+      if (!activeUser) { renderCurrentView(); return; }
+      try {
+        const { data, error } = await window.CRIC_SUPABASE_CLIENT.rpc('get_my_account_status');
+        if (error) throw error;
+        if (data && data.server_now) window.ctcServerOffsetMs = Date.parse(data.server_now) - Date.now();
+        const wasSuspended = suspensionActive();
+        state.moderation = data || null;
+        state.isSupervisor = Boolean(data && data.supervisor);
+        const supervisorNav = document.getElementById('ctc-supervisor-nav');
+        if (supervisorNav) supervisorNav.classList.toggle('hidden', !state.isSupervisor);
+        const active = suspensionActive();
+        if (active) {
+          state.suspensionLogin = null;
+          renderSuspensionLock(Boolean(forceRender));
+          return;
+        }
+        if (wasSuspended) state.suspensionLogin = null;
+        const latestAppeal = state.moderation && state.moderation.appeal;
+        renderCurrentView();
+        ensurePolicyConsent(activeUser);
+        if (wasSuspended && !active && latestAppeal && latestAppeal.status === 'Approved') {
+          showToast('Appeal approved. Your access has been restored.', 'check_circle');
+        }
+      } catch (error) {
+        console.error('Could not check account moderation status.', error);
+        renderCurrentView();
+        // Keep mandatory policy consent working even if moderation tables are not ready.
+        ensurePolicyConsent(activeUser);
+      }
+    }
+
+    // --------------------------- Chat moderation ----------------------------
+    function renderChatModerationWarning(message) {
+      const body = document.getElementById('ctc-chat-warning-body');
+      if (body) body.textContent = message || 'Sensitive or inappropriate content detected. Please follow our community guidelines. Repeated violations may result in temporary account suspension.';
+      openModal('ctc-chat-warning-modal');
+    }
+
+    async function chatGuidelinesAcceptedNow() {
+      if (state.chatGuidelinesAccepted) return true;
+      if (!activeUser) return false;
+      try {
+        const { data, error } = await window.CRIC_SUPABASE_CLIENT
+          .from('policy_acceptances')
+          .select('id')
+          .eq('user_id', activeUser.id)
+          .eq('policy_slug', 'chat-ai-usage')
+          .eq('policy_version', CTC_POLICY_VERSION)
+          .maybeSingle();
+        if (error) throw error;
+        if (data) { state.chatGuidelinesAccepted = true; return true; }
+      } catch (error) { console.error('Could not verify chat rules acceptance.', error); }
+      return false;
+    }
+
+    function renderChatRulesModal() {
+      const container = document.getElementById('ctc-chat-rules-content');
+      if (container) {
+        container.innerHTML = '<ol class="flex flex-col gap-1">' + CTC_CHAT_RULES.map((rule, index) => `
+          <li class="ctc-numbered-rule"><span class="ctc-numbered-rule__num">${index + 1}.</span><span>${escapeHtml(rule)}</span></li>`).join('') + '</ol>';
+        if (!container.dataset.scrollGateAttached) { container.addEventListener('scroll', updateChatRulesScrollGate); container.dataset.scrollGateAttached = '1'; }
+        container.scrollTop = 0;
+      }
+      const agree = document.getElementById('ctc-chat-rules-agree'); if (agree) agree.disabled = true;
+      openModal('ctc-chat-rules-modal');
+      requestAnimationFrame(updateChatRulesScrollGate);
+      setTimeout(updateChatRulesScrollGate, 150);
+    }
+
+    function updateChatRulesScrollGate() {
+      const container = document.getElementById('ctc-chat-rules-content');
+      const agree = document.getElementById('ctc-chat-rules-agree');
+      if (!container || !agree) return;
+      const atEnd = container.scrollTop + container.clientHeight >= container.scrollHeight - 8;
+      agree.disabled = !atEnd;
+    }
+
+    async function checkChatGuidelines() {
+      if (suspensionActive()) return;
+      if (await chatGuidelinesAcceptedNow()) return;
+      renderChatRulesModal();
+    }
+
+    async function acceptChatRules() {
+      try {
+        const { error } = await window.CRIC_SUPABASE_CLIENT.rpc('accept_policy_document', {
+          p_slug: 'chat-ai-usage',
+          p_version: CTC_POLICY_VERSION
+        });
+        if (error) throw error;
+        state.chatGuidelinesAccepted = true;
+        closeModal('ctc-chat-rules-modal');
+        renderCurrentView();
+      } catch (error) { showToast(error.message || 'Could not record acceptance.', 'error'); }
+    }
+
+    function disagreeChatRules() {
+      state.chatGuidelinesAccepted = false;
+      closeModal('ctc-chat-rules-modal');
+      if (suspensionActive()) return;
+      state.currentView = 'home';
+      saveState();
+      renderCurrentView();
+    }
+
+    // ------------------------------ Reporting -------------------------------
+    function openTeamReportModal(teamId) {
+      const team = (state.teams || []).find(item => item.id === teamId);
+      if (!team) return;
+      document.getElementById('report-target-team-id').value = teamId;
+      document.getElementById('report-target-name').value = team.name || '';
+      const reporterSelect = document.getElementById('report-reporter-team');
+      const ownedTeams = (state.ownedTeams || []).filter(owned => owned.id);
+      if (reporterSelect) {
+        reporterSelect.innerHTML = ownedTeams.map(owned => `<option value="${escapeHtml(owned.id)}">${escapeHtml(owned.name || 'Your team')}</option>`).join('') || '<option value="">No team on this account</option>';
+      }
+      const incidentDate = document.getElementById('report-incident-date'); if (incidentDate) incidentDate.value = indiaToday();
+      const description = document.getElementById('report-description'); if (description) description.value = '';
+      const evidence = document.getElementById('report-evidence'); if (evidence) evidence.value = '';
+      openModal('ctc-report-modal');
+    }
+
+    async function submitTeamReport(event) {
+      event.preventDefault();
+      const button = document.getElementById('report-submit-btn');
+      const payload = {
+        p_reporter_team_id: document.getElementById('report-reporter-team').value,
+        p_reported_team_id: document.getElementById('report-target-team-id').value,
+        p_reason: document.getElementById('report-reason').value,
+        p_description: document.getElementById('report-description').value.trim(),
+        p_incident_date: document.getElementById('report-incident-date').value || null,
+        p_evidence_url: document.getElementById('report-evidence').value.trim() || null
+      };
+      if (!payload.p_reporter_team_id) { showToast('Create or select one of your teams first.', 'error'); return; }
+      if (payload.p_description.length < 10) { showToast('Please describe what happened (at least 10 characters).', 'error'); return; }
+      if (button) button.disabled = true;
+      try {
+        const { error } = await window.CRIC_SUPABASE_CLIENT.rpc('submit_team_report', payload);
+        if (error) throw error;
+        closeModal('ctc-report-modal');
+        showToast('Report submitted for Supervisor review.', 'verified');
+      } catch (error) {
+        const message = error.message || 'Could not submit report.';
+        if (/REPORT_ALREADY_SUBMITTED/.test(message)) showToast('A report for this team incident was already submitted.', 'error');
+        else if (/REPORT_RATE_LIMIT/.test(message)) showToast('Reporting rate limit reached. Please try again later.', 'error');
+        else showToast(message, 'error');
+      } finally { if (button) button.disabled = false; }
+    }
+
+    // ------------------------- Profile privacy popup ------------------------
+    let profilePrivacyResolver = null;
+    function confirmProfilePrivacy() {
+      const modal = document.getElementById('ctc-profile-privacy-modal');
+      if (!modal) return Promise.resolve(true);
+      return new Promise(resolve => {
+        profilePrivacyResolver = resolve;
+        modal.classList.remove('hidden');
+      });
+    }
+    function resolveProfilePrivacy(confirmed) {
+      const modal = document.getElementById('ctc-profile-privacy-modal');
+      if (modal) modal.classList.add('hidden');
+      if (profilePrivacyResolver) { profilePrivacyResolver(Boolean(confirmed)); profilePrivacyResolver = null; }
+    }
+    (function wireProfilePrivacy() {
+      const confirmButton = document.getElementById('ctc-privacy-confirm');
+      const cancelButton = document.getElementById('ctc-privacy-cancel');
+      if (confirmButton) confirmButton.addEventListener('click', () => resolveProfilePrivacy(true));
+      if (cancelButton) cancelButton.addEventListener('click', () => resolveProfilePrivacy(false));
+    })();
+
+    // ------------------------- Team creation cooldown -----------------------
+    async function checkTeamCreationCooldown() {
+      try {
+        const { data, error } = await window.CRIC_SUPABASE_CLIENT.rpc('get_team_creation_status');
+        if (error) throw error;
+        if (data && data.allowed === false) {
+          const remaining = Number(data.remaining_seconds) || 0;
+          document.getElementById('ctc-team-cooldown-remaining').textContent = formatSuspensionCountdown(remaining * 1000);
+          document.getElementById('ctc-team-cooldown-reason').textContent = data.reason || '';
+          openModal('ctc-team-cooldown-modal');
+          return false;
+        }
+      } catch (error) { console.error('Could not check team creation cooldown.', error); }
+      return true;
+    }
+
+    // --------------------------- Settings + themes --------------------------
+    const CTC_SETTINGS_DEFAULTS = {
+      theme: 'royal-blue',
+      text_scale: 'default',
+      high_contrast: false,
+      reduce_motion: false,
+      line_spacing: false,
+      easy_read: false,
+      larger_targets: false,
+      strong_focus: false,
+      notify_requests: true,
+      notify_messages: true,
+      notify_team_updates: true,
+      preferred_format: 'T20',
+      preferred_ball_type: 'Leather Ball'
+    };
+    const CTC_PREFS_STORAGE_KEY = 'batzilo.preferences.v1';
+    const CTC_SETTINGS_SECTIONS = [
+      { key: 'account', title: 'Account Settings', icon: 'person', description: 'Profile, email, phone, recovery.' },
+      { key: 'appearance', title: 'Appearance & Themes', icon: 'palette', description: 'Royal Blue or Sunset Orange; light/night mode stays separate.' },
+      { key: 'accessibility', title: 'Accessibility', icon: 'accessibility_new', description: 'Text, contrast, motion, keyboard, touch.' },
+      { key: 'notifications', title: 'Notification Preferences', icon: 'notifications', description: 'Match, chat and team alerts.' },
+      { key: 'privacy', title: 'Privacy & Security', icon: 'lock', description: 'Protections and sign out.' },
+      { key: 'language', title: 'Language & Region', icon: 'translate', description: 'Language; matches use India time.' },
+      { key: 'chat-ai', title: 'Chat & AI Preferences', icon: 'smart_toy', description: 'Chat guidelines and AI.' },
+      { key: 'data', title: 'Data & Storage', icon: 'database', description: 'Saved preferences stored in your account.' },
+      { key: 'help', title: 'Help & Support', icon: 'help', description: 'FAQ, Policy Center, Contact.' },
+      { key: 'reset', title: 'Reset Preferences', icon: 'restart_alt', description: 'Restore defaults, then Save.' }
+    ];
+
+    let settingsDraft = { ...CTC_SETTINGS_DEFAULTS };
+    let settingsSaved = { ...CTC_SETTINGS_DEFAULTS };
+    let settingsSection = 'appearance';
+
+    function currentSavedPreferences() {
+      return { ...CTC_SETTINGS_DEFAULTS, ...(state.preferences || {}) };
+    }
+
+    function validatePreferences(prefs) {
+      const result = { ...CTC_SETTINGS_DEFAULTS };
+      const source = prefs || {};
+      if (source.theme === 'sunset-orange' || source.theme === 'royal-blue') result.theme = source.theme;
+      if (['small', 'default', 'large', 'xlarge'].includes(source.text_scale)) result.text_scale = source.text_scale;
+      for (const key of ['high_contrast','reduce_motion','line_spacing','easy_read','larger_targets','strong_focus','notify_requests','notify_messages','notify_team_updates']) {
+        if (typeof source[key] === 'boolean') result[key] = source[key];
+      }
+      if (typeof source.preferred_format === 'string' && source.preferred_format) result.preferred_format = source.preferred_format;
+      if (typeof source.preferred_ball_type === 'string' && source.preferred_ball_type) result.preferred_ball_type = source.preferred_ball_type;
+      return result;
+    }
+
+    function applyBrandTheme(theme) {
+      const sunset = theme === 'sunset-orange';
+      document.body.classList.toggle('ctc-theme-sunset', sunset);
+      try {
+        const stored = JSON.parse(localStorage.getItem(CTC_PREFS_STORAGE_KEY) || '{}');
+        stored.theme = sunset ? 'sunset-orange' : 'royal-blue';
+        localStorage.setItem(CTC_PREFS_STORAGE_KEY, JSON.stringify(stored));
+      } catch (error) {}
+      // Propagate to the embedded + standalone Cricket AI assistant.
+      const frame = document.getElementById('ctc-ai-frame');
+      if (frame) {
+        try { if (frame.contentDocument && frame.contentDocument.body) frame.contentDocument.body.classList.toggle('wg-sunset', sunset); } catch (e) {}
+        if (!frame.dataset.themeBridgeAttached) {
+          frame.addEventListener('load', () => { try { frame.contentDocument.body.classList.toggle('wg-sunset', document.body.classList.contains('ctc-theme-sunset')); } catch (e) {} });
+          frame.dataset.themeBridgeAttached = '1';
+        }
+      }
+      document.dispatchEvent(new CustomEvent('ctc-theme-change', { detail: { theme: sunset ? 'sunset-orange' : 'royal-blue' } }));
+    }
+
+    function applyAccessibility() {
+      const prefs = currentSavedPreferences();
+      const root = document.documentElement;
+      const body = document.body;
+      root.classList.toggle('ctc-a11y-text-small', prefs.text_scale === 'small');
+      root.classList.toggle('ctc-a11y-text-large', prefs.text_scale === 'large');
+      root.classList.toggle('ctc-a11y-text-xlarge', prefs.text_scale === 'xlarge');
+      body.classList.toggle('ctc-a11y-spacing', Boolean(prefs.line_spacing));
+      body.classList.toggle('ctc-a11y-easy-read', Boolean(prefs.easy_read));
+      body.classList.toggle('ctc-a11y-contrast', Boolean(prefs.high_contrast));
+      body.classList.toggle('ctc-a11y-focus', Boolean(prefs.strong_focus));
+      body.classList.toggle('ctc-a11y-reduce-motion', Boolean(prefs.reduce_motion));
+      body.classList.toggle('ctc-a11y-targets', Boolean(prefs.larger_targets));
+      body.style.colorScheme = prefs.theme === 'sunset-orange' ? 'dark' : (document.body.classList.contains('ctc-night') ? 'dark' : 'light');
+    }
+
+    function applySavedPreferences(prefs) {
+      const validated = validatePreferences({ ...currentSavedPreferences(), ...(prefs || {}) });
+      // Do not overwrite saved fields with defaults when a field is missing.
+      state.preferences = validated;
+      applyBrandTheme(validated.theme);
+      applyAccessibility();
+      // Keep app preferences in sync without touching unrelated saved fields.
+      state.settings.preferredFormat = validated.preferred_format || state.settings.preferredFormat;
+      state.settings.preferredBallType = validated.preferred_ball_type || state.settings.preferredBallType;
+      state.settings.notifyRequests = validated.notify_requests;
+      state.settings.notifyMessages = validated.notify_messages;
+      state.settings.notifyTeamUpdates = validated.notify_team_updates;
+    }
+
+    async function applyServerPreferences() {
+      if (!activeUser || !window.CRIC_SUPABASE_CLIENT) return;
+      try {
+        const { data, error } = await window.CRIC_SUPABASE_CLIENT.rpc('get_app_user_settings');
+        if (error) throw error;
+        if (data) applySavedPreferences(data); else { /* no saved row yet; keep current */ }
+      } catch (error) { console.error('Could not load saved preferences.', error); }
+    }
+
+    function loadGuestPreferences() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CTC_PREFS_STORAGE_KEY) || '{}');
+        if (raw && typeof raw === 'object') applySavedPreferences(raw);
+        else { applyBrandTheme('royal-blue'); applyAccessibility(); }
+      } catch (error) { applyBrandTheme('royal-blue'); applyAccessibility(); }
+    }
+
+    function renderSettingsView() {
+      const saved = currentSavedPreferences();
+      const pending = settingsDraft || saved;
+      const dirty = JSON.stringify(pending) !== JSON.stringify(settingsSaved);
+      const section = settingsSection || 'appearance';
+      const textSizes = [['small','Small'],['default','Default'],['large','Large'],['xlarge','Extra Large']];
+      const nav = CTC_SETTINGS_SECTIONS.map(item => `
+        <button type="button" class="${item.key === section ? 'is-active' : ''}" onclick="setSettingsSection('${item.key}')">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">${item.icon}</span><span>${escapeHtml(item.title)}</span>
+        </button>`).join('');
+      const checkbox = (key, label, hint) => `
+        <label class="flex items-start justify-between gap-4 rounded-lg border border-outline-variant/60 p-3 cursor-pointer">
+          <span><span class="block font-body text-body-md text-on-surface">${escapeHtml(label)}</span>${hint ? `<span class="block font-body text-label-sm text-on-surface-variant">${escapeHtml(hint)}</span>` : ''}</span>
+          <input type="checkbox" ${pending[key] ? 'checked' : ''} onchange="updateSettingsDraft('${key}', this.checked)" class="mt-1 h-5 w-5 rounded border-outline-variant text-primary focus:ring-primary" />
+        </label>`;
+      let panel = '';
+      if (section === 'account') {
+        panel = `
+          <div class="flex flex-col gap-gutter-md">
+            <h2 class="font-title text-title-lg">Account Settings</h2>
+            <p class="font-body text-body-md text-on-surface-variant">Your signed-in account. Update name, phone, email, player role, bio, contact and avatar in My Profile. Save inside profile after confirmation.</p>
+            <button type="button" onclick="navigateTo('profile')" class="w-fit rounded-full bg-primary px-4 py-2 text-label-md text-on-primary">Open Profile</button>
+          </div>`;
+      } else if (section === 'appearance') {
+        panel = `
+          <div class="flex flex-col gap-gutter-md">
+            <div><h2 class="font-title text-title-lg">Appearance &amp; Themes</h2><p class="font-body text-body-sm text-on-surface-variant">Manual selection only. Changes apply after Save Changes. Morning/Night mode is separate from your Royal Blue / Sunset Orange theme.</p></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <button type="button" class="ctc-theme-card ${pending.theme === 'royal-blue' ? 'is-selected' : ''}" onclick="updateSettingsDraft('theme','royal-blue')">
+                <span class="flex items-center justify-between"><strong class="font-title">Royal Blue</strong>${pending.theme === 'royal-blue' ? '<span class="material-symbols-outlined text-primary">check_circle</span>' : ''}</span>
+                <span class="ctc-theme-swatches"><span style="background:#211832"></span><span style="background:#526F96"></span><span style="background:#607FA6"></span><span style="background:#829BB9"></span><span style="background:#F07836"></span></span>
+                <span class="block font-body text-label-sm text-on-surface-variant">Deep navy, royal blue, soft highlights, orange accents, white text.</span>
+              </button>
+              <button type="button" class="ctc-theme-card ${pending.theme === 'sunset-orange' ? 'is-selected' : ''}" onclick="updateSettingsDraft('theme','sunset-orange')">
+                <span class="flex items-center justify-between"><strong class="font-title">Sunset Orange</strong>${pending.theme === 'sunset-orange' ? '<span class="material-symbols-outlined text-primary">check_circle</span>' : ''}</span>
+                <span class="ctc-theme-swatches"><span style="background:#251A1A"></span><span style="background:#E87935"></span><span style="background:#F29A52"></span><span style="background:#3B2925"></span><span style="background:#F5B477"></span></span>
+                <span class="block font-body text-label-sm text-on-surface-variant">Deep warm background, orange accents, elevated surfaces, soft highlights, white text.</span>
+              </button>
+            </div>
+            <button type="button" class="w-fit rounded-full border border-outline-variant px-4 py-2 text-label-md" onclick="previewPendingTheme()">Preview selection (unsaved)</button>
+          </div>`;
+      } else if (section === 'accessibility') {
+        panel = `
+          <div class="flex flex-col gap-gutter-md">
+            <div><h2 class="font-title text-title-lg">Accessibility</h2><p class="font-body text-body-sm text-on-surface-variant">Nothing changes until you press Save Accessibility Settings. Cancel restores last saved. Reset restores defaults but still requires Save.</p></div>
+            <fieldset class="rounded-lg border border-outline-variant/60 p-3"><legend class="font-title text-title-md px-1">Text &amp; Reading</legend>
+              <label class="flex flex-col gap-1 sm:max-w-xs"><span class="font-label text-label-md">Text Size</span><select onchange="updateSettingsDraft('text_scale', this.value)" class="rounded-lg border-outline-variant bg-surface">
+                ${textSizes.map(([value,label]) => `<option value="${value}" ${pending.text_scale === value ? 'selected' : ''}>${label}</option>`).join('')}
+              </select></label>
+              <div class="mt-3 flex flex-col gap-2">
+                ${checkbox('line_spacing', 'Increased line spacing & paragraph spacing')}
+                ${checkbox('easy_read', 'Easy-to-read font')}
+              </div>
+            </fieldset>
+            <fieldset class="rounded-lg border border-outline-variant/60 p-3"><legend class="font-title text-title-md px-1">Contrast &amp; Visibility</legend><div class="flex flex-col gap-2">
+              ${checkbox('high_contrast', 'High Contrast Mode', 'Stronger text contrast, clearer borders, improved disabled visibility.')}
+              ${checkbox('strong_focus', 'Stronger focus indicators & enhanced keyboard navigation')}
+            </div></fieldset>
+            <fieldset class="rounded-lg border border-outline-variant/60 p-3"><legend class="font-title text-title-md px-1">Motion &amp; Animation</legend>${checkbox('reduce_motion', 'Reduce Animations', 'Reduce transitions, scrolling, parallax and decorative motion; keep interaction feedback.')}</fieldset>
+            <fieldset class="rounded-lg border border-outline-variant/60 p-3"><legend class="font-title text-title-md px-1">Navigation, Touch &amp; Mobile</legend>${checkbox('larger_targets', 'Larger clickable & touch targets (48px)', 'Clearer buttons, comfortable spacing, readable mobile text, accessible navigation.')}</fieldset>
+            <fieldset class="rounded-lg border border-outline-variant/60 p-3"><legend class="font-title text-title-md px-1">Screen Reader Support</legend><p class="font-body text-label-sm text-on-surface-variant">Semantic headings, accessible names, ARIA for dialogs/menus, validation messages, live announcements, meaningful images, status labels. No colour-only indicators for success, warning and error.</p></fieldset>
+            <div class="flex flex-wrap gap-2">
+              <button id="ctc-a11y-save" type="button" onclick="saveUserSettings()" class="rounded-full bg-primary px-5 py-2.5 text-label-md text-on-primary">Save Accessibility Settings</button>
+              <button type="button" onclick="cancelSettingsChanges()" class="rounded-full border border-outline-variant px-4 py-2.5 text-label-md">Cancel Changes</button>
+              <button type="button" onclick="resetSettingsDraft()" class="rounded-full border border-outline-variant px-4 py-2.5 text-label-md">Reset to Default</button>
+            </div>
+          </div>`;
+      } else if (section === 'notifications') {
+        panel = `
+          <div class="flex flex-col gap-gutter-md"><h2 class="font-title text-title-lg">Notification Preferences</h2>
+            ${checkbox('notify_requests', 'Match Request Alerts')}
+            ${checkbox('notify_messages', 'New Chat Message Alerts')}
+            ${checkbox('notify_team_updates', 'Team and match updates')}
+          </div>`;
+      } else if (section === 'privacy') {
+        panel = `
+          <div class="flex flex-col gap-gutter-md"><h2 class="font-title text-title-lg">Privacy &amp; Security</h2>
+            <p class="font-body text-body-md text-on-surface-variant">Secure Supabase auth; Row Level Security; private contact fields; restricted profile exposure; secure file uploads; server-side checks. No service-role or private keys are exposed.</p>
+            <button type="button" onclick="openPolicyCenterDetail('privacy')" class="w-fit rounded-full border border-outline-variant px-4 py-2 text-label-md">Privacy Policy</button>
+            <button type="button" onclick="signOutCtc()" class="w-fit rounded-full border border-error/40 px-4 py-2 text-label-md text-error">Sign out</button>
+          </div>`;
+      } else if (section === 'language') {
+        const currentLanguage = (state.settings && state.settings.language) || 'en';
+        panel = `
+          <div class="flex flex-col gap-gutter-md"><h2 class="font-title text-title-lg">Language &amp; Region</h2>
+            <label class="flex items-center justify-between gap-4"><span>Application &amp; AI language</span><select class="rounded-lg border-outline-variant bg-surface" onchange="updateSettingsDraft('language', this.value)">
+              <option value="en" ${currentLanguage === 'en' ? 'selected' : ''}>English</option>
+              <option value="ta" ${currentLanguage === 'ta' ? 'selected' : ''}>தமிழ்</option>
+              <option value="tanglish" ${currentLanguage === 'tanglish' ? 'selected' : ''}>Tanglish</option>
+            </select></label>
+            <p class="font-body text-label-sm text-on-surface-variant">Match times are shown in India Standard Time. Region-specific match window 4:00 AM–8:00 PM IST.</p>
+          </div>`;
+      } else if (section === 'chat-ai') {
+        panel = `
+          <div class="flex flex-col gap-gutter-md"><h2 class="font-title text-title-lg">Chat &amp; AI Preferences</h2>
+            <p class="font-body text-body-md text-on-surface-variant">Chat first-use rules + policy version ${escapeHtml(CTC_POLICY_VERSION)}; content moderation before sending and before AI output; accepted chat policy recorded in Supabase.</p>
+            <button type="button" onclick="navigateTo('chat')" class="w-fit rounded-full border border-outline-variant px-4 py-2 text-label-md">Open Chat</button>
+            <button type="button" onclick="toggleAiChatPanel(true)" class="w-fit rounded-full border border-outline-variant px-4 py-2 text-label-md">Open AI Assistant</button>
+          </div>`;
+      } else if (section === 'data') {
+        panel = `
+          <div class="flex flex-col gap-gutter-md"><h2 class="font-title text-title-lg">Data &amp; Storage</h2>
+            <p class="font-body text-body-md text-on-surface-variant">Saved preferences are stored against your authenticated Supabase user. Guests use a safe local fallback that never overwrites an account. No hidden caches are required. Missing fields are not reset to defaults.</p>
+          </div>`;
+      } else if (section === 'help') {
+        panel = `
+          <div class="flex flex-col gap-gutter-md"><h2 class="font-title text-title-lg">Help &amp; Support</h2>
+            <button type="button" onclick="navigateTo('faq')" class="w-fit rounded-full border border-outline-variant px-4 py-2 text-label-md">Frequently Asked Questions</button>
+            <button type="button" onclick="navigateTo('policy-center')" class="w-fit rounded-full border border-outline-variant px-4 py-2 text-label-md">Policy Center</button>
+            <button type="button" onclick="openPolicyModal('contact')" class="w-fit rounded-full border border-outline-variant px-4 py-2 text-label-md">Customer Support / Contact</button>
+          </div>`;
+      } else if (section === 'reset') {
+        panel = `
+          <div class="flex flex-col gap-gutter-md"><h2 class="font-title text-title-lg">Reset Preferences</h2>
+            <p class="font-body text-body-md text-on-surface-variant">Reset to Default prepares Royal Blue + standard accessibility + notification defaults in the draft. Nothing changes until Save Changes.</p>
+            <button type="button" onclick="resetSettingsDraft()" class="w-fit rounded-full bg-primary px-4 py-2 text-label-md text-on-primary">Reset to Default</button>
+          </div>`;
+      }
+      return `
+        <div class="flex flex-col gap-gutter-lg max-w-5xl ctc-page-enter">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div><h1 class="font-display text-headline-lg">Settings</h1><p class="font-body text-body-md text-on-surface-variant">Professional, responsive preferences. Save Changes, Cancel, Reset to Default.</p></div>
+            <span class="ctc-unsaved border-outline-variant ${dirty ? '' : 'opacity-60'}">${dirty ? 'Unsaved changes' : 'All changes saved'}</span>
+          </div>
+          <div class="ctc-settings-layout">
+            <nav class="ctc-settings-nav rounded-xl border border-outline-variant/60 bg-surface/90 p-2" aria-label="Settings sections">${nav}</nav>
+            <div class="rounded-xl border border-outline-variant/60 bg-surface/90 p-gutter-lg flex flex-col gap-gutter-lg">${panel}</div>
+          </div>
+          <div class="flex flex-wrap items-center justify-end gap-2 rounded-xl border border-outline-variant/60 bg-surface/90 p-3">
+            <span class="mr-auto font-body text-label-sm text-on-surface-variant">${dirty ? 'You have pending changes.' : 'No pending changes.'}</span>
+            <button type="button" onclick="resetSettingsDraft()" class="rounded-full border border-outline-variant px-4 py-2.5 text-label-md">Reset to Default</button>
+            <button type="button" onclick="cancelSettingsChanges()" class="rounded-full border border-outline-variant px-4 py-2.5 text-label-md">Cancel</button>
+            <button type="button" onclick="saveUserSettings()" class="rounded-full bg-primary px-5 py-2.5 text-label-md text-on-primary">Save Changes</button>
+          </div>
+        </div>`;
+    }
+
+    function initSettingsDraft() {
+      settingsSaved = currentSavedPreferences();
+      settingsDraft = { ...settingsSaved };
+    }
+    function setSettingsSection(section) {
+      settingsSection = section;
+      renderCurrentView(); // draft preserved while moving sections
+    }
+    function updateSettingsDraft(key, value) { settingsDraft[key] = value; renderCurrentView(); }
+    function cancelSettingsChanges() { settingsDraft = { ...settingsSaved }; applySavedPreferences(settingsSaved); renderCurrentView(); }
+    function resetSettingsDraft() { settingsDraft = { ...CTC_SETTINGS_DEFAULTS }; renderCurrentView(); }
+    function previewPendingTheme() {
+  // Transient visual preview only — nothing is persisted and saved prefs are untouched.
+  const pending = settingsDraft || currentSavedPreferences();
+  document.body.classList.toggle('ctc-theme-sunset', pending.theme === 'sunset-orange');
+  showToast('Preview shown. Press Save Changes to apply + persist, or Cancel to restore.', 'info');
+}
+
+    async function saveUserSettings() {
+      // Language uses existing saved + remote preferences, not the app_user_settings JSON.
+      const payload = { ...settingsDraft };
+      delete payload.language;
+      try {
+        if (activeUser && window.CRIC_SUPABASE_CLIENT) {
+          const { error } = await window.CRIC_SUPABASE_CLIENT.rpc('save_app_user_settings', { p_settings: payload });
+          if (error) throw error;
+        } else {
+          // Guest local fallback (never overwrites authenticated preferences).
+          const stored = (() => { try { return JSON.parse(localStorage.getItem(CTC_PREFS_STORAGE_KEY) || '{}'); } catch (e) { return {}; } })();
+          localStorage.setItem(CTC_PREFS_STORAGE_KEY, JSON.stringify({ ...stored, ...payload }));
+        }
+        // Apply + persist only after successful save.
+        const applied = { ...currentSavedPreferences(), ...payload };
+        applySavedPreferences(applied);
+        settingsSaved = currentSavedPreferences();
+        settingsDraft = { ...settingsSaved };
+        // keep local fallback in sync
+        try { localStorage.setItem(CTC_PREFS_STORAGE_KEY, JSON.stringify(applied)); } catch (e) {}
+        if (settingsDraft.language || payload.language) { /* language handled separately */ }
+        if (typeof setCtcLanguage === 'function' && settingsDraft.language) setCtcLanguage(settingsDraft.language);
+        renderCurrentView();
+        showToast('Settings saved.', 'check_circle');
+      } catch (error) {
+        // Preserve pending selections; nothing was applied.
+        console.error('Could not save settings.', error);
+        showToast((error.message || 'Could not save settings.') + ' Press Retry.', 'error');
+      }
+    }
+
+    // ----------------------------- Supervisor -------------------------------
+    let supervisorSection = 'team-reports';
+    let supervisorLoading = false;
+    let supervisorLoaded = false;
+    const SUPERVISOR_SECTIONS = [
+      { key: 'team-reports', title: 'Team Reports' },
+      { key: 'player-reports', title: 'Player Reports' },
+      { key: 'chat-violations', title: 'Chat Violations' },
+      { key: 'suspensions', title: 'Account Suspensions' },
+      { key: 'appeals', title: 'Appeal Requests' },
+      { key: 'warnings', title: 'Warning History' },
+      { key: 'activity', title: 'Moderation Activity' },
+      { key: 'audit', title: 'Security Audit Logs' },
+      { key: 'cooldowns', title: 'Cooldown Management' },
+      { key: 'guidelines', title: 'Community Guidelines Management' }
+    ];
+
+    async function loadSupervisorData(force) {
+      if (!state.isSupervisor || !window.CRIC_SUPABASE_CLIENT || supervisorLoading) return;
+      if (supervisorLoaded && !force) return;
+      supervisorLoading = true;
+      const client = window.CRIC_SUPABASE_CLIENT;
+      const safe = promise => promise.then(result => (result.error ? [] : (result.data || []))).catch(() => []);
+      try {
+        const [teamReports, playerReports, chatViolations, suspensions, appeals, warnings, audit, cooldowns] = await Promise.all([
+          safe(client.from('team_reports').select('*').order('created_at', { ascending: false }).limit(200)),
+          safe(client.from('player_reports').select('*').order('created_at', { ascending: false }).limit(200)),
+          safe(client.from('chat_violations').select('*').order('created_at', { ascending: false }).limit(200)),
+          safe(client.from('account_suspensions').select('*').order('starts_at', { ascending: false }).limit(200)),
+          safe(client.from('suspension_appeals').select('*').order('submitted_at', { ascending: false }).limit(200)),
+          safe(client.from('moderation_warnings').select('*').order('created_at', { ascending: false }).limit(200)),
+          safe(client.from('moderation_audit_logs').select('*').order('created_at', { ascending: false }).limit(200)),
+          safe(client.from('cooldown_settings').select('*').order('key'))
+        ]);
+        state.supervisorData = { teamReports, playerReports, chatViolations, suspensions, appeals, warnings, audit, cooldowns };
+      } finally { supervisorLoading = false; supervisorLoaded = true; renderCurrentView(); }
+    }
+
+    function renderSupervisorView() {
+      if (!state.isSupervisor) {
+        return `<section class="mx-auto my-12 max-w-md rounded-xl border border-outline-variant bg-surface p-8 text-center"><h1 class="font-display text-headline-md">Supervisor Dashboard</h1><p class="mt-2 font-body text-body-md text-on-surface-variant">Only authorized Supervisor / Admin accounts can access moderation tools.</p></section>`;
+      }
+      if (!supervisorLoaded && !supervisorLoading) loadSupervisorData();
+      const data = state.supervisorData || {};
+      const section = supervisorSection;
+      const tabs = SUPERVISOR_SECTIONS.map(item => `<button type="button" class="${item.key === section ? 'is-active' : ''}" onclick="supervisorGo('${item.key}')">${escapeHtml(item.title)}</button>`).join('');
+      const row = (cells) => `<tr class="border-t border-outline-variant/50 align-top">${cells.map(cell => `<td class="px-3 py-2 font-body text-label-md">${cell}</td>`).join('')}</tr>`;
+      let panel = '';
+      if (section === 'team-reports') {
+        panel = `<table class="w-full text-left"><thead><tr class="text-on-surface-variant"><th class="px-3 py-2">Reported team</th><th class="px-3 py-2">Reason</th><th class="px-3 py-2">Status</th><th class="px-3 py-2">Evidence</th><th class="px-3 py-2">Actions</th></tr></thead><tbody>
+          ${(data.teamReports || []).map(item => {
+            const teamName = escapeHtml(item.reported_team_name || item.reported_team_id || 'team');
+            const evidence = item.evidence_url ? `<a class="text-primary underline" href="${escapeHtml(item.evidence_url)}" target="_blank" rel="noopener noreferrer">Open evidence</a>` : '—';
+            const pending = item.status === 'pending';
+            return `<tr class="border-t border-outline-variant/50 align-top"><td class="px-3 py-2"><div class="font-body text-label-md break-all">${teamName}</div><p class="mt-1 max-w-xs font-body text-label-sm text-on-surface-variant">${escapeHtml(item.description || '')}</p><p class="mt-1 font-mono text-[11px] text-on-surface-variant">${escapeHtml(item.id)}</p></td><td class="px-3 py-2">${escapeHtml(item.reason || '')}</td><td class="px-3 py-2">${escapeHtml(item.status)}</td><td class="px-3 py-2">${evidence}</td><td class="px-3 py-2"><div class="flex flex-wrap gap-1">${pending ? `<button type="button" onclick="supervisorVerifyReport('${item.id}','team',true)" class="rounded-full bg-primary px-3 py-1.5 text-label-sm text-on-primary">Verify</button><button type="button" onclick="supervisorVerifyReport('${item.id}','team',false)" class="rounded-full border border-outline-variant px-3 py-1.5 text-label-sm">Reject</button>` : '<span class="text-label-sm text-on-surface-variant">Decided</span>'}</div></td></tr>`;
+          }).join('') || '<tr><td class="p-4 text-on-surface-variant" colspan="5">No team reports.</td></tr>'}</tbody></table>`;
+      } else if (section === 'player-reports') {
+        panel = `<table class="w-full text-left"><tbody>
+          ${(data.playerReports || []).map(item => `<tr class="border-t border-outline-variant/50 align-top"><td class="px-3 py-2"><div class="font-body text-label-md break-all">${escapeHtml(item.reported_user_id)}</div><p class="mt-1 max-w-xs font-body text-label-sm text-on-surface-variant">${escapeHtml(item.description || '')}</p><p class="mt-1 font-mono text-[11px]">${escapeHtml(item.id)}</p></td><td class="px-3 py-2">${escapeHtml(item.reason || '')}</td><td class="px-3 py-2">${escapeHtml(item.status)}</td><td class="px-3 py-2">${item.status === 'pending' ? `<button type="button" onclick="supervisorVerifyReport('${item.id}','player',true)" class="rounded-full bg-primary px-3 py-1.5 text-label-sm text-on-primary">Verify</button> <button type="button" onclick="supervisorVerifyReport('${item.id}','player',false)" class="rounded-full border px-3 py-1.5 text-label-sm">Reject</button>` : 'Decided'}</td></tr>`).join('') || '<tr><td class="p-4 text-on-surface-variant" colspan="4">No player reports.</td></tr>'}</tbody></table>`;
+      } else if (section === 'chat-violations') {
+        panel = `<div class="flex flex-col gap-2">${(data.chatViolations || []).map(item => `<article class="rounded-lg border border-outline-variant/60 p-3"><p class="font-label text-label-sm text-error">${escapeHtml((item.categories || []).join(', '))} · ${escapeHtml(item.severity)} · ${escapeHtml(item.action_taken || '')}</p><p class="mt-1 font-body text-body-sm break-all">${escapeHtml(item.excerpt || '')}</p><p class="mt-1 font-mono text-[11px] text-on-surface-variant">${escapeHtml(item.user_id)} · warning ${escapeHtml(item.warning_number || '—')} · ${escapeHtml(item.created_at)}</p></article>`).join('') || '<p class="p-4 text-on-surface-variant">No chat violations.</p>'}</div>`;
+      } else if (section === 'suspensions') {
+        panel = `
+          <section class="mb-4 rounded-lg border border-outline-variant/60 p-3"><h3 class="font-title text-title-md">Suspend an account</h3>
+            <div class="mt-2 grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <input id="sup-user-id" type="text" placeholder="User ID (UUID)" class="rounded-lg border-outline-variant bg-surface" />
+              <select id="sup-minutes" class="rounded-lg border-outline-variant bg-surface"><option value="30">30 minutes</option><option value="2880">48 hours</option><option value="4320">72 hours</option><option value="1440">24 hours</option><option value="60">60 minutes</option></select>
+              <input id="sup-reason" type="text" placeholder="Reason" class="rounded-lg border-outline-variant bg-surface" />
+              <button type="button" onclick="supervisorSuspend()" class="rounded-full bg-error px-4 py-2 text-label-md text-on-error">Suspend</button>
+            </div></section>
+          <div class="flex flex-col gap-2">${(data.suspensions || []).map(item => `<article class="rounded-lg border border-outline-variant/60 p-3"><div class="flex flex-wrap items-start justify-between gap-2"><div><p class="font-title text-title-md">${escapeHtml(item.user_id)}</p><p class="font-mono text-[11px] text-on-surface-variant">${escapeHtml(item.reference_code)}</p></div><span class="rounded-full border px-2 py-0.5 text-label-sm">${escapeHtml(item.status)}</span></div><p class="mt-1 font-body text-body-sm text-on-surface-variant">${escapeHtml(item.reason)} · ${escapeHtml(suspensionDurationLabel(item.duration_minutes))}</p><p class="mt-1 font-body text-label-sm">${escapeHtml(new Date(item.starts_at).toLocaleString())} → ${escapeHtml(new Date(item.expires_at).toLocaleString())}</p><p class="mt-1 font-body text-label-sm ${item.expires_at && Date.parse(item.expires_at) > serverNow() ? '' : 'text-on-surface-variant'}">Remaining: ${escapeHtml(formatSuspensionCountdown(suspensionRemainingMs(item.expires_at)))}</p><div class="mt-2 flex flex-wrap gap-1">${item.status === 'active' ? `<button type="button" onclick="supervisorReinstate('${item.user_id}')" class="rounded-full bg-primary px-3 py-1.5 text-label-sm text-on-primary">Reinstate</button>` : ''}</div></article>`).join('') || '<p class="p-4 text-on-surface-variant">No suspensions.</p>'}</div>`;
+      } else if (section === 'appeals') {
+        panel = `<div class="flex flex-col gap-2">${(data.appeals || []).map(item => `<article class="rounded-lg border border-outline-variant/60 p-3"><div class="flex flex-wrap items-start justify-between gap-2"><div><p class="font-title text-title-md">${escapeHtml(item.reference_code)}</p><p class="font-mono text-[11px] text-on-surface-variant break-all">${escapeHtml(item.user_id)}</p></div><span class="rounded-full border px-2 py-0.5 text-label-sm">${escapeHtml(item.status)}</span></div><p class="mt-2 font-body text-body-sm">${escapeHtml(item.message)}</p><p class="mt-1 font-body text-label-sm text-on-surface-variant">${escapeHtml(item.submitted_at)}</p>${item.decision_note ? `<p class="mt-1 font-body text-label-sm text-on-surface-variant">Note: ${escapeHtml(item.decision_note)}</p>` : ''}${item.status === 'Submitted' || item.status === 'Under Review' ? `<div class="mt-2 flex flex-wrap items-center gap-1"><input id="appeal-note-${item.id}" type="text" placeholder="Decision note" class="min-w-0 flex-1 rounded-lg border-outline-variant bg-surface" /><button type="button" onclick="supervisorDecideAppeal('${item.id}',true)" class="rounded-full bg-primary px-3 py-1.5 text-label-sm text-on-primary">Approve</button><button type="button" onclick="supervisorDecideAppeal('${item.id}',false)" class="rounded-full border border-error/40 px-3 py-1.5 text-label-sm text-error">Reject</button></div>` : ''}</article>`).join('') || '<p class="p-4 text-on-surface-variant">No appeal requests.</p>'}</div>`;
+      } else if (section === 'warnings') {
+        panel = `<div class="flex flex-col gap-2">${(data.warnings || []).map(item => `<article class="rounded-lg border border-outline-variant/60 p-3"><p class="font-body text-body-sm break-all">${escapeHtml(item.user_id)}</p><p class="mt-1">${escapeHtml(item.reason)}</p><p class="mt-1 font-label text-label-sm text-on-surface-variant">${escapeHtml(item.source)} · ${escapeHtml(item.created_at)}</p></article>`).join('') || '<p class="p-4 text-on-surface-variant">No warnings.</p>'}</div>`;
+      } else if (section === 'activity' || section === 'audit') {
+        const source = data.audit || [];
+        panel = `<div class="flex flex-col gap-2">${source.map(item => `<article class="rounded-lg border border-outline-variant/60 p-3"><p class="font-title text-title-md">${escapeHtml(item.action)}</p><p class="font-body text-label-sm text-on-surface-variant break-all">actor ${escapeHtml(item.actor_id || 'system')} · target ${escapeHtml(item.target_user_id || '—')}</p><pre class="mt-1 max-w-full overflow-x-auto rounded bg-surface-container p-2 font-mono text-[11px]">${escapeHtml(JSON.stringify(item.detail || {}, null, 1))}</pre><p class="mt-1 font-label text-[11px] text-on-surface-variant">${escapeHtml(item.created_at)}</p></article>`).join('') || '<p class="p-4 text-on-surface-variant">No audit records.</p>'}</div>`;
+      } else if (section === 'cooldowns') {
+        panel = `<p class="mb-3 font-body text-body-sm text-on-surface-variant">Configure duration + limit + enabled per cooldown. Changes are Supervisor-only server-side.</p><button type="button" onclick="navigateTo('cooldowns')" class="w-fit rounded-full border border-outline-variant px-4 py-2 text-label-md">Open Cooldown &amp; Restrictions</button>`;
+      } else if (section === 'guidelines') {
+        panel = `<p class="mb-3 font-body text-body-sm text-on-surface-variant">Published Community Guidelines version ${escapeHtml(CTC_POLICY_VERSION)}. Mandatory version increases require renewed user acceptance. Content for first-use chat rules matches backend enforcement.</p><button type="button" onclick="navigateTo('community-guidelines')" class="w-fit rounded-full border border-outline-variant px-4 py-2 text-label-md">Open Community Guidelines</button>`;
+      }
+      return `<div class="flex flex-col gap-gutter-lg max-w-6xl ctc-page-enter"><div><h1 class="font-display text-headline-lg">Supervisor Dashboard</h1><p class="font-body text-body-md text-on-surface-variant">Anti-abuse, reports, warnings, suspensions, appeals, moderation activity, audit, cooldowns, guidelines.</p></div><div class="ctc-tabbar">${tabs}</div><section class="overflow-x-auto rounded-xl border border-outline-variant/60 bg-surface/90 p-gutter-md">${panel}</section></div>`;
+    }
+
+    function supervisorGo(section) { supervisorSection = section; renderCurrentView(); }
+    async function supervisorVerifyReport(id, kind, approve) {
+      try { const { error } = await window.CRIC_SUPABASE_CLIENT.rpc('supervisor_verify_report', { p_report_id: id, p_kind: kind, p_approve: approve }); if (error) throw error; showToast(approve ? 'Report verified.' : 'Report rejected.', 'check_circle'); await loadSupervisorData(true); await refreshModerationState(); } catch (error) { showToast(error.message || 'Action failed.', 'error'); }
+    }
+    async function supervisorSuspend() {
+      const userId = document.getElementById('sup-user-id').value.trim();
+      const minutes = Number(document.getElementById('sup-minutes').value) || 30;
+      const reason = document.getElementById('sup-reason').value.trim();
+      if (!userId || reason.length < 3) { showToast('User ID and reason required.', 'error'); return; }
+      try { const { error } = await window.CRIC_SUPABASE_CLIENT.rpc('supervisor_set_suspension', { p_user_id: userId, p_minutes: minutes, p_reason: reason, p_policy_slug: 'account-suspension' }); if (error) throw error; showToast('Account suspended.', 'check_circle'); await loadSupervisorData(true); } catch (error) { showToast(error.message || 'Could not suspend.', 'error'); }
+    }
+    async function supervisorReinstate(userId) {
+      try { const { error } = await window.CRIC_SUPABASE_CLIENT.rpc('supervisor_reinstate', { p_user_id: userId, p_note: 'Reinstated from Supervisor dashboard' }); if (error) throw error; showToast('Account reinstated.', 'check_circle'); await loadSupervisorData(true); } catch (error) { showToast(error.message || 'Could not reinstate.', 'error'); }
+    }
+    async function supervisorDecideAppeal(id, approve) {
+      const noteEl = document.getElementById('appeal-note-' + id);
+      try { const { error } = await window.CRIC_SUPABASE_CLIENT.rpc('supervisor_decide_appeal', { p_appeal_id: id, p_approve: approve, p_note: noteEl ? noteEl.value.trim() : '' }); if (error) throw error; showToast(approve ? 'Appeal approved.' : 'Appeal rejected.', 'check_circle'); await loadSupervisorData(true); } catch (error) { showToast(error.message || 'Could not decide appeal.', 'error'); }
+    }
+
+    // ------------------------- Bootstrap preferences ------------------------
+    (function bootSavedPreferences() { try { loadGuestPreferences(); } catch (error) {} })();
+
+    // Reusable action-specific confirmation (no generic Yes/No).
+    let actionConfirmResolver = null;
+    function askConfirm(options) {
+      const modal = document.getElementById('ctc-action-confirm-modal');
+      if (!modal) return Promise.resolve(window.confirm(options.message || 'Continue?'));
+      document.getElementById('ctc-action-confirm-title').textContent = options.title || 'Confirm action';
+      document.getElementById('ctc-action-confirm-body').textContent = options.message || '';
+      document.getElementById('ctc-action-confirm-confirm').textContent = options.confirmLabel || 'Confirm';
+      document.getElementById('ctc-action-confirm-cancel').textContent = options.cancelLabel || 'Cancel';
+      return new Promise(resolve => { actionConfirmResolver = resolve; modal.classList.remove('hidden'); });
+    }
+    function resolveActionConfirm(value) {
+      const modal = document.getElementById('ctc-action-confirm-modal'); if (modal) modal.classList.add('hidden');
+      if (actionConfirmResolver) { actionConfirmResolver(Boolean(value)); actionConfirmResolver = null; }
+    }
+    (function wireActionConfirm() {
+      document.getElementById('ctc-action-confirm-confirm')?.addEventListener('click', () => resolveActionConfirm(true));
+      document.getElementById('ctc-action-confirm-cancel')?.addEventListener('click', () => resolveActionConfirm(false));
+    })();
+
+    // Suspension + guideline tickers (single intervals, no duplicates).
+    window.addEventListener('message', event => { if (event && event.data && event.data.type === 'ctc-close-ai') toggleAiChatPanel(false); });
+
+    if (!window.__ctcSuspensionTimer) {
+      window.__ctcSuspensionTimer = setInterval(() => { if (suspensionActive()) tickSuspensionCountdown(); }, 1000);
+      window.__ctcSuspensionTimer2 = setInterval(tickSuspendedLogin, 1000);
+      window.__ctcModerationPoll = setInterval(() => { if (activeUser) refreshModerationState(); }, 30000);
+    }
+
     // Boot
     window.addEventListener('cric-auth-change', async event => {
       const revision = ++ctcAuthRevision;
@@ -6522,7 +8414,7 @@
           loadingAccountUserId = null;
           stopRealtimeSubscriptions();
           resetSignedOutState();
-          if (window.CricSupabaseIntegration) {
+          if (window.CricSupabaseIntegration && !state.suspensionLogin) {
             window.CricSupabaseIntegration.openAuth('Sign in or create an account to continue.');
           }
           return;
