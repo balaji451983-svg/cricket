@@ -204,6 +204,73 @@
     .ctc-msg-enter { animation: msgPop 200ms cubic-bezier(0.2, 0, 0, 1) forwards; }
     .ctc-no-enter .ctc-msg-enter { animation: none; }
     .ctc-no-enter .ctc-avatar-bob { animation: none; }
+    @keyframes ctcScorePop {
+      0% { opacity: 0; transform: scale(0.82) translateY(14px); }
+      35% { opacity: 1; transform: scale(1.04) translateY(0); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes ctcBallRoll {
+      from { transform: translateX(-34px) rotate(0deg); }
+      to { transform: translateX(34px) rotate(320deg); }
+    }
+    @keyframes ctcBallBoundary {
+      from { transform: translateX(-56px) scale(0.85); }
+      to { transform: translateX(64px) scale(1.15); }
+    }
+    @keyframes ctcBallSix {
+      0% { transform: translate(-44px, 18px) scale(0.9); }
+      55% { transform: translate(10px, -42px) scale(1.12); }
+      100% { transform: translate(62px, 10px) scale(0.95); }
+    }
+    @keyframes ctcBallWicket {
+      0% { transform: translateX(-48px) rotate(0deg); opacity: 1; }
+      70% { transform: translateX(30px) rotate(300deg); opacity: 1; }
+      100% { transform: translateX(44px) rotate(380deg) scale(0.75); opacity: 0.85; }
+    }
+    @keyframes ctcDuckWalk {
+      0% { transform: translateX(-130px) translateY(0); }
+      25% { transform: translateX(-65px) translateY(-7px); }
+      50% { transform: translateX(0) translateY(0); }
+      75% { transform: translateX(65px) translateY(-7px); }
+      100% { transform: translateX(130px) translateY(0); }
+    }
+    .ctc-score-anim {
+      position: fixed; inset: 0; z-index: 85; display: flex; align-items: center; justify-content: center;
+      padding: 1rem; pointer-events: none;
+    }
+    .ctc-score-anim.hidden { display: none; }
+    .ctc-score-anim-card {
+      position: relative; width: min(340px, 88vw); overflow: hidden; text-align: center;
+      border-radius: 24px; border: 1px solid rgba(255,255,255,0.18);
+      background: linear-gradient(160deg, #211832 0%, #2B2040 55%, #223C5E 100%);
+      color: #FFFFFF; padding: 1.15rem 1.25rem 1.3rem;
+      box-shadow: 0 24px 60px -18px rgba(33,24,50,0.65);
+      animation: ctcScorePop 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    .ctc-score-anim-ball {
+      width: 20px; height: 20px; margin: 0 auto 0.45rem; border-radius: 50%;
+      background: radial-gradient(circle at 35% 32%, #FFFFFF 0%, #F5B477 42%, #E87935 100%);
+      box-shadow: 0 4px 12px rgba(232,121,53,0.55);
+      animation: ctcBallRoll 650ms ease-in-out infinite alternate;
+    }
+    .ctc-score-anim.is-four .ctc-score-anim-ball, .ctc-score-anim.is-run-4 .ctc-score-anim-ball { animation: ctcBallBoundary 700ms ease-out infinite alternate; }
+    .ctc-score-anim.is-six .ctc-score-anim-ball, .ctc-score-anim.is-run-6 .ctc-score-anim-ball { animation: ctcBallSix 950ms ease-in-out infinite alternate; }
+    .ctc-score-anim[class*="is-wicket"] .ctc-score-anim-ball { animation: ctcBallWicket 750ms ease-in both; }
+    .ctc-score-anim-title { font-family: Manrope, sans-serif; font-size: 2.35rem; line-height: 1; font-weight: 800; letter-spacing: 0.01em; }
+    .ctc-score-anim.is-four .ctc-score-anim-title, .ctc-score-anim.is-six .ctc-score-anim-title,
+    .ctc-score-anim[class*="is-wicket"] .ctc-score-anim-title, .ctc-score-anim.is-duck .ctc-score-anim-title { color: #F5B477; }
+    .ctc-score-anim-duck { display: none; font-size: 3rem; line-height: 1.15; }
+    .ctc-score-anim.is-duck .ctc-score-anim-duck { display: block; animation: ctcDuckWalk 1400ms linear both; }
+    .ctc-score-anim.is-duck .ctc-score-anim-ball { display: none; }
+    body.ctc-a11y-reduce-motion .ctc-score-anim-card,
+    body.ctc-a11y-reduce-motion .ctc-score-anim-ball,
+    body.ctc-a11y-reduce-motion .ctc-score-anim-duck,
+    html.ctc-score-anim-off .ctc-score-anim-card,
+    html.ctc-score-anim-off .ctc-score-anim-ball,
+    html.ctc-score-anim-off .ctc-score-anim-duck { animation: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      .ctc-score-anim-card, .ctc-score-anim-ball, .ctc-score-anim-duck { animation: none !important; }
+    }
     #ctc-team-modal, #ctc-match-modal, #ctc-cancel-modal {
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
@@ -1450,6 +1517,16 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
   </div>
 
 
+
+  <!-- LIVE SCORE ANIMATION (outside #ctc-main-view so re-renders do not cancel it) -->
+  <div id="ctc-score-anim" class="ctc-score-anim hidden" aria-live="polite" aria-atomic="true">
+    <div class="ctc-score-anim-card">
+      <div class="ctc-score-anim-ball" aria-hidden="true"></div>
+      <div class="ctc-score-anim-duck" aria-hidden="true">🦆</div>
+      <p class="ctc-score-anim-title font-display">0</p>
+      <p class="ctc-score-anim-sub mt-1 font-body text-body-md text-white/80"></p>
+    </div>
+  </div>
 
   <!-- MODAL: ACTION-SPECIFIC CONFIRMATION -->
   <div id="ctc-action-confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="ctc-action-confirm-title" class="hidden fixed inset-0 z-[76] flex items-center justify-center p-gutter-md bg-scrim/50 backdrop-blur-sm">
@@ -6814,14 +6891,113 @@ function renderOwnedTeamsPanel() {
       showToast('Live scoring started for both teams.', 'sports_cricket');
     }
 
+    let scoreAnimTimer = null;
+
+    function scoreAnimationsReduced() {
+      try {
+        return localStorage.getItem('ctc_score_anim') === 'off'
+          || document.documentElement.classList.contains('ctc-score-anim-off')
+          || document.body.classList.contains('ctc-a11y-reduce-motion')
+          || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      } catch (e) { return false; }
+    }
+
+    function toggleScoreAnimations(button) {
+      let off = false;
+      try {
+        off = localStorage.getItem('ctc_score_anim') !== 'off';
+        localStorage.setItem('ctc_score_anim', off ? 'off' : 'on');
+      } catch (e) { off = !document.documentElement.classList.contains('ctc-score-anim-off'); }
+      document.documentElement.classList.toggle('ctc-score-anim-off', off);
+      if (button) button.textContent = off ? 'Animations: Off' : 'Animations: On';
+      if (off) hideScoreAnimation();
+      showToast(off ? 'Score animations reduced. Scoring still works.' : 'Score animations on.', 'animation');
+    }
+
+    function hideScoreAnimation() {
+      const wrap = document.getElementById('ctc-score-anim');
+      if (scoreAnimTimer) { clearTimeout(scoreAnimTimer); scoreAnimTimer = null; }
+      if (wrap) wrap.classList.add('hidden');
+    }
+
+    function showScoreAnimation(eventKind, meta = {}) {
+      const wrap = document.getElementById('ctc-score-anim');
+      if (!wrap) return;
+      const titleEl = wrap.querySelector('.ctc-score-anim-title');
+      const subEl = wrap.querySelector('.ctc-score-anim-sub');
+      let cls = '';
+      let title = '';
+      let sub = '';
+      if (meta.duck) {
+        cls = 'is-duck';
+        title = 'DUCK OUT!';
+        sub = `${meta.batterName || 'Batter'} departs for 0`;
+      } else if (eventKind === 'run') {
+        const runs = Number(meta.batterRuns) || 0;
+        cls = `is-run-${runs}`;
+        title = runs === 4 ? 'FOUR!' : runs === 6 ? 'SIX!' : runs === 5 ? '5 RUNS' : String(runs);
+        sub = ({ 0: 'Dot Ball', 1: 'Single', 2: 'Two runs', 3: 'Three runs', 4: 'Boundary!', 5: 'Five runs', 6: 'Over the boundary!' })[runs] || '';
+      } else if (eventKind === 'wide') {
+        cls = 'is-wide'; title = 'WIDE BALL!'; sub = '+1 extra';
+      } else if (eventKind === 'no_ball') {
+        cls = 'is-no-ball'; title = 'NO BALL!'; sub = '+1 extra';
+      } else if (eventKind === 'bye') {
+        cls = 'is-bye'; title = 'BYE'; sub = '+1 bye';
+      } else if (eventKind === 'leg_bye') {
+        cls = 'is-leg-bye'; title = 'LEG BYE'; sub = '+1 leg bye';
+      } else if (eventKind === 'penalty') {
+        cls = 'is-penalty'; title = 'PENALTY RUNS'; sub = `+${Number(meta.batterRuns) || 5} penalty runs`;
+      } else if (eventKind === 'wicket') {
+        const labels = {
+          bowled: ['is-wicket-bowled', 'BOWLED!'],
+          caught: ['is-wicket-caught', 'CAUGHT OUT!'],
+          lbw: ['is-wicket-lbw', 'LBW OUT!'],
+          run_out: ['is-wicket-run-out', 'RUN OUT!'],
+          stumped: ['is-wicket-stumped', 'STUMPED!'],
+          hit_wicket: ['is-wicket-hit-wicket', 'HIT WICKET!'],
+          retired_out: ['is-wicket-retired-out', 'RETIRED OUT'],
+          other: ['is-wicket-other', 'OUT!']
+        };
+        const mapped = labels[meta.wicketType] || labels.other;
+        cls = mapped[0];
+        title = mapped[1];
+        sub = meta.batterName ? `${meta.batterName} is out` : 'Wicket';
+      } else {
+        cls = 'is-generic'; title = 'SAVED'; sub = '';
+      }
+      if (titleEl) titleEl.textContent = title;
+      if (subEl) subEl.textContent = sub;
+      wrap.className = `ctc-score-anim ${cls}`;
+      const card = wrap.querySelector('.ctc-score-anim-card');
+      if (card) { card.style.animation = 'none'; void card.offsetWidth; card.style.animation = ''; }
+      if (scoreAnimTimer) clearTimeout(scoreAnimTimer);
+      scoreAnimTimer = setTimeout(hideScoreAnimation, scoreAnimationsReduced() ? 700 : 1600);
+    }
+
+    function toggleScoreWicketPanel(open) {
+      const panel = document.getElementById('score-wicket-panel');
+      if (!panel) return;
+      const shouldOpen = open !== false;
+      panel.classList.toggle('hidden', !shouldOpen);
+      if (shouldOpen) {
+        try { panel.scrollIntoView({ block: 'nearest', behavior: scoreAnimationsReduced() ? 'auto' : 'smooth' }); } catch (e) {}
+        const checked = panel.querySelector('input[type="radio"]:checked');
+        if (checked) checked.focus();
+      }
+    }
+
     let scoreEventInProgress = false;
     async function recordLiveScoreEvent(matchId, eventKind, batterRuns) {
       if (scoreEventInProgress) return;
       scoreEventInProgress = true;
       try {
+        const inningsBefore = state.liveScoreboard?.innings?.find(item => item.innings_no === state.liveScoreboard?.scoreboard?.current_innings) || null;
+        const strikerBefore = inningsBefore?.striker || null;
+        const strikerRunsBefore = strikerBefore ? Number(inningsBefore?.batting_stats?.[strikerBefore]?.runs || 0) : null;
         const newBatter = document.getElementById('score-new-batter')?.value || null;
         const nextBowler = document.getElementById('score-next-bowler')?.value || null;
-        const wicketType = document.getElementById('score-wicket-type')?.value || 'bowled';
+        const wicketType = document.querySelector('input[name="score-wicket-type"]:checked')?.value
+          || document.getElementById('score-wicket-type')?.value || 'bowled';
         const { error } = await window.CRIC_SUPABASE_CLIENT.rpc('record_match_score_event', {
           p_match_id: matchId,
           p_event_kind: eventKind,
@@ -6833,6 +7009,13 @@ function renderOwnedTeamsPanel() {
         if (error) throw error;
         await loadLiveScoreboard(matchId);
         renderCurrentView();
+        // Animation only after backend validation, save, and reload succeed.
+        showScoreAnimation(eventKind, {
+          batterRuns: batterRuns || 0,
+          wicketType,
+          batterName: strikerBefore,
+          duck: eventKind === 'wicket' && strikerRunsBefore === 0
+        });
       } catch (error) {
         console.error('Could not record the scoring event.', error);
         showToast(error.message || 'The scoring event was not saved.', 'error');
@@ -6917,7 +7100,7 @@ function renderOwnedTeamsPanel() {
         }).join('');
         return `<div class="flex flex-col gap-gutter-lg ctc-page-enter">
           <div><h1 class="font-display text-headline-lg text-on-surface">Live Scoreboard</h1><p class="font-body text-body-md text-on-surface-variant">Choose an accepted match, confirm both playing XIs and start the live score.</p></div>
-          ${cards || '<p class="rounded-xl bg-surface p-5 text-on-surface-variant">There are no confirmed matches available for live scoring.</p>'}
+          ${cards || '<p class="rounded-xl bg-surface p-5 text-on-surface-variant">No match selected. Create or select a match to start scoring.</p>'}
         </div>`;
       }
 
@@ -6950,20 +7133,27 @@ function renderOwnedTeamsPanel() {
           <label class="font-label text-label-sm text-on-surface-variant">Next bowler (required at the end of an over)
             <select id="score-next-bowler" class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface"><option value="">Select bowler</option>${nextBowlerOptions}</select>
           </label>
-          <label class="font-label text-label-sm text-on-surface-variant">Wicket type
-            <select id="score-wicket-type" class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface">
-              <option value="bowled">Bowled</option><option value="caught">Caught</option><option value="lbw">LBW</option>
-              <option value="run_out">Run out</option><option value="stumped">Stumped</option><option value="hit_wicket">Hit wicket</option>
-            </select>
-          </label>
         </div>
-        <div class="flex flex-wrap gap-2">${[0,1,2,3,4,6].map(runs => `<button type="button" onclick="recordLiveScoreEvent('${activeMatch.id}','run',${runs})" class="rounded-full bg-primary px-4 py-2 text-label-lg text-on-primary">${runs}</button>`).join('')}
-          <button type="button" onclick="recordLiveScoreEvent('${activeMatch.id}','wide',0)" class="rounded-full bg-secondary px-4 py-2 text-label-md text-on-secondary">Wide</button>
-          <button type="button" onclick="recordLiveScoreEvent('${activeMatch.id}','no_ball',0)" class="rounded-full bg-secondary px-4 py-2 text-label-md text-on-secondary">No Ball</button>
-          <button type="button" onclick="recordLiveScoreEvent('${activeMatch.id}','bye',0)" class="rounded-full bg-secondary px-4 py-2 text-label-md text-on-secondary">Bye</button>
-          <button type="button" onclick="recordLiveScoreEvent('${activeMatch.id}','leg_bye',0)" class="rounded-full bg-secondary px-4 py-2 text-label-md text-on-secondary">Leg Bye</button>
-          <button type="button" onclick="recordLiveScoreEvent('${activeMatch.id}','wicket',0)" class="rounded-full bg-error px-4 py-2 text-label-md text-on-error">Wicket</button>
-          <button type="button" onclick="undoLiveScoreEvent('${activeMatch.id}')" class="rounded-full border border-outline-variant px-4 py-2 text-label-md text-on-surface-variant hover:bg-surface-container">Undo</button>
+        <div class="flex flex-wrap gap-2">${[0,1,2,3,4,5,6].map(runs => `<button type="button" onclick="recordLiveScoreEvent('${activeMatch.id}','run',${runs})" class="min-h-12 min-w-12 rounded-full bg-primary px-4 py-2 text-label-lg text-on-primary active:scale-95 transition-transform">${runs}</button>`).join('')}
+          <button type="button" onclick="recordLiveScoreEvent('${activeMatch.id}','wide',0)" class="min-h-12 rounded-full bg-secondary px-4 py-2 text-label-md text-on-secondary active:scale-95 transition-transform">Wide</button>
+          <button type="button" onclick="recordLiveScoreEvent('${activeMatch.id}','no_ball',0)" class="min-h-12 rounded-full bg-secondary px-4 py-2 text-label-md text-on-secondary active:scale-95 transition-transform">No Ball</button>
+          <button type="button" onclick="recordLiveScoreEvent('${activeMatch.id}','bye',0)" class="min-h-12 rounded-full bg-secondary px-4 py-2 text-label-md text-on-secondary active:scale-95 transition-transform">Bye</button>
+          <button type="button" onclick="recordLiveScoreEvent('${activeMatch.id}','leg_bye',0)" class="min-h-12 rounded-full bg-secondary px-4 py-2 text-label-md text-on-secondary active:scale-95 transition-transform">Leg Bye</button>
+          <button type="button" onclick="recordLiveScoreEvent('${activeMatch.id}','penalty',5)" class="min-h-12 rounded-full bg-secondary px-4 py-2 text-label-md text-on-secondary active:scale-95 transition-transform">Penalty +5</button>
+          <button type="button" onclick="toggleScoreWicketPanel(true)" class="min-h-12 rounded-full bg-error px-4 py-2 text-label-md text-on-error active:scale-95 transition-transform">Wicket</button>
+          <button type="button" onclick="undoLiveScoreEvent('${activeMatch.id}')" class="min-h-12 rounded-full border border-outline-variant px-4 py-2 text-label-md text-on-surface-variant hover:bg-surface-container">Undo</button>
+          <button type="button" onclick="toggleScoreAnimations(this)" class="min-h-12 rounded-full border border-outline-variant px-4 py-2 text-label-md text-on-surface-variant hover:bg-surface-container">${localStorage.getItem('ctc_score_anim') === 'off' ? 'Animations: Off' : 'Animations: On'}</button>
+        </div>
+        <div id="score-wicket-panel" class="hidden rounded-xl border border-error/40 bg-error/5 p-3">
+          <p class="font-title text-title-md text-on-surface">Select dismissal type</p>
+          <p class="mt-1 font-body text-label-sm text-on-surface-variant">Choose how the batter is out, select a replacement batter above if required, then confirm. The delivery is saved only after confirmation.</p>
+          <div class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2" role="radiogroup" aria-label="Dismissal type">
+            ${[['bowled','Bowled'],['caught','Caught'],['lbw','LBW'],['run_out','Run Out'],['stumped','Stumped'],['hit_wicket','Hit Wicket'],['retired_out','Retired Out'],['other','Other']].map(([value,label],idx) => `<label class="flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border border-outline-variant/60 bg-surface px-2 py-2 font-body text-label-md text-on-surface"><input type="radio" name="score-wicket-type" value="${value}" ${idx === 0 ? 'checked' : ''} class="h-5 w-5 text-primary focus:ring-primary" />${label}</label>`).join('')}
+          </div>
+          <div class="mt-3 flex flex-wrap justify-end gap-2">
+            <button type="button" onclick="toggleScoreWicketPanel(false)" class="min-h-12 rounded-full border border-outline-variant px-4 py-2 text-label-md text-on-surface-variant">Cancel</button>
+            <button type="button" onclick="recordLiveScoreEvent('${activeMatch.id}','wicket',0)" class="min-h-12 rounded-full bg-error px-4 py-2 text-label-md text-on-error">Confirm Wicket</button>
+          </div>
         </div>` : `<p class="rounded-lg bg-success-container p-3 font-title text-title-md text-on-success-container">${escapeHtml(board.result || 'Match complete')}</p>`;
       const events = data.events.map(event => `<li class="flex justify-between gap-3 border-t border-outline-variant/40 py-2"><span>${escapeHtml(event.event_kind.replace('_',' '))}${event.wicket_type ? ` (${escapeHtml(event.wicket_type)})` : ''}</span><span class="font-mono">${event.total_runs} run${event.total_runs === 1 ? '' : 's'}</span></li>`).join('');
 
