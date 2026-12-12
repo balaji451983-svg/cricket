@@ -2609,7 +2609,7 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
       if (/dark mode|night mode|settings/.test(q)) return '**Settings:** open **Settings**. **Save Changes** saves preferences; **Cancel** discards pending edits; **Reset to Default** restores defaults but still requires saving. **Save Accessibility Settings** applies accessibility choices. **Dark Mode / Night Mode**, theme, privacy, security, profile, notification and support controls are separate. **Sign Out** ends your session.';
       if (/match history|upcoming match|match list|match status/.test(q)) return '**Matches:** open **Upcoming Matches** or **Match History**, check teams, status, time, ground and result, then **View Details**. **Match Requests** shows pending, accepted and rejected requests. Pending requests are not confirmed matches; cancelled or completed states follow backend rules.';
       if (/customer support|help/.test(q)) return '**Customer Support:** read FAQ and Policy Center, then use **Customer Support** for help. Never send passwords, session tokens, private keys or verification codes. Ask precisely what you tried, the visible error and whether you are signed in; do not share other people’s private information.';
-      return 'I can help with BATZILO account creation, login, Cricket User ID, password recovery, teams, opponents, match requests, timing, cancellation, scoring, match results, chat, community rules, reports, notifications, settings and customer support. What would you like to know? No backend action has been performed.';
+      return "I'm your BATZILO Cricket Assistant. I can help with cricket teams, players, matches, tournaments and team management. I can also guide you with BATZILO account creation, login, or Cricket User ID if you need that. No backend action has been performed.";
     }
 
     function renderAnonymousWgSupport(text) {
@@ -2703,7 +2703,7 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
         scrollWgSmooth();
         } catch (error) {
           if (error.conversationId) wgActiveChatId = error.conversationId;
-          if (error.code === 'MODERATION_BLOCKED') {
+          if (error.code === 'MODERATION_BLOCKED' || error.code === 'CONTENT_BLOCKED') {
             // Content was rejected before Gemini; nothing was saved remotely.
             // Remove the optimistic local rendering + local history entry.
             msgs.lastElementChild?.remove();

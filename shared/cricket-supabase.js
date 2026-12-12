@@ -676,7 +676,20 @@
       }
       const verdict = moderation.data || {};
       if (verdict.allowed !== true) {
-        const failure = new Error(verdict.message || "Sensitive or inappropriate content detected. Please follow our community guidelines. Repeated violations may result in temporary account suspension.");
+        const verdictFlags = Array.isArray(verdict.flags) ? verdict.flags : [];
+        let caseMessage = verdict.message || "Sensitive or inappropriate content detected. Please follow our community guidelines. Repeated violations may result in temporary account suspension.";
+        if (!(verdict.action && String(verdict.action).startsWith("suspension"))) {
+          if (verdictFlags.includes("sexual")) {
+            caseMessage = "Sorry! I can't help with sexual or inappropriate conversations. I'm BATZILO Cricket Assistant. Let's keep this platform respectful and focus on cricket.";
+          } else if (verdictFlags.includes("threat")) {
+            caseMessage = "Threatening or intimidating other users is not allowed. Your message has been flagged for review under our Community Guidelines.";
+          } else if (Number(verdict.warning_number) >= 2 && (verdictFlags.includes("harassment") || verdictFlags.includes("abusive"))) {
+            caseMessage = "Your message has been flagged for repeated inappropriate behavior. Please stop sending abusive messages. Continued violations may result in temporary chat restrictions.";
+          } else if (verdictFlags.some(flag => ["abusive", "hate", "harassment", "spam"].includes(flag))) {
+            caseMessage = "Please maintain respectful communication. Abusive language is not allowed in BATZILO. I'm here to help you with cricket-related discussions.";
+          }
+        }
+        const failure = new Error(caseMessage);
         failure.code = "MODERATION_BLOCKED";
         failure.categories = verdict.flags || [];
         failure.clientId = verdict.client_id || moderationRequestId;

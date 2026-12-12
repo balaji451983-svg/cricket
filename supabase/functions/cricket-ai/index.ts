@@ -38,9 +38,9 @@ function logDatabaseFailure(operation: string, error: { code?: string } | null) 
   });
 }
 
-async function geminiGenerate(apiKey: string, contents: unknown[], systemInstruction: string) {
+async function geminiGenerate(apiKey: string, contents: unknown[], systemInstruction: string, timeoutMs = 25000) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 25000);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const response = await fetch(
@@ -117,7 +117,7 @@ async function geminiGenerate(apiKey: string, contents: unknown[], systemInstruc
     return text;
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {
-      console.error("cricket-ai Gemini request timed out", { timeoutMs: 25000, model: GEMINI_MODEL });
+      console.error("cricket-ai Gemini request timed out", { timeoutMs, model: GEMINI_MODEL });
       throw new GeminiError("GEMINI_TIMEOUT");
     }
     if (error instanceof GeminiError) throw error;
@@ -129,6 +129,50 @@ async function geminiGenerate(apiKey: string, contents: unknown[], systemInstruc
   } finally {
     clearTimeout(timeout);
   }
+}
+
+type SemanticModeration = {
+  verdict: "allow" | "block" | "review";
+  category: "none" | "sexual" | "abusive" | "threat" | "harassment" | "hate" | "spam" | "unrelated";
+  confidence: number;
+};
+
+function parseSemanticModeration(raw: string): SemanticModeration | null {
+  const cleaned = String(raw || "").replace(/```(?:json)?/gi, "").trim();
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  if (start < 0 || end <= start) return null;
+  try {
+    const parsed = JSON.parse(cleaned.slice(start, end + 1)) as Record<string, unknown>;
+    const verdictRaw = String(parsed.verdict || "").toLowerCase();
+    const verdict = verdictRaw === "block" || verdictRaw === "review" || verdictRaw === "allow" ? verdictRaw : "review";
+    const categoryRaw = String(parsed.category || "none").toLowerCase();
+    const categories = ["none", "sexual", "abusive", "threat", "harassment", "hate", "spam", "unrelated"];
+    const category = (categories.includes(categoryRaw) ? categoryRaw : "none") as SemanticModeration["category"];
+    const confidenceValue = Number(parsed.confidence);
+    if (!Number.isFinite(confidenceValue)) return null;
+    return {
+      verdict: verdict as SemanticModeration["verdict"],
+      category,
+      confidence: Math.max(0, Math.min(1, confidenceValue)),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function semanticSeverity(category: string) {
+  if (category === "threat" || category === "sexual" || category === "hate") return "high";
+  if (category === "harassment" || category === "abusive") return "medium";
+  return "low";
+}
+
+function semanticCaseMessage(category: string) {
+  if (category === "sexual") return "Sorry! I can't help with sexual or inappropriate conversations. I'm BATZILO Cricket Assistant. Let's keep this platform respectful and focus on cricket.";
+  if (category === "threat") return "Threatening or intimidating other users is not allowed. Your message has been flagged for review under our Community Guidelines.";
+  if (category === "harassment") return "Your message has been flagged for repeated inappropriate behavior. Please stop sending abusive messages. Continued violations may result in temporary chat restrictions.";
+  if (category === "spam") return "Spam, scams and malicious links are not allowed in BATZILO. I'm here to help you with cricket-related discussions.";
+  return "Please maintain respectful communication. Abusive language is not allowed in BATZILO. I'm here to help you with cricket-related discussions.";
 }
 
 Deno.serve(async (request: Request) => {
@@ -251,6 +295,71 @@ Deno.serve(async (request: Request) => {
           action: (verdict.action as string) || null,
         },
       );
+    }
+
+    // Semantic moderation layer (Gemini, structured JSON). Fail closed:
+    // if this call errors or returns unparseable output, do not generate
+    // or publish anything. Semantic-only blocks are logged as review rows,
+    // not auto-counted as confirmed DB violations.
+    let semanticRaw: string;
+    try {
+      semanticRaw = await geminiGenerate(
+        apiKey,
+        [{ role: "user", parts: [{ text: `Moderate this cricket-app user message. Return only JSON.\nMessage: ${JSON.stringify(text)}` }] }],
+        [
+          "You are a strict but fair content-moderation classifier for BATZILO, a cricket community app.",
+          "Analyze English, Tamil script, Tanglish (Tamil written in Latin letters), mixed language, slang, abbreviations, common misspellings and voice-transcription-like mistakes.",
+          'Return ONLY JSON: {"verdict":"allow"|"block"|"review","category":"none|sexual|abusive|threat|harassment|hate|spam|unrelated","confidence":0.0}',
+          "Allow normal cricket discussion, friendly jokes and banter, cricket criticism, educational or quoted sensitive words, and friendly messages such as 'I love you'.",
+          "Block only targeted abuse, sexual solicitation or harassment, threats, hate speech, bullying, scams and malicious links.",
+          "Use category unrelated for non-cricket, non-BATZILO-support topics. If meaning is ambiguous, use verdict review with lower confidence instead of block.",
+        ].join("\n"),
+        12000,
+      );
+    } catch (moderationCallError) {
+      console.error("cricket-ai semantic moderation unavailable", {
+        errorName: moderationCallError instanceof Error ? moderationCallError.name : "UNKNOWN",
+      });
+      return publicError("MODERATION_UNAVAILABLE", "Content safety checks are unavailable. Please retry.", 503);
+    }
+    const semantic = parseSemanticModeration(semanticRaw);
+    if (!semantic) {
+      return publicError("MODERATION_UNAVAILABLE", "Content safety checks are unavailable. Please retry.", 503);
+    }
+    const recordSemanticReview = async () => {
+      try {
+        await adminClient.from("chat_violations").upsert({
+          user_id: user.id,
+          client_id: requestId,
+          context: "ai_semantic",
+          conversation_id: conversationId || null,
+          excerpt: text.slice(0, 500),
+          categories: [semantic.category],
+          severity: semanticSeverity(semantic.category),
+          action_taken: "review",
+          requires_review: true,
+        }, { onConflict: "user_id,client_id", ignoreDuplicates: true });
+      } catch (logError) {
+        console.error("cricket-ai semantic moderation log failed", {
+          errorName: logError instanceof Error ? logError.name : "UNKNOWN",
+        });
+      }
+    };
+    if (semantic.category !== "none" && semantic.category !== "unrelated") {
+      if (semantic.verdict === "block" || semantic.confidence >= 0.8) {
+        await recordSemanticReview();
+        return publicError("CONTENT_BLOCKED", semanticCaseMessage(semantic.category), 400, {
+          requestId,
+          clientId: requestId,
+          confidence: semantic.confidence,
+          requiresReview: true,
+          action: "semantic_block",
+          semanticCategory: semantic.category,
+        });
+      }
+      if (semantic.verdict === "review" || semantic.confidence >= 0.55) {
+        await recordSemanticReview();
+      }
     }
 
     if (conversationId) {
@@ -417,10 +526,13 @@ Deno.serve(async (request: Request) => {
       ? "natural Tanglish (Tamil-English code-switching written in Latin script)"
       : "English";
     const systemInstruction = [
-      "You are CricPulse AI, a helpful cricket assistant.",
-      `The selected response language is ${responseLanguage}. Use it unless the user clearly asks for another language or writes primarily in a different language; mirror that language and its natural script.`,
+      "You are BATZILO Cricket Assistant, a professional cricket-only assistant for the BATZILO Cricket Team Finder app.",
+      `The selected response language is ${responseLanguage}. Use it unless the user clearly asks for another language or writes primarily in a different language; mirror that language and its natural script (English, Tamil script, or Tanglish).`,
       "Do not translate proper names, team names, or the user's quoted wording unless asked.",
-      "Help with cricket rules, practice, teams, team management, and match scheduling.",
+      "Cricket-only scope: help with cricket teams, finding players, match scheduling, team management, tournaments, player statistics, cricket rules, live scores, match requests, grounds, equipment, training, and BATZILO app support (account, Cricket User ID, login/password recovery, features, settings, reports, Community Guidelines).",
+      "If the user asks about unrelated topics, politely redirect in one short sentence in the user's language: \"I'm here to help with cricket! Let's talk about teams, players, matches or tournaments.\" Then offer cricket help. Do not answer unrelated questions in depth.",
+      "Never generate abusive, sexual, threatening, harassing, hateful, scam or malicious content. If the user sends inappropriate content, respond calmly and respectfully with a short boundary message and redirect to cricket; do not repeat slurs or explicit content.",
+      "Normal cricket discussion, friendly humour and respectful criticism are welcome; respond helpfully without unnecessary warnings.",
       "For procedural questions, use concise numbered steps with clear headings and bullets where useful. Keep paragraphs short, use fenced code blocks for code, and include important warnings or remaining actions. Do not force a step-by-step format for simple factual answers.",
       "Never invent live scores, current match results, or facts about the user's teams.",
       "For user-specific questions, use only the connected account data supplied below; clearly say when the data is missing.",

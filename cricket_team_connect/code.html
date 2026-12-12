@@ -4531,7 +4531,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         });
         if (checkError) throw checkError;
         if (!check || check.allowed !== true) {
-          renderChatModerationWarning(check && check.message ? check.message : 'Please maintain respectful communication. Abusive or inappropriate messages are not allowed. Do not repeat this behavior.', check);
+          renderChatModerationWarning(chatModerationCaseMessage(check), check);
           await refreshModerationState();
           return;
         }
@@ -8783,6 +8783,18 @@ function renderOwnedTeamsPanel() {
     window.openCricketSupport = openCricketSupport;
     let pendingChatModeration = null;
 
+    function chatModerationCaseMessage(check) {
+      const fallback = (check && check.message) || 'Please maintain respectful communication. Abusive or inappropriate messages are not allowed. Do not repeat this behavior.';
+      if (!check) return fallback;
+      if (check.action && String(check.action).startsWith('suspension')) return fallback;
+      const flags = Array.isArray(check.flags) ? check.flags : [];
+      if (flags.includes('sexual')) return "Sorry! I can't help with sexual or inappropriate conversations. I'm BATZILO Cricket Assistant. Let's keep this platform respectful and focus on cricket.";
+      if (flags.includes('threat')) return 'Threatening or intimidating other users is not allowed. Your message has been flagged for review under our Community Guidelines.';
+      if (Number(check.warning_number) >= 2 && (flags.includes('harassment') || flags.includes('abusive'))) return 'Your message has been flagged for repeated inappropriate behavior. Please stop sending abusive messages. Continued violations may result in temporary chat restrictions.';
+      if (flags.some(flag => ['abusive', 'hate', 'harassment', 'spam'].includes(flag))) return "Please maintain respectful communication. Abusive language is not allowed in BATZILO. I'm here to help you with cricket-related discussions.";
+      return fallback;
+    }
+
     function renderChatModerationWarning(message, moderation) {
       pendingChatModeration = moderation || null;
       const body = document.getElementById('ctc-chat-warning-body');
@@ -9391,6 +9403,14 @@ function renderOwnedTeamsPanel() {
       if (section === 'overview') {
         const stats = data.stats || {};
         const tally = stats.moderationTally || {};
+        const categoryCounts = {};
+        const offenderCounts = {};
+        (data.chatViolations || []).forEach(violation => {
+          (violation.categories || []).forEach(category => { categoryCounts[category] = (categoryCounts[category] || 0) + 1; });
+          if (violation.user_id) offenderCounts[violation.user_id] = (offenderCounts[violation.user_id] || 0) + 1;
+        });
+        const topCategories = Object.entries(categoryCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+        const topOffenders = Object.entries(offenderCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
         const overviewCards = [
           ['Registered users', stats.registeredUsers || 0, 'Profiles in Supabase'],
           ['Active accounts', tally['Active'] || 0, 'Moderation records marked Active'],
@@ -9409,6 +9429,10 @@ function renderOwnedTeamsPanel() {
           <section class="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Moderation overview statistics">
             ${overviewCards.map(([label, value, hint]) => `<div class="rounded-xl border border-outline-variant/60 bg-surface-container-low p-3"><p class="font-label text-label-sm text-on-surface-variant">${escapeHtml(label)}</p><p class="mt-1 font-display text-headline-md tabular-nums">${escapeHtml(value)}</p><p class="mt-1 font-body text-label-sm text-on-surface-variant">${escapeHtml(hint)}</p></div>`).join('')}
           </section>
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="rounded-xl border border-outline-variant/60 p-3"><h3 class="font-title text-title-md">AI-detected categories</h3><div class="mt-2 flex flex-col gap-1">${topCategories.map(([category, count]) => `<p class="flex items-center justify-between gap-3 font-body text-label-md"><span>${escapeHtml(category)}</span><span class="tabular-nums">${escapeHtml(count)}</span></p>`).join('') || '<p class="font-body text-label-sm text-on-surface-variant">No AI-detected categories in loaded violations.</p>'}</div></div>
+            <div class="rounded-xl border border-outline-variant/60 p-3"><h3 class="font-title text-title-md">Repeated offenders</h3><div class="mt-2 flex flex-col gap-1">${topOffenders.map(([userId, count]) => `<p class="flex items-center justify-between gap-3 font-body text-label-md min-w-0"><span class="truncate font-mono text-[11px]">${escapeHtml(userId)}</span><span class="tabular-nums shrink-0">${escapeHtml(count)}</span></p>`).join('') || '<p class="font-body text-label-sm text-on-surface-variant">No repeated offenders in loaded violations.</p>'}</div></div>
+          </section>
           <section class="rounded-xl border border-outline-variant/60 p-3"><h3 class="font-title text-title-md">Recent admin activities</h3><div class="mt-2 flex flex-col gap-2">
             ${(data.audit || []).slice(0, 5).map(item => `<article class="rounded-lg border border-outline-variant/60 p-3"><p class="font-title text-title-md">${escapeHtml(item.action)}</p><p class="mt-1 font-body text-label-sm text-on-surface-variant break-all">actor ${escapeHtml(item.actor_id || 'system')} · target ${escapeHtml(item.target_user_id || '—')} · ${escapeHtml(item.created_at || '')}</p></article>`).join('') || '<p class="font-body text-body-sm text-on-surface-variant">No recent admin activities.</p>'}
           </div></section>
@@ -9419,11 +9443,11 @@ function renderOwnedTeamsPanel() {
             const teamName = escapeHtml(item.reported_team_name || item.reported_team_id || 'team');
             const evidence = item.evidence_url ? `<a class="text-primary underline" href="${escapeHtml(item.evidence_url)}" target="_blank" rel="noopener noreferrer">Open evidence</a>` : '—';
             const pending = item.status === 'pending';
-            return `<tr class="border-t border-outline-variant/50 align-top"><td class="px-3 py-2"><div class="font-body text-label-md break-all">${teamName}</div><p class="mt-1 max-w-xs font-body text-label-sm text-on-surface-variant">${escapeHtml(item.description || '')}</p><p class="mt-1 font-mono text-[11px] text-on-surface-variant">${escapeHtml(item.id)}</p></td><td class="px-3 py-2">${escapeHtml(item.reason || '')}</td><td class="px-3 py-2">${escapeHtml(item.status)}</td><td class="px-3 py-2">${evidence}</td><td class="px-3 py-2"><div class="flex flex-wrap gap-1">${pending ? `<button type="button" onclick="supervisorVerifyReport('${item.id}','team',true)" class="rounded-full bg-primary px-3 py-1.5 text-label-sm text-on-primary">Verify</button><button type="button" onclick="supervisorVerifyReport('${item.id}','team',false)" class="rounded-full border border-outline-variant px-3 py-1.5 text-label-sm">Reject</button>` : '<span class="text-label-sm text-on-surface-variant">Decided</span>'}</div></td></tr>`;
+            return `<tr class="border-t border-outline-variant/50 align-top"><td class="px-3 py-2"><div class="font-body text-label-md break-all">${teamName}</div><p class="mt-1 max-w-xs font-body text-label-sm text-on-surface-variant">${escapeHtml(item.description || '')}</p><p class="mt-1 font-mono text-[11px] text-on-surface-variant">${escapeHtml(item.id)}</p></td><td class="px-3 py-2">${escapeHtml(item.reason || '')}${item.ai_category ? `<p class="mt-1 font-body text-label-sm text-on-surface-variant">AI assessment: ${escapeHtml(item.ai_category)} · ${escapeHtml(item.ai_severity || '')}</p>` : ''}</td><td class="px-3 py-2">${escapeHtml(item.status)}</td><td class="px-3 py-2">${evidence}</td><td class="px-3 py-2"><div class="flex flex-wrap gap-1">${pending ? `<button type="button" onclick="supervisorVerifyReport('${item.id}','team',true)" class="rounded-full bg-primary px-3 py-1.5 text-label-sm text-on-primary">Verify</button><button type="button" onclick="supervisorVerifyReport('${item.id}','team',false)" class="rounded-full border border-outline-variant px-3 py-1.5 text-label-sm">Reject</button>` : '<span class="text-label-sm text-on-surface-variant">Decided</span>'}</div></td></tr>`;
           }).join('') || '<tr><td class="p-4 text-on-surface-variant" colspan="5">No team reports.</td></tr>'}</tbody></table>`;
       } else if (section === 'player-reports') {
         panel = `<table class="w-full text-left"><tbody>
-          ${(data.playerReports || []).map(item => `<tr class="border-t border-outline-variant/50 align-top"><td class="px-3 py-2"><div class="font-body text-label-md break-all">${escapeHtml(item.reported_user_id)}</div><p class="mt-1 max-w-xs font-body text-label-sm text-on-surface-variant">${escapeHtml(item.description || '')}</p><p class="mt-1 font-mono text-[11px]">${escapeHtml(item.id)}</p></td><td class="px-3 py-2">${escapeHtml(item.reason || '')}</td><td class="px-3 py-2">${escapeHtml(item.status)}</td><td class="px-3 py-2">${item.status === 'pending' ? `<button type="button" onclick="supervisorVerifyReport('${item.id}','player',true)" class="rounded-full bg-primary px-3 py-1.5 text-label-sm text-on-primary">Verify</button> <button type="button" onclick="supervisorVerifyReport('${item.id}','player',false)" class="rounded-full border px-3 py-1.5 text-label-sm">Reject</button>` : 'Decided'}</td></tr>`).join('') || '<tr><td class="p-4 text-on-surface-variant" colspan="4">No player reports.</td></tr>'}</tbody></table>`;
+          ${(data.playerReports || []).map(item => `<tr class="border-t border-outline-variant/50 align-top"><td class="px-3 py-2"><div class="font-body text-label-md break-all">${escapeHtml(item.reported_user_id)}</div><p class="mt-1 max-w-xs font-body text-label-sm text-on-surface-variant">${escapeHtml(item.description || '')}</p><p class="mt-1 font-mono text-[11px]">${escapeHtml(item.id)}</p></td><td class="px-3 py-2">${escapeHtml(item.reason || '')}${item.ai_category ? `<p class="mt-1 font-body text-label-sm text-on-surface-variant">AI assessment: ${escapeHtml(item.ai_category)} · ${escapeHtml(item.ai_severity || '')}</p>` : ''}</td><td class="px-3 py-2">${escapeHtml(item.status)}</td><td class="px-3 py-2">${item.status === 'pending' ? `<button type="button" onclick="supervisorVerifyReport('${item.id}','player',true)" class="rounded-full bg-primary px-3 py-1.5 text-label-sm text-on-primary">Verify</button> <button type="button" onclick="supervisorVerifyReport('${item.id}','player',false)" class="rounded-full border px-3 py-1.5 text-label-sm">Reject</button>` : 'Decided'}</td></tr>`).join('') || '<tr><td class="p-4 text-on-surface-variant" colspan="4">No player reports.</td></tr>'}</tbody></table>`;
       } else if (section === 'chat-violations') {
         panel = `<div class="flex flex-col gap-2">${(data.chatViolations || []).map(item => `<article class="rounded-lg border border-outline-variant/60 p-3"><p class="font-label text-label-sm text-error">${escapeHtml((item.categories || []).join(', '))} · ${escapeHtml(item.severity)} · ${escapeHtml(item.action_taken || '')}</p><p class="mt-1 font-body text-body-sm break-all">${escapeHtml(item.excerpt || '')}</p><p class="mt-1 font-mono text-[11px] text-on-surface-variant">${escapeHtml(item.user_id)} · warning ${escapeHtml(item.warning_number || '—')} · ${escapeHtml(item.created_at)}</p></article>`).join('') || '<p class="p-4 text-on-surface-variant">No chat violations.</p>'}</div>`;
       } else if (section === 'suspensions') {
