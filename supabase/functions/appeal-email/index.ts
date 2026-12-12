@@ -129,6 +129,7 @@ Deno.serve(async (request: Request) => {
   const smtpPass = Deno.env.get("SMTP_PASS") || "";
   const smtpFrom = Deno.env.get("SMTP_FROM") || Deno.env.get("ADMIN_EMAIL") || Deno.env.get("ADMIN_SUPPORT_EMAIL") || smtpUser;
   const adminDashboardUrl = Deno.env.get("APP_URL") || Deno.env.get("ADMIN_DASHBOARD_URL") || "";
+  const envRecipient = (Deno.env.get("ADMIN_EMAIL") || "").trim().toLowerCase();
 
   let sent = 0;
   let failed = 0;
@@ -155,7 +156,8 @@ Deno.serve(async (request: Request) => {
   });
 
   for (const log of logs) {
-    const recipient = String(log.recipient_email || "").trim();
+    const configuredRecipient = String(log.recipient_email || "").trim();
+    const recipient = configuredRecipient.includes("@") ? configuredRecipient : envRecipient;
     const attemptCount = Number(log.attempt_count || 0) + 1;
     if (!recipient.includes("@")) {
       await admin.from("moderation_email_logs").update({
