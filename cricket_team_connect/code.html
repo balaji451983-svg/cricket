@@ -9904,6 +9904,17 @@ function renderOwnedTeamsPanel() {
         window.__ctcSuppressHistory = false;
       });
     }
+    async function retryLoadAccountState() {
+      if (!activeUser) return;
+      try {
+        await loadAccountState(activeUser);
+        subscribeToAccountRealtime(activeUser);
+      } catch (error) {
+        console.error('Could not reload account data.', error);
+        showToast('Account data could not be loaded. Check your connection and retry.', 'error');
+      }
+    }
+
     // Boot
     window.addEventListener('cric-auth-change', async event => {
       let user = event.detail;
@@ -9976,12 +9987,22 @@ function renderOwnedTeamsPanel() {
           : null;
         if (revision !== ctcAuthRevision || (session && session.user && session.user.id !== user.id)) return;
         console.error('Could not load the signed-in user’s BATZILO data.', error);
-        resetSignedOutState();
+        const sessionStillValid = Boolean(session && session.user && session.user.id === user.id);
+        if (sessionStillValid) {
+          // Authentication succeeded; only the data load failed. Keep the
+          // valid session instead of bouncing the user back to sign-in.
+          activeUser = user;
+          updateAccountMenu(user);
+        } else {
+          resetSignedOutState();
+        }
         document.getElementById('ctc-main-view').innerHTML = `
           <section class="mx-auto my-12 max-w-xl rounded-2xl bg-surface/95 border border-error/30 p-8 text-center shadow-sm">
             <h1 class="font-display text-headline-lg text-on-surface">Could not load your account</h1>
             <p class="mt-2 font-body text-body-md text-on-surface-variant">Supabase could not load your profile and account data. Check your connection and retry. Your session has not been intentionally signed out.</p>
-            <button type="button" onclick="renderCurrentView()" class="mt-5 rounded-full bg-primary px-6 py-2.5 font-label text-label-lg text-on-primary">Retry</button>
+            ${sessionStillValid
+              ? '<button type="button" onclick="retryLoadAccountState()" class="mt-5 rounded-full bg-primary px-6 py-2.5 font-label text-label-lg text-on-primary">Retry loading my account</button>'
+              : '<button type="button" onclick="openCtcSignIn()" class="mt-5 rounded-full bg-primary px-6 py-2.5 font-label text-label-lg text-on-primary">Sign in again</button>'}
           </section>`;
       } finally {
         ctcAuthReady = true;

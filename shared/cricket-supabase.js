@@ -42,11 +42,11 @@
           <label id="cric-auth-email-label" for="cric-auth-email" class="text-sm font-semibold text-slate-700">Email address</label>
           <input id="cric-auth-email" type="email" required autocomplete="email" class="rounded-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="you@example.com">
           <label data-auth-cricket-user-id-field class="hidden text-sm font-semibold text-slate-700" for="cric-auth-cricket-user-id">Cricket User ID</label>
-          <input data-auth-cricket-user-id-field id="cric-auth-cricket-user-id" type="text" autocomplete="username" pattern="[A-Za-z0-9][A-Za-z0-9_.-]{2,29}" minlength="3" maxlength="30" class="hidden rounded-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="Choose your unique Cricket User ID">
+          <input data-auth-cricket-user-id-field id="cric-auth-cricket-user-id" type="text" autocomplete="username" pattern="[A-Za-z0-9][A-Za-z0-9_.\\-]{2,29}" minlength="3" maxlength="30" class="hidden rounded-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="Choose your unique Cricket User ID">
           <p id="cric-auth-cricket-user-id-status" data-auth-cricket-user-id-field class="hidden min-h-5 text-xs text-slate-600" role="status" aria-live="polite"></p>
           <button data-auth-cricket-user-id-field type="button" data-auth-check-id class="hidden text-sm font-semibold text-[#3F5F86] hover:underline">Check availability</button>
           <label data-auth-cricket-user-id-field class="hidden text-sm font-semibold text-slate-700" for="cric-auth-cricket-user-id-confirm">Confirm Cricket User ID</label>
-          <input data-auth-cricket-user-id-field id="cric-auth-cricket-user-id-confirm" type="text" autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9_.-]{2,29}" minlength="3" maxlength="30" class="hidden rounded-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="Re-enter your Cricket User ID">
+          <input data-auth-cricket-user-id-field id="cric-auth-cricket-user-id-confirm" type="text" autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9_.\\-]{2,29}" minlength="3" maxlength="30" class="hidden rounded-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="Re-enter your Cricket User ID">
           <label data-auth-phone-field class="hidden text-sm font-semibold text-slate-700" for="cric-auth-phone">Mobile Number</label>
           <span data-auth-phone-field class="hidden flex items-center">
             <span class="rounded-l-xl border border-r-0 border-slate-300 bg-slate-50 px-3 py-3 text-sm text-slate-600">+91</span>
@@ -271,7 +271,34 @@
     }
     window.location.href = "../cricket_ai_white_green/code.html?prompt=How%20can%20I%20help%20you%20create%20your%20Cricket%20FindTeam%20account%20or%20Cricket%20User%20ID%3F";
   }
+  async function withAuthTimeout(promise, timeoutMs = 20000) {
+    let timer = null;
+    const timeout = new Promise((resolve, reject) => {
+      timer = setTimeout(() => reject(new Error("AUTH_TIMEOUT")), timeoutMs);
+    });
+    try { return await Promise.race([promise, timeout]); }
+    finally { clearTimeout(timer); }
+  }
+
+  let authSubmitting = false;
   async function submitAuthForm(event) {
+    // Always prevent the native GET submission, including on duplicate
+    // submits while one is already in flight.
+    event.preventDefault();
+    if (authSubmitting) return;
+    const root = ensureModal();
+    const submitButton = root.querySelector("[data-auth-submit]");
+    authSubmitting = true;
+    if (submitButton) submitButton.disabled = true;
+    try {
+      await submitAuthFormInternal(event);
+    } finally {
+      authSubmitting = false;
+      if (submitButton) submitButton.disabled = false;
+    }
+  }
+
+  async function submitAuthFormInternal(event) {
     event.preventDefault();
     const root = ensureModal();
     const identifier = root.querySelector("#cric-auth-email").value.trim();
@@ -309,20 +336,31 @@
       button.disabled = true;
       status.textContent = "Creating your account…";
       try {
-        const { data, error } = await client.auth.signUp({
+        const { data, error } = await withAuthTimeout(client.auth.signUp({
           email: identifier,
           password,
           options: {
             emailRedirectTo: window.location.href.split("#")[0],
             data: { phone: "+91" + phoneDigits, cricket_user_id: cricketUserId, display_name: fullName },
           },
-        });
+        }));
         if (error) throw error;
         status.textContent = data.session
           ? "Account created and signed in."
           : "Account created. Check your email to confirm the address, then sign in.";
       } catch (error) {
-        status.textContent = error.message || "Authentication failed. Check your details and retry.";
+        const rawMessage = String(error?.message || "");
+        if (rawMessage === "AUTH_TIMEOUT") {
+          status.textContent = "Account creation timed out. Check your connection and try again. If this email is already registered, sign in instead.";
+        } else if (/already.*registered|already exists|user.*exists/i.test(rawMessage)) {
+          status.textContent = "An account with this email already exists. Sign in instead.";
+        } else if (/database error/i.test(rawMessage)) {
+          status.textContent = "We could not finish creating your profile. Your Cricket User ID may have just been taken — please retry, or choose a different Cricket User ID.";
+        } else if (/failed to fetch|network/i.test(rawMessage)) {
+          status.textContent = "Connection problem creating your account. Check your connection and try again.";
+        } else {
+          status.textContent = rawMessage || "Authentication failed. Check your details and retry.";
+        }
       } finally { button.disabled = false; }
       return;
     }
@@ -331,25 +369,41 @@
     status.textContent = "Signing in…";
     try {
       if (identifier.includes("@")) {
-        const { error } = await client.auth.signInWithPassword({ email: identifier, password });
+        const { error } = await withAuthTimeout(client.auth.signInWithPassword({ email: identifier, password }));
         if (error) throw error;
       } else {
         // Server-side secure Cricket User ID lookup + password verification.
         // The endpoint returns session tokens only; it never returns private email.
-        const result = await client.functions.invoke("cricket-user-id-login", {
+        const result = await withAuthTimeout(client.functions.invoke("cricket-user-id-login", {
           body: { cricket_user_id: identifier, password },
-        });
-        if (result.error) throw new Error("Invalid Cricket User ID or password.");
+        }), 60000);
+        if (result.error) {
+          const statusCode = result.error.context?.status;
+          const errorText = String(result.error.message || "");
+          if (statusCode === 401) throw new Error("Invalid Cricket User ID or password.");
+          const unavailable = new Error("ID_LOGIN_UNAVAILABLE");
+          unavailable.causeMessage = errorText;
+          throw unavailable;
+        }
         const payload = result.data || {};
         if (payload.error) throw new Error(payload.error.message || "Invalid Cricket User ID or password.");
         const session = payload.session || payload;
         if (!session.access_token || !session.refresh_token) throw new Error("Invalid Cricket User ID or password.");
-        const { error } = await client.auth.setSession(session);
+        const { error } = await withAuthTimeout(client.auth.setSession(session));
         if (error) throw error;
       }
       status.textContent = "Signed in.";
     } catch (error) {
-      status.textContent = "Invalid email / Cricket User ID or password. Check your details and retry.";
+      const rawMessage = String(error?.message || "");
+      if (rawMessage === "AUTH_TIMEOUT") {
+        status.textContent = "Sign-in timed out. Check your connection and try again.";
+      } else if (rawMessage === "ID_LOGIN_UNAVAILABLE") {
+        status.textContent = "Cricket User ID sign-in is unavailable right now. Try signing in with your email address or contact support.";
+      } else if (/failed to fetch|network|fetch/i.test(rawMessage)) {
+        status.textContent = "Connection problem signing in. Check your connection and try again.";
+      } else {
+        status.textContent = "Invalid email / Cricket User ID or password. Check your details and retry.";
+      }
     } finally { button.disabled = false; }
   }
   async function sendSignInLink() {
