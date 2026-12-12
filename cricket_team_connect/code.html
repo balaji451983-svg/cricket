@@ -1582,6 +1582,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     let activeTeamChatChannel = null;
     let activeChatPresenceChannel = null;
     let activeScoreboardChannel = null;
+    let scoreboardRefreshTimer = null;
     let accountRealtimeRefreshTimer = null;
 
     const PROFILE_AVATARS = [
@@ -1714,6 +1715,8 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       try { return (window.history.state && window.history.state.ctcView) || ''; }
       catch (e) { return ''; }
     })();
+    let ctcInitialViewRestored = false;
+    let lastAccountRenderFingerprint = '';
     let cooldownCountdownTimer = null;
     let requestSlotGeneration = 0;
     let requestAvailableSlots = [];
@@ -1762,6 +1765,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       if (accountRealtimeRefreshTimer) {
         clearTimeout(accountRealtimeRefreshTimer);
         accountRealtimeRefreshTimer = null;
+      }
+      if (scoreboardRefreshTimer) {
+        clearTimeout(scoreboardRefreshTimer);
+        scoreboardRefreshTimer = null;
       }
     }
 
@@ -2312,6 +2319,25 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     let accountStateLoadInFlight = null;
     let accountStateLoadQueuedUserId = null;
 
+    function accountRenderFingerprint(snapshot, userId) {
+      try {
+        return JSON.stringify({
+          userId,
+          view: snapshot.currentView,
+          profileName: snapshot.userProfile?.name || '',
+          myTeam: snapshot.myTeam ? [snapshot.myTeam.id, snapshot.myTeam.name, snapshot.myTeam.available, snapshot.myTeam.matchSlot?.matchDate, snapshot.myTeam.matchSlot?.startTime] : null,
+          ownedTeams: (snapshot.ownedTeams || []).map(team => [team.id, team.name]),
+          teams: (snapshot.teams || []).map(team => [team.id, team.available]),
+          matchRequests: (snapshot.matchRequests || []).map(item => [item.id, item.status]),
+          matches: (snapshot.matches || []).map(item => [item.id, item.status, item.result || '']),
+          scoreboards: (snapshot.scoreboards || []).map(item => [item.matchId, item.status, item.result || '']),
+          notifications: (snapshot.notifications || []).map(item => [item.id, item.read]),
+          conversations: Object.entries(snapshot.conversations || {}).map(([teamId, conv]) => [teamId, conv.unread || 0, (conv.messages || []).length, conv.messages?.[conv.messages.length - 1]?.id || '']),
+          cooldowns: (snapshot.cooldowns || []).map(item => [item.teamId, item.expiresAt])
+        });
+      } catch (e) { return ''; }
+    }
+
     async function loadAccountState(user) {
       if (!user) return loadAccountStateImpl(user);
       if (accountStateLoadInFlight) {
@@ -2758,7 +2784,13 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       if (!next.teams.some(team => team.id === next.activeChatTeamId)) {
         next.activeChatTeamId = Object.keys(next.conversations)[0] || null;
       }
-      const restoredView = CTC_INITIAL_HISTORY_VIEW || next.currentView || 'home';
+      // Initial history view applies only to the first account load of this
+      // page session. Later realtime/background loads must preserve the
+      // page the user is currently on and never bounce them back.
+      const restoredView = ctcInitialViewRestored
+        ? (state.currentView || next.currentView || 'home')
+        : (CTC_INITIAL_HISTORY_VIEW || next.currentView || state.currentView || 'home');
+      ctcInitialViewRestored = true;
       next.currentView = isKnownCtcView(restoredView) ? restoredView : 'home';
       state = next;
       activeUser = user;
@@ -2771,7 +2803,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       applyCtcTheme(preferredCtcTheme(), false);
       syncCtcLanguageControl();
       updateAccountMenu(user);
-      renderCurrentView();
+      const fingerprint = accountRenderFingerprint(next, user.id);
+      const shouldRenderAccount = !fingerprint || fingerprint !== lastAccountRenderFingerprint;
+      lastAccountRenderFingerprint = fingerprint;
+      if (shouldRenderAccount) renderCurrentView();
       await applyServerPreferences();
       await refreshModerationState(false, true);
     }
@@ -4647,10 +4682,24 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     function updateChatPresence(teamId, online) {
       const team = state.teams.find(item => item.id === teamId);
       if (!team) return;
-      if (Boolean(team.online) === Boolean(online)) return;
-      team.online = Boolean(online);
-      if (state.currentView === 'chat' && state.activeChatTeamId === teamId) {
-        renderCurrentView();
+      const nextOnline = Boolean(online);
+      if (Boolean(team.online) === nextOnline) return;
+      team.online = nextOnline;
+      if (state.currentView !== 'chat') return;
+      // Presence changes must not remount the whole chat view (which resets
+      // scroll/input/focus). Update only the dot and header label in place.
+      const dot = document.querySelector(`[data-online-dot="${typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(teamId) : teamId}"]`);
+      if (dot) {
+        dot.classList.toggle('bg-success', nextOnline);
+        dot.classList.toggle('bg-outline', !nextOnline);
+      }
+      if (state.activeChatTeamId === teamId) {
+        const label = document.getElementById('ctc-chat-presence-label');
+        if (label) {
+          label.textContent = `${nextOnline ? 'Online' : 'Offline'} • Captain ${team.captain || ''}`;
+          label.classList.toggle('text-success', nextOnline);
+          label.classList.toggle('text-on-surface-variant', !nextOnline);
+        }
       }
     }
     // =========================================================================
@@ -6828,13 +6877,20 @@ function renderOwnedTeamsPanel() {
 
       async function refresh() {
         if (state.currentView !== 'scoreboard' || state.activeScoreboardId !== matchId) return;
-        try {
-          await loadLiveScoreboard(matchId);
-          renderCurrentView();
-        } catch (error) {
-          console.error('Could not refresh the live scoreboard.', error);
-          showToast('Live scores could not be refreshed. Please reload the scoreboard.', 'error');
-        }
+        // One delivery touches scoreboard + innings + event rows; coalesce
+        // the burst into a single reload/render instead of remounting thrice.
+        clearTimeout(scoreboardRefreshTimer);
+        scoreboardRefreshTimer = setTimeout(async () => {
+          scoreboardRefreshTimer = null;
+          if (state.currentView !== 'scoreboard' || state.activeScoreboardId !== matchId) return;
+          try {
+            await loadLiveScoreboard(matchId);
+            renderCurrentView();
+          } catch (error) {
+            console.error('Could not refresh the live scoreboard.', error);
+            showToast('Live scores could not be refreshed. Please reload the scoreboard.', 'error');
+          }
+        }, 250);
       }
     }
 
@@ -7477,7 +7533,7 @@ function renderOwnedTeamsPanel() {
                     <button type="button" data-chat-name="${escapeHtml(t.name.toLowerCase())}" onclick="selectChatConversation('${tid}')" class="w-full text-left p-3 flex items-center gap-3 transition-colors ${isActive ? 'bg-primary-container/60' : 'hover:bg-surface-container'}">
                       <div class="relative shrink-0">
                         <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-title text-label-lg overflow-hidden">${teamAvatarMarkup(t) || escapeHtml(t.short)}</div>
-                        <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-surface ${t.online ? 'bg-success' : 'bg-outline'}"></span>
+                        <span data-online-dot="${escapeHtml(t.id)}" class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-surface ${t.online ? 'bg-success' : 'bg-outline'}"></span>
                       </div>
                       <div class="flex-1 min-w-0">
                         <div class="flex items-center justify-between gap-1">
@@ -7503,7 +7559,7 @@ function renderOwnedTeamsPanel() {
                   <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-title text-label-lg shrink-0 overflow-hidden">${teamAvatarMarkup(activeTeam) || escapeHtml(activeTeam.short)}</div>
                   <div class="min-w-0">
                     <p class="font-title text-title-md text-on-surface truncate">${escapeHtml(activeTeam.name)}</p>
-                    <p class="font-body text-label-sm ${activeTeam.online ? 'text-success' : 'text-on-surface-variant'}">${activeTeam.online ? 'Online • Captain ' + escapeHtml(activeTeam.captain) : 'Offline • Captain ' + escapeHtml(activeTeam.captain)}</p>
+                    <p id="ctc-chat-presence-label" class="font-body text-label-sm ${activeTeam.online ? 'text-success' : 'text-on-surface-variant'}">${activeTeam.online ? 'Online • Captain ' + escapeHtml(activeTeam.captain) : 'Offline • Captain ' + escapeHtml(activeTeam.captain)}</p>
                   </div>
                 </div>
                   <div class="flex items-center gap-2">
