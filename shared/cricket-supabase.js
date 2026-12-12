@@ -18,9 +18,9 @@
     if (modal) return modal;
     modal = document.createElement("div");
     modal.id = "cric-auth-modal";
-    modal.className = "hidden fixed inset-0 z-[100] bg-slate-950/50 backdrop-blur-sm items-center justify-center p-4";
+    modal.className = "hidden fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto overflow-x-hidden overscroll-contain bg-slate-950/50 backdrop-blur-sm p-4 scroll-smooth";
     modal.innerHTML = `
-      <section role="dialog" aria-modal="true" aria-labelledby="cric-auth-title" class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+      <section role="dialog" aria-modal="true" aria-labelledby="cric-auth-title" class="mx-auto my-4 w-full max-w-md shrink-0 rounded-2xl bg-white p-4 shadow-2xl sm:p-6">
         <div class="flex items-start justify-between gap-4">
           <div>
             <h2 id="cric-auth-title" class="text-xl font-bold text-slate-900">Sign in to BATZILO</h2>
@@ -69,6 +69,29 @@
           <p data-auth-message role="status" aria-live="polite" class="min-h-5 text-sm text-slate-600"></p>
         </form>
       </section>`;
+    if (!document.getElementById("cric-auth-scroll-styles")) {
+      const style = document.createElement("style");
+      style.id = "cric-auth-scroll-styles";
+      style.textContent = `
+        #cric-auth-modal { -webkit-overflow-scrolling: touch; scroll-padding: 24px; }
+        #cric-auth-modal > section { height: auto; max-height: none; overflow: visible; }
+        #cric-auth-modal input,
+        #cric-auth-modal select,
+        #cric-auth-modal textarea,
+        #cric-auth-modal button { scroll-margin-top: 24px; scroll-margin-bottom: 80px; max-width: 100%; }
+        #cric-auth-modal [data-auth-form] { min-width: 0; }
+        #cric-auth-modal { max-width: 100vw; }
+      `;
+      document.head.appendChild(style);
+    }
+    // Keep a focused control visible above a mobile on-screen keyboard.
+    modal.addEventListener("focusin", (event) => {
+      const target = event.target;
+      if (!target || !/^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName)) return;
+      requestAnimationFrame(() => {
+        try { target.scrollIntoView({ block: "center", inline: "nearest", behavior: "smooth" }); } catch (_) { target.scrollIntoView(); }
+      });
+    });
     document.body.appendChild(modal);
     modal.querySelector("[data-auth-close]").addEventListener("click", closeAuth);
     modal.addEventListener("click", (event) => {
@@ -147,6 +170,7 @@
     setAuthMode(authMode);
     root.classList.remove("hidden");
     root.classList.add("flex");
+    root.scrollTop = 0;
     const status = root.querySelector("[data-auth-message]");
     status.textContent = message || (window.location.protocol === "file:"
       ? "Shared sign-in requires both pages to be served from the same HTTP origin. Run py -m http.server 8000 from the project folder."
