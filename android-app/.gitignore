@@ -1,0 +1,9 @@
+node_modules/
+www/
+*.keystore
+local.properties
+android/local.properties
+android/app/build/
+android/build/
+android/.gradle/
+BATZILO-Android.apk
