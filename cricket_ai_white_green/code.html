@@ -1969,16 +1969,72 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
       closeList();
       return output.join('');
     }
-    function renderWgVoiceControls(text) {
-      const safeText = escapeWgHtml(text || '');
-      return `<div class="mt-2 flex flex-wrap items-center gap-2 font-label text-label-sm" aria-label="Voice output controls">
-        <button type="button" data-wg-say="${safeText}" onclick="wgSpeak(this.dataset.wgSay, false)" class="rounded-full border border-outline-variant px-3 py-1.5 hover:bg-primary-container/40"><span class="material-symbols-outlined align-middle text-body-md">play_arrow</span> Play</button>
-        <button type="button" onclick="wgToggleSpeechPause()" class="rounded-full border border-outline-variant px-3 py-1.5 hover:bg-primary-container/40">Pause / Resume</button>
-        <button type="button" onclick="wgStopSpeech()" class="rounded-full border border-outline-variant px-3 py-1.5 hover:bg-primary-container/40">Stop</button>
-        <button type="button" onclick="wgReplaySpeech()" class="rounded-full border border-outline-variant px-3 py-1.5 hover:bg-primary-container/40">Replay</button>
-        <button type="button" data-wg-mute aria-pressed="false" onclick="wgToggleMute()" class="rounded-full border border-outline-variant px-3 py-1.5 hover:bg-primary-container/40">Mute</button>
+    function renderWgVoiceControls(text, id) {
+      const rawText = text || '';
+      const safeText = escapeWgHtml(rawText);
+      const messageKey = id || ('wg-ai-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8));
+      const key = escapeWgHtml(messageKey);
+      return `<div class="mt-2 flex items-center gap-1.5 font-label text-label-sm" aria-label="Message actions" data-message-key="${key}">
+        <button type="button" data-wg-feedback="like" aria-pressed="false" aria-label="Like response" title="Like" onclick="wgSetFeedback(this.closest('[data-message-key]').dataset.messageKey, 'like')" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant hover:bg-primary-container/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><span class="material-symbols-outlined text-body-md" aria-hidden="true">thumb_up</span></button>
+        <button type="button" data-wg-feedback="dislike" aria-pressed="false" aria-label="Dislike response" title="Dislike" onclick="wgSetFeedback(this.closest('[data-message-key]').dataset.messageKey, 'dislike')" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant hover:bg-primary-container/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><span class="material-symbols-outlined text-body-md" aria-hidden="true">thumb_down</span></button>
+        <button type="button" data-wg-copy="${safeText}" aria-label="Copy response" title="Copy" onclick="wgCopyMessage(this.dataset.wgCopy)" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant hover:bg-primary-container/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span></button>
+        <button type="button" data-wg-share="${safeText}" aria-label="Share response" title="Share" onclick="wgShareMessage(this.dataset.wgShare)" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant hover:bg-primary-container/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><span class="material-symbols-outlined text-body-md" aria-hidden="true">share</span></button>
+        <button type="button" data-wg-say="${safeText}" aria-label="Read response aloud" title="Sound / Read Aloud" onclick="wgSpeak(this.dataset.wgSay, true)" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant hover:bg-primary-container/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><span class="material-symbols-outlined text-body-md" aria-hidden="true">volume_up</span></button>
+        <details class="relative">
+          <summary aria-label="More message actions" title="More" class="inline-flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full border border-outline-variant hover:bg-primary-container/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><span class="material-symbols-outlined text-body-md" aria-hidden="true">more_vert</span></summary>
+          <div class="absolute right-0 z-30 mt-2 flex w-40 flex-col rounded-xl border border-outline-variant bg-surface p-1 shadow-xl">
+            <button type="button" onclick="wgToggleSpeechPause()" class="rounded-lg px-3 py-2 text-left hover:bg-primary-container/40">Pause / Resume</button>
+            <button type="button" onclick="wgStopSpeech()" class="rounded-lg px-3 py-2 text-left hover:bg-primary-container/40">Stop</button>
+            <button type="button" onclick="wgReplaySpeech()" class="rounded-lg px-3 py-2 text-left hover:bg-primary-container/40">Replay</button>
+            <button type="button" data-wg-mute aria-pressed="false" onclick="wgToggleMute()" class="rounded-lg px-3 py-2 text-left hover:bg-primary-container/40">Mute / Unmute</button>
+          </div>
+        </details>
       </div>`;
     }
+
+    async function wgSetFeedback(messageKey, value) {
+      if (!messageKey || !['like', 'dislike'].includes(value)) return;
+      const integration = window.CricSupabaseIntegration;
+      const session = integration ? await integration.getSession() : null;
+      const userId = session && session.user && session.user.id;
+      if (!userId) { wgAnnounce('Sign in before saving feedback.'); return; }
+      try {
+        const { error } = await integration.client.from('message_feedback').upsert({
+          user_id: userId, message_key: messageKey, message_context: 'ai', feedback: value, updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id,message_key,message_context' });
+        if (error) throw error;
+        document.querySelectorAll('[data-message-key]').forEach(group => {
+          if (group.getAttribute('data-message-key') !== messageKey) return;
+          group.querySelectorAll('[data-wg-feedback]').forEach(button => button.setAttribute('aria-pressed', String(button.getAttribute('data-wg-feedback') === value)));
+        });
+        wgAnnounce(value === 'like' ? 'Marked response as liked.' : 'Marked response as disliked.');
+      } catch (e) { wgAnnounce('Could not save feedback. Please retry.'); }
+    }
+
+    async function wgCopyMessage(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text || '');
+        else {
+          const area = document.createElement('textarea'); area.value = text || ''; document.body.appendChild(area); area.select(); document.execCommand('copy'); area.remove();
+        }
+        wgAnnounce('Response copied.');
+      } catch (e) { wgAnnounce('Could not copy response.'); }
+    }
+
+    async function wgShareMessage(text) {
+      try {
+        if (navigator.share) await navigator.share({ title: 'BATZILO Cricket Assistant', text: text || '' });
+        else await wgCopyMessage(text || '');
+        wgAnnounce('Response shared.');
+      } catch (e) { /* user cancelled share */ }
+    }
+
+    function wgAnnounce(message) {
+      let status = document.getElementById('wg-action-status');
+      if (!status) { status = document.createElement('p'); status.id = 'wg-action-status'; status.className = 'sr-only'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); document.body.appendChild(status); }
+      status.textContent = message;
+    }
+
     function renderWgAssistantText(text) {
       const segments = String(text).split(/```([a-zA-Z0-9_-]*)\r?\n([\s\S]*?)```/g);
       let html = '';
