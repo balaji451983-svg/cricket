@@ -819,6 +819,20 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
 .ctc-hero-stage::before, .ctc-hero-stage::after { background: none !important; content: none !important; }
 body.ctc-theme-sunset .ctc-bg-mesh { background: #251A1A !important; }
 body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251A1A 0%, #3B2925 52%, #5A382D 100%) !important; }
+
+/* Brand mark — perfectly circular, centered, undistorted at every viewport. */
+#ctc-brand-logo,
+#ctc-brand-logo img { border-radius: 50% !important; }
+#ctc-brand-logo {
+  display: block !important; width: 40px !important; height: 40px !important;
+  min-width: 40px !important; max-width: 40px !important;
+  aspect-ratio: 1 / 1 !important; overflow: hidden !important;
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+}
+#ctc-brand-logo img {
+  display: block !important; width: 100% !important; height: 100% !important;
+  object-fit: cover !important; object-position: center !important; max-width: none !important;
+}
 </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
@@ -864,8 +878,8 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           </button>
 
           <button type="button" onclick="navigateTo(&#39;home&#39;)" class="flex items-center gap-gutter-sm text-left group">
-            <span aria-hidden="true" class="w-10 h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-[#211832]/10 group-hover:scale-105 transition-transform">
-              <img src="../assets/batzilo-mark.svg" alt="" width="40" height="40" class="w-full h-full object-cover">
+            <span id="ctc-brand-logo" aria-hidden="true" class="block w-10 h-10 shrink-0 aspect-square rounded-full overflow-hidden shadow-sm ring-1 ring-[#211832]/10 group-hover:scale-105 transition-transform">
+              <img src="../assets/batzilo-mark.svg" alt="" width="40" height="40" class="block w-full h-full aspect-square rounded-full object-cover object-center">
             </span>
             <span class="flex flex-col">
               <span data-design-text-token="title-md" class="font-display text-title-md max-sm:text-label-md text-on-surface leading-tight tracking-[0.02em]">BATZILO</span>

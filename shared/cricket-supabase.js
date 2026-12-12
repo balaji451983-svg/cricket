@@ -7,6 +7,11 @@
     return;
   }
 
+  const cricSharedScriptSrc = document.currentScript && document.currentScript.src;
+  const brandLogoUrl = cricSharedScriptSrc
+    ? new URL("../assets/batzilo-mark.svg", cricSharedScriptSrc).href
+    : "../assets/batzilo-mark.svg";
+
   const client = window.CRIC_SUPABASE_CLIENT || window.supabase.createClient(config.url, config.publishableKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
   });
@@ -22,9 +27,12 @@
     modal.innerHTML = `
       <section role="dialog" aria-modal="true" aria-labelledby="cric-auth-title" class="mx-auto my-4 w-full max-w-md shrink-0 rounded-2xl bg-white p-4 shadow-2xl sm:p-6">
         <div class="flex items-start justify-between gap-4">
-          <div>
+          <div class="flex min-w-0 items-start gap-3">
+            <span class="cric-auth-logo" aria-hidden="true"><img src="${brandLogoUrl}" alt="" width="44" height="44"></span>
+            <div class="min-w-0">
             <h2 id="cric-auth-title" class="text-xl font-bold text-slate-900">Sign in to BATZILO</h2>
             <p data-auth-description class="mt-1 text-sm text-slate-600">Use the same account on BATZILO and Cricket AI Assistant.</p>
+            </div>
           </div>
           <button type="button" data-auth-close aria-label="Close sign in" class="inline-flex h-10 w-10 items-center justify-center rounded-full text-lg text-slate-500 hover:bg-slate-100">×</button>
         </div>
@@ -75,6 +83,10 @@
       style.textContent = `
         #cric-auth-modal { -webkit-overflow-scrolling: touch; scroll-padding: 24px; }
         #cric-auth-modal > section { height: auto; max-height: none; overflow: visible; }
+        .cric-auth-logo,
+        .cric-auth-logo img { display:block; width:44px; height:44px; aspect-ratio:1 / 1; }
+        .cric-auth-logo { flex:0 0 44px; overflow:hidden; border-radius:50%; background:transparent; }
+        .cric-auth-logo img { width:100%; height:100%; border-radius:50%; object-fit:cover; object-position:center; max-width:none; }
         #cric-auth-modal input,
         #cric-auth-modal select,
         #cric-auth-modal textarea,

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="BATZILO">
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="BATZILO">
   <defs>
     <linearGradient id="bz-bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#417FEC"></stop>
@@ -42,10 +42,9 @@
   </defs>
 
   <!-- App tile -->
-  <rect x="2" y="2" width="156" height="156" rx="34" fill="#0E1526"></rect>
-  <rect x="8" y="8" width="144" height="144" rx="29" fill="url(#bz-bg)"></rect>
-  <rect x="8" y="8" width="144" height="144" rx="29" fill="url(#bz-glow)"></rect>
-  <rect x="17" y="17" width="126" height="126" rx="23" fill="none" stroke="#7CB0FF" stroke-opacity="0.55" stroke-width="2"></rect>
+  <rect x="0" y="0" width="160" height="160" rx="80" fill="url(#bz-bg)"></rect>
+  <rect x="0" y="0" width="160" height="160" rx="80" fill="url(#bz-glow)"></rect>
+  <circle cx="80" cy="80" r="63" fill="none" stroke="#7CB0FF" stroke-opacity="0.55" stroke-width="2"></circle>
 
   <!-- Orbit arcs -->
   <g fill="none" stroke="#C9DEFF" stroke-linecap="round" stroke-width="1.7" stroke-opacity="0.5">
