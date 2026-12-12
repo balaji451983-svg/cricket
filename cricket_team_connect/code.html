@@ -2208,7 +2208,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           .select('id,name,logo_path,avatar,ground_map_url,captain_name,roster,location,format,ball_type,available,available_dates,preferred_ground,players_count,experience,description')
           .neq('owner_id', user.id).eq('available', true).is('archived_at', null).order('created_at', { ascending: false }).limit(100),
         client.from('match_requests')
-          .select('id,created_at,created_by,source_team_id,target_team_id,proposed_at,duration_minutes,overs,playing_xi_size,venue,status,message,format,match_type,source_team:teams!match_requests_source_team_id_fkey(id,name,location,format),target_team:teams!match_requests_target_team_id_fkey(id,name,location,format)')
+          .select('id,created_at,created_by,source_team_id,target_team_id,proposed_at,duration_minutes,overs,playing_xi_size,venue,status,message,format,match_type,source_team:teams!match_requests_source_team_id_fkey(id,name,location,format,captain_name),target_team:teams!match_requests_target_team_id_fkey(id,name,location,format,captain_name)')
           .order('created_at', { ascending: false }).limit(100),
         client.from('matches')
           .select('id,created_by,home_team_id,away_team_id,match_request_id,scheduled_at,duration_minutes,overs,playing_xi_size,cancelled_by_team_id,cancelled_at,venue,status,result,format,match_type,home_team:teams!matches_home_team_id_fkey(id,name,captain_name,ball_type),away_team:teams!matches_away_team_id_fkey(id,name,captain_name,ball_type)')
@@ -2388,7 +2388,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           targetTeamId: row.target_team_id,
           teamName: team?.name || 'Cricket team',
           teamShort: initialsFromName(team?.name),
-          captain: '',
+          captain: team?.captain_name || '',
           date: proposed ? proposed.date : '',
           time: proposed ? proposed.time : '',
           durationMinutes: Number(row.duration_minutes) || 90,
