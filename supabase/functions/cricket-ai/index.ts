@@ -219,6 +219,40 @@ Deno.serve(async (request: Request) => {
     }
     requestId = payload.requestId || crypto.randomUUID();
 
+    // Defense in depth: never trust the browser to moderate. Direct Edge
+    // Function calls must pass the same trusted RPC before any conversation
+    // is created, any user message is stored, or Gemini is called.
+    const moderation = await userClient.rpc("moderate_chat_content", {
+      p_text: text,
+      p_client_id: requestId,
+      p_context: "ai",
+      p_conversation_id: conversationId || null,
+    });
+    if (moderation.error) {
+      console.error("cricket-ai moderation check failed", {
+        errorCode: moderation.error.code || "UNKNOWN",
+      });
+      return publicError("MODERATION_UNAVAILABLE", "Content safety checks are unavailable. Please retry.", 503);
+    }
+    const verdict = (moderation.data || {}) as Record<string, unknown>;
+    if (verdict.allowed !== true) {
+      const code = typeof verdict.code === "string" ? verdict.code : "CONTENT_BLOCKED";
+      return publicError(
+        code,
+        typeof verdict.message === "string" ? verdict.message : "Sensitive or inappropriate content detected. Please follow our community guidelines.",
+        code === "ACCOUNT_SUSPENDED" ? 403 : 400,
+        {
+          ...(conversationId ? { conversationId } : {}),
+          requestId,
+          clientId: (verdict.client_id as string) || requestId,
+          violationId: (verdict.violation_id as string) || null,
+          confidence: verdict.confidence ?? null,
+          requiresReview: Boolean(verdict.requires_review),
+          action: (verdict.action as string) || null,
+        },
+      );
+    }
+
     if (conversationId) {
       const { data: conversation, error } = await adminClient
         .from("ai_conversations")
