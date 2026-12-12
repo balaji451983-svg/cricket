@@ -354,7 +354,7 @@ grant select on public.account_moderation, public.account_suspensions, public.su
   public.moderation_warnings, public.chat_violations to authenticated;
 grant insert on public.team_reports, public.player_reports to authenticated;
 grant select on public.team_reports, public.player_reports to authenticated;
-grant select on public.cooldown_settings to authenticated;
+grant select on public.cooldown_settings to anon, authenticated;
 grant select, insert, update on public.app_user_settings to authenticated;
 
 drop policy if exists "policies_public_read" on public.policy_documents;
@@ -395,7 +395,8 @@ drop policy if exists "player_reports_insert_reporter" on public.player_reports;
 create policy "player_reports_insert_reporter" on public.player_reports for insert to authenticated
   with check (reporter_user_id = (select auth.uid()) and status = 'pending');
 drop policy if exists "cooldown_settings_read_authenticated" on public.cooldown_settings;
-create policy "cooldown_settings_read_authenticated" on public.cooldown_settings for select to authenticated using (true);
+drop policy if exists "cooldown_settings_read" on public.cooldown_settings;
+create policy "cooldown_settings_read" on public.cooldown_settings for select using (true);
 
 drop policy if exists "app_user_settings_read_own" on public.app_user_settings;
 create policy "app_user_settings_read_own" on public.app_user_settings for select to authenticated using (user_id = (select auth.uid()));

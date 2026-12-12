@@ -3164,10 +3164,8 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
     // =========================================================================
     function navigateTo(view) {
       if (suspensionActive()) return;
-      if (!activeUser) {
-        openCtcSignIn();
-        return;
-      }
+      const PUBLIC_VIEWS = ['policy-center', 'community-guidelines', 'faq', 'cooldowns'];
+      if (!activeUser && !PUBLIC_VIEWS.includes(view)) { openCtcSignIn(); return; }
       if (view !== 'chat') {
         if (activeTeamChatChannel) {
           removeRealtimeChannel(activeTeamChatChannel, 'team chat');
@@ -4308,6 +4306,18 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
       }
       if (floatingRobot) floatingRobot.classList.toggle('hidden', humanChatOpen);
       updateBadges();
+      // Policy Center, Community Guidelines, FAQ and Cooldowns are readable
+      // without an account. No protected data is loaded for guests.
+      if (!activeUser && ['policy-center', 'community-guidelines', 'faq', 'cooldowns'].includes(state.currentView)) {
+        if (state.currentView === 'policy-center') main.innerHTML = renderPolicyCenterView();
+        else if (state.currentView === 'community-guidelines') main.innerHTML = renderCommunityView();
+        else if (state.currentView === 'faq') main.innerHTML = renderFaqView();
+        else main.innerHTML = renderCooldownsView();
+        applyCtcTranslations(main);
+        syncBottomNav();
+        lastRenderedViewKey = renderKey;
+        return;
+      }
       if (!activeUser) {
         main.innerHTML = `
           <div class="ctc-page-enter my-2 md:my-6">
@@ -7426,7 +7436,7 @@ body.ctc-suspended #ctc-app-shell { pointer-events: none; user-select: none; }
     let cooldownSettingsLoaded = false;
     let cooldownSettingsLoading = false;
     async function loadCooldownSettings(force) {
-      if (!window.CRIC_SUPABASE_CLIENT || !activeUser) return;
+      if (!window.CRIC_SUPABASE_CLIENT) return;
       if (cooldownSettingsLoading) return;
       if (cooldownSettingsLoaded && !force) return;
       cooldownSettingsLoading = true;
