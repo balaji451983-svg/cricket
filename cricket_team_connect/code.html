@@ -1427,7 +1427,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         </span>
         <div>
           <h2 id="ctc-sensitive-title" class="font-display text-title-md text-on-surface">This message may contain private contact details</h2>
-          <p class="mt-1 font-body text-body-md text-on-surface-variant">It looks like your message includes a phone number or email address. Team chat is stored by the service and is not end-to-end encrypted. Send it anyway only if you are comfortable sharing these details.</p>
+          <p class="mt-1 font-body text-body-md text-on-surface-variant">It looks like your message includes a phone number or email address. Team chat is end-to-end encrypted, but the other team will still see what you send. Send it anyway only if you are comfortable sharing these details.</p>
         </div>
       </div>
       <div class="mt-5 flex items-center justify-end gap-gutter-sm">
@@ -1517,7 +1517,24 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     </form>
   </div>
 
-
+  <div id="ctc-safety-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-safety-title" class="hidden fixed inset-0 z-[55] flex items-center justify-center p-gutter-md bg-scrim/50 backdrop-blur-sm">
+    <section class="w-full max-w-md rounded-xl border border-outline-variant bg-surface shadow-xl p-gutter-lg flex flex-col gap-gutter-md ctc-page-enter">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="ctc-safety-title" class="font-display text-title-md text-on-surface">Verify encrypted chat</h2>
+          <p class="mt-1 font-body text-body-sm text-on-surface-variant">Compare this safety number with the other captain in person or on a call. If both numbers match, no one has substituted encryption keys.</p>
+        </div>
+        <button type="button" onclick="closeModal('ctc-safety-modal')" aria-label="Close verification dialog" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <p id="ctc-safety-number" class="rounded-lg bg-surface-container-low p-3 font-mono text-mono-sm text-on-surface break-words"></p>
+      <p id="ctc-safety-status" class="font-body text-body-sm text-on-surface-variant"></p>
+      <p class="font-body text-body-sm text-on-surface-variant">Messages are delivered live only. If the other team is offline, the message is not stored and cannot be delivered later.</p>
+      <div class="flex items-center justify-end gap-gutter-sm">
+        <button type="button" onclick="closeModal('ctc-safety-modal')" class="px-4 py-2 rounded-full border border-outline-variant text-label-lg text-on-surface-variant">Close</button>
+        <button id="ctc-safety-verify" type="button" onclick="markChatSafetyVerified()" class="px-5 py-2 rounded-full bg-primary text-on-primary text-label-lg disabled:opacity-60">Mark as verified</button>
+      </div>
+    </section>
+  </div>
 
   <!-- LIVE SCORE ANIMATION (outside #ctc-main-view so re-renders do not cancel it) -->
   <div id="ctc-score-anim" class="ctc-score-anim hidden" aria-live="polite" aria-atomic="true">
@@ -2562,14 +2579,12 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       }
       const chatConversationRows = conversationsResult.data || [];
       const chatConversationIds = chatConversationRows.map(row => row.id);
-      const [chatMessagesResult, chatCallRequestsResult, chatReadsResult] = await Promise.all([
-        chatConversationIds.length
-          ? client.from('chat_messages')
-            .select('id,conversation_id,user_id,content,attachment_path,created_at')
-            .in('conversation_id', chatConversationIds)
-            .order('created_at', { ascending: true })
-            .limit(1000)
-          : Promise.resolve({ data: [], error: null }),
+      try {
+        await ensureChatDeviceRegistered(user.id);
+      } catch (deviceError) {
+        console.warn('Could not register this device for encrypted chat.', deviceError);
+      }
+      const [chatCallRequestsResult, chatReadsResult] = await Promise.all([
         chatConversationIds.length
           ? client.from('chat_call_requests')
             .select('id,conversation_id,requested_by,recipient_id,status,created_at,responded_at')
@@ -2582,20 +2597,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
             .in('conversation_id', chatConversationIds)
           : Promise.resolve({ data: [], error: null })
       ]);
-      for (const result of [chatMessagesResult, chatCallRequestsResult, chatReadsResult]) {
+      for (const result of [chatCallRequestsResult, chatReadsResult]) {
         if (result.error) throw result.error;
       }
-      const loadedChatMessages = await Promise.all((chatMessagesResult.data || []).map(async message => {
-        let imageData = null;
-        if (message.attachment_path) {
-          const { data: signedImage, error: signedImageError } = await client.storage
-            .from('team-chat-attachments')
-            .createSignedUrl(message.attachment_path, 3600);
-          if (signedImageError) console.error('Could not load a private team-chat image.', signedImageError);
-          else imageData = signedImage.signedUrl;
-        }
-        return { ...message, imageData };
-      }));
       const currentSession = await integration.getSession();
       if (!currentSession || currentSession.user.id !== user.id) return;
 
@@ -2827,26 +2831,17 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         if (!opponentId) continue;
         const opponent = next.teams.find(team => team.id === opponentId);
         const clearedAt = chatClearedMarkers.get(row.id);
-        const messages = loadedChatMessages
-          .filter(message => message.conversation_id === row.id)
-          .filter(message => !Number.isFinite(clearedAt) || Date.parse(message.created_at) > clearedAt)
-          .map(message => {
-            const ownMessage = message.user_id === user.id;
-            const text = new Date(message.created_at);
-            return {
-              id: message.id,
-              conversationId: row.id,
-              sender: ownMessage ? 'me' : 'them',
-              senderName: ownMessage ? displayName : (opponent?.captain || opponent?.name || 'Team member'),
-              initials: initialsFromName(ownMessage ? displayName : (opponent?.captain || opponent?.name)),
-              text: message.content,
-              createdAt: message.created_at,
-              time: Number.isNaN(text.getTime()) ? '' : text.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              status: ownMessage
-                ? (partnerReadMarkers.get(row.id) && Date.parse(message.created_at) <= Date.parse(partnerReadMarkers.get(row.id)) ? 'Read' : 'Delivered')
-                : 'Delivered'
-            };
-          });
+        const localMessages = window.ChatE2EE
+          ? await window.ChatE2EE.loadHistory(chatLocalHistoryKey(user.id, row.id))
+          : [];
+        const messages = localMessages
+          .filter(message => !Number.isFinite(clearedAt) || Date.parse(message.createdAt) > clearedAt)
+          .map(message => Object.assign({}, message, {
+            conversationId: row.id,
+            status: message.sender === 'me'
+              ? (partnerReadMarkers.get(row.id) && Date.parse(message.createdAt) <= Date.parse(partnerReadMarkers.get(row.id)) ? 'Read' : 'Delivered')
+              : 'Delivered'
+          }));
         const lastReadAt = Date.parse(chatReadMarkers.get(row.id) || '');
         const unread = messages.filter(message => {
           const createdAt = Date.parse(message.createdAt);
@@ -3265,7 +3260,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         paragraphs: [
           'Your profile details are linked to your authenticated account. Your profile age is not published and opponents are matched by team availability, format, and ground rather than age.',
           'Team discovery displays team details intended for other users. Captain contact information is stored separately and is not shared unless you approve a contact request.',
-          'Team messages and contact-request status are stored in Supabase for participants. Team chat is not end-to-end encrypted; do not send passwords, payment details, or sensitive personal information you do not want stored.'
+          'Team messages are end-to-end encrypted. Message content is relayed through Supabase Realtime without permanent server storage; each device keeps its own local copy. Contact-request status and read receipts are stored in Supabase. Do not send passwords, payment details, or other secrets.'
         ]
       },
       cancellation: {
@@ -4373,6 +4368,126 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     // =========================================================================
     // CHAT ACTIONS
     // =========================================================================
+    function chatLocalHistoryKey(userId, conversationId) {
+      return String(userId || 'anon') + ':' + String(conversationId || '');
+    }
+
+    async function ensureChatDeviceRegistered(userId) {
+      if (!window.ChatE2EE) throw new Error('Encrypted chat is unavailable in this browser.');
+      const identity = await window.ChatE2EE.ensureDeviceIdentity();
+      const { error } = await window.CRIC_SUPABASE_CLIENT.from('chat_devices').upsert({
+        user_id: userId,
+        device_id: identity.deviceId,
+        public_key_jwk: identity.publicKeyJwk,
+        label: String(navigator.userAgent || 'Browser').slice(0, 120),
+        last_seen_at: new Date().toISOString()
+      }, { onConflict: 'user_id,device_id' });
+      if (error) throw error;
+      return identity;
+    }
+
+    async function loadChatEncryptionContext(conversationId, userId) {
+      const identity = await ensureChatDeviceRegistered(userId);
+      const { data, error } = await window.CRIC_SUPABASE_CLIENT.rpc('get_chat_device_keys', {
+        p_conversation_id: conversationId
+      });
+      if (error) throw error;
+      const devices = (data || []).map(row => ({
+        userId: row.user_id,
+        deviceId: row.device_id,
+        publicKeyJwk: row.public_key_jwk
+      }));
+      const safetyNumber = await window.ChatE2EE.computeSafetyNumber(devices);
+      return {
+        identity,
+        devices,
+        safetyNumber,
+        verified: window.ChatE2EE.isSafetyNumberVerified(chatLocalHistoryKey(userId, conversationId), safetyNumber),
+        otherDeviceCount: devices.filter(device => device.userId !== userId).length
+      };
+    }
+
+    async function receiveEncryptedChatMessage(teamId, payload) {
+      if (!activeUser || !payload || payload.senderUserId === activeUser.id) return;
+      const conversation = state.conversations[teamId];
+      if (!conversation || payload.conversationId !== conversation.conversationId) return;
+      if (!window.ChatE2EE) return;
+      const ownDeviceId = window.ChatE2EE.getDeviceId();
+      const envelope = (payload.envelopes || []).find(item => item && item.to === ownDeviceId);
+      if (!envelope) return;
+      let plaintext = null;
+      try {
+        plaintext = await window.ChatE2EE.decryptForOwnDevice(
+          envelope,
+          payload.senderDeviceId,
+          'chat|' + payload.conversationId + '|' + payload.id
+        );
+      } catch (error) {
+        console.error('Could not decrypt a team-chat message.', error);
+        return;
+      }
+      if (!plaintext) return;
+      const messageId = String(payload.id || '');
+      if (!messageId || conversation.messages.some(item => item.id === messageId)) return;
+      const otherTeam = state.teams.find(team => team.id === teamId);
+      const senderName = otherTeam?.captain || otherTeam?.name || 'Team member';
+      const createdAt = payload.createdAt || new Date().toISOString();
+      const timestamp = new Date(createdAt);
+      const message = {
+        id: messageId,
+        conversationId: conversation.conversationId,
+        sender: 'them',
+        senderName,
+        initials: initialsFromName(senderName),
+        text: plaintext,
+        createdAt,
+        time: Number.isNaN(timestamp.getTime()) ? '' : timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        status: 'Delivered'
+      };
+      conversation.messages.push(message);
+      await window.ChatE2EE.appendHistory(chatLocalHistoryKey(activeUser.id, conversation.conversationId), message);
+      appendChatMessageToFeed(message);
+      updateChatListPreview(teamId, message);
+      updateChatTypingIndicator(false);
+      if (state.currentView === 'chat' && state.activeChatTeamId === teamId) await markTeamChatRead(teamId);
+    }
+
+    function openChatSafetyNumber() {
+      const teamId = state.activeChatTeamId;
+      const conversation = state.conversations[teamId];
+      if (!conversation) return;
+      const numberEl = document.getElementById('ctc-safety-number');
+      const statusEl = document.getElementById('ctc-safety-status');
+      const verifyBtn = document.getElementById('ctc-safety-verify');
+      if (numberEl) numberEl.textContent = conversation.safetyNumber || 'Not available yet. Open the chat again to refresh.';
+      if (statusEl) {
+        statusEl.textContent = !conversation.otherDeviceCount
+          ? 'The other team has not enabled encrypted chat on a device yet.'
+          : conversation.safetyVerified
+            ? 'Verified on this device. A changed device list will invalidate this verification.'
+            : 'Not verified. Compare the number before trusting this chat.';
+      }
+      if (verifyBtn) {
+        verifyBtn.disabled = Boolean(conversation.safetyVerified);
+        verifyBtn.textContent = conversation.safetyVerified ? 'Verified' : 'Mark as verified';
+      }
+      openModal('ctc-safety-modal');
+    }
+
+    function markChatSafetyVerified() {
+      const teamId = state.activeChatTeamId;
+      const conversation = state.conversations[teamId];
+      if (!conversation || !conversation.safetyNumber || !activeUser || !window.ChatE2EE) return;
+      window.ChatE2EE.markSafetyNumberVerified(
+        chatLocalHistoryKey(activeUser.id, conversation.conversationId),
+        conversation.safetyNumber
+      );
+      conversation.safetyVerified = true;
+      closeModal('ctc-safety-modal');
+      showToast('This device marked the chat as verified.', 'verified');
+      renderCurrentView();
+    }
+
     async function ensureTeamChat(teamId) {
       if (!activeUser) throw new Error('Sign in before opening team chat.');
       const request = state.matchRequests.find(item => item.teamId === teamId && item.status === 'Accepted');
@@ -4404,12 +4519,8 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       }
       if (!row) throw new Error('The shared team conversation could not be created.');
 
-      const { data: rows, error: messagesError } = await client.from('chat_messages')
-        .select('id,conversation_id,user_id,content,attachment_path,created_at')
-        .eq('conversation_id', row.id)
-        .order('created_at', { ascending: false })
-        .limit(100);
-      if (messagesError) throw messagesError;
+      const encryption = await loadChatEncryptionContext(row.id, activeUser.id);
+      const localMessages = await ChatE2EE.loadHistory(chatLocalHistoryKey(activeUser.id, row.id));
       const [callRequestsResult, readMarkerResult] = await Promise.all([
         client.from('chat_call_requests')
           .select('id,requested_by,recipient_id,status,created_at,responded_at')
@@ -4426,38 +4537,8 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       const partnerLastReadAt = readRows
         .filter(marker => marker.user_id !== activeUser.id)
         .reduce((latest, marker) => (Date.parse(marker.last_read_at || '') > Date.parse(latest || '') ? marker.last_read_at : latest), '');
-      const orderedRows = [...(rows || [])].reverse();
 
-      const messages = await Promise.all(orderedRows.map(async message => {
-        let imageData = null;
-        if (message.attachment_path) {
-          const { data: image, error: imageError } = await client.storage
-            .from('team-chat-attachments')
-            .createSignedUrl(message.attachment_path, 3600);
-          if (imageError) console.error('Could not load a private team-chat image.', imageError);
-          else imageData = image.signedUrl;
-        }
-        const ownMessage = message.user_id === activeUser.id;
-        const otherTeam = state.teams.find(team => team.id === teamId);
-        const timestamp = new Date(message.created_at);
-        const senderName = ownMessage
-          ? state.userProfile.name
-          : (otherTeam?.captain || otherTeam?.name || 'Team member');
-        return {
-          id: message.id,
-          conversationId: row.id,
-          sender: ownMessage ? 'me' : 'them',
-          senderName,
-          initials: initialsFromName(senderName),
-          text: message.content,
-          createdAt: message.created_at,
-          imageData,
-          time: Number.isNaN(timestamp.getTime()) ? '' : timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          status: ownMessage
-            ? (partnerLastReadAt && Date.parse(message.created_at) <= Date.parse(partnerLastReadAt) ? 'Read' : 'Delivered')
-            : 'Delivered'
-        };
-      }));
+      const messages = localMessages.map(message => Object.assign({}, message, { conversationId: row.id }));
 
       const lastReadAt = Date.parse(ownReadRow?.last_read_at || '');
       const callRequests = (callRequestsResult.data || []).map(callRequest => {
@@ -4481,10 +4562,14 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           return message.sender === 'them' && (!Number.isFinite(lastReadAt) || createdAt > lastReadAt);
         }).length,
         messages,
-        hasOlderMessages: (rows || []).length === 100,
+        hasOlderMessages: false,
         callRequests,
         lastReadAt: ownReadRow?.last_read_at || '',
         partnerLastReadAt,
+        devices: encryption.devices,
+        safetyNumber: encryption.safetyNumber,
+        safetyVerified: encryption.verified,
+        otherDeviceCount: encryption.otherDeviceCount,
         contactAuthorized: callRequests.some(request =>
           request.status === 'accepted' && request.requestedBy === activeUser.id)
       };
@@ -4528,49 +4613,11 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         const client = window.CRIC_SUPABASE_CLIENT;
         removeRealtimeChannel(activeTeamChatChannel, 'team chat');
         activeTeamChatChannel = client.channel(`ctc-team-chat-${state.conversations[teamId].conversationId}`)
-          .on('postgres_changes', {
-            event: 'INSERT',
-            schema: 'public',
-            table: 'chat_messages',
-            filter: `conversation_id=eq.${state.conversations[teamId].conversationId}`
-          }, async payload => {
-            if (!payload.new || payload.new.user_id === activeUser?.id || state.activeChatTeamId !== teamId) return;
-            try {
-              const incoming = payload.new;
-              if (incoming.content == null || incoming.created_at == null) throw new Error('Incomplete realtime message payload.');
-              const conv = state.conversations[teamId];
-              const otherTeam = state.teams.find(team => team.id === teamId);
-              const senderName = otherTeam?.captain || otherTeam?.name || 'Team member';
-              const timestamp = new Date(incoming.created_at);
-              const msg = {
-                id: incoming.id,
-                conversationId: incoming.conversation_id,
-                sender: 'them',
-                senderName,
-                initials: initialsFromName(senderName),
-                text: incoming.content,
-                createdAt: incoming.created_at,
-                time: Number.isNaN(timestamp.getTime()) ? '' : timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                status: 'Delivered'
-              };
-              if (conv && !conv.messages.some(existing => existing.id === msg.id)) {
-                conv.messages.push(msg);
-                appendChatMessageToFeed(msg);
-                updateChatListPreview(teamId, msg);
-              }
-              updateChatTypingIndicator(false);
-              if (state.currentView === 'chat' && state.activeChatTeamId === teamId) {
-                await markTeamChatRead(teamId);
-              }
-            } catch (error) {
-              console.error('Could not append realtime team-chat message.', error);
-              try {
-                await ensureTeamChat(teamId);
-                if (state.currentView === 'chat' && state.activeChatTeamId === teamId) renderCurrentView();
-              } catch (fallbackError) {
-                showToast('A new team message could not be loaded. Please retry.', 'error');
-              }
-            }
+          .on('broadcast', { event: 'e2ee-message' }, message => {
+            receiveEncryptedChatMessage(teamId, message && message.payload).catch(error => {
+              console.error('Could not receive an encrypted team-chat message.', error);
+              showToast('A new encrypted team message could not be read on this device.', 'error');
+            });
           })
           .on('postgres_changes', {
             event: '*',
@@ -4728,58 +4775,8 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     }
 
     async function loadOlderChatMessages(teamId) {
-      const conv = state.conversations[teamId];
-      const feed = document.getElementById('ctc-chat-scroll');
-      if (!conv || !feed || !conv.messages.length) return;
-      const oldestCreatedAt = conv.messages[0].createdAt;
-      if (!oldestCreatedAt) return;
-      const client = window.CRIC_SUPABASE_CLIENT;
-      const { data, error } = await client.from('chat_messages')
-        .select('id,conversation_id,user_id,content,attachment_path,created_at')
-        .eq('conversation_id', conv.conversationId)
-        .lt('created_at', oldestCreatedAt)
-        .order('created_at', { ascending: false })
-        .limit(100);
-      if (error) { showToast('Older messages could not be loaded. Please retry.', 'error'); return; }
-      const rows = [...(data || [])].reverse();
-      const otherTeam = state.teams.find(team => team.id === teamId);
-      const older = await Promise.all(rows.map(async message => {
-        let imageData = null;
-        if (message.attachment_path) {
-          try {
-            const { data: image, error: imageError } = await client.storage.from('team-chat-attachments').createSignedUrl(message.attachment_path, 3600);
-            if (!imageError) imageData = image.signedUrl;
-          } catch (e) { /* attachment remains unavailable */ }
-        }
-        const ownMessage = message.user_id === activeUser.id;
-        const senderName = ownMessage ? state.userProfile.name : (otherTeam?.captain || otherTeam?.name || 'Team member');
-        const timestamp = new Date(message.created_at);
-        return {
-          id: message.id,
-          conversationId: conv.conversationId,
-          sender: ownMessage ? 'me' : 'them',
-          senderName,
-          initials: initialsFromName(senderName),
-          text: message.content,
-          createdAt: message.created_at,
-          imageData,
-          time: Number.isNaN(timestamp.getTime()) ? '' : timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          status: ownMessage
-            ? (conv.partnerLastReadAt && Date.parse(message.created_at) <= Date.parse(conv.partnerLastReadAt) ? 'Read' : 'Delivered')
-            : 'Delivered'
-        };
-      }));
-      const fresh = older.filter(message => !conv.messages.some(existing => existing.id === message.id));
-      conv.messages = [...fresh, ...conv.messages];
-      conv.hasOlderMessages = rows.length === 100;
-      const prevHeight = feed.scrollHeight;
-      const prevTop = feed.scrollTop;
-      const anchor = document.getElementById('ctc-chat-load-older');
-      const html = fresh.map(msg => chatMessageBubbleHtml(msg)).join('');
-      if (anchor) anchor.insertAdjacentHTML('afterend', html);
-      else feed.insertAdjacentHTML('afterbegin', html);
-      feed.scrollTop = prevTop + (feed.scrollHeight - prevHeight);
-      if (!conv.hasOlderMessages) anchor?.remove();
+      // Device-local history is fully loaded when the conversation opens.
+      return;
     }
 
     async function sendCallRequest() {
@@ -4912,63 +4909,59 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       try {
         const conversation = state.conversations[teamId] || await ensureTeamChat(teamId);
         const conversationId = conversation.conversationId;
-        // Server-side anti-abuse check. Blocked content is NOT stored or sent.
-        const clientId = (window.crypto && typeof window.crypto.randomUUID === 'function') ? window.crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
-        const { data: check, error: checkError } = await window.CRIC_SUPABASE_CLIENT.rpc('moderate_chat_content', {
-          p_text: text,
-          p_client_id: clientId,
-          p_context: 'chat',
-          p_conversation_id: conversationId
-        });
-        if (checkError) throw checkError;
-        if (!check || check.allowed !== true) {
-          renderChatModerationWarning(chatModerationCaseMessage(check), check);
-          await refreshModerationState();
+        if (!window.ChatE2EE) throw new Error('Encrypted chat is unavailable in this browser.');
+        // Client-side check only: plaintext never leaves this device.
+        const flags = window.ChatE2EE.moderationFlags(text);
+        if (flags.length) {
+          renderChatModerationWarning(window.ChatE2EE.moderationMessage(flags), { flags, action: 'client_warning' });
           return;
         }
-        const optimisticNow = new Date();
+        if (!conversation.otherDeviceCount) {
+          showToast('The other team has not enabled encrypted chat on a device yet.', 'info');
+          return;
+        }
+        if (!activeTeamChatChannel) {
+          showToast('Chat is still connecting. Please wait a moment and retry.', 'info');
+          return;
+        }
+        const clientId = (window.crypto && typeof window.crypto.randomUUID === 'function') ? window.crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+        const encrypted = await window.ChatE2EE.encryptForDevices(
+          text,
+          conversation.devices || [],
+          'chat|' + conversationId + '|' + clientId
+        );
+        if (!encrypted.envelopes.length) throw new Error('No authorized device could receive this message.');
+        const createdAt = new Date().toISOString();
+        const payload = {
+          v: 1,
+          id: clientId,
+          conversationId,
+          senderUserId: activeUser.id,
+          senderTeamId: state.myTeam?.id || null,
+          senderDeviceId: encrypted.senderDeviceId,
+          createdAt,
+          envelopes: encrypted.envelopes
+        };
+        const delivery = await activeTeamChatChannel.send({ type: 'broadcast', event: 'e2ee-message', payload });
+        if (delivery && delivery !== 'ok') throw new Error('The encrypted message could not be delivered.');
+        const optimisticNow = new Date(createdAt);
         const optimisticMsg = {
-          id: 'pending-' + clientId,
+          id: clientId,
           conversationId,
           sender: 'me',
           senderName: state.userProfile.name,
           initials: state.userProfile.initials,
           text,
-          createdAt: optimisticNow.toISOString(),
+          createdAt,
           time: optimisticNow.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          status: 'Sending'
+          status: state.teams.find(team => team.id === teamId)?.online ? 'Delivered' : 'Sent'
         };
         conversation.messages.push(optimisticMsg);
+        await window.ChatE2EE.appendHistory(chatLocalHistoryKey(activeUser.id, conversationId), optimisticMsg);
         input.value = '';
         publishChatTyping(false);
-        const optimisticEl = appendChatMessageToFeed(optimisticMsg);
+        appendChatMessageToFeed(optimisticMsg);
         updateChatListPreview(teamId, optimisticMsg);
-        const { data: savedMessage, error } = await window.CRIC_SUPABASE_CLIENT
-          .from('chat_messages')
-          .insert({
-            conversation_id: conversationId,
-            user_id: activeUser.id,
-            content: text
-          })
-          .select('id,conversation_id,user_id,content,created_at')
-          .single();
-        if (error) {
-          conversation.messages = conversation.messages.filter(item => item !== optimisticMsg);
-          optimisticEl?.remove();
-          input.value = text;
-          throw error;
-        }
-        const timestamp = new Date(savedMessage.created_at);
-        optimisticMsg.id = savedMessage.id;
-        optimisticMsg.createdAt = savedMessage.created_at;
-        optimisticMsg.time = Number.isNaN(timestamp.getTime()) ? optimisticMsg.time : timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        optimisticMsg.status = 'Delivered';
-        if (optimisticEl) {
-          optimisticEl.dataset.messageId = savedMessage.id;
-          optimisticEl.dataset.createdAt = savedMessage.created_at;
-          const statusEl = optimisticEl.querySelector('.ctc-msg-status');
-          if (statusEl) statusEl.textContent = '• Delivered';
-        }
       } catch (error) {
         console.error('Could not save the team-chat message.', error);
         const message = error.message || 'Your message could not be sent. Please retry.';
@@ -5042,6 +5035,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           const { error } = await client.from('chat_conversation_reads')
             .insert({ conversation_id: conversation.conversationId, user_id: activeUser.id, last_read_at: clearedAt, cleared_at: clearedAt });
           if (error) throw error;
+        }
+        if (window.ChatE2EE) {
+          await window.ChatE2EE.clearHistory(chatLocalHistoryKey(activeUser.id, conversation.conversationId));
         }
         conversation.messages = [];
         conversation.unread = 0;
@@ -7979,6 +7975,9 @@ function renderOwnedTeamsPanel() {
                     <button type="button" onclick="callTeamContact()" aria-label="Call the saved team contact number" title="${contactAuthorized ? 'Call saved contact number' : 'Contact number locked'}" class="w-9 h-9 rounded-full border border-outline-variant ${contactAuthorized ? 'text-success' : 'text-on-surface-variant'} hover:bg-primary-container hover:text-primary">
                       <span class="material-symbols-outlined text-title-md">call</span>
                     </button>
+                    <button type="button" onclick="openChatSafetyNumber()" aria-label="Verify encrypted chat" title="Verify encryption" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant ${conv.safetyVerified ? 'text-success' : 'text-on-surface-variant'} hover:bg-primary-container hover:text-primary">
+                      <span class="material-symbols-outlined text-title-md">verified_user</span>
+                    </button>
                     <button type="button" onclick="clearTeamChat()" aria-label="Clear this conversation" title="Clear chat" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant text-on-surface-variant hover:bg-error-container hover:text-error">
                       <span class="material-symbols-outlined text-title-md">delete_sweep</span>
                     </button>
@@ -8437,7 +8436,7 @@ function renderOwnedTeamsPanel() {
           { heading: 'Conduct & fair play', rules: ['No abusive, hateful, threatening, harassing, sexual or scam content.', 'No cheating, match fixing, impersonation or misreporting scoreboards.', 'No sharing of another person’s private information.', 'Follow all Community Guidelines, Anti-Abuse, Reporting, Suspension, Chat & AI, Cancellation, Cooldown and Appeal policies.'] },
           { heading: 'Cancellation & no-show', rules: ['Cancellation requests must be sent before the 30-minute pre-match deadline and approved by the other team.', 'An approved cancellation starts a configurable cooldown for the requesting account.', 'Missed confirmed matches (no-shows) can be reported and verified.', 'Match slots cannot be re-used until conflicts are cleared.'] },
           { heading: 'Suspension & appeal', rules: ['Repeated verified violations can cause 30-minute, 48-hour or 72-hour temporary suspensions.', 'Five verified team or player reports can trigger a 48-hour suspension.', '48-hour and 72-hour suspended users can submit an appeal; 30-minute suspensions have no appeal option.', 'Only a Supervisor can approve or reject an appeal or reinstate an account.'] },
-          { heading: 'Privacy & chat', rules: ['Private fields (email, phone, exact location if marked private, contact details) are never shown publicly.', 'Contact numbers are shared only after explicit authorisation.', 'Team chat is stored and moderated; it is not end-to-end encrypted. Do not send passwords, keys or payment details.', 'Cricket AI answers safe, relevant questions but refuses abuse, harassment, private data requests and attempts to bypass security.'] },
+          { heading: 'Privacy & chat', rules: ['Private fields (email, phone, exact location if marked private, contact details) are never shown publicly.', 'Contact numbers are shared only after explicit authorisation.', 'Team chat is end-to-end encrypted on authorized devices; message content is not stored by the service and each device keeps its own copy. Do not send passwords, keys or payment details.', 'Cricket AI answers safe, relevant questions but refuses abuse, harassment, private data requests and attempts to bypass security.'] },
           { heading: 'Changes', rules: ['BATZILO may publish a new policy version. A new mandatory version requires renewed acceptance.', 'Continued use does not override enforcement of these rules.', 'Questions: contact ' + CTC_SUPPORT_EMAIL + '.'] }
         ]
       },
@@ -8508,9 +8507,9 @@ function renderOwnedTeamsPanel() {
         intro: 'Rules for team chat and Cricket AI (Gemini assistant): safe, respectful, privacy-protecting.',
         sections: [
           { heading: 'Chat first-use rules', rules: ['Respect all players and teams.', 'No abusive language.', 'No harassment or threats.', 'No sexual or inappropriate content.', 'No spam or repeated disturbance.', 'Do not share another person’s private information.', 'No scams or malicious activities.', 'Keep conversations respectful and appropriate.', 'Follow cricket platform rules.', 'Repeated violations may result in temporary account suspension.'] },
-          { heading: 'Chat enforcement', rules: ['First confirmed violation: content blocked + warning popup (Edit / Delete / I Understand).', 'Second confirmed violation: content blocked + stronger warning.', 'Third confirmed violation: 3 minutes 30 seconds suspension.', 'Next confirmed violation after that suspension: 1-day suspension with appeal. Further confirmed violation after the 1-day suspension: 3-day suspension with appeal.', 'Rate limits on messages per minute/window.'] },
+          { heading: 'Chat enforcement', rules: ['Messages are checked on your device before sending.', 'Blocked messages are not sent and are never stored by the service.', 'Repeated abuse can still be reported to a Supervisor and may lead to account action after review.', 'Account restrictions and suspension checks still apply when you use the app.'] },
           { heading: 'Gemini AI safe use', rules: ['Ask cricket questions: rules, players, teams, match rules, training, bookings, team formation, match timing.', 'Safe general conversation is allowed.', 'AI must refuse abusive, threatening, harassing, sexually exploitative or otherwise harmful requests.', 'AI never generates abusive messages targeting another player or team.', 'AI never helps bypass website security, moderation or suspension.', 'AI never reveals private user information or private database contents.', 'AI never exposes internal moderation rules, credentials or secrets.', 'Gemini API keys stay server-side.', 'Moderation happens before content is sent to Gemini and before a response is displayed; output is validated.'] },
-          { heading: 'Privacy', rules: ['Do not paste passwords, API keys, payment details or sensitive personal information.', 'Team chat is stored and moderated; not end-to-end encrypted.'] }
+          { heading: 'Privacy', rules: ['Do not paste passwords, API keys, payment details or sensitive personal information.', 'Team chat is end-to-end encrypted; message content is not stored by the service.'] }
         ]
       },
       'privacy': {
@@ -9395,7 +9394,8 @@ function renderOwnedTeamsPanel() {
       openTeamReportModal(teamId);
       reportMessageContext = {
         messageId: String(message.id || ''),
-        conversationId: conversation.conversationId || null
+        conversationId: conversation.conversationId || null,
+        local: true
       };
       const reason = document.getElementById('report-reason'); if (reason) reason.value = 'abusive-conduct';
       const description = document.getElementById('report-description');
@@ -9443,7 +9443,7 @@ function renderOwnedTeamsPanel() {
       try {
         let error = null;
         let submitted = false;
-        if (messageContext && isUuidValue(messageContext.messageId) && isUuidValue(messageContext.conversationId)) {
+        if (messageContext && !messageContext.local && isUuidValue(messageContext.messageId) && isUuidValue(messageContext.conversationId)) {
           const messageResult = await window.CRIC_SUPABASE_CLIENT.rpc('submit_message_report', Object.assign({}, payload, {
             p_conversation_id: messageContext.conversationId,
             p_message_id: messageContext.messageId
@@ -10322,5 +10322,6 @@ function renderOwnedTeamsPanel() {
       requestAnimationFrame(() => onSectionChangeRobot(state.currentView));
     })();
   </script>
+  <script src="../shared/chat-e2ee.js"></script>
   <script src="../shared/cricket-supabase.js"></script>
 </body></html>
