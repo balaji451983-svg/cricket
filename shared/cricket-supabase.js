@@ -25,56 +25,68 @@
     modal.id = "cric-auth-modal";
     modal.className = "hidden fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto overflow-x-hidden overscroll-contain bg-slate-950/50 backdrop-blur-sm p-4 scroll-smooth";
     modal.innerHTML = `
-      <section role="dialog" aria-modal="true" aria-labelledby="cric-auth-title" class="mx-auto my-4 w-full max-w-md shrink-0 rounded-2xl bg-white p-4 shadow-2xl sm:p-6">
-        <div class="flex items-start justify-between gap-4">
-          <div class="flex min-w-0 items-start gap-3">
-            <span class="cric-auth-logo" aria-hidden="true"><img src="${brandLogoUrl}" alt="" width="44" height="44"></span>
-            <div class="min-w-0">
-            <h2 id="cric-auth-title" class="text-xl font-bold text-slate-900">Sign in to BATZILO</h2>
-            <p data-auth-description class="mt-1 text-sm text-slate-600">Use the same account on BATZILO and Cricket AI Assistant.</p>
+      <section role="dialog" aria-modal="true" aria-labelledby="cric-auth-title" class="relative mx-auto my-3 w-full max-w-md shrink-0 rounded-2xl bg-white px-5 py-4 shadow-2xl sm:my-4 sm:p-6">
+        <div class="flex items-start justify-between gap-3">
+          <span class="cric-auth-logo" aria-hidden="true"><img src="${brandLogoUrl}" alt="" width="44" height="44"></span>
+          <button type="button" data-auth-close aria-label="Close dialog" class="cric-auth-close -mr-1 -mt-1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div class="mt-2.5 sm:mt-3">
+          <h2 id="cric-auth-title" class="cric-auth-title">Sign in to BATZILO</h2>
+          <p data-auth-description class="mt-1 text-sm leading-5 text-slate-600">Use the same account on BATZILO and Cricket AI Assistant.</p>
+        </div>
+        <form data-auth-form novalidate class="mt-3 flex flex-col gap-2.5 sm:mt-4 sm:gap-3">
+          <div data-auth-name-field class="hidden flex flex-col gap-1">
+            <label id="cric-auth-name-label" class="cric-auth-label" for="cric-auth-name">Full Name</label>
+            <input id="cric-auth-name" type="text" autocomplete="name" class="cric-auth-input" placeholder="Full name">
+          </div>
+          <div data-auth-email-field class="flex flex-col gap-1">
+            <label id="cric-auth-email-label" class="cric-auth-label" for="cric-auth-email">Email address or Cricket User ID</label>
+            <input id="cric-auth-email" type="text" autocomplete="username" class="cric-auth-input" placeholder="Email address or Cricket User ID">
+          </div>
+          <div data-auth-cricket-user-id-field class="hidden flex flex-col gap-1">
+            <label class="cric-auth-label" for="cric-auth-cricket-user-id">Cricket User ID</label>
+            <div class="relative">
+              <input id="cric-auth-cricket-user-id" type="text" autocomplete="username" maxlength="30" aria-describedby="cric-auth-cricket-user-id-status" class="cric-auth-input pr-11" placeholder="Choose a unique user ID">
+              <span data-cricket-id-icon class="pointer-events-none absolute inset-y-0 right-0 hidden w-11 items-center justify-center" aria-hidden="true"></span>
+            </div>
+            <p id="cric-auth-cricket-user-id-status" role="status" aria-live="polite"></p>
+          </div>
+          <div data-auth-phone-field class="hidden flex flex-col gap-1">
+            <label class="cric-auth-label" for="cric-auth-phone">Mobile Number</label>
+            <div class="flex items-stretch">
+              <span class="inline-flex select-none items-center rounded-l-xl border border-r-0 border-slate-300 bg-slate-50 px-3 text-sm font-semibold text-slate-600" aria-label="India country code plus 91" title="Indian mobile numbers (+91 only)">+91</span>
+              <input id="cric-auth-phone" type="tel" autocomplete="tel-national" inputmode="numeric" maxlength="10" class="cric-auth-input rounded-l-none" placeholder="10-digit mobile number">
             </div>
           </div>
-          <button type="button" data-auth-close aria-label="Close sign in" class="inline-flex h-10 w-10 items-center justify-center rounded-full text-lg text-slate-500 hover:bg-slate-100">×</button>
-        </div>
-        <form data-auth-form class="mt-5 flex flex-col gap-3">
-          <label id="cric-auth-name-label" data-auth-name-field class="hidden text-sm font-semibold text-slate-700" for="cric-auth-name">Full Name</label>
-          <input data-auth-name-field id="cric-auth-name" type="text" autocomplete="name" class="hidden rounded-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="Full name">
-          <label id="cric-auth-email-label" for="cric-auth-email" class="text-sm font-semibold text-slate-700">Email address</label>
-          <input id="cric-auth-email" type="email" required autocomplete="email" class="rounded-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="you@example.com">
-          <label data-auth-cricket-user-id-field class="hidden text-sm font-semibold text-slate-700" for="cric-auth-cricket-user-id">Cricket User ID</label>
-          <input data-auth-cricket-user-id-field id="cric-auth-cricket-user-id" type="text" autocomplete="username" pattern="[A-Za-z0-9][A-Za-z0-9_.\\-]{2,29}" minlength="3" maxlength="30" class="hidden rounded-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="Choose your unique Cricket User ID">
-          <p id="cric-auth-cricket-user-id-status" data-auth-cricket-user-id-field class="hidden min-h-5 text-xs text-slate-600" role="status" aria-live="polite"></p>
-          <button data-auth-cricket-user-id-field type="button" data-auth-check-id class="hidden text-sm font-semibold text-[#3F5F86] hover:underline">Check availability</button>
-          <label data-auth-cricket-user-id-field class="hidden text-sm font-semibold text-slate-700" for="cric-auth-cricket-user-id-confirm">Confirm Cricket User ID</label>
-          <input data-auth-cricket-user-id-field id="cric-auth-cricket-user-id-confirm" type="text" autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9_.\\-]{2,29}" minlength="3" maxlength="30" class="hidden rounded-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="Re-enter your Cricket User ID">
-          <label data-auth-phone-field class="hidden text-sm font-semibold text-slate-700" for="cric-auth-phone">Mobile Number</label>
-          <span data-auth-phone-field class="hidden flex items-center">
-            <span class="rounded-l-xl border border-r-0 border-slate-300 bg-slate-50 px-3 py-3 text-sm text-slate-600">+91</span>
-            <input id="cric-auth-phone" type="tel" autocomplete="tel-national" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" class="min-w-0 flex-1 rounded-l-none rounded-r-xl border border-slate-300 px-4 py-3 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="Mobile number">
-          </span>
-          <label for="cric-auth-password" class="text-sm font-semibold text-slate-700">Password</label>
-          <div class="relative">
-            <input id="cric-auth-password" type="password" required autocomplete="current-password" class="w-full rounded-xl border border-slate-300 px-4 py-3 pr-12 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="At least 8 characters">
-            <button type="button" data-password-toggle data-password-target="cric-auth-password" aria-label="Show password" aria-pressed="false" class="absolute inset-y-0 right-2 inline-flex w-9 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-[#211832]">
-              <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
-            </button>
+          <div data-auth-password-field class="flex flex-col gap-1">
+            <label id="cric-auth-password-label" class="cric-auth-label" for="cric-auth-password">Password</label>
+            <div class="relative">
+              <input id="cric-auth-password" type="password" autocomplete="current-password" class="cric-auth-input pr-12" placeholder="Enter your password">
+              <button type="button" data-password-toggle data-password-target="cric-auth-password" aria-label="Show password" aria-pressed="false" class="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-xl text-slate-500 hover:text-[#211832]">
+                <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+            <p data-auth-password-hint class="cric-auth-hint hidden">Must include at least 8 characters, 1 number and 1 special character.</p>
           </div>
-          <label data-auth-confirm-field class="hidden text-sm font-semibold text-slate-700" for="cric-auth-confirm-password">Confirm password</label>
-          <div data-auth-confirm-field class="relative hidden">
-            <input id="cric-auth-confirm-password" type="password" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 px-4 py-3 pr-12 text-slate-900 focus:border-[#526F96] focus:outline-none focus:ring-2 focus:ring-[#C6D8EB]" placeholder="Re-enter your password">
-            <button type="button" data-password-toggle data-password-target="cric-auth-confirm-password" aria-label="Show confirm password" aria-pressed="false" class="absolute inset-y-0 right-2 inline-flex w-9 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-[#211832]">
-              <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
-            </button>
+          <p data-auth-terms class="cric-auth-hint hidden">By creating an account, you agree to our <a href="../cricket_team_connect/code.html?policy=terms" data-auth-policy="terms" class="cric-auth-inline-link">Terms of Service</a> and <a href="../cricket_team_connect/code.html?policy=privacy" data-auth-policy="privacy" class="cric-auth-inline-link">Privacy Policy</a>.</p>
+          <p data-auth-message role="status" aria-live="polite" class="cric-auth-message"></p>
+          <button data-auth-submit type="submit" class="cric-auth-primary">Sign In</button>
+          <div data-auth-recovery class="flex flex-col items-center gap-0.5">
+            <button type="button" data-auth-forgot-password class="cric-auth-link">Forgot Password?</button>
+            <button type="button" data-auth-forgot-id class="cric-auth-link">Forgot Cricket User ID?</button>
+            <button type="button" data-auth-magic class="cric-auth-link">Email me a sign-in link instead</button>
+            <button type="button" data-auth-support class="cric-auth-link">Customer Support</button>
           </div>
-          <button data-auth-submit type="submit" class="rounded-xl bg-[#3F5F86] px-4 py-3 font-semibold text-white hover:bg-[#526F96]">Sign in</button>
-          <button data-auth-toggle type="button" class="text-sm font-semibold text-[#3F5F86] hover:underline">Create an account</button>
-          <button data-auth-magic type="button" class="text-sm text-slate-600 hover:underline">Email me a sign-in link instead</button>
-          <div data-auth-recovery class="flex flex-wrap justify-center gap-3 pt-1">
-            <button data-auth-forgot-password type="button" class="text-sm text-slate-600 hover:underline">Forgot Password</button>
-            <button data-auth-forgot-id type="button" class="text-sm text-slate-600 hover:underline">Forgot Cricket User ID</button>
-            <button data-auth-support type="button" class="text-sm font-semibold text-[#3F5F86] hover:underline">Customer Support</button>
+          <div data-auth-toggle-row class="cric-auth-divider-row">
+            <span data-auth-toggle-prefix>New to BATZILO?</span>
+            <button type="button" data-auth-toggle class="cric-auth-link">Create Account</button>
           </div>
-          <p data-auth-message role="status" aria-live="polite" class="min-h-5 text-sm text-slate-600"></p>
+          <div data-auth-secondary-row class="cric-auth-divider-row hidden flex flex-col items-center gap-0.5">
+            <button type="button" data-auth-alt-action class="cric-auth-link">Forgot Cricket User ID instead</button>
+            <button type="button" data-auth-back class="cric-auth-link">Back to Sign In</button>
+          </div>
         </form>
       </section>`;
     if (!document.getElementById("cric-auth-scroll-styles")) {
@@ -93,6 +105,121 @@
         #cric-auth-modal button { scroll-margin-top: 24px; scroll-margin-bottom: 80px; max-width: 100%; }
         #cric-auth-modal [data-auth-form] { min-width: 0; }
         #cric-auth-modal { max-width: 100vw; }
+        #cric-auth-modal .cric-auth-title { font-size: 20px; line-height: 1.25; font-weight: 800; letter-spacing: -0.02em; color: #0F172A; white-space: nowrap; }
+        @media (max-width: 440px) { #cric-auth-modal .cric-auth-title { font-size: clamp(15px, 4.55vw, 19px); } }
+        #cric-auth-modal .cric-auth-label { display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: #334155; }
+        #cric-auth-modal .cric-auth-input { display: block; width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #0F172A; padding: 10px 14px; font-size: 15px; line-height: 22px; transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease; }
+        #cric-auth-modal .cric-auth-input::placeholder { color: #94A3B8; opacity: 1; }
+        #cric-auth-modal .cric-auth-input:focus { outline: none; border-color: #D96846; box-shadow: 0 0 0 3px rgba(217, 104, 70, .20); }
+        #cric-auth-modal .cric-auth-input.pr-11 { padding-right: 42px; }
+        #cric-auth-modal .cric-auth-input.pr-12 { padding-right: 46px; }
+        #cric-auth-modal .cric-auth-input.rounded-l-none { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+        #cric-auth-modal .cric-auth-primary { width: 100%; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px; background: #D96846; color: #FFFFFF; font-weight: 700; font-size: 15px; line-height: 20px; padding: 11px 16px; box-shadow: 0 10px 20px -12px rgba(217, 104, 70, .75); transition: background-color .15s ease, box-shadow .15s ease, transform .08s ease; touch-action: manipulation; }
+        #cric-auth-modal .cric-auth-primary:hover:not(:disabled) { background: #C25435; }
+        #cric-auth-modal .cric-auth-primary:active:not(:disabled) { transform: translateY(1px); }
+        #cric-auth-modal .cric-auth-primary:focus-visible { outline: 3px solid rgba(217, 104, 70, .45); outline-offset: 2px; }
+        #cric-auth-modal .cric-auth-primary:disabled { opacity: .65; cursor: not-allowed; box-shadow: none; }
+        #cric-auth-modal .cric-auth-link { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 4px 10px; border: 0; border-radius: 8px; background: transparent; color: #B4471F; font-weight: 600; font-size: 13.5px; line-height: 18px; text-decoration: none; cursor: pointer; vertical-align: middle; transition: color .15s ease, background-color .15s ease; touch-action: manipulation; }
+        @media (max-width: 640px) { #cric-auth-modal .cric-auth-link { min-height: 44px; } }
+        #cric-auth-modal .cric-auth-link:hover { color: #8F3415; text-decoration: underline; text-underline-offset: 3px; }
+        #cric-auth-modal .cric-auth-link:focus-visible { outline: 2px solid #D96846; outline-offset: 2px; }
+        #cric-auth-modal .cric-auth-link:disabled { opacity: .55; cursor: not-allowed; text-decoration: none; }
+        #cric-auth-modal .cric-auth-inline-link { color: #B4471F; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+        #cric-auth-modal .cric-auth-inline-link:hover { color: #8F3415; }
+        #cric-auth-modal .cric-auth-close { flex: 0 0 44px; width: 44px; height: 44px; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 9999px; background: transparent; color: #64748B; cursor: pointer; transition: background-color .15s ease, color .15s ease; touch-action: manipulation; }
+        #cric-auth-modal .cric-auth-close:hover { background: #F1F5F9; color: #211832; }
+        #cric-auth-modal .cric-auth-close:focus-visible { outline: 2px solid #D96846; outline-offset: 2px; }
+        #cric-auth-modal .cric-auth-close svg { width: 22px; height: 22px; display: block; }
+        #cric-auth-modal .cric-auth-divider-row { border-top: 1px solid #E2E8F0; padding-top: 12px; margin-top: 2px; text-align: center; font-size: 13.5px; line-height: 20px; color: #475569; }
+        #cric-auth-modal .cric-auth-hint { font-size: 11.5px; line-height: 16px; color: #64748B; }
+        #cric-auth-modal .cric-auth-message { display: none; border-radius: 10px; padding: 9px 12px; font-size: 13px; line-height: 18px; font-weight: 500; border: 1px solid transparent; }
+        #cric-auth-modal .cric-auth-message:not(:empty) { display: block; }
+        #cric-auth-modal .cric-auth-message[data-state="error"] { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+        #cric-auth-modal .cric-auth-message[data-state="success"] { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+        #cric-auth-modal .cric-auth-message[data-state="info"] { background: #F1F5F9; border-color: #E2E8F0; color: #334155; }
+        #cric-auth-cricket-user-id-status { min-height: 16px; font-size: 11.5px; line-height: 16px; color: #64748B; }
+        #cric-auth-cricket-user-id-status[data-state="ok"] { color: #15803D !important; }
+        #cric-auth-cricket-user-id-status[data-state="error"] { color: #B91C1C !important; }
+        #cric-auth-cricket-user-id-status[data-state="checking"] { color: #526F96 !important; }
+        #cric-auth-modal #cric-auth-cricket-user-id[data-state="ok"] ~ [data-cricket-id-icon] { color: #16A34A; }
+        #cric-auth-modal #cric-auth-cricket-user-id[data-state="error"] ~ [data-cricket-id-icon] { color: #DC2626; }
+        #cric-auth-modal #cric-auth-cricket-user-id[data-state="checking"] ~ [data-cricket-id-icon] { color: #526F96; }
+        #cric-auth-modal #cric-auth-cricket-user-id[data-state="ok"]:not(:focus) { border-color: #16A34A !important; }
+        #cric-auth-modal #cric-auth-cricket-user-id[data-state="error"]:not(:focus) { border-color: #DC2626 !important; }
+        body.ctc-night #cric-auth-modal .cric-auth-title { color: #F6F5F2 !important; }
+        body.ctc-night #cric-auth-modal .cric-auth-close:hover { background: rgba(255, 255, 255, .08); color: #FFFFFF; }
+        body.ctc-night #cric-auth-modal .cric-auth-divider-row { border-top-color: #555645; color: #D5D2DC; }
+        body.ctc-night #cric-auth-modal .cric-auth-link,
+        body.ctc-theme-sunset #cric-auth-modal .cric-auth-link { color: #F5B477 !important; }
+        body.ctc-night #cric-auth-modal .cric-auth-link:hover,
+        body.ctc-theme-sunset #cric-auth-modal .cric-auth-link:hover { color: #FFD2B8 !important; }
+        body.ctc-night #cric-auth-modal .cric-auth-inline-link,
+        body.ctc-theme-sunset #cric-auth-modal .cric-auth-inline-link { color: #F5B477 !important; }
+        body.ctc-night #cric-auth-modal .cric-auth-message[data-state="error"] { background: #4A1F22; border-color: #7F1D1D; color: #FECACA !important; }
+        body.ctc-night #cric-auth-modal .cric-auth-message[data-state="success"] { background: #123B2A; border-color: #166534; color: #BBF7D0 !important; }
+        body.ctc-night #cric-auth-modal .cric-auth-message[data-state="info"] { background: #333425; border-color: #555645; color: #E2E8F0 !important; }
+        body.ctc-theme-sunset #cric-auth-modal .cric-auth-message[data-state="error"] { background: #4A1F22; border-color: #7F1D1D; color: #FECACA !important; }
+        body.ctc-theme-sunset #cric-auth-modal .cric-auth-message[data-state="success"] { background: #123B2A; border-color: #166534; color: #BBF7D0 !important; }
+        body.ctc-theme-sunset #cric-auth-modal .cric-auth-message[data-state="info"] { background: #4A332B; border-color: #6B4A3A; color: #F4E9E2 !important; }
+        body.ctc-theme-sunset #cric-auth-modal .cric-auth-divider-row { border-top-color: rgba(244, 233, 226, .22); color: #F4E9E2; }
+        body.ctc-night #cric-auth-modal #cric-auth-cricket-user-id[data-state="ok"]:not(:focus),
+        body.ctc-theme-sunset #cric-auth-modal #cric-auth-cricket-user-id[data-state="ok"]:not(:focus) { border-color: #4ADE80 !important; }
+        body.ctc-night #cric-auth-modal #cric-auth-cricket-user-id[data-state="error"]:not(:focus),
+        body.ctc-theme-sunset #cric-auth-modal #cric-auth-cricket-user-id[data-state="error"]:not(:focus) { border-color: #F87171 !important; }
+        body.ctc-night #cric-auth-modal #cric-auth-cricket-user-id[data-state="ok"] ~ [data-cricket-id-icon],
+        body.ctc-theme-sunset #cric-auth-modal #cric-auth-cricket-user-id[data-state="ok"] ~ [data-cricket-id-icon] { color: #4ADE80; }
+        body.ctc-night #cric-auth-modal #cric-auth-cricket-user-id[data-state="error"] ~ [data-cricket-id-icon],
+        body.ctc-theme-sunset #cric-auth-modal #cric-auth-cricket-user-id[data-state="error"] ~ [data-cricket-id-icon] { color: #F87171; }
+        body.ctc-night #cric-auth-modal #cric-auth-cricket-user-id[data-state="checking"] ~ [data-cricket-id-icon],
+        body.ctc-theme-sunset #cric-auth-modal #cric-auth-cricket-user-id[data-state="checking"] ~ [data-cricket-id-icon] { color: #93C5FD; }
+        body.ctc-night #cric-auth-modal #cric-auth-cricket-user-id-status[data-state="ok"] { color: #86EFAC !important; }
+        body.ctc-night #cric-auth-modal #cric-auth-cricket-user-id-status[data-state="error"] { color: #FCA5A5 !important; }
+        body.ctc-night #cric-auth-modal #cric-auth-cricket-user-id-status[data-state="checking"] { color: #93C5FD !important; }
+        body.ctc-theme-sunset #cric-auth-modal #cric-auth-cricket-user-id-status[data-state="ok"] { color: #86EFAC !important; }
+        body.ctc-theme-sunset #cric-auth-modal #cric-auth-cricket-user-id-status[data-state="error"] { color: #FCA5A5 !important; }
+        body.ctc-theme-sunset #cric-auth-modal #cric-auth-cricket-user-id-status[data-state="checking"] { color: #93C5FD !important; }
+        body.ctc-night #cric-auth-modal [data-auth-phone-field] > div > span:first-child { background: #333425 !important; border-color: #555645 !important; color: #D5D2DC !important; }
+        body.ctc-night #cric-auth-modal .cric-auth-input,
+        body.ctc-theme-sunset #cric-auth-modal .cric-auth-input { background: #2E2A22; color: #F6F5F2; border-color: #5C5445; }
+        body.ctc-night #cric-auth-modal .cric-auth-input::placeholder,
+        body.ctc-theme-sunset #cric-auth-modal .cric-auth-input::placeholder { color: #A8A29E; }
+        body.ctc-night #cric-auth-modal .cric-auth-input:focus,
+        body.ctc-theme-sunset #cric-auth-modal .cric-auth-input:focus { border-color: #D96846 !important; box-shadow: 0 0 0 3px rgba(217, 104, 70, .30) !important; }
+        body.ctc-night #cric-auth-modal [data-password-toggle],
+        body.ctc-theme-sunset #cric-auth-modal [data-password-toggle] { color: #D5D2DC; }
+        body.ctc-night #cric-auth-modal [data-password-toggle]:hover,
+        body.ctc-theme-sunset #cric-auth-modal [data-password-toggle]:hover { color: #FFFFFF; }
+        body.ctc-theme-sunset #cric-auth-modal > section { color: #F4E9E2; }
+        body.ctc-theme-sunset #cric-auth-modal .cric-auth-close { color: #E7D8CE; }
+        body.ctc-theme-sunset #cric-auth-modal .cric-auth-close:hover { background: rgba(255, 255, 255, .08); color: #FFFFFF; }
+        body.ctc-theme-sunset #cric-auth-modal [data-auth-phone-field] > div > span:first-child { background: #2E2A22 !important; border-color: #5C5445 !important; color: #F4E9E2 !important; }
+        body.ctc-night #cric-auth-modal [data-auth-phone-field] .cric-auth-input,
+        body.ctc-theme-sunset #cric-auth-modal [data-auth-phone-field] .cric-auth-input { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+        body.ctc-night #cric-auth-modal [data-auth-phone-field] > div > span:first-child,
+        body.ctc-theme-sunset #cric-auth-modal [data-auth-phone-field] > div > span:first-child { border-top-left-radius: 12px; border-bottom-left-radius: 12px; }
+        #cric-auth-modal > section { padding: 16px 20px 14px; }
+        #cric-auth-modal > section > div:nth-of-type(2) { margin-top: 8px; }
+        #cric-auth-modal [data-auth-form] { margin-top: 10px; row-gap: 10px; }
+        #cric-auth-modal [data-auth-name-field],
+        #cric-auth-modal [data-auth-email-field],
+        #cric-auth-modal [data-auth-cricket-user-id-field],
+        #cric-auth-modal [data-auth-phone-field],
+        #cric-auth-modal [data-auth-password-field] { row-gap: 3px; }
+        #cric-auth-modal .cric-auth-divider-row { padding-top: 10px; margin-top: 0; }
+        @media (max-width: 640px) {
+          #cric-auth-modal > section { padding: 14px 16px 12px; }
+          #cric-auth-modal [data-auth-form] { margin-top: 8px; row-gap: 8px; }
+          #cric-auth-modal [data-auth-name-field],
+          #cric-auth-modal [data-auth-email-field],
+          #cric-auth-modal [data-auth-cricket-user-id-field],
+          #cric-auth-modal [data-auth-phone-field],
+          #cric-auth-modal [data-auth-password-field] { row-gap: 2px; }
+          #cric-auth-modal .cric-auth-divider-row { padding-top: 8px; margin-top: 0; }
+        }
+        @media (max-width: 640px) and (max-height: 700px) {
+          #cric-auth-modal { padding-top: 8px; }
+          #cric-auth-modal > section { margin-top: 6px; margin-bottom: 6px; }
+        }
       `;
       document.head.appendChild(style);
     }
@@ -105,153 +232,432 @@
       });
     });
     document.body.appendChild(modal);
-    modal.querySelector("[data-auth-close]").addEventListener("click", closeAuth);
+    modal.querySelector("[data-auth-close]").addEventListener("click", handleAuthCloseRequest);
     modal.addEventListener("click", (event) => {
-      if (event.target === modal) closeAuth();
+      if (event.target === modal) handleAuthCloseRequest();
+    });
+    modal.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        handleAuthCloseRequest();
+      }
     });
     modal.querySelector("[data-auth-form]").addEventListener("submit", submitAuthForm);
-    modal.querySelector("[data-auth-check-id]").addEventListener("click", checkCricketUserIdAvailability);
     modal.querySelectorAll("[data-password-toggle]").forEach((toggle) => {
       toggle.addEventListener("click", () => {
         const input = modal.querySelector(`#${toggle.dataset.passwordTarget}`);
+        if (!input) return;
         const visible = input.type === "password";
         input.type = visible ? "text" : "password";
         toggle.setAttribute("aria-pressed", String(visible));
-        const confirmPassword = toggle.dataset.passwordTarget === "cric-auth-confirm-password";
-        toggle.setAttribute("aria-label", confirmPassword
-          ? (visible ? "Hide confirm password" : "Show confirm password")
-          : (visible ? "Hide password" : "Show password"));
+        toggle.setAttribute("aria-label", visible ? "Hide password" : "Show password");
         toggle.querySelector(".material-symbols-outlined").textContent = visible ? "visibility_off" : "visibility";
       });
     });
     modal.querySelector("[data-auth-toggle]").addEventListener("click", () => {
-      setAuthMode(authMode === "signin" ? "signup" : "signin");
+      setAuthMode(authMode === "signup" ? "signin" : "signup");
+      focusFirstAuthField();
+    });
+    modal.querySelector("[data-auth-forgot-password]").addEventListener("click", () => {
+      setAuthMode("forgot-password");
+      focusFirstAuthField();
+    });
+    modal.querySelector("[data-auth-forgot-id]").addEventListener("click", () => {
+      setAuthMode("forgot-id");
+      focusFirstAuthField();
+    });
+    modal.querySelector("[data-auth-back]").addEventListener("click", handleAuthBack);
+    modal.querySelector("[data-auth-alt-action]").addEventListener("click", () => {
+      setAuthMode(authMode === "forgot-password" ? "forgot-id" : "forgot-password");
+      focusFirstAuthField();
     });
     modal.querySelector("[data-auth-magic]").addEventListener("click", sendSignInLink);
-    modal.querySelector("[data-auth-forgot-password]").addEventListener("click", sendPasswordRecovery);
-    modal.querySelector("[data-auth-forgot-id]").addEventListener("click", recoverCricketUserId);
     modal.querySelector("[data-auth-support]").addEventListener("click", openCricketSupport);
+    modal.querySelector("#cric-auth-cricket-user-id").addEventListener("input", scheduleCricketIdCheck);
+    modal.querySelectorAll("[data-auth-policy]").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        openAuthPolicy(link.dataset.authPolicy);
+      });
+    });
     return modal;
   }
 
+  const AUTH_MODES = ["signin", "signup", "forgot-password", "forgot-id", "reset-password"];
+  let recoveryFlowActive = false;
+
+  function setAuthMessage(text, state) {
+    const root = ensureModal();
+    const status = root.querySelector("[data-auth-message]");
+    if (!status) return;
+    const message = text || "";
+    status.textContent = message;
+    if (message && state) status.dataset.state = state;
+    else if (message) status.dataset.state = "info";
+    else delete status.dataset.state;
+  }
+
+  function focusFirstAuthField() {
+    if (!modal || modal.classList.contains("hidden")) return;
+    const candidates = modal.querySelectorAll("[data-auth-form] input");
+    for (const input of candidates) {
+      if (input.disabled || input.offsetParent === null) continue;
+      try { input.focus(); } catch (error) {}
+      return;
+    }
+  }
+
   function setAuthMode(mode) {
+    if (!AUTH_MODES.includes(mode)) mode = "signin";
     authMode = mode;
     const root = ensureModal();
     const signup = mode === "signup";
-    root.querySelector("#cric-auth-title").textContent = signup ? "Create your BATZILO account" : "Sign in to BATZILO";
-    root.querySelector("[data-auth-description]").textContent = signup
-      ? "Your account works across BATZILO and Cricket AI Assistant."
-      : "Use the same account on BATZILO and Cricket AI Assistant.";
-    root.querySelector("#cric-auth-password").autocomplete = signup ? "new-password" : "current-password";
-    root.querySelector("#cric-auth-password").minLength = signup ? 8 : 1;
-    root.querySelectorAll("[data-password-toggle]").forEach((toggle) => {
-      const input = root.querySelector(`#${toggle.dataset.passwordTarget}`);
-      input.type = "password";
-      toggle.setAttribute("aria-pressed", "false");
-      toggle.setAttribute("aria-label", toggle.dataset.passwordTarget === "cric-auth-password" ? "Show password" : "Show confirm password");
-      toggle.querySelector(".material-symbols-outlined").textContent = "visibility";
-    });
-    root.querySelector("#cric-auth-phone").required = signup;
-    root.querySelector("#cric-auth-confirm-password").required = signup;
-    root.querySelectorAll("[data-auth-phone-field], [data-auth-confirm-field]").forEach((field) => {
-      field.classList.toggle("hidden", !signup);
-    });
-    root.querySelector("[data-auth-submit]").textContent = signup ? "Create account" : "Sign in";
-    root.querySelector("[data-auth-toggle]").textContent = signup ? "Already have an account? Sign in" : "Create an account";
-    root.querySelector("[data-auth-magic]").classList.toggle("hidden", signup);
-    root.querySelectorAll("[data-auth-recovery]").forEach((field) => field.classList.toggle("hidden", signup));
-    root.querySelector("[data-auth-message]").textContent = "";
-    // Login accepts registered email OR Cricket User ID. Registration uses email.
+    const signin = mode === "signin";
+    const forgotPassword = mode === "forgot-password";
+    const forgotId = mode === "forgot-id";
+    const resetPassword = mode === "reset-password";
+    const emailMode = signup || forgotPassword || forgotId;
+    const copy = {
+      signin: { title: "Sign in to BATZILO", desc: "Use the same account on BATZILO and Cricket AI Assistant.", submit: "Sign In" },
+      signup: { title: "Create your BATZILO account", desc: "One account for BATZILO and Cricket AI.", submit: "Create Account" },
+      "forgot-password": { title: "Forgot your password?", desc: "Enter your registered email address and we'll send you a secure password reset link.", submit: "Send Reset Link" },
+      "forgot-id": { title: "Forgot Cricket User ID?", desc: "Enter your registered email address and we'll send your Cricket User ID if it matches a verified account.", submit: "Send Recovery Email" },
+      "reset-password": { title: "Set a new password", desc: "Choose a new password with at least 8 characters, 1 number and 1 special character.", submit: "Update Password" },
+    }[mode];
+    root.querySelector("#cric-auth-title").textContent = copy.title;
+    root.querySelector("[data-auth-description]").textContent = copy.desc;
+    root.querySelector("[data-auth-submit]").textContent = copy.submit;
+    const toggleField = (selector, visible) => {
+      root.querySelectorAll(selector).forEach((el) => el.classList.toggle("hidden", !visible));
+    };
+    toggleField("[data-auth-name-field]", signup);
+    toggleField("[data-auth-email-field]", !resetPassword);
+    toggleField("[data-auth-cricket-user-id-field]", signup);
+    toggleField("[data-auth-phone-field]", signup);
+    toggleField("[data-auth-password-field]", signin || signup || resetPassword);
+    toggleField("[data-auth-password-hint]", signup);
+    toggleField("[data-auth-terms]", signup);
+    toggleField("[data-auth-recovery]", signin);
+    toggleField("[data-auth-toggle-row]", signin || signup);
+    toggleField("[data-auth-secondary-row]", forgotPassword || forgotId || resetPassword);
+    const altAction = root.querySelector("[data-auth-alt-action]");
+    altAction.textContent = forgotPassword ? "Forgot Cricket User ID instead" : "Forgot Password instead";
+    altAction.style.display = resetPassword ? "none" : "";
+    root.querySelector("[data-auth-back]").textContent = resetPassword ? "Cancel and sign in" : "Back to Sign In";
+    const togglePrefix = root.querySelector("[data-auth-toggle-prefix]");
+    const toggleBtn = root.querySelector("[data-auth-toggle]");
+    if (signup) {
+      togglePrefix.textContent = "Already have an account?";
+      toggleBtn.textContent = "Log in";
+    } else {
+      togglePrefix.textContent = "New to BATZILO?";
+      toggleBtn.textContent = "Create Account";
+    }
+    const nameInput = root.querySelector("#cric-auth-name");
     const emailInput = root.querySelector("#cric-auth-email");
     const emailLabel = root.querySelector("#cric-auth-email-label");
-    emailInput.type = signup ? "email" : "text";
-    emailInput.autocomplete = signup ? "email" : "username";
-    emailInput.placeholder = signup ? "you@example.com" : "Email address or Cricket User ID";
-    if (emailLabel) emailLabel.textContent = signup ? "Email address" : "Email address or Cricket User ID";
-    if (emailInput) emailInput.required = true;
-    root.querySelector("#cric-auth-name").required = signup;
-    root.querySelector("#cric-auth-cricket-user-id").required = signup;
-    root.querySelector("#cric-auth-cricket-user-id-confirm").required = signup;
-    root.querySelectorAll("[data-auth-name-field], [data-auth-cricket-user-id-field]").forEach((field) => {
-      field.classList.toggle("hidden", !signup);
+    const phoneInput = root.querySelector("#cric-auth-phone");
+    const cricketIdInput = root.querySelector("#cric-auth-cricket-user-id");
+    const passwordInput = root.querySelector("#cric-auth-password");
+    const passwordLabel = root.querySelector("#cric-auth-password-label");
+    if (!resetPassword) {
+      emailInput.type = emailMode ? "email" : "text";
+      emailInput.autocomplete = emailMode ? "email" : "username";
+      emailInput.placeholder = emailMode ? "you@example.com" : "Email address or Cricket User ID";
+      emailLabel.textContent = emailMode ? "Email address" : "Email address or Cricket User ID";
+    }
+    nameInput.required = signup;
+    emailInput.required = !resetPassword;
+    cricketIdInput.required = signup;
+    phoneInput.required = signup;
+    passwordInput.required = signin || signup || resetPassword;
+    if (resetPassword) {
+      passwordInput.autocomplete = "new-password";
+      passwordInput.minLength = 8;
+      passwordInput.placeholder = "New password";
+      passwordLabel.textContent = "New password";
+    } else if (signup) {
+      passwordInput.autocomplete = "new-password";
+      passwordInput.minLength = 8;
+      passwordInput.placeholder = "Create a password";
+      passwordLabel.textContent = "Password";
+    } else {
+      passwordInput.autocomplete = "current-password";
+      passwordInput.minLength = 1;
+      passwordInput.placeholder = "Enter your password";
+      passwordLabel.textContent = "Password";
+    }
+    root.querySelectorAll("[data-password-toggle]").forEach((toggle) => {
+      const input = root.querySelector(`#${toggle.dataset.passwordTarget}`);
+      if (input) input.type = "password";
+      toggle.setAttribute("aria-pressed", "false");
+      toggle.setAttribute("aria-label", "Show password");
+      const icon = toggle.querySelector(".material-symbols-outlined");
+      if (icon) icon.textContent = "visibility";
     });
+    if (!signup) {
+      cancelCricketIdCheck();
+      resetCricketIdStatus();
+    }
+    setAuthMessage("");
   }
 
-  function openAuth(message) {
+  function openAuth(message, mode) {
     const root = ensureModal();
+    if (mode && AUTH_MODES.includes(mode)) authMode = mode;
+    else if (root.classList.contains("hidden")) authMode = "signin";
     setAuthMode(authMode);
     root.classList.remove("hidden");
     root.classList.add("flex");
     root.scrollTop = 0;
-    const status = root.querySelector("[data-auth-message]");
-    status.textContent = message || (window.location.protocol === "file:"
+    const fallback = window.location.protocol === "file:"
       ? "Shared sign-in requires both pages to be served from the same HTTP origin. Run py -m http.server 8000 from the project folder."
-      : "");
-    root.querySelector("#cric-auth-email").focus();
+      : "";
+    const text = message || fallback;
+    if (text) setAuthMessage(text, "info");
+    focusFirstAuthField();
   }
 
   function closeAuth() {
     if (!modal) return;
+    cancelCricketIdCheck();
     modal.classList.add("hidden");
     modal.classList.remove("flex");
   }
 
+  function handleAuthCloseRequest() {
+    if (authMode === "reset-password" && recoveryFlowActive) {
+      recoveryFlowActive = false;
+      setAuthMode("signin");
+      closeAuth();
+      try { Promise.resolve(client.auth.signOut()).catch(() => {}); } catch (error) {}
+      return;
+    }
+    closeAuth();
+  }
+
+  function handleAuthBack() {
+    if (authMode === "reset-password") {
+      void cancelPasswordReset();
+      return;
+    }
+    setAuthMode("signin");
+    focusFirstAuthField();
+  }
+
+  async function cancelPasswordReset() {
+    recoveryFlowActive = false;
+    try { await client.auth.signOut(); } catch (error) {}
+    setAuthMode("signin");
+    setAuthMessage("Password reset cancelled. Sign in to continue.", "info");
+    focusFirstAuthField();
+  }
+
+  function openAuthPolicy(slug) {
+    if (slug !== "terms" && slug !== "privacy") return;
+    if (authMode === "reset-password" && recoveryFlowActive) recoveryFlowActive = false;
+    closeAuth();
+    if (typeof navigateTo === "function" && typeof state !== "undefined") {
+      try {
+        state.policySlug = slug;
+        navigateTo("policy-center");
+        try {
+          if (window.history && typeof window.history.replaceState === "function") {
+            window.history.replaceState(Object.assign({}, window.history.state || {}, { ctcView: "policy-center", ctcPolicySlug: slug }), "", window.location.href);
+          }
+        } catch (error) {}
+        try { window.scrollTo({ top: 0, behavior: "instant" }); } catch (error) { window.scrollTo(0, 0); }
+        return;
+      } catch (error) {}
+    }
+    window.location.href = `../cricket_team_connect/code.html?policy=${encodeURIComponent(slug)}`;
+  }
+
   const CRICKET_USER_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.-]{2,29}$/;
+  const CRICKET_ID_DEBOUNCE_MS = 450;
+  const CRICKET_ID_ICONS = {
+    ok: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="8"></circle><path d="m6.2 10.2 2.6 2.6 5-5.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+    error: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="8"></circle><path d="M10 6v4.4" stroke-linecap="round"></path><circle cx="10" cy="13.7" r="0.9" fill="currentColor" stroke="none"></circle></svg>',
+    checking: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" class="animate-spin"><circle cx="10" cy="10" r="8" opacity="0.25"></circle><path d="M18 10a8 8 0 0 0-8-8" stroke-linecap="round"></path></svg>',
+  };
   let cricketIdCheckTimer = null;
+  let cricketIdCheckSeq = 0;
 
   function setCricketIdStatus(message, kind) {
     const status = document.getElementById("cric-auth-cricket-user-id-status");
-    if (!status) return;
-    status.textContent = message || "";
-    status.style.color = kind === "ok" ? "#50B9A5" : kind === "error" ? "#FF8293" : "#F0F4FA";
+    const input = document.getElementById("cric-auth-cricket-user-id");
+    const icon = modal ? modal.querySelector("[data-cricket-id-icon]") : null;
+    const state = kind === "ok" || kind === "error" || kind === "checking" ? kind : "";
+    if (status) {
+      status.textContent = message || "";
+      if (state) status.dataset.state = state;
+      else delete status.dataset.state;
+    }
+    if (input) {
+      if (state) input.dataset.state = state;
+      else delete input.dataset.state;
+      if (state === "error") input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+    }
+    if (icon) {
+      if (state && CRICKET_ID_ICONS[state]) {
+        icon.innerHTML = CRICKET_ID_ICONS[state];
+        icon.classList.remove("hidden");
+        icon.classList.add("flex");
+      } else {
+        icon.innerHTML = "";
+        icon.classList.add("hidden");
+        icon.classList.remove("flex");
+      }
+    }
   }
 
-  async function checkCricketUserIdAvailability() {
+  function resetCricketIdStatus() {
+    setCricketIdStatus("", "");
+  }
+
+  function cancelCricketIdCheck() {
+    if (cricketIdCheckTimer) {
+      clearTimeout(cricketIdCheckTimer);
+      cricketIdCheckTimer = null;
+    }
+    cricketIdCheckSeq += 1;
+  }
+
+  function scheduleCricketIdCheck() {
     const root = ensureModal();
     const input = root.querySelector("#cric-auth-cricket-user-id");
     const raw = input.value.trim();
+    cancelCricketIdCheck();
+    resetCricketIdStatus();
+    const token = cricketIdCheckSeq;
+    if (!raw) return;
     if (!CRICKET_USER_ID_PATTERN.test(raw)) {
-      setCricketIdStatus("Use 3–30 letters, numbers, dot, dash or underscore.", "error");
+      cricketIdCheckTimer = setTimeout(() => {
+        cricketIdCheckTimer = null;
+        if (token !== cricketIdCheckSeq) return;
+        setCricketIdStatus("Use 3–30 letters, numbers, dot, dash or underscore.", "error");
+      }, CRICKET_ID_DEBOUNCE_MS);
+      return;
+    }
+    cricketIdCheckTimer = setTimeout(() => {
+      cricketIdCheckTimer = null;
+      if (token !== cricketIdCheckSeq) return;
+      void checkCricketUserIdAvailability({ inline: true, value: raw, token });
+    }, CRICKET_ID_DEBOUNCE_MS);
+  }
+
+  async function checkCricketUserIdAvailability(options) {
+    const opts = options || {};
+    const root = ensureModal();
+    const input = root.querySelector("#cric-auth-cricket-user-id");
+    let token = opts.token;
+    let raw = opts.value;
+    if (!opts.inline) {
+      cancelCricketIdCheck();
+      token = cricketIdCheckSeq;
+      raw = input.value.trim();
+    }
+    raw = String(raw || "").trim();
+    if (!CRICKET_USER_ID_PATTERN.test(raw)) {
+      if (token === cricketIdCheckSeq) setCricketIdStatus("Use 3–30 letters, numbers, dot, dash or underscore.", "error");
       return false;
     }
-    setCricketIdStatus("Checking availability…");
+    if (token !== cricketIdCheckSeq || input.value.trim() !== raw) return null;
+    setCricketIdStatus("Checking availability…", "checking");
     try {
-      const { data, error } = await client.rpc("is_cricket_user_id_available", { p_cricket_user_id: raw });
+      const { data, error } = await withAuthTimeout(
+        client.rpc("is_cricket_user_id_available", { p_cricket_user_id: raw }),
+        12000
+      );
       if (error) throw error;
+      if (token !== cricketIdCheckSeq || input.value.trim() !== raw) return null;
       if (data) setCricketIdStatus("Cricket User ID is available.", "ok");
-      else setCricketIdStatus("Cricket User ID is already taken.", "error");
+      else setCricketIdStatus("That Cricket User ID is already taken.", "error");
       return Boolean(data);
     } catch (error) {
-      setCricketIdStatus("Could not check availability. Final check happens when you create your account.", "error");
+      if (token === cricketIdCheckSeq && input.value.trim() === raw) {
+        setCricketIdStatus("Could not check availability. Final check happens when you create your account.", "error");
+      }
       return null;   // let the backend enforce uniqueness; don't block a legitimate user on a read error
     }
   }
-  async function sendPasswordRecovery() {
-    const root = ensureModal();
-    const status = root.querySelector("[data-auth-message]");
-    let email = root.querySelector("#cric-auth-email").value.trim();
-    if (!email.includes("@")) email = (window.prompt("Enter your registered email address") || "").trim();
-    if (!email) return;
-    try {
-      const { error } = await client.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.href.split("#")[0],
-      });
-      if (error) throw error;
-      // Always use neutral wording; do not reveal whether an account exists.
-      status.textContent = "If a matching account exists, password reset instructions will be sent.";
-    } catch (error) { status.textContent = "Could not send reset instructions. Please retry or contact support."; }
+
+  function validEmailFormat(value) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || "").trim());
   }
 
-  async function recoverCricketUserId() {
+  async function submitForgotPassword() {
     const root = ensureModal();
-    const status = root.querySelector("[data-auth-message]");
-    let email = root.querySelector("#cric-auth-email").value.trim();
-    if (!email.includes("@")) email = (window.prompt("Enter your registered email address") || "").trim();
-    if (!email) return;
+    const emailInput = root.querySelector("#cric-auth-email");
+    const button = root.querySelector("[data-auth-submit]");
+    const email = emailInput.value.trim();
+    if (!email || !validEmailFormat(email)) {
+      setAuthMessage("Enter the email address you registered with.", "error");
+      emailInput.focus();
+      return;
+    }
+    if (button) button.disabled = true;
+    setAuthMessage("Sending reset instructions…", "info");
     try {
-      await client.functions.invoke("cricket-user-id-recovery", { body: { email } });
-      status.textContent = "If a verified matching account exists, instructions will be sent to its registered email.";
-    } catch (error) { status.textContent = "If a verified matching account exists, instructions will be sent to its registered email."; }
+      const { error } = await withAuthTimeout(client.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.href.split("#")[0],
+      }), 20000);
+      if (error) throw error;
+      // Always use neutral wording; do not reveal whether an account exists.
+      setAuthMessage("If a matching account exists, password reset instructions will be sent.", "success");
+    } catch (error) {
+      const rawMessage = String(error && error.message || "");
+      if (rawMessage === "AUTH_TIMEOUT" || /failed to fetch|network/i.test(rawMessage)) {
+        setAuthMessage("Connection problem sending reset instructions. Check your connection and try again.", "error");
+      } else {
+        setAuthMessage("Could not send reset instructions. Please retry or contact support.", "error");
+      }
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
+  async function submitForgotUserId() {
+    const root = ensureModal();
+    const emailInput = root.querySelector("#cric-auth-email");
+    const button = root.querySelector("[data-auth-submit]");
+    const email = emailInput.value.trim();
+    if (!email || !validEmailFormat(email)) {
+      setAuthMessage("Enter the email address you registered with.", "error");
+      emailInput.focus();
+      return;
+    }
+    if (button) button.disabled = true;
+    setAuthMessage("Sending recovery instructions…", "info");
+    try {
+      const result = await withAuthTimeout(
+        client.functions.invoke("cricket-user-id-recovery", { body: { email } }),
+        20000
+      );
+      if (result && result.error) {
+        const statusCode = result.error.context && result.error.context.status;
+        if (statusCode === 404) {
+          setAuthMessage("Cricket User ID recovery is temporarily unavailable. Please contact Customer Support.", "error");
+          return;
+        }
+        throw result.error;
+      }
+      if (result && result.data && result.data.error) {
+        throw new Error(String(result.data.error.message || "Recovery request failed"));
+      }
+      setAuthMessage("If a verified matching account exists, instructions will be sent to its registered email.", "success");
+    } catch (error) {
+      const rawMessage = String(error && error.message || "");
+      if (rawMessage === "AUTH_TIMEOUT" || /failed to fetch|network/i.test(rawMessage)) {
+        setAuthMessage("Connection problem sending the recovery request. Check your connection and try again.", "error");
+      } else {
+        setAuthMessage("Could not send the recovery request. Please retry or contact support.", "error");
+      }
+    } finally {
+      if (button) button.disabled = false;
+    }
   }
 
   function openCricketSupport() {
@@ -298,43 +704,122 @@
     }
   }
 
+  function validateNewPassword(password) {
+    if (!password || password.length < 8) return "Use a password with at least 8 characters.";
+    if (!/\d/.test(password)) return "Password must include at least 1 number.";
+    if (!/[^A-Za-z0-9\s]/.test(password)) return "Password must include at least 1 special character.";
+    return "";
+  }
+
   async function submitAuthFormInternal(event) {
     event.preventDefault();
     const root = ensureModal();
-    const identifier = root.querySelector("#cric-auth-email").value.trim();
-    const password = root.querySelector("#cric-auth-password").value;
-    const phone = root.querySelector("#cric-auth-phone").value.trim();
-    const confirmation = root.querySelector("#cric-auth-confirm-password").value;
-    const status = root.querySelector("[data-auth-message]");
-    const button = root.querySelector("[data-auth-submit]");
     if (window.location.protocol === "file:") {
-      status.textContent = "Open both pages from the same HTTP origin first. From the project folder, run py -m http.server 8000.";
+      setAuthMessage("Open both pages from the same HTTP origin first. From the project folder, run py -m http.server 8000.", "error");
+      return;
+    }
+    const button = root.querySelector("[data-auth-submit]");
+    if (authMode === "forgot-password") {
+      await submitForgotPassword();
+      return;
+    }
+    if (authMode === "forgot-id") {
+      await submitForgotUserId();
+      return;
+    }
+    if (authMode === "reset-password") {
+      const password = root.querySelector("#cric-auth-password").value;
+      const passwordError = validateNewPassword(password);
+      if (passwordError) {
+        setAuthMessage(passwordError, "error");
+        root.querySelector("#cric-auth-password").focus();
+        return;
+      }
+      button.disabled = true;
+      setAuthMessage("Updating your password…", "info");
+      try {
+        const { data, error } = await withAuthTimeout(client.auth.updateUser({ password }), 20000);
+        if (error) throw error;
+        let user = data && data.user ? data.user : null;
+        if (!user) {
+          try {
+            const session = await getSession();
+            user = session && session.user ? session.user : null;
+          } catch (sessionError) {}
+        }
+        recoveryFlowActive = false;
+        closeAuth();
+        if (user) {
+          const changeEvent = new CustomEvent("cric-auth-change", { detail: user });
+          changeEvent.authEventType = "PASSWORD_UPDATED";
+          window.dispatchEvent(changeEvent);
+        }
+      } catch (error) {
+        const rawMessage = String(error?.message || "");
+        if (rawMessage === "AUTH_TIMEOUT") {
+          setAuthMessage("Password update timed out. Check your connection and try again.", "error");
+        } else if (/failed to fetch|network/i.test(rawMessage)) {
+          setAuthMessage("Connection problem updating your password. Check your connection and try again.", "error");
+        } else if (/should be different|same.*password/i.test(rawMessage)) {
+          setAuthMessage("Choose a password that is different from your previous password.", "error");
+        } else {
+          setAuthMessage(rawMessage || "Could not update your password. Please request a new reset link and try again.", "error");
+        }
+      } finally {
+        if (button) button.disabled = false;
+      }
       return;
     }
     if (authMode === "signup") {
       const fullName = root.querySelector("#cric-auth-name").value.trim();
+      const identifier = root.querySelector("#cric-auth-email").value.trim();
       const cricketUserId = root.querySelector("#cric-auth-cricket-user-id").value.trim();
-      const confirmCricketUserId = root.querySelector("#cric-auth-cricket-user-id-confirm").value.trim();
+      const phone = root.querySelector("#cric-auth-phone").value.trim();
+      const password = root.querySelector("#cric-auth-password").value;
       let phoneDigits = phone.replace(/\D/g, "");
       if (phoneDigits.length === 12 && phoneDigits.startsWith("91")) phoneDigits = phoneDigits.slice(2);
       if (phoneDigits.length === 11 && phoneDigits.startsWith("0")) phoneDigits = phoneDigits.slice(1);
-      if (!fullName) { status.textContent = "Enter your full name."; root.querySelector("#cric-auth-name").focus(); return; }
-      if (!identifier || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)) { status.textContent = "Enter a valid email address."; return; }
+      if (!fullName) {
+        setAuthMessage("Enter your full name.", "error");
+        root.querySelector("#cric-auth-name").focus();
+        return;
+      }
+      if (!identifier || !validEmailFormat(identifier)) {
+        setAuthMessage("Enter a valid email address.", "error");
+        root.querySelector("#cric-auth-email").focus();
+        return;
+      }
       if (!CRICKET_USER_ID_PATTERN.test(cricketUserId)) {
-        status.textContent = "Cricket User ID: use 3–30 letters, numbers, dot, dash or underscore.";
-        root.querySelector("#cric-auth-cricket-user-id").focus(); return;
+        setCricketIdStatus("Use 3–30 letters, numbers, dot, dash or underscore.", "error");
+        setAuthMessage("Cricket User ID: use 3–30 letters, numbers, dot, dash or underscore.", "error");
+        root.querySelector("#cric-auth-cricket-user-id").focus();
+        return;
       }
-      if (cricketUserId !== confirmCricketUserId) { status.textContent = "Cricket User IDs do not match."; return; }
-      if (password.length < 8) { status.textContent = "Use a password with at least 8 characters."; return; }
-      if (password !== confirmation) { status.textContent = "The passwords do not match."; return; }
+      const passwordError = validateNewPassword(password);
+      if (passwordError) {
+        setAuthMessage(passwordError, "error");
+        root.querySelector("#cric-auth-password").focus();
+        return;
+      }
       if (!/^[6-9]\d{9}$/.test(phoneDigits)) {
-        status.textContent = "Enter a valid 10-digit Indian mobile number. The +91 country code is already added.";
-        root.querySelector("#cric-auth-phone").focus(); return;
+        setAuthMessage("Enter a valid 10-digit Indian mobile number. The +91 country code is already added.", "error");
+        root.querySelector("#cric-auth-phone").focus();
+        return;
       }
+      if (button) button.disabled = true;
+      setAuthMessage("Checking Cricket User ID availability…", "info");
       const available = await checkCricketUserIdAvailability();
-      if (available === false) { status.textContent = "That Cricket User ID is already taken. Choose another."; return; }
-      button.disabled = true;
-      status.textContent = "Creating your account…";
+      if (root.querySelector("#cric-auth-cricket-user-id").value.trim() !== cricketUserId) {
+        setAuthMessage("Your Cricket User ID changed while checking. Please try again.", "error");
+        root.querySelector("#cric-auth-cricket-user-id").focus();
+        return;
+      }
+      if (available === false) {
+        setAuthMessage("That Cricket User ID is already taken. Choose another.", "error");
+        root.querySelector("#cric-auth-cricket-user-id").focus();
+        return;
+      }
+      setAuthMessage("Creating your account…", "info");
       try {
         const { data, error } = await withAuthTimeout(client.auth.signUp({
           email: identifier,
@@ -345,28 +830,41 @@
           },
         }));
         if (error) throw error;
-        status.textContent = data.session
-          ? "Account created and signed in."
-          : "Account created. Check your email to confirm the address, then sign in.";
+        if (data.session) setAuthMessage("Account created and signed in.", "success");
+        else setAuthMessage("Account created. Check your email to confirm the address, then sign in.", "success");
       } catch (error) {
         const rawMessage = String(error?.message || "");
         if (rawMessage === "AUTH_TIMEOUT") {
-          status.textContent = "Account creation timed out. Check your connection and try again. If this email is already registered, sign in instead.";
+          setAuthMessage("Account creation timed out. Check your connection and try again. If this email is already registered, sign in instead.", "error");
         } else if (/already.*registered|already exists|user.*exists/i.test(rawMessage)) {
-          status.textContent = "An account with this email already exists. Sign in instead.";
+          setAuthMessage("An account with this email already exists. Sign in instead.", "error");
         } else if (/database error/i.test(rawMessage)) {
-          status.textContent = "We could not finish creating your profile. Your Cricket User ID may have just been taken — please retry, or choose a different Cricket User ID.";
+          setAuthMessage("We could not finish creating your profile. Your Cricket User ID may have just been taken — please retry, or choose a different Cricket User ID.", "error");
         } else if (/failed to fetch|network/i.test(rawMessage)) {
-          status.textContent = "Connection problem creating your account. Check your connection and try again.";
+          setAuthMessage("Connection problem creating your account. Check your connection and try again.", "error");
         } else {
-          status.textContent = rawMessage || "Authentication failed. Check your details and retry.";
+          setAuthMessage(rawMessage || "Authentication failed. Check your details and retry.", "error");
         }
-      } finally { button.disabled = false; }
+      } finally {
+        if (button) button.disabled = false;
+      }
       return;
     }
 
+    const identifier = root.querySelector("#cric-auth-email").value.trim();
+    const password = root.querySelector("#cric-auth-password").value;
+    if (!identifier) {
+      setAuthMessage("Enter your email address or Cricket User ID.", "error");
+      root.querySelector("#cric-auth-email").focus();
+      return;
+    }
+    if (!password) {
+      setAuthMessage("Enter your password.", "error");
+      root.querySelector("#cric-auth-password").focus();
+      return;
+    }
     button.disabled = true;
-    status.textContent = "Signing in…";
+    setAuthMessage("Signing in…", "info");
     try {
       if (identifier.includes("@")) {
         const { error } = await withAuthTimeout(client.auth.signInWithPassword({ email: identifier, password }));
@@ -392,45 +890,51 @@
         const { error } = await withAuthTimeout(client.auth.setSession(session));
         if (error) throw error;
       }
-      status.textContent = "Signed in.";
+      setAuthMessage("Signed in.", "success");
     } catch (error) {
       const rawMessage = String(error?.message || "");
       if (rawMessage === "AUTH_TIMEOUT") {
-        status.textContent = "Sign-in timed out. Check your connection and try again.";
+        setAuthMessage("Sign-in timed out. Check your connection and try again.", "error");
       } else if (rawMessage === "ID_LOGIN_UNAVAILABLE") {
-        status.textContent = "Cricket User ID sign-in is unavailable right now. Try signing in with your email address or contact support.";
+        setAuthMessage("Cricket User ID sign-in is unavailable right now. Try signing in with your email address or contact support.", "error");
       } else if (/failed to fetch|network|fetch/i.test(rawMessage)) {
-        status.textContent = "Connection problem signing in. Check your connection and try again.";
+        setAuthMessage("Connection problem signing in. Check your connection and try again.", "error");
       } else {
-        status.textContent = "Invalid email / Cricket User ID or password. Check your details and retry.";
+        setAuthMessage("Invalid email / Cricket User ID or password. Check your details and retry.", "error");
       }
-    } finally { button.disabled = false; }
+    } finally {
+      button.disabled = false;
+    }
   }
   async function sendSignInLink() {
     const root = ensureModal();
     const email = root.querySelector("#cric-auth-email").value.trim();
-    const status = root.querySelector("[data-auth-message]");
     const button = root.querySelector("[data-auth-magic]");
     if (window.location.protocol === "file:") {
-      status.textContent = "Open both pages from the same HTTP origin first. From the project folder, run py -m http.server 8000.";
+      setAuthMessage("Open both pages from the same HTTP origin first. From the project folder, run py -m http.server 8000.", "error");
       return;
     }
-    if (!email) {
-      status.textContent = "Enter your email address first.";
+    if (!email || !validEmailFormat(email)) {
+      setAuthMessage("Enter a valid email address first.", "error");
       root.querySelector("#cric-auth-email").focus();
       return;
     }
     button.disabled = true;
-    status.textContent = "Sending sign-in link…";
+    setAuthMessage("Sending sign-in link…", "info");
     try {
-      const { error } = await client.auth.signInWithOtp({
+      const { error } = await withAuthTimeout(client.auth.signInWithOtp({
         email,
         options: { emailRedirectTo: window.location.href.split("#")[0] },
-      });
+      }), 20000);
       if (error) throw error;
-      status.textContent = "Check your inbox for the sign-in link.";
+      setAuthMessage("Check your inbox for the sign-in link.", "success");
     } catch (error) {
-      status.textContent = error.message || "Could not send the sign-in link. Check Supabase Auth settings and retry.";
+      const rawMessage = String(error?.message || "");
+      if (rawMessage === "AUTH_TIMEOUT") {
+        setAuthMessage("Sending the sign-in link timed out. Check your connection and try again.", "error");
+      } else {
+        setAuthMessage(rawMessage || "Could not send the sign-in link. Check Supabase Auth settings and retry.", "error");
+      }
     } finally {
       button.disabled = false;
     }
@@ -798,7 +1302,13 @@
 
   client.auth.onAuthStateChange((eventType, session) => {
     const user = session && session.user ? session.user : null;
-    if (user) closeAuth();
+    if (eventType === "PASSWORD_RECOVERY" && user) {
+      recoveryFlowActive = true;
+      openAuth("", "reset-password");
+      setAuthMessage("Enter your new password to finish resetting it.", "info");
+    } else if (user && !(authMode === "reset-password" && recoveryFlowActive)) {
+      closeAuth();
+    }
     window.setTimeout(() => {
       const changeEvent = new CustomEvent("cric-auth-change", { detail: user });
       changeEvent.authEventType = eventType;

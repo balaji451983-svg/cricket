@@ -1735,11 +1735,33 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       try { return (window.history.state && window.history.state.ctcView) || ''; }
       catch (e) { return ''; }
     })();
+    const CTC_INITIAL_POLICY_SLUG = (() => {
+      try {
+        const fromQuery = new URLSearchParams(window.location.search).get('policy');
+        if (fromQuery === 'terms' || fromQuery === 'privacy') return fromQuery;
+        if (CTC_INITIAL_HISTORY_VIEW === 'policy-center') {
+          const fromHistory = window.history.state && window.history.state.ctcPolicySlug;
+          if (fromHistory === 'terms' || fromHistory === 'privacy') return fromHistory;
+        }
+        return '';
+      } catch (e) { return ''; }
+    })();
     let ctcInitialViewRestored = false;
     // Guest refresh on a public page must stay on that page (signed-in restore
     // happens in the account-load merge below; guests never reach it).
     if (CTC_INITIAL_HISTORY_VIEW && ['policy-center', 'community-guidelines', 'faq', 'cooldowns'].includes(CTC_INITIAL_HISTORY_VIEW)) {
       state.currentView = CTC_INITIAL_HISTORY_VIEW;
+    }
+    if (CTC_INITIAL_POLICY_SLUG) {
+      state.currentView = 'policy-center';
+      state.policySlug = CTC_INITIAL_POLICY_SLUG;
+      try {
+        const cleanUrl = new URL(window.location.href);
+        if (cleanUrl.searchParams.has('policy')) {
+          cleanUrl.searchParams.delete('policy');
+          window.history.replaceState(window.history.state || {}, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+        }
+      } catch (e) {}
     }
     let lastAccountRenderFingerprint = '';
     let cooldownCountdownTimer = null;
@@ -2871,11 +2893,16 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       // Initial history view applies only to the first account load of this
       // page session. Later realtime/background loads must preserve the
       // page the user is currently on and never bounce them back.
+      const firstAccountLoad = !ctcInitialViewRestored;
       const restoredView = ctcInitialViewRestored
         ? (state.currentView || next.currentView || 'home')
         : (CTC_INITIAL_HISTORY_VIEW || next.currentView || state.currentView || 'home');
       ctcInitialViewRestored = true;
       next.currentView = isKnownCtcView(restoredView) ? restoredView : 'home';
+      if (firstAccountLoad && CTC_INITIAL_POLICY_SLUG) {
+        next.currentView = 'policy-center';
+        next.policySlug = CTC_INITIAL_POLICY_SLUG;
+      }
       state = next;
       activeUser = user;
       try {
@@ -3650,6 +3677,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           activeChatPresenceChannel = null;
         }
       }
+      if (view !== 'policy-center') state.policySlug = null;
       if (view !== state.currentView && !window.__ctcSuppressHistory) {
         try {
           window.history.pushState({ ctcView: view, ctcPolicySlug: state.policySlug || null }, '', window.location.href);
@@ -10063,13 +10091,23 @@ function renderOwnedTeamsPanel() {
       try {
         const previousHistoryState = window.history.state || {};
         const initialView = previousHistoryState.ctcView || CTC_INITIAL_HISTORY_VIEW || state.currentView || 'home';
-        window.history.replaceState(Object.assign({}, previousHistoryState, { ctcView: initialView }), '', window.location.href);
+        window.history.replaceState(Object.assign({}, previousHistoryState, { ctcView: initialView, ctcPolicySlug: state.policySlug || null }), '', window.location.href);
       } catch (e) {}
       window.addEventListener('popstate', event => {
         if (suspensionActive()) return;
         const view = (event.state && event.state.ctcView) || 'home';
+        state.policySlug = view === 'policy-center' ? ((event.state && event.state.ctcPolicySlug) || null) : null;
         window.__ctcSuppressHistory = true;
-        try { closeCtcOverlays(); navigateTo(view); } catch (e) { console.error('Could not restore in-app navigation.', e); }
+        try {
+          closeCtcOverlays();
+          if (!activeUser && view === 'home') {
+            state.currentView = 'home';
+            renderCurrentView();
+            try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
+          } else {
+            navigateTo(view);
+          }
+        } catch (e) { console.error('Could not restore in-app navigation.', e); }
         window.__ctcSuppressHistory = false;
       });
     }
