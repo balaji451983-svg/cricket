@@ -3458,10 +3458,12 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         if (!explicitNewLogin) {
           if (policyConsentGrantedThisSession && policyConsentGrantedVersion === version) return;
           const { data, error } = await window.CRIC_SUPABASE_CLIENT
-            .from('user_policy_consents')
+            .from('policy_acceptances')
             .select('policy_version')
             .eq('user_id', user.id)
+            .eq('policy_slug', 'terms')
             .eq('policy_version', version)
+            .limit(1)
             .maybeSingle();
           if (error) { console.error('Could not verify policy consent.', error); showPolicyConsentModal(); return; }
           if (data) {
@@ -3508,12 +3510,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         window.ctcRequiredPolicyVersion = policyVersion;
         const acceptedAt = new Date().toISOString();
         // ignoreDuplicates: an already-saved acceptance is success, not an
-        // UPDATE. These tables intentionally have INSERT/SELECT RLS only.
-        const { error } = await awaitConsentWrite(window.CRIC_SUPABASE_CLIENT
-          .from('user_policy_consents')
-          .upsert({ user_id: activeUser.id, policy_version: policyVersion, accepted_at: acceptedAt },
-            { onConflict: 'user_id,policy_version', ignoreDuplicates: true }));
-        if (error) throw error;
+        // UPDATE. policy_acceptances intentionally has INSERT/SELECT RLS only.
         const { error: acceptanceError } = await awaitConsentWrite(window.CRIC_SUPABASE_CLIENT.from('policy_acceptances').upsert([
           { user_id: activeUser.id, policy_slug: 'terms', policy_version: policyVersion, accepted_at: acceptedAt },
           { user_id: activeUser.id, policy_slug: 'community-guidelines', policy_version: policyVersion, accepted_at: acceptedAt }

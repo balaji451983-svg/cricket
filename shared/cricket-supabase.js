@@ -985,39 +985,10 @@
     return new Date(value).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   }
 
+  // AI conversation history is intentionally frontend-session only. Nothing is
+  // read from or written to Supabase, so a reload starts a fresh conversation.
   async function refreshHistory() {
-    const user = await requireUser();
-    if (!user) return [];
-    const { data: conversations, error: conversationError } = await client
-      .from("ai_conversations")
-      .select("id, title, created_at, updated_at")
-      .eq("user_id", user.id)
-      .order("updated_at", { ascending: false })
-      .limit(50);
-    if (conversationError) throw conversationError;
-    const ids = (conversations || []).map((conversation) => conversation.id);
-    let messages = [];
-    if (ids.length) {
-      const result = await client
-        .from("ai_messages")
-        .select("conversation_id, role, content, created_at")
-        .in("conversation_id", ids)
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: true })
-        .limit(1000);
-      if (result.error) throw result.error;
-      messages = result.data || [];
-    }
-    const history = (conversations || []).map((conversation) => ({
-      id: conversation.id,
-      title: conversation.title,
-      updatedAt: conversation.updated_at,
-      messages: messages
-        .filter((message) => message.conversation_id === conversation.id)
-        .map((message) => ({ role: message.role === "assistant" ? "ai" : "user", text: message.content, stamp: safeStamp(message.created_at) })),
-    }));
-    window.dispatchEvent(new CustomEvent("cric-ai-history-loaded", { detail: history }));
-    return history;
+    return [];
   }
 
   async function getAdminStatus() {
@@ -1219,7 +1190,7 @@
         p_text: String(text || ""),
         p_client_id: moderationRequestId,
         p_context: moderationContext,
-        p_conversation_id: conversationId || null,
+        p_conversation_id: null,
       });
       if (moderation.error) {
         const message = moderation.error.message || "";
@@ -1257,11 +1228,20 @@
         failure.action = verdict.action || null;
         throw failure;
       }
+      // Only a bounded slice of the current browser-session conversation is
+      // sent for context. It is not persisted by the Edge Function.
+      const safeHistory = Array.isArray(options.history)
+        ? options.history.slice(-12).map((message) => ({
+            role: message && message.role === "assistant" ? "assistant" : "user",
+            content: String(message && (message.content ?? message.text) || "").slice(0, 4000),
+          })).filter((message) => message.content)
+        : [];
+      const localConversationId = conversationId || ("chat-" + Date.now());
       const result = await invoke("chat", {
         text,
-        conversationId: conversationId || null,
         requestId,
         language: language || preferences.language || "en",
+        history: safeHistory,
       });
       // Safe output validation before anything is rendered.
       const replyText = typeof result?.response === "string" ? result.response : "";
@@ -1274,21 +1254,15 @@
         }
         if (outputCheck.data !== true) {
           return Object.assign({}, result, {
+            conversationId: localConversationId,
             response: "I can’t provide that response because it isn’t safe or appropriate. I can help with cricket, team formation, match rules, training, bookings or a respectful question instead."
           });
         }
       }
-      return result;
+      return Object.assign({}, result, { conversationId: localConversationId });
     },
-    async deleteConversation(conversationId) {
-      const user = await requireUser();
-      if (!user) return false;
-      const { error } = await client
-        .from("ai_conversations")
-        .delete()
-        .eq("id", conversationId)
-        .eq("user_id", user.id);
-      if (error) throw error;
+    // Conversation history is frontend-only; deletion is handled by the page.
+    async deleteConversation() {
       return true;
     },
     async signOut() {
@@ -1314,11 +1288,6 @@
       changeEvent.authEventType = eventType;
       window.dispatchEvent(changeEvent);
     }, 0);
-    if (session && session.user) {
-      window.setTimeout(() => {
-        refreshHistory().catch((error) => console.error("Could not load saved AI chats.", error));
-      }, 0);
-    }
   });
 
   const settingsObserver = new MutationObserver(() => {

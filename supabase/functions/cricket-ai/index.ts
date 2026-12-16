@@ -220,7 +220,14 @@ Deno.serve(async (request: Request) => {
     return Boolean(data);
   };
 
-  let payload: { action?: string; text?: string; conversationId?: string; requestId?: string; language?: string };
+  let payload: {
+    action?: string;
+    text?: string;
+    conversationId?: string;
+    requestId?: string;
+    language?: string;
+    history?: Array<{ role?: string; content?: string }>;
+  };
   try {
     payload = await request.json();
   } catch {
@@ -229,7 +236,6 @@ Deno.serve(async (request: Request) => {
 
   const action = payload.action;
   const apiKey = Deno.env.get("GEMINI_API_KEY");
-  let conversationId = payload.conversationId;
   let requestId: string | undefined;
 
   try {
@@ -270,7 +276,7 @@ Deno.serve(async (request: Request) => {
       p_text: text,
       p_client_id: requestId,
       p_context: "ai",
-      p_conversation_id: conversationId || null,
+      p_conversation_id: null,
     });
     if (moderation.error) {
       console.error("cricket-ai moderation check failed", {
@@ -286,7 +292,6 @@ Deno.serve(async (request: Request) => {
         typeof verdict.message === "string" ? verdict.message : "Sensitive or inappropriate content detected. Please follow our community guidelines.",
         code === "ACCOUNT_SUSPENDED" ? 403 : 400,
         {
-          ...(conversationId ? { conversationId } : {}),
           requestId,
           clientId: (verdict.client_id as string) || requestId,
           violationId: (verdict.violation_id as string) || null,
@@ -328,12 +333,13 @@ Deno.serve(async (request: Request) => {
     }
     const recordSemanticReview = async () => {
       try {
+        // Keep only non-content moderation metadata. The user's message text is
+        // never written to durable storage from the AI path.
         await adminClient.from("chat_violations").upsert({
           user_id: user.id,
           client_id: requestId,
           context: "ai_semantic",
-          conversation_id: conversationId || null,
-          excerpt: text.slice(0, 500),
+          excerpt: "",
           categories: [semantic.category],
           severity: semanticSeverity(semantic.category),
           action_taken: "review",
@@ -362,87 +368,10 @@ Deno.serve(async (request: Request) => {
       }
     }
 
-    if (conversationId) {
-      const { data: conversation, error } = await adminClient
-        .from("ai_conversations")
-        .select("id")
-        .eq("id", conversationId)
-        .eq("user_id", user.id)
-        .maybeSingle();
-      if (error) {
-        logDatabaseFailure("conversation_lookup", error);
-        throw new Error("CONVERSATION_LOOKUP_FAILED");
-      }
-      if (!conversation) return publicError("CONVERSATION_NOT_FOUND", "This conversation is unavailable.", 404);
-    } else {
-      const { data: conversation, error } = await adminClient
-        .from("ai_conversations")
-        .insert({ user_id: user.id, title: text.slice(0, 80) })
-        .select("id")
-        .single();
-      if (error || !conversation) {
-        logDatabaseFailure("conversation_create", error);
-        throw new Error("CONVERSATION_CREATE_FAILED");
-      }
-      conversationId = conversation.id;
-    }
-
-    const { error: userMessageError } = await adminClient.from("ai_messages").upsert({
-      conversation_id: conversationId,
-      user_id: user.id,
-      request_id: requestId,
-      role: "user",
-      content: text,
-    }, {
-      onConflict: "conversation_id,user_id,request_id,role",
-      ignoreDuplicates: true,
-    });
-    if (userMessageError) {
-      logDatabaseFailure("user_message_upsert", userMessageError);
-      throw new Error("MESSAGE_SAVE_FAILED");
-    }
-
-    const updateConversationTimestamp = async () => {
-      const { error } = await adminClient
-        .from("ai_conversations")
-        .update({ updated_at: new Date().toISOString() })
-        .eq("id", conversationId)
-        .eq("user_id", user.id);
-      if (error) {
-        logDatabaseFailure("conversation_timestamp_update", error);
-        throw new Error("CONVERSATION_UPDATE_FAILED");
-      }
-    };
-    await updateConversationTimestamp();
-
-    const { data: existingResponse, error: existingResponseError } = await adminClient
-      .from("ai_messages")
-      .select("content")
-      .eq("conversation_id", conversationId)
-      .eq("user_id", user.id)
-      .eq("request_id", requestId)
-      .eq("role", "assistant")
-      .maybeSingle();
-    if (existingResponseError) {
-      logDatabaseFailure("existing_response_lookup", existingResponseError);
-      throw new Error("RESPONSE_LOOKUP_FAILED");
-    }
-    if (existingResponse) {
-      return jsonResponse(200, { conversationId, requestId, response: existingResponse.content });
-    }
-
-    const [{ data: messages, error: historyError }, { data: profile, error: profileError }, { data: teams, error: teamsError }] = await Promise.all([
-      adminClient
-        .from("ai_messages")
-        .select("role, content")
-        .eq("conversation_id", conversationId)
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false })
-        .order("id", { ascending: false })
-        .limit(20),
+    const [{ data: profile, error: profileError }, { data: teams, error: teamsError }] = await Promise.all([
       adminClient
         .from("profiles")
-        .select("display_name,role,experience,app_state")
+        .select("display_name,role,experience")
         .eq("id", user.id)
         .maybeSingle(),
       adminClient
@@ -451,18 +380,12 @@ Deno.serve(async (request: Request) => {
         .eq("owner_id", user.id)
         .limit(20),
     ]);
-    if (historyError || profileError || teamsError) {
-      logDatabaseFailure("chat_context_load", historyError || profileError || teamsError);
+    if (profileError || teamsError) {
+      logDatabaseFailure("chat_context_load", profileError || teamsError);
       throw new Error("CONTEXT_LOAD_FAILED");
     }
-
-    const userTeam = profile?.app_state && typeof profile.app_state === "object"
-      ? profile.app_state.myTeam
-      : null;
-    const userTeamId = typeof userTeam?.id === "string" &&
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userTeam.id)
-      ? userTeam.id
-      : teams?.[0]?.id;
+    const userTeam = teams?.[0] ?? null;
+    const userTeamId = userTeam?.id ?? null;
     const matchesQuery = adminClient
       .from("matches")
       .select("id,scheduled_at,venue,status,result,format,match_type,home_team_id,away_team_id,home_team:teams!matches_home_team_id_fkey(id,name),away_team:teams!matches_away_team_id_fkey(id,name)")
@@ -539,43 +462,30 @@ Deno.serve(async (request: Request) => {
       "Only use the authenticated user's own profile and team data in the following context. Do not infer missing player, match, or request details.",
       `Authenticated user's connected cricket data (JSON): ${JSON.stringify(context)}`,
     ].join("\n");
-    const contents = (messages ?? []).reverse().map((message) => ({
-      role: message.role === "assistant" ? "model" : "user",
-      parts: [{ text: message.content }],
-    }));
+    // Bounded, validated client-session history. It is used for this request
+    // only and is never written to the database.
+    const clientHistory = Array.isArray(payload.history)
+      ? payload.history.slice(-12).map((message) => ({
+          role: message && message.role === "assistant" ? "assistant" : "user",
+          content: String(message && message.content || "").trim().slice(0, 4000),
+        })).filter((message) => message.content)
+      : [];
+    while (clientHistory.length &&
+      clientHistory[clientHistory.length - 1].role === "user" &&
+      clientHistory[clientHistory.length - 1].content === text) {
+      clientHistory.pop();
+    }
+    const contents = [
+      ...clientHistory.map((message) => ({
+        role: message.role === "assistant" ? "model" : "user",
+        parts: [{ text: message.content }],
+      })),
+      { role: "user", parts: [{ text }] },
+    ];
     const answer = await geminiGenerate(apiKey, contents, systemInstruction);
 
-    const { error: assistantMessageError } = await adminClient.from("ai_messages").upsert({
-      conversation_id: conversationId,
-      user_id: user.id,
-      request_id: requestId,
-      role: "assistant",
-      content: answer,
-    }, {
-      onConflict: "conversation_id,user_id,request_id,role",
-      ignoreDuplicates: true,
-    });
-    if (assistantMessageError) {
-      logDatabaseFailure("assistant_message_upsert", assistantMessageError);
-      throw new Error("RESPONSE_SAVE_FAILED");
-    }
-    const { data: savedResponse, error: savedResponseError } = await adminClient
-      .from("ai_messages")
-      .select("content")
-      .eq("conversation_id", conversationId)
-      .eq("user_id", user.id)
-      .eq("request_id", requestId)
-      .eq("role", "assistant")
-      .maybeSingle();
-    if (savedResponseError) {
-      logDatabaseFailure("saved_response_lookup", savedResponseError);
-      throw new Error("RESPONSE_LOOKUP_FAILED");
-    }
-    const responseText = savedResponse?.content;
-    if (!responseText) throw new Error("RESPONSE_SAVE_FAILED");
-    await updateConversationTimestamp();
-
-    return jsonResponse(200, { conversationId, requestId, response: responseText });
+    // No conversation, message, or model response is stored server-side.
+    return jsonResponse(200, { requestId, response: answer });
   } catch (error) {
     const code = error instanceof GeminiError
       ? error.code
@@ -591,9 +501,8 @@ Deno.serve(async (request: Request) => {
         : {}),
     });
     const failure = (failureCode: string, message: string, status: number) =>
-      publicError(failureCode, message, status, action === "chat" ? {
-        ...(conversationId ? { conversationId } : {}),
-        ...(requestId ? { requestId } : {}),
+      publicError(failureCode, message, status, action === "chat" && requestId ? {
+        requestId,
       } : {});
     if (code === "GEMINI_INVALID_KEY") return failure(code, "Gemini rejected the configured API key. Replace it in Supabase Edge Function Secrets.", 502);
     if (code === "GEMINI_ACCESS_DENIED") return failure(code, "Gemini denied access. Check that the API is enabled and the key has permission for this project.", 502);

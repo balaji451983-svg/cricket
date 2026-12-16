@@ -2023,71 +2023,34 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
         else seen.add(key);
       });
     }
-    async function wgRefreshStoredFeedback() {
-      const integration = window.CricSupabaseIntegration;
-      if (!integration || !integration.client) return;
-      let session = null;
-      try { session = await integration.getSession(); } catch (e) { return; }
-      const userId = session && session.user && session.user.id;
-      if (!userId) return;
-      const keys = Array.from(new Set(Array.from(document.querySelectorAll('[data-message-key]')).map(group => group.getAttribute('data-message-key')).filter(Boolean)));
-      if (!keys.length) return;
+    const WG_FEEDBACK_STORAGE_KEY = 'batzilo.ai.feedback.v1';
+    function wgLoadSessionFeedback() {
       try {
-        const { data, error } = await integration.client.from('message_feedback')
-          .select('message_key, feedback')
-          .eq('user_id', userId)
-          .eq('message_context', 'ai')
-          .in('message_key', keys.slice(0, 200));
-        if (error || !Array.isArray(data)) return;
-        const byKey = {};
-        data.forEach(row => { byKey[row.message_key] = row.feedback; });
-        document.querySelectorAll('[data-message-key]').forEach(group => {
-          const stored = byKey[group.getAttribute('data-message-key')];
-          if (stored) wgApplyFeedbackVisual([group], stored);
-        });
-      } catch (e) { /* feedback state is best-effort on render; clicking still saves */ }
+        const value = JSON.parse(sessionStorage.getItem(WG_FEEDBACK_STORAGE_KEY) || '{}');
+        return value && typeof value === 'object' ? value : {};
+      } catch (e) { return {}; }
     }
-    async function wgSetFeedback(messageKey, value) {
+    function wgSaveSessionFeedback(map) {
+      try { sessionStorage.setItem(WG_FEEDBACK_STORAGE_KEY, JSON.stringify(map)); } catch (e) { /* storage is best-effort */ }
+    }
+    function wgRefreshStoredFeedback() {
+      const stored = wgLoadSessionFeedback();
+      document.querySelectorAll('[data-message-key]').forEach(group => {
+        const value = stored[group.getAttribute('data-message-key')];
+        if (value) wgApplyFeedbackVisual([group], value);
+      });
+    }
+    function wgSetFeedback(messageKey, value) {
       if (!messageKey || !['like', 'dislike'].includes(value)) return;
-      const flightKey = messageKey + ':' + value;
-      if (wgFeedbackInFlight.has(flightKey)) return;
-      wgFeedbackInFlight.add(flightKey);
       const groups = Array.from(document.querySelectorAll('[data-message-key]')).filter(group => group.getAttribute('data-message-key') === messageKey);
-      groups.forEach(group => group.querySelectorAll('[data-wg-feedback]').forEach(button => { button.disabled = true; }));
-      const integration = window.CricSupabaseIntegration;
-      let session = null;
-      try { session = integration ? await integration.getSession() : null; } catch (e) { session = null; }
-      const userId = session && session.user && session.user.id;
-      if (!userId) {
-        wgFeedbackInFlight.delete(flightKey);
-        groups.forEach(group => group.querySelectorAll('[data-wg-feedback]').forEach(button => { button.disabled = false; }));
-        wgAnnounce('Sign in before saving feedback.');
-        return;
-      }
       const pressedButton = groups.reduce((found, group) => found || Array.from(group.querySelectorAll('[data-wg-feedback]')).find(button => button.getAttribute('aria-pressed') === 'true'), null);
       const previousValue = pressedButton ? pressedButton.getAttribute('data-wg-feedback') : null;
       const toggleOff = previousValue === value;
+      const map = wgLoadSessionFeedback();
+      if (toggleOff) delete map[messageKey]; else map[messageKey] = value;
+      wgSaveSessionFeedback(map);
       wgApplyFeedbackVisual(groups, toggleOff ? null : value);
-      try {
-        if (toggleOff) {
-          const { error } = await integration.client.from('message_feedback').delete()
-            .eq('user_id', userId).eq('message_key', messageKey).eq('message_context', 'ai');
-          if (error) throw error;
-          wgAnnounce('Feedback removed.');
-        } else {
-          const { error } = await integration.client.from('message_feedback').upsert({
-            user_id: userId, message_key: messageKey, message_context: 'ai', feedback: value, updated_at: new Date().toISOString()
-          }, { onConflict: 'user_id,message_key,message_context' });
-          if (error) throw error;
-          wgAnnounce(value === 'like' ? 'Marked response as liked.' : 'Marked response as disliked.');
-        }
-      } catch (e) {
-        wgApplyFeedbackVisual(groups, previousValue);
-        wgAnnounce('Could not save feedback. Please retry.');
-      } finally {
-        wgFeedbackInFlight.delete(flightKey);
-        groups.forEach(group => group.querySelectorAll('[data-wg-feedback]').forEach(button => { button.disabled = false; }));
-      }
+      wgAnnounce(toggleOff ? 'Feedback removed.' : (value === 'like' ? 'Marked response as liked.' : 'Marked response as disliked.'));
     }
 
     async function wgCopyMessage(text) {
@@ -2286,7 +2249,7 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
         appendWgMessageEl(m.role, m.text, m.stamp || '', conv.id + ':' + index + ':' + (m.stamp || ''));
       });
       wgDedupeMessageControls();
-      wgRefreshStoredFeedback().catch(() => {});
+      wgRefreshStoredFeedback();
       if (page) page.classList.add('hidden');
       if (welcome) welcome.classList.add('hidden');
       if (chat) {
@@ -2313,20 +2276,6 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
     }
     async function confirmDeleteWgChat() {
       if (wgPendingDeleteId) {
-        const deletedId = wgPendingDeleteId;
-        if (WG_REMOTE_CONVERSATION_ID.test(deletedId) && window.CricSupabaseIntegration) {
-          try {
-            const deleted = await window.CricSupabaseIntegration.deleteConversation(deletedId);
-            if (!deleted) return;
-          } catch (error) {
-            const notice = document.getElementById('wg-history-delete-error');
-            if (notice) {
-              notice.textContent = error.message || 'Could not delete the saved conversation.';
-              notice.classList.remove('hidden');
-            }
-            return;
-          }
-        }
         const next = loadWgHistory().filter(c => c.id !== wgPendingDeleteId);
         saveWgHistory(next);
         if (wgActiveChatId === wgPendingDeleteId) wgActiveChatId = null;
@@ -2337,18 +2286,6 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
       renderWgDrawerHistory();
     }
     document.addEventListener('DOMContentLoaded', renderWgDrawerHistory);
-    window.addEventListener('cric-ai-history-loaded', (event) => {
-      const history = event.detail || [];
-      saveWgHistory(history);
-      if (wgActiveChatId && !history.some(c => c.id === wgActiveChatId)) wgActiveChatId = null;
-      renderWgDrawerHistory();
-      const search = document.getElementById('wg-history-page-search');
-      renderWgHistoryPage(search ? search.value : '');
-    });
-    if (window.CricSupabaseIntegration) {
-      window.CricSupabaseIntegration.refreshHistory()
-        .catch(error => console.error('Could not load saved AI chats.', error));
-    }
     window.addEventListener('cric-auth-change', (event) => {
       if (event.detail) {
         const user = event.detail;
@@ -2861,8 +2798,16 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
         const el = document.getElementById(tid);
         if (el) el.remove();
         try {
-        const conversationId = WG_REMOTE_CONVERSATION_ID.test(wgActiveChatId || '') ? wgActiveChatId : null;
-        const result = await integration.sendMessage(text, conversationId, chatRequestId, wgLanguage, { source: source === 'voice' ? 'voice' : 'text' });
+        const activeConversation = loadWgHistory().find(c => c.id === wgActiveChatId);
+        let requestHistory = (activeConversation && activeConversation.messages ? activeConversation.messages : [])
+          .map(m => ({ role: m.role === 'ai' ? 'assistant' : 'user', content: m.text }));
+        if (!isRetry && requestHistory.length && requestHistory[requestHistory.length - 1].role === 'user') {
+          requestHistory = requestHistory.slice(0, -1);
+        }
+        const result = await integration.sendMessage(text, wgActiveChatId || null, chatRequestId, wgLanguage, {
+          source: source === 'voice' ? 'voice' : 'text',
+          history: requestHistory
+        });
         if (!result) return;
         wgActiveChatId = result.conversationId;
         const replyText = result.response;
@@ -2881,8 +2826,7 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
           </div>`;
         msgs.appendChild(a);
         wgDedupeMessageControls();
-        wgRefreshStoredFeedback().catch(() => {});
-        await integration.refreshHistory();
+        wgRefreshStoredFeedback();
         wgDedupeMessageControls();
         scrollWgSmooth();
         } catch (error) {
