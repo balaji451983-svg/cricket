@@ -1648,6 +1648,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       { id: 'female-spark-spinner', group: 'Female', role: 'Cool', character: 'Spark Spinner', prop: '🕶️' }
     ];
 
+    let avatarSheetPendingId = null;
+    let avatarSheetPreviousPhoto = null;
+
     // Team avatars reuse the five animated female characters.
     const TEAM_AVATARS = PROFILE_AVATARS.filter(avatar => avatar.group === 'Female');
 
@@ -8341,20 +8344,81 @@ function renderOwnedTeamsPanel() {
       renderCurrentView();
     }
 
+    function avatarPreviewMarkup(id) {
+      return profileAvatarMarkup(id) ||
+        escapeHtml(state.userProfile.initials || initialsFromName(state.userProfile.name));
+    }
+
+    function syncAvatarSheetSelection() {
+      document.querySelectorAll('[data-profile-avatar-choice]').forEach(button => {
+        const selected = button.dataset.profileAvatarChoice === (avatarSheetPendingId || '');
+        button.setAttribute('aria-pressed', String(selected));
+        button.classList.toggle('ring-[#D96846]', selected);
+        button.classList.toggle('ring-transparent', !selected);
+        button.classList.toggle('ring-offset-2', selected);
+        const check = button.querySelector('[data-avatar-check]');
+        if (check) check.classList.toggle('hidden', !selected);
+      });
+    }
+
     function openAvatarSheet() {
       const sheet = document.getElementById('ctc-avatar-sheet');
       if (!sheet) return;
+      avatarSheetPendingId = state.userProfile.avatarCharacter || state.settings.avatarCharacter || null;
+      avatarSheetPreviousPhoto = {
+        user: state.userProfile.avatarPhoto || '',
+        settings: state.settings.avatarPhoto || ''
+      };
+      syncAvatarSheetSelection();
       sheet.classList.remove('hidden');
       sheet.classList.add('flex');
-      const firstChoice = sheet.querySelector('[data-profile-avatar-choice]');
-      if (firstChoice) firstChoice.focus();
+      const selected = sheet.querySelector('[data-profile-avatar-choice][aria-pressed="true"]') ||
+        sheet.querySelector('[data-profile-avatar-choice]');
+      if (selected) selected.focus();
     }
 
-    function closeAvatarSheet() {
+    function hideAvatarSheet() {
       const sheet = document.getElementById('ctc-avatar-sheet');
       if (!sheet) return;
       sheet.classList.add('hidden');
       sheet.classList.remove('flex');
+    }
+
+    function closeAvatarSheet() {
+      const committed = state.userProfile.avatarCharacter || state.settings.avatarCharacter || '';
+      const preview = document.getElementById('up-avatar-preview');
+      if (preview) {
+        preview.innerHTML = avatarPreviewMarkup(committed);
+        preview.classList.toggle('bg-white', Boolean(committed));
+        preview.classList.toggle('text-slate-800', Boolean(committed));
+        preview.classList.toggle('bg-[#D96846]', !committed);
+        preview.classList.toggle('text-white', !committed);
+      }
+      if (avatarSheetPreviousPhoto) {
+        state.userProfile.avatarPhoto = avatarSheetPreviousPhoto.user;
+        state.settings.avatarPhoto = avatarSheetPreviousPhoto.settings;
+      }
+      avatarSheetPreviousPhoto = null;
+      avatarSheetPendingId = null;
+      hideAvatarSheet();
+    }
+
+    function confirmAvatarSelection() {
+      const id = avatarSheetPendingId;
+      if (!id) { closeAvatarSheet(); return; }
+      state.userProfile.avatarCharacter = id;
+      state.settings.avatarCharacter = id;
+      if (id === 'photo') {
+        state.userProfile.avatarPhoto = state.userProfile.avatarPhoto || state.settings.avatarPhoto || '';
+        state.settings.avatarPhoto = state.userProfile.avatarPhoto;
+      } else {
+        state.userProfile.avatarPhoto = '';
+        state.settings.avatarPhoto = '';
+      }
+      avatarSheetPreviousPhoto = null;
+      avatarSheetPendingId = null;
+      hideAvatarSheet();
+      showToast('Avatar selected. Tap Save Changes to keep it.', 'check_circle');
     }
 
     async function handleAvatarUpload(event) {
@@ -8396,10 +8460,8 @@ function renderOwnedTeamsPanel() {
         const compressed = canvas.toDataURL('image/jpeg', 0.82);
         state.userProfile.avatarPhoto = compressed;
         state.settings.avatarPhoto = compressed;
-        state.userProfile.avatarCharacter = 'photo';
-        state.settings.avatarCharacter = 'photo';
         selectProfileAvatar('photo');
-        showToast('Photo ready. Tap Save Changes to keep it.', 'info');
+        showToast('Photo ready. Confirm the avatar, then save your profile.', 'info');
       } catch (error) {
         console.error('Could not process the avatar photo.', error);
         showToast('The photo could not be processed. Please try another image.', 'error');
@@ -8411,24 +8473,17 @@ function renderOwnedTeamsPanel() {
     function selectProfileAvatar(id) {
       if (id === 'photo') {
         if (!(state.userProfile.avatarPhoto || state.settings.avatarPhoto)) return;
-        state.userProfile.avatarPhoto = state.userProfile.avatarPhoto || state.settings.avatarPhoto;
       } else if (!PROFILE_AVATARS.some(avatar => avatar.id === id)) {
         return;
       }
-      state.userProfile.avatarCharacter = id;
-      state.settings.avatarCharacter = id;
+      avatarSheetPendingId = id;
       const preview = document.getElementById('up-avatar-preview');
-      if (preview) preview.innerHTML = profileAvatarMarkup(id);
-      document.querySelectorAll('[data-profile-avatar-choice]').forEach(button => {
-        const selected = button.dataset.profileAvatarChoice === id;
-        button.setAttribute('aria-pressed', String(selected));
-        button.classList.toggle('border-orange-500', selected);
-        button.classList.toggle('border-transparent', !selected);
-        button.classList.toggle('bg-orange-50', selected);
-        button.classList.toggle('ring-2', selected);
-        button.classList.toggle('ring-orange-200', selected);
-      });
-      closeAvatarSheet();
+      if (preview) {
+        preview.innerHTML = avatarPreviewMarkup(id);
+        preview.classList.remove('bg-[#D96846]', 'text-white');
+        preview.classList.add('bg-white', 'text-slate-800');
+      }
+      syncAvatarSheetSelection();
     }
 
     function renderProfileView() {
@@ -8443,8 +8498,8 @@ function renderOwnedTeamsPanel() {
           .ctc-sticker-avatar { filter: drop-shadow(0 7px 8px rgba(15,23,42,.18)); }
         </style>
         <div class="mx-auto flex w-full max-w-md flex-col gap-5 pb-24 ctc-page-enter">
-          <header class="flex items-center justify-between bg-white/95 py-2">
-            <button type="button" onclick="navigateTo('home')" aria-label="Back" class="inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100">
+          <header class="flex items-center justify-between bg-white py-2">
+            <button type="button" onclick="navigateTo('home')" aria-label="Back" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50">
               <span class="material-symbols-outlined">arrow_back</span>
             </button>
             <h1 class="font-display text-title-lg font-bold tracking-tight text-slate-900">Edit Profile</h1>
@@ -8452,64 +8507,63 @@ function renderOwnedTeamsPanel() {
           </header>
 
           <section class="flex flex-col items-center gap-2 pt-1">
-            <button type="button" onclick="openAvatarSheet()" aria-label="Change profile avatar" class="relative h-[100px] w-[100px] rounded-full bg-gradient-to-br from-orange-100 via-white to-blue-100 p-1 shadow-[0_16px_30px_rgba(15,23,42,0.16)] ring-4 ring-white">
-              <span id="up-avatar-preview" class="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-white font-display text-headline-lg text-slate-800">${profileAvatarMarkup(selectedAvatar) || escapeHtml(p.initials)}</span>
-              <span class="absolute -bottom-0.5 -right-0.5 inline-flex h-8 w-8 items-center justify-center rounded-full border-[3px] border-white bg-orange-500 text-white shadow-md">
-                <span class="material-symbols-outlined text-[18px]">edit</span>
+            <button type="button" onclick="openAvatarSheet()" aria-label="Change profile avatar" class="relative h-[100px] w-[100px] rounded-full bg-white shadow-[0_14px_28px_rgba(15,23,42,0.16)]">
+              <span id="up-avatar-preview" class="flex h-full w-full items-center justify-center overflow-hidden rounded-full ${selectedAvatar ? 'bg-white text-slate-800' : 'bg-[#D96846] text-white'} font-display text-[42px] font-semibold">${profileAvatarMarkup(selectedAvatar) || escapeHtml(p.initials || initialsFromName(p.name))}</span>
+              <span class="absolute bottom-0 right-0 inline-flex h-8 w-8 items-center justify-center rounded-full border-[3px] border-white bg-[#D96846] text-white shadow-md">
+                <span class="material-symbols-outlined text-[17px]">photo_camera</span>
               </span>
             </button>
             <p class="font-body text-body-sm text-slate-500">Tap the photo to choose your cricket avatar</p>
           </section>
 
-          <div id="ctc-avatar-sheet" class="hidden fixed inset-0 z-[80] items-end justify-center bg-slate-900/45 backdrop-blur-[2px]" onclick="if(event.target===this) closeAvatarSheet()">
-            <section role="dialog" aria-modal="true" aria-labelledby="ctc-avatar-sheet-title" class="ctc-avatar-sheet-panel w-full max-w-md rounded-t-[28px] bg-white px-5 pb-6 pt-4 shadow-[0_-20px_60px_rgba(15,23,42,.25)]">
+          <div id="ctc-avatar-sheet" class="hidden fixed inset-0 z-[80] items-end justify-center bg-slate-900/40 backdrop-blur-[2px]" onclick="if(event.target===this) closeAvatarSheet()">
+            <section role="dialog" aria-modal="true" aria-labelledby="ctc-avatar-sheet-title" class="ctc-avatar-sheet-panel max-h-[82vh] w-full max-w-md overflow-y-auto rounded-t-[28px] bg-white px-5 pb-6 pt-4 shadow-[0_-20px_60px_rgba(15,23,42,.25)]">
               <div class="mx-auto mb-4 h-1.5 w-12 rounded-full bg-slate-200"></div>
-              <div class="mb-4 flex items-center justify-between gap-3">
-                <div>
-                  <h2 id="ctc-avatar-sheet-title" class="font-display text-title-lg font-bold text-slate-900">Choose Cricket Avatar</h2>
-                  <p class="font-body text-body-sm text-slate-500">Pick a sticker or upload your own photo.</p>
-                </div>
-                <button type="button" onclick="closeAvatarSheet()" aria-label="Close avatar chooser" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+              <div class="mb-5 flex items-start justify-between gap-3">
+                <h2 id="ctc-avatar-sheet-title" class="font-display text-title-lg font-bold text-slate-900">Choose Cricket Avatar</h2>
+                <button type="button" onclick="closeAvatarSheet()" aria-label="Close avatar chooser" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100">
                   <span class="material-symbols-outlined">close</span>
                 </button>
               </div>
               ${['Male', 'Female'].map(group => `
-                <div class="mb-4">
-                  <h3 class="mb-2 font-label text-label-md font-semibold text-slate-800">${group} Avatars</h3>
+                <div class="mb-5">
+                  <h3 class="mb-3 font-label text-label-md font-semibold text-slate-900">${group} Avatars</h3>
                   <div class="grid grid-cols-5 gap-2">
-                    ${AVATAR_SHEET_CHARACTERS.filter(item => item.group === group).map((item, index) => {
-                      const selected = item.id === selectedAvatar;
-                      return `<button type="button" data-profile-avatar-choice="${item.id}" aria-pressed="${selected}" title="${escapeHtml(item.character)}" onclick="selectProfileAvatar('${item.id}')" class="group flex flex-col items-center gap-1 rounded-2xl border-2 p-1 transition ${selected ? 'border-orange-500 bg-orange-50 ring-2 ring-orange-200' : 'border-transparent hover:bg-slate-50'}">
-                        <span class="ctc-sticker-avatar relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${index % 2 ? 'from-orange-100 via-white to-orange-50' : 'from-blue-100 via-white to-orange-50'} ring-2 ring-white">
-                          <span class="h-11 w-11">${profileAvatarMarkup(item.id)}</span>
-                          <span class="absolute -bottom-1 -right-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-white text-[10px] shadow ring-1 ring-slate-200">${item.prop}</span>
+                    ${AVATAR_SHEET_CHARACTERS.filter(item => item.group === group).map(item => {
+                      const selected = item.id === (avatarSheetPendingId || selectedAvatar);
+                      return `<button type="button" data-profile-avatar-choice="${item.id}" aria-pressed="${selected}" title="${escapeHtml(item.character)}" onclick="selectProfileAvatar('${item.id}')" class="relative h-14 w-14 rounded-full ring-2 transition hover:scale-105 ${selected ? 'ring-[#D96846] ring-offset-2' : 'ring-transparent'}">
+                        <span class="block h-full w-full overflow-hidden rounded-full bg-white ring-1 ring-slate-200">${profileAvatarMarkup(item.id)}</span>
+                        <span data-avatar-check class="${selected ? '' : 'hidden'} absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#D96846] text-white shadow">
+                          <span class="material-symbols-outlined text-[13px]">check</span>
                         </span>
-                        <span class="w-full truncate text-center font-label text-[10px] text-slate-600">${escapeHtml(item.role)}</span>
                       </button>`;
                     }).join('')}
                   </div>
                 </div>
               `).join('')}
               <input id="up-avatar-upload" type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
-              <button type="button" onclick="document.getElementById('up-avatar-upload')?.click()" class="mt-1 flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-orange-300 bg-orange-50/60 px-4 py-3 font-label text-label-md text-orange-700">
-                <span class="material-symbols-outlined">photo_camera</span> Upload Photo
+              <button type="button" onclick="document.getElementById('up-avatar-upload')?.click()" class="mb-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white font-label text-label-md text-slate-700 hover:bg-slate-50">
+                <span class="material-symbols-outlined text-[20px]">photo_camera</span> Upload Photo
+              </button>
+              <button type="button" onclick="confirmAvatarSelection()" class="flex h-12 w-full items-center justify-center rounded-xl bg-[#E85D2A] font-label text-label-md font-semibold text-white shadow-lg shadow-orange-500/25 active:scale-[0.99]">
+                Confirm Avatar
               </button>
             </section>
           </div>
 
 <form onsubmit="saveUserProfile(event)" class="flex flex-col gap-4 rounded-[24px] border border-slate-100 bg-white p-5 shadow-[0_18px_40px_rgba(15,23,42,0.08)]">
-            <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Full Name</span><input id="up-name" type="text" value="${escapeHtml(p.name)}" required placeholder="Your full name" class="h-12 rounded-xl border-slate-200 bg-slate-50/70 px-4 text-body-md text-slate-900 placeholder:text-slate-400 focus:border-orange-400 focus:ring-orange-200" /></label>
+            <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Full Name</span><input id="up-name" type="text" value="${escapeHtml(p.name)}" required placeholder="Your full name" class="h-12 rounded-xl border-slate-200 bg-white px-4 text-body-md text-slate-900 placeholder:text-slate-400 focus:border-orange-400 focus:ring-orange-200" /></label>
             <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Cricket User ID</span><span class="relative flex items-center"><input id="up-cricket-user-id" type="text" value="${escapeHtml(p.cricketUserId || '')}" readonly class="h-12 w-full rounded-xl border-slate-200 bg-slate-100 px-4 pr-11 text-body-md text-slate-500" /><span class="material-symbols-outlined pointer-events-none absolute right-3 text-[20px] text-slate-400">lock</span></span><span class="font-body text-label-sm text-slate-500">Your unique Cricket User ID chosen at registration.</span></label>
-            <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Mobile Number</span><span class="flex items-center"><span class="inline-flex h-12 items-center rounded-l-xl border border-r-0 border-slate-200 bg-slate-100 px-3 font-label text-label-md text-slate-500">+91</span><input id="up-phone" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" maxlength="10" value="${escapeHtml((p.phone || '').replace(/\D/g, '').slice(-10))}" class="h-12 min-w-0 flex-1 rounded-l-none rounded-r-xl border-slate-200 bg-slate-50/70 px-4 text-body-md text-slate-900 focus:border-orange-400 focus:ring-orange-200" /></span><span class="font-body text-label-sm text-slate-500">India mobile number; +91 is added automatically.</span></label>
+            <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Mobile Number</span><span class="flex items-center"><span class="inline-flex h-12 items-center rounded-l-xl border border-r-0 border-slate-200 bg-slate-100 px-3 font-label text-label-md text-slate-500">+91</span><input id="up-phone" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" maxlength="10" value="${escapeHtml((p.phone || '').replace(/\D/g, '').slice(-10))}" class="h-12 min-w-0 flex-1 rounded-l-none rounded-r-xl border-slate-200 bg-white px-4 text-body-md text-slate-900 focus:border-orange-400 focus:ring-orange-200" /></span><span class="font-body text-label-sm text-slate-500">India mobile number; +91 is added automatically.</span></label>
             <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Email</span><span class="relative flex items-center"><input id="up-email" type="email" value="${escapeHtml(p.email)}" readonly autocomplete="email" class="h-12 w-full rounded-xl border-slate-200 bg-slate-100 px-4 pr-11 text-body-md text-slate-500" /><span class="material-symbols-outlined pointer-events-none absolute right-3 text-[20px] text-slate-400">lock</span></span><span class="font-body text-label-sm text-slate-500">Email is locked to your signed-in account.</span></label>
-            <div class="grid grid-cols-2 gap-3">
-              <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Role</span><select id="up-role" required class="h-12 rounded-xl border-slate-200 bg-slate-50/70 px-3 text-body-md text-slate-900 focus:border-orange-400 focus:ring-orange-200"><option value="Batsman" ${(p.role === 'Batsman' || p.role === 'batsman' ? 'selected' : '')}>Batsman</option><option value="Bowler" ${(p.role === 'Bowler' || p.role === 'bowler' ? 'selected' : '')}>Bowler</option><option value="Fielder" ${(p.role === 'Fielder' || p.role === 'fielder' ? 'selected' : '')}>Fielder</option><option value="All-Rounder" ${(p.role === 'All-Rounder' || p.role === 'all-rounder' || p.role === 'allrounder' ? 'selected' : '')}>All-Rounder</option></select></label>
-              <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Gender</span><select id="up-gender" class="h-12 rounded-xl border-slate-200 bg-slate-50/70 px-3 text-body-md text-slate-900 focus:border-orange-400 focus:ring-orange-200"><option value="male" ${p.gender === 'male' || p.gender === 'man' ? 'selected' : ''}>Male</option><option value="female" ${p.gender === 'female' || p.gender === 'woman' ? 'selected' : ''}>Female</option></select></label>
+            <div class="flex flex-col gap-4">
+              <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Role</span><select id="up-role" required class="h-12 rounded-xl border-slate-200 bg-white px-3 text-body-md text-slate-900 focus:border-orange-400 focus:ring-orange-200"><option value="Batsman" ${(p.role === 'Batsman' || p.role === 'batsman' ? 'selected' : '')}>Batsman</option><option value="Bowler" ${(p.role === 'Bowler' || p.role === 'bowler' ? 'selected' : '')}>Bowler</option><option value="Fielder" ${(p.role === 'Fielder' || p.role === 'fielder' ? 'selected' : '')}>Fielder</option><option value="All-Rounder" ${(p.role === 'All-Rounder' || p.role === 'all-rounder' || p.role === 'allrounder' ? 'selected' : '')}>All-Rounder</option></select></label>
+              <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Gender</span><select id="up-gender" class="h-12 rounded-xl border-slate-200 bg-white px-3 text-body-md text-slate-900 focus:border-orange-400 focus:ring-orange-200"><option value="male" ${p.gender === 'male' || p.gender === 'man' ? 'selected' : ''}>Male</option><option value="female" ${p.gender === 'female' || p.gender === 'woman' ? 'selected' : ''}>Female</option></select></label>
             </div>
-            <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Optional Age</span><input id="up-age" type="number" min="1" max="120" step="1" value="${escapeHtml(p.age)}" class="h-12 rounded-xl border-slate-200 bg-slate-50/70 px-4 text-body-md text-slate-900 focus:border-orange-400 focus:ring-orange-200" /></label>
+            <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Optional Age</span><input id="up-age" type="number" min="1" max="120" step="1" value="${escapeHtml(p.age)}" class="h-12 rounded-xl border-slate-200 bg-white px-4 text-body-md text-slate-900 focus:border-orange-400 focus:ring-orange-200" /></label>
             <p class="font-body text-label-sm text-slate-500">Your age is private to your account. It is not shown in public team listings and does not restrict match requests.</p>
-            <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Playing Experience</span><select id="up-experience" class="h-12 rounded-xl border-slate-200 bg-slate-50/70 px-3 text-body-md text-slate-900 focus:border-orange-400 focus:ring-orange-200"><option value="" ${!p.experience ? 'selected' : ''}>Select experience</option><option value="Beginner" ${p.experience === 'Beginner' ? 'selected' : ''}>Beginner</option><option value="Less than 1 Year" ${p.experience === 'Less than 1 Year' ? 'selected' : ''}>Less than 1 Year</option><option value="1-2 Years" ${p.experience === '1-2 Years' ? 'selected' : ''}>1-2 Years</option><option value="3-5 Years" ${p.experience === '3-5 Years' ? 'selected' : ''}>3-5 Years</option><option value="6-10 Years" ${p.experience === '6-10 Years' ? 'selected' : ''}>6-10 Years</option><option value="More than 10 Years" ${p.experience === 'More than 10 Years' ? 'selected' : ''}>More than 10 Years</option></select></label>
-            <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Bio (optional)</span><textarea id="up-bio" rows="3" class="rounded-xl border-slate-200 bg-slate-50/70 px-4 py-3 text-body-md text-slate-900 focus:border-orange-400 focus:ring-orange-200">${escapeHtml(p.bio)}</textarea></label>
+            <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Playing Experience</span><select id="up-experience" class="h-12 rounded-xl border-slate-200 bg-white px-3 text-body-md text-slate-900 focus:border-orange-400 focus:ring-orange-200"><option value="" ${!p.experience ? 'selected' : ''}>Select experience</option><option value="Beginner" ${p.experience === 'Beginner' ? 'selected' : ''}>Beginner</option><option value="Less than 1 Year" ${p.experience === 'Less than 1 Year' ? 'selected' : ''}>Less than 1 Year</option><option value="1-2 Years" ${p.experience === '1-2 Years' ? 'selected' : ''}>1-2 Years</option><option value="3-5 Years" ${p.experience === '3-5 Years' ? 'selected' : ''}>3-5 Years</option><option value="6-10 Years" ${p.experience === '6-10 Years' ? 'selected' : ''}>6-10 Years</option><option value="More than 10 Years" ${p.experience === 'More than 10 Years' ? 'selected' : ''}>More than 10 Years</option></select></label>
+            <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Bio (optional)</span><textarea id="up-bio" rows="3" class="rounded-xl border-slate-200 bg-white px-4 py-3 text-body-md text-slate-900 focus:border-orange-400 focus:ring-orange-200">${escapeHtml(p.bio)}</textarea></label>
             <button type="submit" class="mt-1 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 to-orange-600 px-5 py-3 font-label text-label-lg font-semibold text-white shadow-lg shadow-orange-500/30 transition active:scale-[0.99]">
               <span class="material-symbols-outlined text-[20px]">check_circle</span> Save Changes
             </button>
