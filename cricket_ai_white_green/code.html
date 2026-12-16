@@ -1153,7 +1153,7 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
         <label class="relative flex items-center">
           <span class="sr-only">Search chat history</span>
           <span aria-hidden="true" class="material-symbols-outlined absolute left-3.5 text-outline text-title-md">search</span>
-          <input id="wg-history-page-search" type="search" placeholder="Search saved conversations..." oninput="renderWgHistoryPage(this.value)" class="w-full rounded-full bg-surface-container-low border border-outline-variant pl-10 pr-4 py-2 text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          <input id="wg-history-page-search" type="search" placeholder="Search this session's conversations..." oninput="renderWgHistoryPage(this.value)" class="w-full rounded-full bg-surface-container-low border border-outline-variant pl-10 pr-4 py-2 text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
         </label>
 
         <div id="wg-history-cards" class="flex flex-col gap-gutter-sm"></div>
@@ -2123,12 +2123,12 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
       if (!nav) return;
       const list = loadWgHistory();
       if (!list.length) {
-        nav.innerHTML = '<p class="px-gutter-sm py-gutter-xs font-body text-body-md text-on-surface-variant">No saved conversations yet.</p>';
+        nav.innerHTML = '<p class="px-gutter-sm py-gutter-xs font-body text-body-md text-on-surface-variant">No conversations in this session yet.</p>';
         return;
       }
       nav.innerHTML = `
         <div class="flex items-center justify-between px-gutter-sm">
-          <span data-design-text-token="label-md" class="font-label text-label-md text-outline">Saved Chats</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-outline">Session Chats</span>
           <span class="inline-flex items-center justify-center min-w-[24px] h-5 px-gutter-xs rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm">${list.length}</span>
         </div>
         ${list.slice(0, 6).map(c => `
