@@ -4468,7 +4468,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
             : 'Not verified. Compare the number before trusting this chat.';
       }
       if (verifyBtn) {
-        verifyBtn.disabled = Boolean(conversation.safetyVerified);
+        verifyBtn.disabled = Boolean(conversation.safetyVerified) || !conversation.otherDeviceCount;
         verifyBtn.textContent = conversation.safetyVerified ? 'Verified' : 'Mark as verified';
       }
       openModal('ctc-safety-modal');
@@ -4538,7 +4538,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         .filter(marker => marker.user_id !== activeUser.id)
         .reduce((latest, marker) => (Date.parse(marker.last_read_at || '') > Date.parse(latest || '') ? marker.last_read_at : latest), '');
 
-      const messages = localMessages.map(message => Object.assign({}, message, { conversationId: row.id }));
+      const clearedAt = Date.parse(ownReadRow?.cleared_at || '');
+      const messages = localMessages
+        .filter(message => !Number.isFinite(clearedAt) || Date.parse(message.createdAt) > clearedAt)
+        .map(message => Object.assign({}, message, { conversationId: row.id }));
 
       const lastReadAt = Date.parse(ownReadRow?.last_read_at || '');
       const callRequests = (callRequestsResult.data || []).map(callRequest => {
