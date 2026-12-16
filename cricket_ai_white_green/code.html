@@ -2002,7 +2002,6 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
       </div>`;
     }
 
-    const wgFeedbackInFlight = new Set();
     function wgApplyFeedbackVisual(groups, value) {
       (groups || []).forEach(group => {
         group.querySelectorAll('[data-wg-feedback]').forEach(button => {
@@ -2306,6 +2305,7 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
       setWgTheme('light', false, false);
       setWgLanguage('en', false);
       saveWgHistory([]);
+      try { sessionStorage.removeItem(WG_FEEDBACK_STORAGE_KEY); } catch (e) { /* storage is best-effort */ }
       wgActiveChatId = null;
       wgLastPrompt = null;
       const messages = document.getElementById('wg-chat-messages');
