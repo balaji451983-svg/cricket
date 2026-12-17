@@ -2077,8 +2077,28 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         if (!activeUser || activeUser.id !== ownerId) return false;
         return window.CricSupabaseIntegration.saveCricketState(snapshot, ownerId);
       }).catch(error => {
-        console.error('Could not save this account’s BATZILO data.', error);
-        showToast('Your changes could not be saved to Supabase. Please retry.', 'error');
+        const code = String(error?.code || error?.status || '');
+        const message = String(error?.message || error || '');
+        console.error('Could not save this account’s BATZILO data.', {
+          message,
+          code,
+          details: error?.details || null,
+          hint: error?.hint || null
+        });
+        let friendlyMessage;
+        if (/JWT|session|expired|unauthorized|401/i.test(message)) {
+          friendlyMessage = 'Your session expired. Please sign in again, then retry the save.';
+          window.CricSupabaseIntegration?.openAuth?.('Your session expired. Sign in again to save your changes.');
+        } else if (code === '42501' || /row-level security|permission denied/i.test(message)) {
+          friendlyMessage = 'Supabase rejected this change for your account. Sign in again or check that this team belongs to you.';
+        } else if (code === '23505' || /duplicate key|already exists/i.test(message)) {
+          friendlyMessage = 'That team slot or record already exists. Refresh the page and retry.';
+        } else if (/Failed to fetch|NetworkError|timeout|network/i.test(message)) {
+          friendlyMessage = 'The connection to Supabase failed. Check your network and retry.';
+        } else {
+          friendlyMessage = `Your changes could not be saved${code ? ` (${code})` : ''}. Please retry.`;
+        }
+        showToast(friendlyMessage, 'error');
         return false;
       });
       return stateSaveQueue;
@@ -8662,7 +8682,21 @@ function renderOwnedTeamsPanel() {
       `;
     }
 
-    async function saveUserProfile(e) {
+    let profileSaveInFlight = false;
+    async function saveUserProfile(event) {
+      event.preventDefault();
+      if (profileSaveInFlight) return;
+      profileSaveInFlight = true;
+      const submitButton = event.target?.querySelector('button[type="submit"]');
+      if (submitButton) submitButton.disabled = true;
+      try {
+        return await saveUserProfileImpl(event);
+      } finally {
+        profileSaveInFlight = false;
+        if (submitButton) submitButton.disabled = false;
+      }
+    }
+    async function saveUserProfileImpl(e) {
       e.preventDefault();
       const privacyConfirmed = await confirmProfilePrivacy();
       if (!privacyConfirmed) return;
