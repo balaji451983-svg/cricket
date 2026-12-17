@@ -6460,45 +6460,42 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         : '';
 
       return `
-        <div class="flex flex-col gap-3 sm:gap-gutter-md ctc-page-enter">
+        <div class="flex flex-col gap-2.5 sm:gap-gutter-md ctc-page-enter">
           ${renderCooldownBanner()}
 
           <!-- AURORA CHAMPIONSHIP HERO — team details and dashboard overview -->
           <section class="relative overflow-hidden rounded-2xl border border-white/10 shadow-lg">
             <div aria-hidden="true" class="ctc-hero-stage absolute inset-0"></div>
-            <div class="relative z-10 grid gap-4 p-4 sm:p-6 xl:grid-cols-[1.25fr_0.9fr] xl:items-center">
+            <div class="relative z-10 grid gap-3 p-3 sm:p-5 xl:grid-cols-[1.25fr_0.9fr] xl:items-center">
               <div class="text-[#F6F5F2]">
-                <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 font-label text-label-sm uppercase tracking-[0.14em] text-[#D96846]">
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-label text-label-sm font-semibold uppercase tracking-[0.12em] text-[#D96846]">
                   <span class="h-1.5 w-1.5 rounded-full bg-[#D96846]"></span> Team Matchmaking Dashboard
                 </span>
-                <h1 class="mt-3 font-display text-[1.85rem] leading-[1.08] sm:text-4xl font-extrabold tracking-tight text-balance">
+                <h1 class="mt-2 font-display text-[1.55rem] leading-[1.06] sm:text-4xl font-extrabold tracking-tight text-balance">
                   Find Your Team. <span class="ctc-prism-text-bright">Own Your Game.</span>
                 </h1>
-                <p class="mt-2 max-w-xl font-body text-body-sm text-white/85 text-pretty">
+                <p class="mt-1.5 max-w-xl font-body text-[13px] leading-snug text-white/85 text-pretty">
                   ${state.userProfile.name ? `Welcome back, ${escapeHtml(state.userProfile.name)}. ` : ''}Connect with cricket teams, discover matches and bring your game to life.
                 </p>
-                <div class="mt-3.5 flex flex-wrap items-center gap-2">
+                <div class="mt-3 flex flex-wrap items-center gap-2">
                   <button type="button" onclick="navigateTo('${state.myTeam.name ? 'find-teams' : 'my-team'}')" class="inline-flex items-center gap-1.5 rounded-full bg-[#D96846] px-4 py-2 font-label text-label-md font-semibold text-white hover:bg-[#C25435]">
                     <span class="material-symbols-outlined text-title-md">travel_explore</span> ${state.myTeam.name ? 'Find a Team' : 'Create Team Profile'}
                   </button>
                   <button type="button" onclick="navigateTo('upcoming')" class="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/5 px-4 py-2 font-label text-label-md text-[#F6F5F2] hover:bg-white/10">
                     <span class="material-symbols-outlined text-title-md">event_available</span> Explore Matches
                   </button>
-                  <button type="button" onclick="toggleAiChatPanel()" class="inline-flex items-center gap-1.5 rounded-full border border-[#D96846]/40 bg-[#D96846]/10 px-4 py-2 font-label text-label-md text-[#E7E5EC] hover:bg-[#D96846]/20">
-                    <span class="material-symbols-outlined text-title-md">smart_toy</span> AI Assistant
-                  </button>
                 </div>
-                <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-label text-label-md text-white/75">
-                  <span class="inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-body-md text-[#C7D4A4]">groups</span><span class="tabular-nums">${availableTeamsCount}</span> teams available</span>
-                  <span class="inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-body-md text-[#F0A88F]">verified</span><span class="tabular-nums">${confirmedCount}</span> confirmed matches</span>
-                  <span class="inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-body-md text-[#D96846]">forum</span><span class="tabular-nums">${unreadChats}</span> unread messages</span>
+                <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-label text-[11px] font-semibold text-white/80">
+                  <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px] text-[#C7D4A4]">groups</span><span class="tabular-nums">${availableTeamsCount}</span> teams available</span>
+                  <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px] text-[#F0A88F]">verified</span><span class="tabular-nums">${confirmedCount}</span> confirmed matches</span>
+                  <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px] text-[#D96846]">forum</span><span class="tabular-nums">${unreadChats}</span> unread messages</span>
                 </div>
               </div>
 
-              <div class="ctc-hero-glass rounded-xl p-4 text-[#F6F5F2]">
+              <div class="ctc-hero-glass rounded-xl p-3 text-[#F6F5F2]">
                 <div class="flex items-center justify-between gap-3">
                   <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="h-10 w-10 rounded-lg bg-[#D96846]/15 border border-[#D96846]/30 flex items-center justify-center overflow-hidden shrink-0">
+                    <span class="h-9 w-9 rounded-lg bg-[#D96846]/15 border border-[#D96846]/30 flex items-center justify-center overflow-hidden shrink-0">
                       ${state.myTeam.avatar ? teamAvatarMarkup(state.myTeam) : `<span class="font-display text-title-md text-[#E7E5EC]">${escapeHtml((state.myTeam.short || state.myTeam.name || 'XI').slice(0, 2).toUpperCase())}</span>`}
                     </span>
                     <div class="min-w-0">
@@ -6512,14 +6509,14 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
                   </span>
                 </div>
 
-                <div class="mt-3 rounded-lg border border-white/10 bg-[#2F3020]/45 p-2.5">
+                <div class="mt-2 rounded-lg border border-white/10 bg-[#2F3020]/45 p-2">
                   <div class="flex items-center justify-between gap-3">
                     <div>
-                      <p class="font-label text-label-sm text-white/90">Match Availability</p>
-                      <p class="font-title text-label-lg">${state.myTeam.available ? 'Available to Play' : 'Unavailable'}</p>
+                      <p class="font-label text-label-sm font-semibold text-white/90">Match Availability</p>
+                      <p class="font-title text-label-lg font-bold">${state.myTeam.available ? 'Available to Play' : 'Unavailable'}</p>
                     </div>
-                    <div class="relative flex h-14 w-14 shrink-0 items-center justify-center">
-                      <span aria-hidden="true" class="absolute h-10 w-10 rotate-45 rounded-[12px] border transition-all duration-300 ${state.myTeam.available ? 'border-emerald-300/60 bg-emerald-400/10 shadow-[0_0_18px_rgba(52,211,153,.3)]' : 'border-white/20 bg-white/5'}"></span>
+                    <div class="relative flex h-12 w-12 shrink-0 items-center justify-center">
+                      <span aria-hidden="true" class="absolute h-9 w-9 rotate-45 rounded-[11px] border transition-all duration-300 ${state.myTeam.available ? 'border-emerald-300/60 bg-emerald-400/10 shadow-[0_0_18px_rgba(52,211,153,.3)]' : 'border-white/20 bg-white/5'}"></span>
                       <span aria-hidden="true" class="ctc-bubble-rise absolute left-1 top-2 h-1.5 w-1.5 rounded-full bg-blue-200/70"></span>
                       <span aria-hidden="true" class="ctc-bubble-rise-slow absolute bottom-2 right-1 h-2 w-2 rounded-full bg-emerald-200/60"></span>
                       ${state.myTeam.available ? '<span class="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#D96846] text-white shadow" aria-hidden="true"><span class="material-symbols-outlined text-[12px]">sports_cricket</span></span>' : ''}
@@ -6529,7 +6526,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
                         aria-checked="${state.myTeam.available}"
                         aria-label="Toggle Available to Play status"
                         onclick="toggleMyTeamAvailability()"
-                        class="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D96846] ${state.myTeam.available ? 'border-emerald-400 bg-emerald-500 text-white shadow-lg shadow-emerald-500/30' : 'border-white/25 bg-white/10 text-white/90 hover:bg-white/15'}"
+                        class="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D96846] ${state.myTeam.available ? 'border-emerald-400 bg-emerald-500 text-white shadow-lg shadow-emerald-500/30' : 'border-white/25 bg-white/10 text-white/90 hover:bg-white/15'}"
                       >
                         ${state.myTeam.available ? '<span class="ctc-avail-orbit absolute inset-0 rounded-full border border-dashed border-emerald-200/80" aria-hidden="true"></span>' : ''}
                         ${state.myTeam.available
@@ -6538,13 +6535,13 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
                       </button>
                     </div>
                   </div>
-                  <p class="mt-1.5 flex items-start gap-1.5 font-body text-label-sm text-white/90">
-                    <span class="material-symbols-outlined text-body-md text-[#C7D4A4]">event_available</span>
+                  <p class="mt-1 flex items-start gap-1.5 font-body text-[11px] leading-snug text-white/90">
+                    <span class="material-symbols-outlined text-[15px] text-[#C7D4A4]">event_available</span>
                     <span>${state.myTeam.matchSlot ? escapeHtml(describeMatchSlot(state.myTeam.matchSlot)) : 'No match slot published yet — add one when you are ready.'}</span>
                   </p>
                 </div>
 
-                <button type="button" onclick="this.classList.add('bg-[#D96846]','text-white'); navigateTo('my-team')" class="mt-2.5 w-full rounded-lg border border-[#D96846]/40 bg-[#D96846]/10 px-3 py-2 font-label text-label-md text-[#E7E5EC] transition-all duration-200 hover:bg-[#D96846] hover:text-white active:scale-[0.98]">
+                <button type="button" onclick="this.classList.add('bg-[#D96846]','text-white'); navigateTo('my-team')" class="mt-2 w-full rounded-lg border border-[#D96846]/40 bg-[#D96846]/10 px-3 py-1.5 font-label text-label-md font-semibold text-[#E7E5EC] transition-all duration-200 hover:bg-[#D96846] hover:text-white active:scale-[0.98]">
                   Open My Team Details
                 </button>
               </div>
@@ -6555,9 +6552,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           ${nextMatch ? '' : renderHomeMatchEmptyState()}
 
           <!-- Available Teams Discovery Strip -->
-          <section class="flex flex-col gap-gutter-sm">
+          <section class="flex flex-col gap-2">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="font-display text-title-md sm:text-title-lg text-on-surface">Teams Ready to Play Now</h2>
+              <h2 class="font-display text-[15px] sm:text-title-lg font-extrabold tracking-tight text-on-surface">Teams Ready to Play Now</h2>
               <button type="button" onclick="navigateTo('find-teams')" class="font-label text-label-md text-primary hover:underline flex items-center gap-1 shrink-0">
                 <span>Browse All Teams</span>
                 <span class="material-symbols-outlined text-title-md">arrow_forward</span>
@@ -6569,49 +6566,49 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           </section>
 
           <!-- Glanceable 4-Metric Row -->
-          <section class="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-            <button type="button" onclick="navigateTo('find-teams')" class="ctc-home-card group relative overflow-hidden rounded-xl border border-white/70 bg-gradient-to-br from-white via-white to-orange-50/70 p-3 text-left shadow-[0_8px_20px_-14px_rgba(15,23,42,0.35)] transition-all hover:-translate-y-0.5 active:scale-[0.985]">
+          <section class="grid grid-cols-2 gap-2 lg:grid-cols-4">
+            <button type="button" onclick="navigateTo('find-teams')" class="ctc-home-card group relative overflow-hidden rounded-xl border border-white/70 bg-gradient-to-br from-white via-white to-orange-50/70 p-2.5 text-left shadow-[0_8px_20px_-14px_rgba(15,23,42,0.35)] transition-all hover:-translate-y-0.5 active:scale-[0.985]">
               <div class="flex items-start justify-between gap-2">
-                <span class="font-label text-label-sm uppercase tracking-wide text-slate-500">Teams</span>
-                <span class="ctc-card-icon flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow"><span class="material-symbols-outlined text-[19px]">groups</span></span>
+                <span class="font-label text-[10px] font-bold uppercase tracking-wide text-slate-500">Teams</span>
+                <span class="ctc-card-icon flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow"><span class="material-symbols-outlined text-[17px]">groups</span></span>
               </div>
-              <p class="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums">${availableTeamsCount}</p>
-              <p class="font-body text-label-sm text-orange-700">Available now</p>
+              <p class="mt-1.5 font-display text-[22px] font-black leading-none tracking-tight text-slate-900 tabular-nums">${availableTeamsCount}</p>
+              <p class="mt-0.5 font-body text-[11px] font-semibold text-orange-700">Available now</p>
             </button>
 
-            <button type="button" onclick="navigateTo('requests')" class="ctc-home-card group relative overflow-hidden rounded-xl border border-white/70 bg-gradient-to-br from-white via-white to-amber-50/70 p-3 text-left shadow-[0_8px_20px_-14px_rgba(15,23,42,0.35)] transition-all hover:-translate-y-0.5 active:scale-[0.985]">
+            <button type="button" onclick="navigateTo('requests')" class="ctc-home-card group relative overflow-hidden rounded-xl border border-white/70 bg-gradient-to-br from-white via-white to-amber-50/70 p-2.5 text-left shadow-[0_8px_20px_-14px_rgba(15,23,42,0.35)] transition-all hover:-translate-y-0.5 active:scale-[0.985]">
               <div class="flex items-start justify-between gap-2">
-                <span class="font-label text-label-sm uppercase tracking-wide text-slate-500">Pending</span>
-                <span class="ctc-card-icon flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow"><span class="material-symbols-outlined text-[19px]">pending_actions</span></span>
+                <span class="font-label text-[10px] font-bold uppercase tracking-wide text-slate-500">Pending</span>
+                <span class="ctc-card-icon flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow"><span class="material-symbols-outlined text-[17px]">pending_actions</span></span>
               </div>
-              <p class="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums">${pendingCount}</p>
-              <p class="font-body text-label-sm text-amber-700">Awaiting response</p>
+              <p class="mt-1.5 font-display text-[22px] font-black leading-none tracking-tight text-slate-900 tabular-nums">${pendingCount}</p>
+              <p class="mt-0.5 font-body text-[11px] font-semibold text-amber-700">Awaiting response</p>
             </button>
 
-            <button type="button" onclick="navigateTo('upcoming')" class="ctc-home-card group relative overflow-hidden rounded-xl border border-white/70 bg-gradient-to-br from-white via-white to-emerald-50/70 p-3 text-left shadow-[0_8px_20px_-14px_rgba(15,23,42,0.35)] transition-all hover:-translate-y-0.5 active:scale-[0.985]">
+            <button type="button" onclick="navigateTo('upcoming')" class="ctc-home-card group relative overflow-hidden rounded-xl border border-white/70 bg-gradient-to-br from-white via-white to-emerald-50/70 p-2.5 text-left shadow-[0_8px_20px_-14px_rgba(15,23,42,0.35)] transition-all hover:-translate-y-0.5 active:scale-[0.985]">
               <div class="flex items-start justify-between gap-2">
-                <span class="font-label text-label-sm uppercase tracking-wide text-slate-500">Confirmed</span>
-                <span class="ctc-card-icon flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow"><span class="material-symbols-outlined text-[19px]">verified</span></span>
+                <span class="font-label text-[10px] font-bold uppercase tracking-wide text-slate-500">Confirmed</span>
+                <span class="ctc-card-icon flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow"><span class="material-symbols-outlined text-[17px]">verified</span></span>
               </div>
-              <p class="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums">${confirmedCount}</p>
-              <p class="font-body text-label-sm text-emerald-700">On your calendar</p>
+              <p class="mt-1.5 font-display text-[22px] font-black leading-none tracking-tight text-slate-900 tabular-nums">${confirmedCount}</p>
+              <p class="mt-0.5 font-body text-[11px] font-semibold text-emerald-700">On your calendar</p>
             </button>
 
-            <button type="button" onclick="navigateTo('chat')" class="ctc-home-card group relative overflow-hidden rounded-xl border border-white/70 bg-gradient-to-br from-white via-white to-blue-50/70 p-3 text-left shadow-[0_8px_20px_-14px_rgba(15,23,42,0.35)] transition-all hover:-translate-y-0.5 active:scale-[0.985]">
+            <button type="button" onclick="navigateTo('chat')" class="ctc-home-card group relative overflow-hidden rounded-xl border border-white/70 bg-gradient-to-br from-white via-white to-blue-50/70 p-2.5 text-left shadow-[0_8px_20px_-14px_rgba(15,23,42,0.35)] transition-all hover:-translate-y-0.5 active:scale-[0.985]">
               <div class="flex items-start justify-between gap-2">
-                <span class="font-label text-label-sm uppercase tracking-wide text-slate-500">Unread</span>
-                <span class="ctc-card-icon flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-slate-700 to-[#16233A] text-white shadow"><span class="material-symbols-outlined text-[19px]">forum</span></span>
+                <span class="font-label text-[10px] font-bold uppercase tracking-wide text-slate-500">Unread</span>
+                <span class="ctc-card-icon flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-slate-700 to-[#16233A] text-white shadow"><span class="material-symbols-outlined text-[17px]">forum</span></span>
               </div>
-              <p class="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums">${unreadChats}</p>
-              <p class="font-body text-label-sm text-slate-600">Active team chats</p>
+              <p class="mt-1.5 font-display text-[22px] font-black leading-none tracking-tight text-slate-900 tabular-nums">${unreadChats}</p>
+              <p class="mt-0.5 font-body text-[11px] font-semibold text-slate-600">Active team chats</p>
             </button>
           </section>
 
           <!-- Incoming Requests & Upcoming Confirmed -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md">
-            <section class="ctc-home-card rounded-xl bg-surface/95 backdrop-blur-sm border border-outline-variant/60 p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+            <section class="ctc-home-card rounded-xl bg-surface/95 backdrop-blur-sm border border-outline-variant/60 p-3 flex flex-col gap-2">
               <div class="flex items-center justify-between gap-2">
-                <h2 class="font-display text-title-md sm:text-title-lg text-on-surface">Incoming Match Invitations</h2>
+                <h2 class="font-display text-[15px] sm:text-title-lg font-extrabold tracking-tight text-on-surface">Incoming Match Invitations</h2>
                 <button type="button" onclick="navigateTo('requests')" class="font-label text-label-md text-primary hover:underline shrink-0">View All</button>
               </div>
               ${incomingPending.length === 0 ? `
@@ -6619,10 +6616,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
                   <p class="font-body text-body-sm text-on-surface-variant">No pending incoming invitations right now.</p>
                 </div>
               ` : incomingPending.map(req => `
-                <div class="rounded-lg bg-surface-container-low border border-primary/20 p-3 flex flex-col gap-2 transition-colors hover:border-primary/40">
+                <div class="rounded-lg bg-surface-container-low border border-primary/20 p-2.5 flex flex-col gap-1.5 transition-colors hover:border-primary/40">
                   <div class="flex items-start justify-between gap-2">
                     <div class="flex items-center gap-2.5">
-                      <div class="h-9 w-9 rounded-lg bg-primary text-on-primary flex items-center justify-center font-title text-label-md shrink-0">${escapeHtml(req.teamShort)}</div>
+                      <div class="h-8 w-8 rounded-lg bg-primary text-on-primary flex items-center justify-center font-title text-label-md shrink-0">${escapeHtml(req.teamShort)}</div>
                       <div>
                         <p class="font-title text-title-md text-on-surface">${escapeHtml(req.teamName)}</p>
                         <p class="font-body text-label-sm text-on-surface-variant">Captain: ${escapeHtml(req.captain)} • ${escapeHtml(req.format)}</p>
@@ -6647,9 +6644,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
               `).join('')}
             </section>
 
-            <section class="ctc-home-card rounded-xl bg-surface/95 backdrop-blur-sm border border-outline-variant/60 p-gutter-md flex flex-col gap-gutter-sm">
+            <section class="ctc-home-card rounded-xl bg-surface/95 backdrop-blur-sm border border-outline-variant/60 p-3 flex flex-col gap-2">
               <div class="flex items-center justify-between gap-2">
-                <h2 class="font-display text-title-md sm:text-title-lg text-on-surface">Upcoming Confirmed Matches</h2>
+                <h2 class="font-display text-[15px] sm:text-title-lg font-extrabold tracking-tight text-on-surface">Upcoming Confirmed Matches</h2>
                 <button type="button" onclick="navigateTo('upcoming')" class="font-label text-label-md text-primary hover:underline shrink-0">Match Dashboard</button>
               </div>
               ${upcoming.length === 0 ? `
@@ -6657,9 +6654,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
                   <p class="font-body text-body-sm text-on-surface-variant">No confirmed matches scheduled yet.</p>
                 </div>
               ` : upcoming.map(m => `
-                <div class="rounded-lg bg-surface-container border border-outline-variant/60 p-3 flex items-center justify-between gap-gutter-sm transition-colors hover:border-primary/40">
+                <div class="rounded-lg bg-surface-container border border-outline-variant/60 p-2.5 flex items-center justify-between gap-2 transition-colors hover:border-primary/40">
                   <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="h-9 w-9 rounded-lg bg-secondary text-on-secondary flex items-center justify-center font-title text-label-md shrink-0">${escapeHtml(m.opponentShort)}</div>
+                    <div class="h-8 w-8 rounded-lg bg-secondary text-on-secondary flex items-center justify-center font-title text-label-md shrink-0">${escapeHtml(m.opponentShort)}</div>
                     <div class="min-w-0">
                       <p class="font-title text-title-md text-on-surface truncate">vs ${escapeHtml(m.opponentName)}</p>
                       <p class="font-mono text-mono-sm text-on-surface-variant">${escapeHtml(m.date)} • ${escapeHtml(m.time)} • ${escapeHtml(m.format)}</p>
