@@ -6,6 +6,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../shared/supabase-config.js"></script>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -342,6 +344,29 @@
     }
     .ctc-home-card:hover .ctc-card-icon {
       transform: scale(1.08) rotate(4deg);
+    }
+
+    @keyframes ctcMatchPassEnter {
+      0% { opacity: 0; transform: translateY(22px) scale(0.965); }
+      55% { opacity: 1; }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes ctcMatchPassGlow {
+      0% { opacity: 0; }
+      35% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    .ctc-match-pass-enter { animation: ctcMatchPassEnter 680ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    .ctc-match-pass-glow {
+      position: absolute;
+      inset: -2px;
+      border-radius: 1.5rem;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 0%, rgba(232, 93, 42, 0.42), rgba(232, 93, 42, 0) 68%);
+      animation: ctcMatchPassGlow 1800ms ease-out both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ctc-match-pass-enter, .ctc-match-pass-glow { animation: none; }
     }
 
     /* =====================================================================
@@ -1163,23 +1188,23 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       <nav id="ctc-bottom-nav" aria-label="Primary mobile navigation" class="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-outline-variant/60 bg-surface/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgba(47,48,32,0.35)]">
         <div class="grid grid-cols-5">
           <button type="button" data-bottom-nav="home" onclick="navigateTo('home')" class="ctc-bottom-nav-btn flex flex-col items-center justify-center gap-1 py-2 min-h-[56px] transition-colors">
-            <span class="material-symbols-outlined text-title-md">home</span>
+            <span class="material-symbols-outlined text-[22px]">home</span>
             <span class="font-label text-label-sm">Home</span>
           </button>
           <button type="button" data-bottom-nav="find-teams" onclick="navigateTo('find-teams')" class="ctc-bottom-nav-btn flex flex-col items-center justify-center gap-1 py-2 min-h-[56px] transition-colors">
-            <span class="material-symbols-outlined text-title-md">travel_explore</span>
+            <span class="material-symbols-outlined text-[22px]">travel_explore</span>
             <span class="font-label text-label-sm">Find Team</span>
           </button>
           <button type="button" data-bottom-nav="upcoming" onclick="navigateTo('upcoming')" class="ctc-bottom-nav-btn flex flex-col items-center justify-center gap-1 py-2 min-h-[56px] transition-colors">
-            <span class="material-symbols-outlined text-title-md">event_available</span>
+            <span class="material-symbols-outlined text-[22px]">sports_cricket</span>
             <span class="font-label text-label-sm">Matches</span>
           </button>
           <button type="button" data-bottom-nav="chat" onclick="navigateTo('chat')" class="ctc-bottom-nav-btn flex flex-col items-center justify-center gap-1 py-2 min-h-[56px] transition-colors">
-            <span class="material-symbols-outlined text-title-md">forum</span>
+            <span class="material-symbols-outlined text-[22px]">chat_bubble</span>
             <span class="font-label text-label-sm">Messages</span>
           </button>
           <button type="button" data-bottom-nav="profile" onclick="navigateTo('profile')" class="ctc-bottom-nav-btn flex flex-col items-center justify-center gap-1 py-2 min-h-[56px] transition-colors">
-            <span class="material-symbols-outlined text-title-md">person</span>
+            <span class="material-symbols-outlined text-[22px]">account_circle</span>
             <span class="font-label text-label-sm">Profile</span>
           </button>
         </div>
@@ -2527,7 +2552,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           .select('id,created_at,created_by,source_team_id,target_team_id,proposed_at,duration_minutes,overs,playing_xi_size,venue,status,message,format,match_type,source_team:teams!match_requests_source_team_id_fkey(id,name,location,format,captain_name),target_team:teams!match_requests_target_team_id_fkey(id,name,location,format,captain_name)')
           .order('created_at', { ascending: false }).limit(100),
         client.from('matches')
-          .select('id,created_by,home_team_id,away_team_id,match_request_id,scheduled_at,duration_minutes,overs,playing_xi_size,cancelled_by_team_id,cancelled_at,venue,status,result,format,match_type,home_team:teams!matches_home_team_id_fkey(id,name,captain_name,ball_type),away_team:teams!matches_away_team_id_fkey(id,name,captain_name,ball_type)')
+          .select('id,created_by,home_team_id,away_team_id,match_request_id,scheduled_at,duration_minutes,overs,playing_xi_size,cancelled_by_team_id,cancelled_at,venue,status,result,format,match_type,ticket_id,ticket_token,confirmed_at,home_team:teams!matches_home_team_id_fkey(id,name,captain_name,ball_type,logo_path,avatar,location,preferred_ground),away_team:teams!matches_away_team_id_fkey(id,name,captain_name,ball_type,logo_path,avatar,location,preferred_ground)')
           .order('scheduled_at', { ascending: false }).limit(100),
         client.from('match_scoreboards')
           .select('match_id,status,current_innings,target,result')
@@ -2735,6 +2760,12 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           awayTeamName: row.away_team?.name || 'Away team',
           homeTeamCaptain: row.home_team?.captain_name || '',
           awayTeamCaptain: row.away_team?.captain_name || '',
+          homeTeamLogoPath: row.home_team?.logo_path || '',
+          awayTeamLogoPath: row.away_team?.logo_path || '',
+          homeTeamAvatar: row.home_team?.avatar || '',
+          awayTeamAvatar: row.away_team?.avatar || '',
+          homeTeamLocation: row.home_team?.location || '',
+          awayTeamLocation: row.away_team?.location || '',
           ballType: row.home_team?.ball_type || row.away_team?.ball_type || '',
           date: scheduled.date,
           time: scheduled.time,
@@ -2745,9 +2776,12 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           cancellationRequestId: null,
           cancelledByTeamId: row.cancelled_by_team_id || null,
           cancelledAt: row.cancelled_at || null,
-          ground: row.venue || '',
+          ground: row.venue || row.home_team?.preferred_ground || row.home_team?.location || '',
           format: row.format || '',
           matchType: row.match_type || '',
+          ticketId: row.ticket_id || '',
+          ticketToken: row.ticket_token || '',
+          confirmedAt: row.confirmed_at || '',
           status: row.status === 'scheduled' ? 'Match Confirmed' : titleCaseStatus(row.status),
           result: row.result || ''
         };
@@ -4361,6 +4395,32 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           ` : ''}
         </div>
 
+        ${m.status === 'Match Confirmed' && m.ticketToken ? (() => {
+          const qr = makeQrDataUrl(matchVerificationUrl(m), 4);
+          return `
+            <section class="rounded-2xl bg-[#16233A] p-4 text-white shadow-lg">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="font-label text-[10px] uppercase tracking-[0.18em] text-[#F6A07E]">Stadium Match Pass</p>
+                  <p class="mt-1 truncate font-mono text-mono-sm text-white/80">${escapeHtml(m.ticketId || 'Ticket ID pending')}</p>
+                </div>
+                <span class="shrink-0 rounded-full border border-emerald-300/30 bg-emerald-400/10 px-2.5 py-1 font-label text-[10px] text-emerald-200">CONFIRMED</span>
+              </div>
+              <div class="mt-3 flex items-center gap-3">
+                <div class="shrink-0 rounded-xl bg-white p-1.5">${qr ? `<img src="${qr}" alt="Match ticket QR code" class="h-20 w-20" />` : '<span class="flex h-20 w-20 items-center justify-center text-center font-label text-[9px] text-slate-500">QR unavailable</span>'}</div>
+                <div class="min-w-0 font-label text-label-sm text-white/75">
+                  <p class="flex items-center gap-2 truncate"><span class="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-white/10">${matchTeamAvatarMarkup(m, 'home')}</span>${escapeHtml(m.homeTeamName)}${m.homeTeamCaptain ? ` · ${escapeHtml(m.homeTeamCaptain)}` : ''}</p>
+                  <p class="mt-1 flex items-center gap-2 truncate"><span class="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-white/10">${matchTeamAvatarMarkup(m, 'away')}</span>${escapeHtml(m.awayTeamName)}${m.awayTeamCaptain ? ` · ${escapeHtml(m.awayTeamCaptain)}` : ''}</p>
+                  <p class="mt-2 text-white/55">${escapeHtml(m.date)} • ${escapeHtml(m.time)}</p>
+                  <p class="truncate text-white/55">${escapeHtml(m.ground || 'Ground to be agreed')}</p>
+                </div>
+              </div>
+              <button type="button" onclick="downloadMatchTicketPdf('${m.id}', this)" class="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[#E85D2A] px-4 py-2 font-label text-label-md font-semibold text-white hover:bg-[#D94F1E] disabled:opacity-60">
+                <span class="material-symbols-outlined text-[18px]">download</span> Download Ticket
+              </button>
+            </section>`;
+        })() : ''}
+
         ${cancellationRequest ? `
           <section class="rounded-lg border border-warning/40 bg-warning-container/30 p-3">
             <p class="font-title text-title-md text-on-surface">Cancellation approval ${cancellationRequest.direction === 'incoming' ? 'requested' : 'pending'}</p>
@@ -5362,14 +5422,333 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       });
     }
 
+    const ctcAnimatedTicketIds = new Set();
+
+    function upcomingConfirmedMatch() {
+      const now = Date.now();
+      return state.matches
+        .filter(match => match.status === 'Match Confirmed' && match.ticketToken && match.scheduledAt)
+        .filter(match => {
+          const startsAt = Date.parse(match.scheduledAt);
+          const endsAt = startsAt + (Number(match.durationMinutes) || 90) * 60000;
+          return Number.isFinite(startsAt) && endsAt >= now;
+        })
+        .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt))[0] || null;
+    }
+
+    function matchVerificationUrl(match) {
+      if (!match || !match.ticketToken) return '';
+      try {
+        const url = new URL('verify.html', window.location.href);
+        url.searchParams.set('ticket', match.ticketToken);
+        return url.toString();
+      } catch (error) {
+        return '';
+      }
+    }
+
+    function makeQrDataUrl(text, cellSize = 4) {
+      try {
+        if (!text || typeof qrcode !== 'function') return '';
+        const qr = qrcode(0, 'M');
+        qr.addData(text);
+        qr.make();
+        return qr.createDataURL(cellSize, cellSize * 2);
+      } catch (error) {
+        console.error('Could not generate the QR code.', error);
+        return '';
+      }
+    }
+
+    function matchTeamLogoUrl(match, side) {
+      const path = side === 'home' ? match?.homeTeamLogoPath : match?.awayTeamLogoPath;
+      return path ? teamLogoUrl({ logoPath: path }) : '';
+    }
+
+    function matchTeamAvatarMarkup(match, side) {
+      const logoUrl = matchTeamLogoUrl(match, side);
+      if (logoUrl) return `<img src="${escapeHtml(logoUrl)}" alt="" class="h-full w-full object-cover" />`;
+      const avatarId = side === 'home' ? match?.homeTeamAvatar : match?.awayTeamAvatar;
+      if (avatarId) return profileAvatarMarkup(avatarId);
+      const name = side === 'home' ? match?.homeTeamName : match?.awayTeamName;
+      return `<span class="font-display text-title-md">${escapeHtml(initialsFromName(name || 'XI'))}</span>`;
+    }
+
+    function matchTeamPassMarkup(match, side) {
+      const name = side === 'home' ? match.homeTeamName : match.awayTeamName;
+      return `
+        <div class="flex min-w-0 flex-col items-center gap-1.5 text-center">
+          <span class="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-white/10 text-white ring-2 ring-white/20 shadow-lg">${matchTeamAvatarMarkup(match, side)}</span>
+          <span class="max-w-[112px] truncate font-label text-label-md text-white">${escapeHtml(name)}</span>
+        </div>`;
+    }
+
+    function renderStadiumMatchPass(match) {
+      if (!match || match.status !== 'Match Confirmed' || !match.ticketToken) return '';
+      const verificationUrl = matchVerificationUrl(match);
+      const qr = makeQrDataUrl(verificationUrl, 4);
+      const animationKey = match.ticketId || match.id;
+      const isNew = !ctcAnimatedTicketIds.has(animationKey);
+      if (isNew) ctcAnimatedTicketIds.add(animationKey);
+      return `
+        <section id="ctc-stadium-match-pass" data-ticket-id="${escapeHtml(match.ticketId || '')}" class="ctc-match-pass relative overflow-hidden rounded-3xl border border-[#E85D2A]/35 bg-[#16233A] text-white shadow-[0_20px_60px_rgba(217,104,70,0.25)] ${isNew ? 'ctc-match-pass-enter' : ''}">
+          ${isNew ? '<span class="ctc-match-pass-glow" aria-hidden="true"></span>' : ''}
+          <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#E85D2A] via-[#F59E0B] to-[#E85D2A]"></div>
+          <div class="relative z-10 p-5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="font-label text-[11px] uppercase tracking-[0.2em] text-[#F6A07E]">Stadium Match Pass</p>
+                <h2 class="mt-1 font-display text-title-lg leading-tight">${escapeHtml(match.homeTeamName)} vs ${escapeHtml(match.awayTeamName)}</h2>
+                <p class="mt-1 font-mono text-mono-sm text-white/60">Ticket ${escapeHtml(match.ticketId || 'Pending ID')}</p>
+              </div>
+              <span class="shrink-0 rounded-full border border-emerald-300/30 bg-emerald-400/10 px-3 py-1 font-label text-label-sm text-emerald-200">CONFIRMED</span>
+            </div>
+
+            <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto] sm:items-start">
+              <div class="flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 px-3 py-3">
+                  ${matchTeamPassMarkup(match, 'home')}
+                  <span class="font-display text-title-md text-[#F6A07E]">VS</span>
+                  ${matchTeamPassMarkup(match, 'away')}
+                </div>
+                <div class="grid grid-cols-2 gap-2 font-label text-label-sm">
+                  <div class="rounded-xl bg-white/5 p-2.5"><p class="text-white/50">Date</p><p class="mt-0.5 font-title text-label-lg text-white">${escapeHtml(match.date || 'Not recorded')}</p></div>
+                  <div class="rounded-xl bg-white/5 p-2.5"><p class="text-white/50">Start time</p><p class="mt-0.5 font-title text-label-lg text-white">${escapeHtml(match.time || 'Not recorded')}</p></div>
+                  <div class="rounded-xl bg-white/5 p-2.5"><p class="text-white/50">Format</p><p class="mt-0.5 font-title text-label-lg text-white">${escapeHtml(match.format || 'Cricket')}</p></div>
+                  <div class="rounded-xl bg-white/5 p-2.5"><p class="text-white/50">Ball type</p><p class="mt-0.5 font-title text-label-lg text-white">${escapeHtml(match.ballType || 'Not recorded')}</p></div>
+                  <div class="col-span-2 rounded-xl bg-white/5 p-2.5"><p class="text-white/50">Ground</p><p class="mt-0.5 truncate font-title text-label-lg text-white">${escapeHtml(match.ground || 'To be agreed')}</p></div>
+                </div>
+              </div>
+              <div class="flex flex-col items-center gap-2 sm:pl-1">
+                <div class="rounded-2xl bg-white p-2 shadow-lg">
+                  ${qr ? `<img src="${qr}" alt="Match pass QR code" class="h-24 w-24" />` : '<span class="flex h-24 w-24 items-center justify-center text-center font-label text-[10px] text-slate-500">QR unavailable</span>'}
+                </div>
+                <p class="max-w-[112px] text-center font-label text-[10px] leading-tight text-white/55">Scan to verify this confirmed match</p>
+              </div>
+            </div>
+
+            <div class="mt-4 flex flex-wrap gap-2">
+              <button type="button" onclick="openMatchDetailsModal('${match.id}')" class="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/5 px-4 py-2 font-label text-label-md text-white hover:bg-white/10">
+                <span class="material-symbols-outlined text-[18px]">confirmation_number</span> View Details
+              </button>
+              <button type="button" onclick="downloadMatchTicketPdf('${match.id}', this)" class="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#E85D2A] px-4 py-2 font-label text-label-md font-semibold text-white shadow-lg shadow-orange-900/30 hover:bg-[#D94F1E] disabled:opacity-60">
+                <span class="material-symbols-outlined text-[18px]">download</span> Download PDF
+              </button>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    function renderHomeMatchEmptyState() {
+      return `
+        <section class="relative overflow-hidden rounded-3xl border border-[#E85D2A]/25 bg-gradient-to-br from-[#16233A] via-[#1B2C49] to-[#0F172A] p-5 text-white shadow-lg">
+          <div aria-hidden="true" class="pointer-events-none absolute -right-8 -top-10 h-40 w-40 rounded-full border border-[#E85D2A]/20"></div>
+          <div aria-hidden="true" class="pointer-events-none absolute -bottom-14 -left-10 h-40 w-40 rounded-full bg-[#E85D2A]/10 blur-2xl"></div>
+          <div class="relative z-10 flex items-start gap-4">
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E85D2A]/15 text-[#F6A07E] ring-1 ring-[#E85D2A]/30">
+              <span class="material-symbols-outlined text-[26px]">sports_cricket</span>
+            </span>
+            <div class="min-w-0">
+              <p class="font-label text-[11px] uppercase tracking-[0.18em] text-[#F6A07E]">No confirmed match yet</p>
+              <h2 class="mt-1 font-display text-title-lg leading-tight">Your Next Match Starts Here!</h2>
+              <p class="mt-1 font-body text-body-sm text-white/65">Find a team, send a match request, and get ready to play.</p>
+              <div class="mt-4 flex flex-wrap gap-2">
+                <button type="button" onclick="navigateTo('find-teams')" class="inline-flex items-center gap-1.5 rounded-full bg-[#E85D2A] px-4 py-2 font-label text-label-md font-semibold text-white hover:bg-[#D94F1E]">
+                  <span class="material-symbols-outlined text-[18px]">travel_explore</span> Find a Team
+                </button>
+                <button type="button" onclick="navigateTo('upcoming')" class="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/5 px-4 py-2 font-label text-label-md text-white hover:bg-white/10">
+                  <span class="material-symbols-outlined text-[18px]">event_available</span> Explore Matches
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    function loadImageElement(src) {
+      return new Promise((resolve, reject) => {
+        const image = new Image();
+        image.crossOrigin = 'anonymous';
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error('Could not load an image.'));
+        image.src = src;
+      });
+    }
+
+    async function imageUrlToDataUrl(url) {
+      if (!url) return '';
+      const response = await fetch(url, { mode: 'cors' });
+      if (!response.ok) throw new Error('Image request failed.');
+      const blob = await response.blob();
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(reader.error || new Error('Could not read the image.'));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function pdfImageFormat(dataUrl) {
+      if (/^data:image\/jpe?g/i.test(dataUrl)) return 'JPEG';
+      if (/^data:image\/webp/i.test(dataUrl)) return 'WEBP';
+      return 'PNG';
+    }
+
+    async function makeQrPngDataUrl(text) {
+      const gifUrl = makeQrDataUrl(text, 8);
+      if (!gifUrl) return '';
+      const image = await loadImageElement(gifUrl);
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const context = canvas.getContext('2d');
+      if (!context) return '';
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/png');
+    }
+
+    async function downloadMatchTicketPdf(matchId, button) {
+      const match = state.matches.find(item => item.id === matchId);
+      if (!match || match.status !== 'Match Confirmed' || !match.ticketToken) {
+        showToast('Only a confirmed match has a downloadable ticket.', 'error');
+        return;
+      }
+      if (button && button.disabled) return;
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('The PDF generator is unavailable. Please retry.', 'error');
+        return;
+      }
+      const originalHtml = button ? button.innerHTML : '';
+      if (button) {
+        button.disabled = true;
+        button.innerHTML = '<span class="material-symbols-outlined text-[18px]">hourglass_top</span> Generating Ticket...';
+      }
+      try {
+        const verificationUrl = matchVerificationUrl(match);
+        if (!verificationUrl) throw new Error('Ticket verification reference is missing.');
+        const qrPng = await makeQrPngDataUrl(verificationUrl);
+        let homeLogo = '';
+        let awayLogo = '';
+        try { homeLogo = await imageUrlToDataUrl(matchTeamLogoUrl(match, 'home')); } catch (error) { homeLogo = ''; }
+        try { awayLogo = await imageUrlToDataUrl(matchTeamLogoUrl(match, 'away')); } catch (error) { awayLogo = ''; }
+
+        const doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        doc.setFillColor(15, 23, 42);
+        doc.rect(0, 0, 210, 297, 'F');
+        doc.setFillColor(232, 93, 42);
+        doc.rect(0, 0, 210, 40, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(26);
+        doc.text('BATZILO', 16, 19);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.text('CRICKET TEAM FINDER  •  STADIUM MATCH PASS', 16, 27);
+        doc.setFontSize(8);
+        doc.text('OFFICIAL CONFIRMED MATCH TICKET', 16, 34);
+
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(14, 52, 182, 218, 6, 6, 'F');
+        doc.setTextColor(15, 23, 42);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.text('TICKET ID', 22, 66);
+        doc.setFontSize(17);
+        doc.text(String(match.ticketId || 'BZL-MATCH'), 22, 75);
+
+        doc.setFillColor(220, 252, 231);
+        doc.roundedRect(142, 60, 46, 10, 5, 5, 'F');
+        doc.setTextColor(22, 101, 52);
+        doc.setFontSize(8);
+        doc.text('CONFIRMED', 152, 66.5);
+
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(13);
+        doc.text(String(match.homeTeamName || 'Home team').slice(0, 26), 22, 94);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(100, 116, 139);
+        doc.setFontSize(9);
+        doc.text('vs', 100, 94);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(13);
+        doc.text(String(match.awayTeamName || 'Away team').slice(0, 26), 118, 94);
+
+        if (homeLogo) doc.addImage(homeLogo, pdfImageFormat(homeLogo), 22, 100, 18, 18);
+        if (awayLogo) doc.addImage(awayLogo, pdfImageFormat(awayLogo), 118, 100, 18, 18);
+
+        const details = [
+          ['Match date', match.date],
+          ['Start time', match.time],
+          ['Format', match.format],
+          ['Ground', match.ground],
+          ['Ball type', match.ballType],
+          ['Match type', match.matchType],
+          ['Booking status', 'CONFIRMED']
+        ];
+        let y = 132;
+        for (const [label, value] of details) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8);
+          doc.setTextColor(100, 116, 139);
+          doc.text(String(label).toUpperCase(), 22, y);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(11);
+          doc.setTextColor(15, 23, 42);
+          doc.text(String(value || 'Not recorded').slice(0, 54), 22, y + 5);
+          y += 14;
+        }
+
+        if (qrPng) {
+          doc.addImage(qrPng, 'PNG', 132, 145, 50, 50);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(7);
+          doc.setTextColor(100, 116, 139);
+          doc.text('Scan to verify', 148, 200);
+        }
+
+        doc.setDrawColor(226, 232, 240);
+        doc.line(22, 226, 182, 226);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7);
+        doc.setTextColor(100, 116, 139);
+        doc.text('This pass is valid only while the match remains confirmed. Scan the QR code for live status.', 22, 234);
+        doc.text('BATZILO  •  cricket-two-khaki.vercel.app', 22, 240);
+
+        const safeTicketId = String(match.ticketId || 'MATCH').replace(/[^A-Za-z0-9_-]/g, '');
+        doc.save(`BATZILO_Match_Ticket_${safeTicketId}.pdf`);
+        showToast('Ticket PDF download started.', 'download');
+        if (button) {
+          button.innerHTML = '<span class="material-symbols-outlined text-[18px]">download_done</span> Download Started';
+          setTimeout(() => {
+            button.disabled = false;
+            button.innerHTML = originalHtml;
+          }, 1800);
+        }
+      } catch (error) {
+        console.error('Could not generate the match ticket PDF.', error);
+        showToast('Unable to generate PDF. Please try again.', 'error');
+        if (button) {
+          button.disabled = false;
+          button.innerHTML = originalHtml;
+        }
+      }
+    }
+
     function renderHomeView() {
       const availableTeamsCount = state.teams.filter(t => t.available).length;
       const pendingCount = state.matchRequests.filter(r => r.status === 'Pending').length;
       const confirmedCount = state.matches.filter(m => m.status === 'Match Confirmed').length;
       const unreadChats = getUnreadChatCount();
       const incomingPending = state.matchRequests.filter(r => r.direction === 'incoming' && r.status === 'Pending');
-      const featuredTeams = state.teams.filter(t => t.available).slice(0, 3);
-      const upcoming = state.matches.filter(m => m.status === 'Match Confirmed');
+      const featuredTeams = state.teams.filter(t => t.available).slice(0, 6);
+      const nextMatch = upcomingConfirmedMatch();
+      const upcoming = state.matches
+        .filter(m => m.status === 'Match Confirmed' && m.scheduledAt)
+        .filter(m => Date.parse(m.scheduledAt) + (Number(m.durationMinutes) || 90) * 60000 >= Date.now())
+        .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
 
       return `
         <div class="flex flex-col gap-gutter-lg ctc-page-enter">
@@ -5452,42 +5831,59 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
               </div>
             </div>
           </section>
+
+          ${nextMatch ? renderStadiumMatchPass(nextMatch) : renderHomeMatchEmptyState()}
+
+          <!-- Available Teams Discovery Strip -->
+          <section class="flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-display text-title-lg sm:text-headline-md text-on-surface">Teams Ready to Play Now</h2>
+              <button type="button" onclick="navigateTo('find-teams')" class="font-label text-label-lg text-primary hover:underline flex items-center gap-1 shrink-0">
+                <span>Browse All Teams</span>
+                <span class="material-symbols-outlined text-title-md">arrow_forward</span>
+              </button>
+            </div>
+            <div class="flex snap-x gap-gutter-md overflow-x-auto pb-2 md:grid md:grid-cols-3 md:overflow-visible">
+              ${featuredTeams.map(team => renderTeamCard(team)).join('')}
+            </div>
+          </section>
+
           <!-- Glanceable 4-Metric Row -->
-          <section class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
-            <button type="button" onclick="navigateTo('find-teams')" class="ctc-home-card text-left rounded-xl bg-surface/95 backdrop-blur-sm border border-outline-variant/60 p-gutter-md hover:border-primary/50 active:scale-[0.985]">
-              <div class="flex items-center justify-between">
-                <span class="font-label text-label-md text-on-surface-variant">Available Teams</span>
-                <span class="ctc-card-icon w-8 h-8 rounded-lg bg-primary-container text-primary flex items-center justify-center"><span class="material-symbols-outlined text-title-md">groups</span></span>
+          <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <button type="button" onclick="navigateTo('find-teams')" class="ctc-home-card group relative overflow-hidden rounded-2xl border border-white/70 bg-gradient-to-br from-white via-white to-orange-50/70 p-4 text-left shadow-[0_10px_24px_-14px_rgba(15,23,42,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-16px_rgba(217,104,70,0.45)] active:scale-[0.985]">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-label text-label-sm uppercase tracking-wide text-slate-500">Teams</span>
+                <span class="ctc-card-icon flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-md shadow-orange-500/25"><span class="material-symbols-outlined text-[21px]">groups</span></span>
               </div>
-              <p class="font-display text-headline-lg text-on-surface mt-2 tabular-nums">${availableTeamsCount}</p>
-              <p class="font-body text-label-sm text-primary mt-1">Ready for matches</p>
+              <p class="mt-3 font-display text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">${availableTeamsCount}</p>
+              <p class="mt-1 font-body text-label-sm text-orange-700">Available now</p>
             </button>
 
-            <button type="button" onclick="navigateTo('requests')" class="ctc-home-card text-left rounded-xl bg-surface/95 backdrop-blur-sm border border-outline-variant/60 p-gutter-md hover:border-primary/50 active:scale-[0.985]">
-              <div class="flex items-center justify-between">
-                <span class="font-label text-label-md text-on-surface-variant">Pending Requests</span>
-                <span class="ctc-card-icon w-8 h-8 rounded-lg bg-warning-container text-on-warning-container flex items-center justify-center"><span class="material-symbols-outlined text-title-md">pending_actions</span></span>
+            <button type="button" onclick="navigateTo('requests')" class="ctc-home-card group relative overflow-hidden rounded-2xl border border-white/70 bg-gradient-to-br from-white via-white to-amber-50/70 p-4 text-left shadow-[0_10px_24px_-14px_rgba(15,23,42,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-16px_rgba(245,158,11,0.4)] active:scale-[0.985]">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-label text-label-sm uppercase tracking-wide text-slate-500">Pending</span>
+                <span class="ctc-card-icon flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-amber-500/25"><span class="material-symbols-outlined text-[21px]">pending_actions</span></span>
               </div>
-              <p class="font-display text-headline-lg text-on-surface mt-2 tabular-nums">${pendingCount}</p>
-              <p class="font-body text-label-sm text-on-surface-variant mt-1">Awaiting response</p>
+              <p class="mt-3 font-display text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">${pendingCount}</p>
+              <p class="mt-1 font-body text-label-sm text-amber-700">Awaiting response</p>
             </button>
 
-            <button type="button" onclick="navigateTo('upcoming')" class="ctc-home-card text-left rounded-xl bg-surface/95 backdrop-blur-sm border border-outline-variant/60 p-gutter-md hover:border-primary/50 active:scale-[0.985]">
-              <div class="flex items-center justify-between">
-                <span class="font-label text-label-md text-on-surface-variant">Confirmed Matches</span>
-                <span class="ctc-card-icon w-8 h-8 rounded-lg bg-success-container text-on-success-container flex items-center justify-center"><span class="material-symbols-outlined text-title-md">verified</span></span>
+            <button type="button" onclick="navigateTo('upcoming')" class="ctc-home-card group relative overflow-hidden rounded-2xl border border-white/70 bg-gradient-to-br from-white via-white to-emerald-50/70 p-4 text-left shadow-[0_10px_24px_-14px_rgba(15,23,42,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-16px_rgba(16,185,129,0.35)] active:scale-[0.985]">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-label text-label-sm uppercase tracking-wide text-slate-500">Confirmed</span>
+                <span class="ctc-card-icon flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-md shadow-emerald-500/25"><span class="material-symbols-outlined text-[21px]">verified</span></span>
               </div>
-              <p class="font-display text-headline-lg text-on-surface mt-2 tabular-nums">${confirmedCount}</p>
-              <p class="font-body text-label-sm text-primary mt-1">On your calendar</p>
+              <p class="mt-3 font-display text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">${confirmedCount}</p>
+              <p class="mt-1 font-body text-label-sm text-emerald-700">On your calendar</p>
             </button>
 
-            <button type="button" onclick="navigateTo('chat')" class="ctc-home-card text-left rounded-xl bg-surface/95 backdrop-blur-sm border border-outline-variant/60 p-gutter-md hover:border-primary/50 active:scale-[0.985]">
-              <div class="flex items-center justify-between">
-                <span class="font-label text-label-md text-on-surface-variant">Unread Messages</span>
-                <span class="ctc-card-icon w-8 h-8 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center"><span class="material-symbols-outlined text-title-md">forum</span></span>
+            <button type="button" onclick="navigateTo('chat')" class="ctc-home-card group relative overflow-hidden rounded-2xl border border-white/70 bg-gradient-to-br from-white via-white to-blue-50/70 p-4 text-left shadow-[0_10px_24px_-14px_rgba(15,23,42,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-16px_rgba(59,130,246,0.35)] active:scale-[0.985]">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-label text-label-sm uppercase tracking-wide text-slate-500">Unread</span>
+                <span class="ctc-card-icon flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-slate-700 to-[#16233A] text-white shadow-md shadow-slate-700/25"><span class="material-symbols-outlined text-[21px]">forum</span></span>
               </div>
-              <p class="font-display text-headline-lg text-on-surface mt-2 tabular-nums">${unreadChats}</p>
-              <p class="font-body text-label-sm text-on-surface-variant mt-1">Active team chats</p>
+              <p class="mt-3 font-display text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">${unreadChats}</p>
+              <p class="mt-1 font-body text-label-sm text-slate-600">Active team chats</p>
             </button>
           </section>
 
@@ -5559,38 +5955,28 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
             </section>
           </div>
 
-          <!-- Available Teams Discovery Strip -->
-          <section class="flex flex-col gap-gutter-md">
-            <div class="flex items-center justify-between gap-2">
-              <h2 class="font-display text-title-lg sm:text-headline-md text-on-surface">Teams Ready to Play Now</h2>
-              <button type="button" onclick="navigateTo('find-teams')" class="font-label text-label-lg text-primary hover:underline flex items-center gap-1 shrink-0">
-                <span>Browse All Teams</span>
-                <span class="material-symbols-outlined text-title-md">arrow_forward</span>
-              </button>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
-              ${featuredTeams.map(team => renderTeamCard(team)).join('')}
-            </div>
-          </section>
         </div>
       `;
     }
 
     function renderTeamCard(team) {
       return `
-        <article class="h-full rounded-xl bg-surface/90 backdrop-blur-sm border border-outline-variant/60 p-gutter-md shadow-sm hover:border-primary/50 hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-gutter-md">
+        <article class="ctc-home-card h-full min-w-[260px] snap-start rounded-2xl border border-white/70 bg-gradient-to-br from-white via-white to-orange-50/50 p-4 shadow-[0_12px_30px_-18px_rgba(15,23,42,0.45)] transition-all hover:-translate-y-1 hover:shadow-[0_18px_36px_-18px_rgba(217,104,70,0.4)] md:min-w-0 flex flex-col justify-between gap-gutter-md">
           <div class="flex flex-col gap-gutter-sm">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-3 min-w-0">
-                <div class="relative w-12 h-12 rounded-xl bg-primary-container text-on-primary-container border border-primary/20 flex items-center justify-center font-display text-title-lg shrink-0 overflow-hidden">
-                  ${teamAvatarMarkup(team) || escapeHtml(team.short)}
+                <div class="relative h-14 w-14 shrink-0 rounded-full bg-gradient-to-br from-orange-500 to-[#16233A] p-[3px] shadow-lg">
+                  <div class="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 border-white bg-white font-display text-title-lg text-[#16233A]">
+                    ${teamAvatarMarkup(team) || escapeHtml(team.short)}
+                  </div>
+                  <span class="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white ${team.available ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
                 </div>
                 <div class="min-w-0">
                   <h3 class="font-title text-title-md text-on-surface truncate">${escapeHtml(team.name)}</h3>
                   <p class="font-body text-label-md text-on-surface-variant truncate">${escapeHtml(team.location)}</p>
                 </div>
               </div>
-              <span class="px-2.5 py-0.5 rounded-full font-label text-label-sm shrink-0 ${team.available ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-on-warning-container'}">${team.available ? 'Available' : 'Busy'}</span>
+              <span class="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 font-label text-label-sm ${team.available ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-amber-50 text-amber-700 ring-1 ring-amber-200'}"><span class="h-1.5 w-1.5 rounded-full ${team.available ? 'bg-emerald-500' : 'bg-amber-500'}"></span>${team.available ? 'Available' : 'Busy'}</span>
             </div>
 
             <div class="grid grid-cols-2 gap-2 pt-1 text-label-md text-on-surface-variant">
