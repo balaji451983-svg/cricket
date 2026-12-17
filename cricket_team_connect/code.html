@@ -9,7 +9,6 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -533,6 +532,17 @@
       text-shadow: none;
       -webkit-font-smoothing: antialiased;
     }
+
+    /* Per-user Show On / Show Off control for the Home Page pass. */
+    .ctc-pass-toggle { transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease; }
+    .ctc-pass-toggle-active {
+      background: linear-gradient(100deg, #9A6E0C, #D8B35F 55%, #A87A16);
+      color: #2A1A02;
+      box-shadow: 0 2px 10px rgba(201, 161, 91, 0.35);
+    }
+    .ctc-pass-toggle-idle { color: #B7CDE8; }
+    .ctc-pass-toggle-idle:hover { background: rgba(201, 161, 91, 0.14); color: #F0DCA8; }
+    @media (prefers-reduced-motion: reduce) { .ctc-pass-toggle { transition: none; } }
 
     /* Chat presentation polish — lightweight, no layout thrash. */
     .ctc-chat-bubble { transition: transform 160ms ease, box-shadow 160ms ease; }
@@ -1973,6 +1983,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         mobileChatPane: 'list',
         matchDashboardTab: 'upcoming',
         matchPassVisible: true,
+        matchPassHomeVisible: true,
         editingMyTeam: false,
         userProfile: {
           name: '', initials: '', role: '', gender: '', age: '',
@@ -2266,6 +2277,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       snapshot.supervisorData = null;
       snapshot.faqDbQuestions = null;
       snapshot.cooldownSettings = null;
+      snapshot.matchPassVisible = null;   // global supervisor flag is re-read from Supabase on load
       snapshot.preferences = {};   // server app_user_settings is canonical
       stateSaveQueue = stateSaveQueue.then(async () => {
         if (!activeUser || activeUser.id !== ownerId) return false;
@@ -5929,13 +5941,15 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         </div>
 
         <div class="flex flex-wrap items-center gap-2 border-b border-white/10 bg-[#071A30] px-4 py-3 sm:px-6">
-          <button type="button" onclick="downloadMatchTicketPdf('${match.id}', this)" class="ctc-view-details-btn inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-label text-[11px] font-extrabold uppercase tracking-[0.1em]">
-            <span class="material-symbols-outlined text-[16px]">picture_as_pdf</span> Download PDF
-          </button>
-          <button type="button" onclick="downloadMatchQr('${match.id}', this)" class="inline-flex items-center gap-1.5 rounded-full border border-[#C9A15B]/60 bg-[#C9A15B]/10 px-4 py-2 font-label text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#F0DCA8] transition-all hover:bg-[#C9A15B]/20 active:scale-95">
-            <span class="material-symbols-outlined text-[16px]">qr_code</span> Download QR
-          </button>
-          <span class="font-body text-label-sm text-blue-200/70">Scroll below the ticket for complete match details.</span>
+          <div role="group" aria-label="Show Team Match Pass on Home Page" class="inline-flex items-center gap-1 rounded-full border border-[#C9A15B]/50 bg-[#0A2440] p-1">
+            <button type="button" data-match-pass-toggle="on" aria-pressed="${state.matchPassHomeVisible !== false ? 'true' : 'false'}" onclick="setMatchPassHomeVisible(true)" class="ctc-pass-toggle ${state.matchPassHomeVisible !== false ? 'ctc-pass-toggle-active' : 'ctc-pass-toggle-idle'} inline-flex items-center gap-1 rounded-full px-3 py-1.5 font-label text-[11px] font-bold uppercase tracking-[0.08em]">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">visibility</span> Show On
+            </button>
+            <button type="button" data-match-pass-toggle="off" aria-pressed="${state.matchPassHomeVisible === false ? 'true' : 'false'}" onclick="setMatchPassHomeVisible(false)" class="ctc-pass-toggle ${state.matchPassHomeVisible === false ? 'ctc-pass-toggle-active' : 'ctc-pass-toggle-idle'} inline-flex items-center gap-1 rounded-full px-3 py-1.5 font-label text-[11px] font-bold uppercase tracking-[0.08em]">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">visibility_off</span> Show Off
+            </button>
+          </div>
+          <span class="font-body text-label-sm text-blue-200/70">Controls the Home Page pass only. Your match stays confirmed either way.</span>
         </div>
 
         <div class="p-3 sm:p-5">
@@ -5944,33 +5958,6 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         ${matchPassDetailsHtml(match)}
       `;
       openModal('ctc-match-pass-view-modal');
-    }
-
-    async function downloadMatchQr(matchId, button) {
-      const match = state.matches.find(item => item.id === matchId);
-      if (!match || !match.ticketToken) {
-        showToast('No QR code is available for this match.', 'error');
-        return;
-      }
-      const originalHtml = button ? button.innerHTML : '';
-      if (button) { button.disabled = true; button.textContent = 'Preparing…'; }
-      try {
-        const url = matchVerificationUrl(match);
-        const png = await makeQrPngDataUrl(url);
-        if (!png) throw new Error('QR image could not be created.');
-        const link = document.createElement('a');
-        link.href = png;
-        link.download = `BATZILO_Match_QR_${String(match.ticketId || 'MATCH').replace(/[^A-Za-z0-9_-]/g, '')}.png`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        showToast('QR code downloaded.', 'download');
-      } catch (error) {
-        console.error('Could not download the QR code.', error);
-        showToast('Could not download the QR code.', 'error');
-      } finally {
-        if (button) { button.disabled = false; button.innerHTML = originalHtml; }
-      }
     }
 
     function renderMatchPassTicket(match, options = {}) {
@@ -6056,7 +6043,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
                   <button type="button" onclick="downloadMatchTicketPdf('${match.id}', this)" aria-label="Download match pass PDF" title="Download match pass PDF" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-all hover:scale-105 hover:bg-white/20 active:scale-95 disabled:opacity-60">
                     <span class="material-symbols-outlined text-[17px]">download</span>
                   </button>
-                  <p class="text-center font-label text-[8px] font-bold uppercase tracking-[0.08em] text-blue-200/85">Download QR</p>
+                  <p class="text-center font-label text-[8px] font-bold uppercase tracking-[0.08em] text-blue-200/85">Download PDF</p>
                 </div>
               </div>
               <div class="w-full border-t border-dashed border-blue-200/25 pt-2 text-center">
@@ -6173,6 +6160,23 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       return Array.isArray(lines) ? lines.slice(0, 2) : [text];
     }
 
+    function pdfFitLines(doc, value, maxWidth, maxLines) {
+      const lines = doc.splitTextToSize(String(value == null || value === '' ? 'Not recorded' : value), maxWidth);
+      if (lines.length <= maxLines) return lines;
+      const kept = lines.slice(0, maxLines);
+      kept[maxLines - 1] = kept[maxLines - 1].replace(/\s+\S*$/, '') + '…';
+      return kept;
+    }
+
+    function drawPdfLedCorner(doc, x, y) {
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 5; col++) {
+          doc.setFillColor(240, 220, 168);
+          doc.circle(x + col * 2.2, y + row * 2.2, 0.32, 'F');
+        }
+      }
+    }
+
     async function downloadMatchTicketPdf(matchId, button) {
       const match = state.matches.find(item => item.id === matchId);
       if (!match || match.status !== 'Match Confirmed' || !match.ticketToken) {
@@ -6184,123 +6188,207 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         showToast('The PDF generator is unavailable. Please retry.', 'error');
         return;
       }
-      if (typeof html2canvas !== 'function') {
-        showToast('The ticket renderer is unavailable. Please retry.', 'error');
-        return;
-      }
       const originalHtml = button ? button.innerHTML : '';
       if (button) {
         button.disabled = true;
         button.innerHTML = '<span class="material-symbols-outlined text-[18px]">hourglass_top</span> Generating…';
       }
-      let host = null;
       try {
         const verificationUrl = matchVerificationUrl(match);
         if (!verificationUrl) throw new Error('Ticket verification reference is missing.');
         const qrPng = await makeQrPngDataUrl(verificationUrl);
-
-        // Use the exact same component that renders the on-screen ticket.
-        host = document.createElement('div');
-        host.id = 'ctc-pdf-capture-host';
-        host.style.cssText = 'position:fixed;left:-12000px;top:0;width:760px;z-index:-1;pointer-events:none;';
-        host.innerHTML = `<div style="padding:8px;background:#ffffff">${renderMatchPassTicket(match, { variant: 'pdf', notchColor: '#FFFFFF', showViewDetails: false })}</div>`;
-        document.body.appendChild(host);
-        await new Promise(resolve => setTimeout(resolve, 280));
-        for (const img of host.querySelectorAll('img[alt=""]')) {
-          const src = img.getAttribute('src') || '';
-          if (/^https?:/i.test(src)) {
-            try { const data = await imageUrlToDataUrl(src); if (data) img.src = data; } catch (error) { /* keep original */ }
-          }
-        }
-        try { await document.fonts.ready; } catch (error) { /* fonts API unavailable */ }
-        const ticketNode = host.querySelector('.ctc-match-pass');
-        if (!ticketNode) throw new Error('The ticket could not be prepared for printing.');
-        const canvas = await html2canvas(ticketNode, {
-          backgroundColor: '#061324',
-          scale: Math.min(3, Math.max(2, window.devicePixelRatio || 2)),
-          useCORS: true,
-          allowTaint: false,
-          logging: false,
-          windowWidth: Math.max(820, ticketNode.scrollWidth + 40)
-        });
+        const passId = match.ticketId || '';
+        const matchIdValue = match.matchDisplayId || '';
+        const barcodePng = makeBarcodeDataUrl(passId || matchIdValue, { width: 2, height: 64 });
+        let homeLogo = '';
+        let awayLogo = '';
+        try { homeLogo = await imageUrlToDataUrl(matchTeamLogoUrl(match, 'home')); } catch (error) { homeLogo = ''; }
+        try { awayLogo = await imageUrlToDataUrl(matchTeamLogoUrl(match, 'away')); } catch (error) { awayLogo = ''; }
 
         const doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
-        const pageW = 210;
-        const pageH = 297;
-        const margin = 10;
+        const NAVY = [6, 19, 36];
+        const PANEL = [8, 25, 43];
+        const CARD = [10, 32, 54];
+        const GOLD = [201, 161, 91];
+        const GOLD_LIGHT = [240, 220, 168];
+        const MUTED = [183, 205, 232];
+        const WHITE = [255, 255, 255];
+        const GREEN = [5, 122, 85];
 
-        // Page 1 — pixel-faithful copy of the website Team Match Pass.
-        const maxW = pageW - margin * 2;
-        const maxH = pageH - margin * 2;
-        const fit = Math.min(maxW / canvas.width, maxH / canvas.height);
-        const imgW = canvas.width * fit;
-        const imgH = canvas.height * fit;
-        doc.addImage(canvas.toDataURL('image/png'), 'PNG', (pageW - imgW) / 2, margin, imgW, imgH, 'TEAM_MATCH_PASS', 'FAST');
+        // Full-bleed stadium background and ticket frame.
+        doc.setFillColor(NAVY[0], NAVY[1], NAVY[2]);
+        doc.rect(0, 0, 210, 297, 'F');
+        doc.setFillColor(PANEL[0], PANEL[1], PANEL[2]);
+        doc.roundedRect(10, 10, 190, 277, 6, 6, 'F');
+        doc.setDrawColor(GOLD[0], GOLD[1], GOLD[2]);
+        doc.setLineWidth(0.7);
+        doc.roundedRect(10, 10, 190, 277, 6, 6, 'S');
+        doc.setLineWidth(0.2);
+        doc.roundedRect(13, 13, 184, 271, 5, 5, 'S');
+        drawPdfLedCorner(doc, 16, 16);
+        drawPdfLedCorner(doc, 177, 16);
 
-        // Following pages — complete match details, kept readable and paginated.
-        const rows = matchPassDetailRows(match);
-        const drawDetailsPage = () => {
-          doc.setFillColor(8, 24, 44);
-          doc.rect(0, 0, pageW, pageH, 'F');
-          doc.setFillColor(201, 161, 91);
-          doc.rect(0, 0, pageW, 18, 'F');
-          doc.setTextColor(10, 22, 40);
+        // 1. Match Pass heading.
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7);
+        doc.setTextColor(GOLD[0], GOLD[1], GOLD[2]);
+        doc.text('BATZILO  •  CRICKET TEAM FINDER', 105, 21, { align: 'center' });
+        doc.setFontSize(20);
+        doc.setTextColor(GOLD_LIGHT[0], GOLD_LIGHT[1], GOLD_LIGHT[2]);
+        doc.text('TEAM MATCH PASS', 105, 31, { align: 'center' });
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.5);
+        doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
+        doc.text('Official confirmed cricket match ticket', 105, 36.5, { align: 'center' });
+
+        // 2. Match confirmation status.
+        const statusLabel = String(match.status || 'Match Confirmed').toUpperCase();
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7);
+        const pillWidth = Math.max(42, doc.getTextWidth(statusLabel) + 12);
+        doc.setFillColor(GREEN[0], GREEN[1], GREEN[2]);
+        doc.roundedRect(105 - pillWidth / 2, 41, pillWidth, 7, 3.5, 3.5, 'F');
+        doc.setTextColor(WHITE[0], WHITE[1], WHITE[2]);
+        doc.text(statusLabel, 105, 45.8, { align: 'center' });
+
+        // 3 + 4. Team A / Team B information with both logos.
+        const ownedIds = new Set([...(state.ownedTeams || []).map(team => team.id), state.myTeam && state.myTeam.id].filter(Boolean));
+        const homeIsMine = ownedIds.has(match.homeTeamId);
+        const awayIsMine = ownedIds.has(match.awayTeamId);
+        const cardTop = 53;
+        const cardHeight = 42;
+        const cardWidth = 84;
+        const drawTeamCard = (x, side, label, name, captain, logo, isMine, accent) => {
+          doc.setFillColor(CARD[0], CARD[1], CARD[2]);
+          doc.roundedRect(x, cardTop, cardWidth, cardHeight, 4, 4, 'F');
+          doc.setDrawColor(GOLD[0], GOLD[1], GOLD[2]);
+          doc.setLineWidth(0.25);
+          doc.roundedRect(x, cardTop, cardWidth, cardHeight, 4, 4, 'S');
           doc.setFont('helvetica', 'bold');
-          doc.setFontSize(14);
-          doc.text('TEAM MATCH PASS', 12, 9);
-          doc.setFont('helvetica', 'normal');
-          doc.setFontSize(8);
-          doc.text('MATCH DETAILS  •  ' + String(match.matchDisplayId || 'Pending'), 12, 15);
-          doc.setFontSize(8);
-          doc.text('BATZILO', pageW - 12, 12, { align: 'right' });
-        };
-        doc.addPage();
-        drawDetailsPage();
-        let y = 27;
-        for (const [label, value] of rows) {
-          if (y > 212) {
-            doc.addPage();
-            drawDetailsPage();
-            y = 27;
+          doc.setFontSize(6.5);
+          doc.setTextColor(GOLD[0], GOLD[1], GOLD[2]);
+          doc.text(`${label}${isMine ? '  ·  YOUR TEAM' : ''}`, x + cardWidth / 2, cardTop + 5.5, { align: 'center' });
+          const cx = x + cardWidth / 2;
+          const cy = cardTop + 14;
+          doc.setFillColor(accent[0], accent[1], accent[2]);
+          doc.circle(cx, cy, 6.8, 'F');
+          doc.setDrawColor(255, 255, 255);
+          doc.setLineWidth(0.35);
+          doc.circle(cx, cy, 6.8, 'S');
+          if (logo) {
+            addFittedPdfImage(doc, logo, pdfImageFormat(logo), cx - 5.4, cy - 5.4, 10.8, 10.8);
+          } else {
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(7.5);
+            doc.setTextColor(WHITE[0], WHITE[1], WHITE[2]);
+            doc.text(String(initialsFromName(name || 'XI')), cx, cy + 1.2, { align: 'center' });
           }
-          doc.setFont('helvetica', 'normal');
-          doc.setFontSize(7.5);
-          doc.setTextColor(183, 205, 232);
-          doc.text(String(label).toUpperCase(), 14, y);
           doc.setFont('helvetica', 'bold');
           doc.setFontSize(10);
-          doc.setTextColor(255, 255, 255);
-          const lines = doc.splitTextToSize(String(value || 'Not recorded'), 160).slice(0, 3);
-          doc.text(lines, 14, y + 5);
-          y += 9 + (lines.length - 1) * 4;
-          doc.setDrawColor(120, 150, 190);
-          doc.setLineWidth(0.08);
-          doc.line(14, y - 2, 196, y - 2);
-        }
-        if (y > 205) {
-          doc.addPage();
-          drawDetailsPage();
-          y = 27;
-        }
-        if (qrPng) {
-          doc.setFillColor(255, 255, 255);
-          doc.roundedRect(14, y + 4, 52, 52, 3, 3, 'F');
-          doc.addImage(qrPng, 'PNG', 16, y + 6, 48, 48);
-          doc.setFont('helvetica', 'bold');
-          doc.setFontSize(8);
-          doc.setTextColor(232, 196, 106);
-          doc.text('SCAN TO VERIFY', 76, y + 26);
+          doc.setTextColor(WHITE[0], WHITE[1], WHITE[2]);
+          const nameLines = pdfFitLines(doc, name || 'Team', cardWidth - 10, 2);
+          doc.text(nameLines, cx, cardTop + 27, { align: 'center' });
           doc.setFont('helvetica', 'normal');
-          doc.setFontSize(7.5);
-          doc.setTextColor(183, 205, 232);
-          doc.text('QR checks this booking live against BATZILO.', 76, y + 33);
-        }
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(7);
-        doc.setTextColor(183, 205, 232);
-        doc.text('Valid only while the match remains confirmed. Team information comes from your authenticated Supabase account.', 14, pageH - 14, { maxWidth: 182 });
+          doc.setFontSize(6.5);
+          doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
+          doc.text(`Captain: ${captain || 'Not listed'}`, cx, cardTop + 38, { align: 'center' });
+        };
+        drawTeamCard(16, 'home', 'TEAM A', match.homeTeamName, match.homeTeamCaptain, homeLogo, homeIsMine, [150, 66, 36]);
+        drawTeamCard(110, 'away', 'TEAM B', match.awayTeamName, match.awayTeamCaptain, awayLogo, awayIsMine, [18, 66, 112]);
+        doc.setFillColor(NAVY[0], NAVY[1], NAVY[2]);
+        doc.circle(105, cardTop + cardHeight / 2, 6.4, 'F');
+        doc.setDrawColor(GOLD[0], GOLD[1], GOLD[2]);
+        doc.setLineWidth(0.4);
+        doc.circle(105, cardTop + cardHeight / 2, 6.4, 'S');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8);
+        doc.setTextColor(GOLD_LIGHT[0], GOLD_LIGHT[1], GOLD_LIGHT[2]);
+        doc.text('VS', 105, cardTop + cardHeight / 2 + 2.2, { align: 'center' });
 
-        const safeTicketId = String(match.ticketId || 'MATCH').replace(/[^A-Za-z0-9_-]/g, '');
+        // 5. Match details.
+        let y = cardTop + cardHeight + 10;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8);
+        doc.setTextColor(GOLD[0], GOLD[1], GOLD[2]);
+        doc.text('MATCH DETAILS', 18, y);
+        doc.setDrawColor(GOLD[0], GOLD[1], GOLD[2]);
+        doc.setLineWidth(0.15);
+        doc.line(18, y + 2, 192, y + 2);
+        const scheduled = match.scheduledAt ? indiaDateTimeParts(match.scheduledAt) : { date: '', time: '' };
+        const details = [
+          ['Match date', scheduled.date || match.date],
+          ['Start time', scheduled.time || match.time],
+          ['Duration', match.durationMinutes ? `${match.durationMinutes} minutes` : ''],
+          ['Venue / location', match.ground],
+          ['Format', match.format],
+          ['Overs', match.overs ? `${match.overs} overs` : ''],
+          ['Ball type', match.ballType],
+          ['Match type', match.matchType]
+        ];
+        y += 9;
+        for (let row = 0; row < Math.ceil(details.length / 2); row++) {
+          let rowHeight = 6;
+          [0, 1].forEach(column => {
+            const item = details[row * 2 + column];
+            if (!item) return;
+            const x = column === 0 ? 18 : 108;
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(6.3);
+            doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
+            doc.text(String(item[0]).toUpperCase(), x, y);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8.6);
+            doc.setTextColor(WHITE[0], WHITE[1], WHITE[2]);
+            const valueLines = pdfFitLines(doc, item[1], 78, 2);
+            doc.text(valueLines, x, y + 4.2);
+            rowHeight = Math.max(rowHeight, 5.2 + (valueLines.length - 1) * 3.8 + 2.6);
+          });
+          y += rowHeight;
+        }
+
+        // 6. Match Pass QR code, below the match information.
+        y = Math.max(y + 3, 166);
+        doc.setFillColor(WHITE[0], WHITE[1], WHITE[2]);
+        doc.roundedRect(82, y, 46, 46, 3, 3, 'F');
+        if (qrPng) addFittedPdfImage(doc, qrPng, 'PNG', 84.5, y + 2.5, 41, 41);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6.8);
+        doc.setTextColor(GOLD[0], GOLD[1], GOLD[2]);
+        doc.text('SCAN TO VERIFY', 105, y + 51, { align: 'center' });
+
+        // 7. Booking / match identification in the detachable stub.
+        const tearY = y + 58;
+        doc.setDrawColor(147, 197, 253);
+        doc.setLineDashPattern([2, 2], 0);
+        doc.line(18, tearY, 192, tearY);
+        doc.setLineDashPattern([], 0);
+        doc.setFillColor(PANEL[0], PANEL[1], PANEL[2]);
+        doc.circle(10, tearY, 4, 'F');
+        doc.circle(200, tearY, 4, 'F');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7);
+        doc.setTextColor(GOLD[0], GOLD[1], GOLD[2]);
+        doc.text('DETACHABLE MATCH STUB', 105, tearY + 7, { align: 'center' });
+        if (barcodePng) addFittedPdfImage(doc, barcodePng, 'PNG', 62, tearY + 10, 86, 13);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.5);
+        doc.setTextColor(WHITE[0], WHITE[1], WHITE[2]);
+        doc.text(`MATCH ID  ${matchIdValue || 'Pending'}   •   MATCH PASS ID  ${passId || 'Pending'}`, 105, tearY + 27, { align: 'center', maxWidth: 176 });
+        const confirmedParts = match.confirmedAt ? indiaDateTimeParts(match.confirmedAt) : null;
+        if (confirmedParts && confirmedParts.date) {
+          doc.setFontSize(6.2);
+          doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
+          doc.text(`CONFIRMED AT  ${confirmedParts.date}  ${confirmedParts.time}`, 105, tearY + 34, { align: 'center' });
+        }
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(6.2);
+        doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
+        doc.text('Valid only while the match remains confirmed. Scan the QR code for live status.', 105, 276, { align: 'center', maxWidth: 170 });
+        doc.text('BATZILO  •  cricket-two-khaki.vercel.app', 105, 281, { align: 'center' });
+
+        const safeTicketId = String(passId || 'MATCH').replace(/[^A-Za-z0-9_-]/g, '');
         doc.save(`BATZILO_Team_Match_Pass_${safeTicketId}.pdf`);
         showToast('Team Match Pass PDF download started.', 'download');
         if (button) {
@@ -6317,8 +6405,6 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           button.disabled = false;
           button.innerHTML = originalHtml;
         }
-      } finally {
-        if (host && host.isConnected) host.remove();
       }
     }
 
@@ -6335,8 +6421,20 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         .filter(m => Date.parse(m.scheduledAt) + (Number(m.durationMinutes) || 90) * 60000 >= Date.now())
         .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
 
-      // The Team Match Pass is intentionally NOT rendered on the Home Page.
-      // Its only user entry point is Upcoming Matches → View Details.
+      // Confirmed upcoming Match Passes, directly below the Team Match Dashboard.
+      // Each pass is rendered from its own match row, so multiple bookings never
+      // mix information. Both the supervisor master flag and the user's own
+      // Show On/Off preference must allow it.
+      const upcomingPasses = upcomingConfirmedMatches();
+      const homePassBlock = (matchPassEnabled() && state.matchPassHomeVisible !== false && upcomingPasses.length)
+        ? `<div class="flex flex-col gap-3" aria-label="Your confirmed Team Match Passes">
+            ${renderMatchConfirmedBadge()}
+            ${upcomingPasses.map(match => `
+              <div class="ctc-home-pass-slot" data-match-id="${escapeHtml(match.id)}">
+                ${renderMatchPassTicket(match, { variant: 'home', notchColor: document.body.classList.contains('ctc-night') ? '#0F172A' : '#526F96' })}
+              </div>`).join('')}
+          </div>`
+        : '';
 
       return `
         <div class="flex flex-col gap-3 sm:gap-gutter-md ctc-page-enter">
@@ -6430,6 +6528,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
             </div>
           </section>
 
+          ${homePassBlock}
           ${nextMatch ? '' : renderHomeMatchEmptyState()}
 
           <!-- Available Teams Discovery Strip -->
@@ -10056,6 +10155,45 @@ function renderOwnedTeamsPanel() {
 
     function matchPassEnabled() {
       return state.matchPassVisible !== false;
+    }
+
+    // Every upcoming confirmed booking, each pass rendered from its own match row
+    // so information from different bookings can never be mixed.
+    function upcomingConfirmedMatches() {
+      const now = Date.now();
+      return state.matches
+        .filter(match => match.status === 'Match Confirmed' && match.ticketToken && match.scheduledAt)
+        .filter(match => {
+          const startsAt = Date.parse(match.scheduledAt);
+          const endsAt = startsAt + (Number(match.durationMinutes) || 90) * 60000;
+          return Number.isFinite(startsAt) && endsAt >= now;
+        })
+        .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
+    }
+
+    function syncMatchPassHomeToggle() {
+      const on = state.matchPassHomeVisible !== false;
+      document.querySelectorAll('[data-match-pass-toggle]').forEach(button => {
+        const isOn = button.dataset.matchPassToggle === 'on';
+        const active = isOn === on;
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+        button.classList.toggle('ctc-pass-toggle-active', active);
+        button.classList.toggle('ctc-pass-toggle-idle', !active);
+      });
+    }
+
+    async function setMatchPassHomeVisible(visible) {
+      const next = Boolean(visible);
+      if (state.matchPassHomeVisible === next) return;
+      state.matchPassHomeVisible = next;
+      syncMatchPassHomeToggle();
+      if (state.currentView === 'home') renderCurrentView();
+      const saved = await saveState();
+      showToast(
+        next ? 'Team Match Pass will show on your Home Page.' : 'Team Match Pass hidden from your Home Page.',
+        next ? 'visibility' : 'visibility_off'
+      );
+      if (!saved && activeUser) showToast('The preference could not be saved to your account. Please retry.', 'error');
     }
 
     async function supervisorSetMatchPassVisibility(enabled, button) {
