@@ -38,7 +38,9 @@
   <script>
     (function () {
       const config = window.CRIC_SUPABASE_CONFIG;
-      const token = new URLSearchParams(window.location.search).get('ticket') || '';
+      const params = new URLSearchParams(window.location.search);
+      const token = params.get('ticket') || '';
+      const passId = params.get('pass') || '';
       const loading = document.getElementById('verify-loading');
       const result = document.getElementById('verify-result');
 
@@ -123,13 +125,15 @@
           render({ valid: false, status: 'INVALID' });
           return;
         }
-        if (!token || token.length > 200) {
+        if ((!token || token.length > 200) && (!passId || passId.length > 80)) {
           render({ valid: false, status: 'INVALID' });
           return;
         }
         try {
           const client = supabase.createClient(config.url, config.publishableKey);
-          const { data, error } = await client.rpc('verify_match_ticket', { p_token: token });
+          const { data, error } = token
+            ? await client.rpc('verify_match_ticket', { p_token: token })
+            : await client.rpc('verify_match_pass', { p_pass_id: passId });
           if (error) throw error;
           render(data || { valid: false, status: 'INVALID' });
         } catch (error) {
