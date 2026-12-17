@@ -365,8 +365,35 @@
       background: radial-gradient(circle at 50% 0%, rgba(232, 93, 42, 0.42), rgba(232, 93, 42, 0) 68%);
       animation: ctcMatchPassGlow 1800ms ease-out both;
     }
+    @keyframes ctcCheckRing {
+      0% { transform: scale(0.85); opacity: 0.75; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .ctc-check-ring { animation: ctcCheckRing 900ms ease-out both; }
+    @keyframes ctcPassFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .ctc-pass-float { animation: ctcPassFloat 5s ease-in-out infinite; }
+    .ctc-match-pass { transition: transform 240ms ease, box-shadow 240ms ease; }
+    .ctc-match-pass:hover { transform: translateY(-2px) scale(1.006); box-shadow: 0 28px 70px rgba(6, 78, 59, 0.42); }
+    @media (hover: none) {
+      .ctc-match-pass:hover { transform: none; box-shadow: 0 22px 60px rgba(6, 78, 59, 0.32); }
+    }
+    @keyframes ctcPassConfirmIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes ctcPassCheckPop {
+      0% { transform: scale(0.4); opacity: 0; }
+      60% { transform: scale(1.08); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .ctc-pass-confirm-card { animation: ctcPassConfirmIn 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    .ctc-pass-check { animation: ctcPassCheckPop 550ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
     @media (prefers-reduced-motion: reduce) {
-      .ctc-match-pass-enter, .ctc-match-pass-glow { animation: none; }
+      .ctc-match-pass-enter, .ctc-match-pass-glow, .ctc-check-ring, .ctc-pass-float,
+      .ctc-pass-confirm-card, .ctc-pass-check { animation: none; }
     }
 
     /* =====================================================================
@@ -973,7 +1000,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
 
     <!-- TOP NAVIGATION BAR -->
     <header class="sticky top-0 z-40 bg-surface/85 backdrop-blur-md border-b border-outline-variant/60 shadow-sm">
-      <div class="max-w-[1440px] mx-auto px-gutter-md lg:px-gutter-lg py-gutter-sm flex items-center justify-between gap-0 lg:gap-gutter-md">
+      <div class="max-w-[1440px] mx-auto px-gutter-md lg:px-gutter-lg py-2 flex items-center justify-between gap-0 lg:gap-gutter-md">
         <!-- Left: Hamburger (mobile/tablet) + Brand -->
         <div class="flex items-center gap-gutter-sm shrink-0">
           <button id="ctc-app-back" type="button" onclick="navigateBack()" aria-label="Back" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-low text-primary border border-primary/20 hover:bg-primary-container transition-colors">
@@ -1068,7 +1095,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       </div>
 
       <!-- Mobile Search Row -->
-      <div id="ctc-mobile-search-row" class="lg:hidden px-gutter-md pb-gutter-sm">
+      <div id="ctc-mobile-search-row" class="lg:hidden px-gutter-md pb-2">
         <div class="relative w-full">
           <span class="material-symbols-outlined text-title-md text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
           <input id="ctc-mobile-search" type="search" oninput="handleTopSearch(this.value)" placeholder="Search team, location, ground, format..." aria-label="Search cricket teams mobile" class="w-full pl-10 pr-4 py-2 rounded-full bg-surface-container-low border border-outline-variant/80 text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
@@ -1367,9 +1394,33 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
 
   <!-- MODAL: MATCH DETAILS -->
   <div id="ctc-match-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain p-gutter-md bg-scrim/50 backdrop-blur-sm">
-    <div id="ctc-match-modal-body" class="w-full max-w-lg overflow-y-auto overscroll-contain rounded-xl bg-surface border border-outline-variant shadow-xl p-gutter-lg flex flex-col gap-gutter-md ctc-page-enter">
+    <div id="ctc-match-modal-body" class="my-4 w-full max-w-3xl overflow-y-auto overscroll-contain rounded-xl bg-surface border border-outline-variant shadow-xl p-gutter-lg flex flex-col gap-gutter-md ctc-page-enter">
       <!-- Populated dynamically -->
     </div>
+  </div>
+
+  <div id="ctc-match-pass-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-match-pass-confirm-title" class="hidden fixed inset-0 z-[85] flex items-center justify-center overflow-y-auto overscroll-contain p-gutter-md bg-scrim/60 backdrop-blur-sm">
+    <section class="ctc-pass-confirm-card relative w-full max-w-md overflow-hidden rounded-[28px] border border-emerald-200 bg-white p-5 shadow-2xl">
+      <div aria-hidden="true" class="pointer-events-none absolute -top-24 left-1/2 h-52 w-52 -translate-x-1/2 rounded-full bg-emerald-400/25 blur-3xl"></div>
+      <div class="relative flex flex-col items-center text-center">
+        <span class="ctc-pass-check relative flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-500/30">
+          <span class="ctc-check-ring absolute inset-0 rounded-full border-2 border-emerald-300" aria-hidden="true"></span>
+          <span class="material-symbols-outlined text-[34px]">check</span>
+        </span>
+        <h2 id="ctc-match-pass-confirm-title" class="mt-3 font-display text-title-lg font-bold text-slate-900">YOUR MATCH PASS CONFIRMED</h2>
+        <p class="mt-1 font-body text-body-sm text-slate-600">Your booking is confirmed. Here is your match pass preview.</p>
+      </div>
+      <div id="ctc-match-pass-confirm-preview" class="ctc-pass-float mt-4"></div>
+      <div class="relative mt-4 grid gap-2">
+        <button id="ctc-match-pass-confirm-view" type="button" class="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#0F4A38] px-4 py-2.5 font-label text-label-md font-semibold text-white hover:bg-[#0B3B2E]">
+          <span class="material-symbols-outlined text-[18px]">confirmation_number</span> View Full Match Pass
+        </button>
+        <button id="ctc-match-pass-confirm-chat" type="button" class="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 font-label text-label-md font-semibold text-emerald-800 hover:bg-emerald-100">
+          <span class="material-symbols-outlined text-[18px]">chat</span> Open Team Chat
+        </button>
+        <button type="button" onclick="closeModal('ctc-match-pass-confirm-modal')" class="min-h-10 rounded-xl px-4 py-2 font-label text-label-md text-slate-500 hover:bg-slate-50">Close</button>
+      </div>
+    </section>
   </div>
 
   <div id="ctc-cancel-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-cancel-title" class="hidden fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain p-gutter-md bg-scrim/50 backdrop-blur-sm">
@@ -2572,7 +2623,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           .select('id,created_at,created_by,source_team_id,target_team_id,proposed_at,duration_minutes,overs,playing_xi_size,venue,status,message,format,match_type,source_team:teams!match_requests_source_team_id_fkey(id,name,location,format,captain_name),target_team:teams!match_requests_target_team_id_fkey(id,name,location,format,captain_name)')
           .order('created_at', { ascending: false }).limit(100),
         client.from('matches')
-          .select('id,created_by,home_team_id,away_team_id,match_request_id,scheduled_at,duration_minutes,overs,playing_xi_size,cancelled_by_team_id,cancelled_at,venue,status,result,format,match_type,ticket_id,ticket_token,confirmed_at,home_team:teams!matches_home_team_id_fkey(id,name,captain_name,ball_type,logo_path,avatar,location,preferred_ground),away_team:teams!matches_away_team_id_fkey(id,name,captain_name,ball_type,logo_path,avatar,location,preferred_ground)')
+          .select('id,created_by,home_team_id,away_team_id,match_request_id,scheduled_at,duration_minutes,overs,playing_xi_size,cancelled_by_team_id,cancelled_at,venue,status,result,format,match_type,ticket_id,match_display_id,ticket_token,confirmed_at,home_team:teams!matches_home_team_id_fkey(id,name,captain_name,ball_type,logo_path,avatar,location,preferred_ground),away_team:teams!matches_away_team_id_fkey(id,name,captain_name,ball_type,logo_path,avatar,location,preferred_ground)')
           .order('scheduled_at', { ascending: false }).limit(100),
         client.from('match_scoreboards')
           .select('match_id,status,current_innings,target,result')
@@ -2800,6 +2851,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           format: row.format || '',
           matchType: row.match_type || '',
           ticketId: row.ticket_id || '',
+          matchDisplayId: row.match_display_id || '',
           ticketToken: row.ticket_token || '',
           confirmedAt: row.confirmed_at || '',
           status: row.status === 'scheduled' ? 'Match Confirmed' : titleCaseStatus(row.status),
@@ -4093,11 +4145,34 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         return;
       }
       if (accept && data?.match_id) {
-        showToast(`Match confirmed with ${req.teamName}. Team chat is ready.`, 'verified');
+        const confirmedMatch = state.matches.find(match => match.id === data.match_id);
         await openChatWithTeam(req.teamId);
+        if (confirmedMatch) showMatchPassConfirmation(confirmedMatch);
+        else showToast('Match confirmed. Open your matches to view the pass.', 'verified');
       } else {
         showToast(`Request from ${req.teamName} declined.`, 'cancel');
       }
+    }
+
+    function showMatchPassConfirmation(match) {
+      if (!match) return;
+      const preview = document.getElementById('ctc-match-pass-confirm-preview');
+      if (preview) preview.innerHTML = renderMatchPassTicket(match, { variant: 'confirm', actions: false });
+      const viewButton = document.getElementById('ctc-match-pass-confirm-view');
+      if (viewButton) {
+        viewButton.onclick = () => {
+          closeModal('ctc-match-pass-confirm-modal');
+          openMatchDetailsModal(match.id);
+        };
+      }
+      const chatButton = document.getElementById('ctc-match-pass-confirm-chat');
+      if (chatButton) {
+        chatButton.onclick = () => {
+          closeModal('ctc-match-pass-confirm-modal');
+          if (state.activeChatTeamId) renderCurrentView();
+        };
+      }
+      openModal('ctc-match-pass-confirm-modal');
     }
 
     async function cancelConfirmedMatch(matchId) {
@@ -4351,10 +4426,13 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       const scheduled = m.scheduledAt ? indiaDateTimeParts(m.scheduledAt) : { date: '', time: '' };
       const endParts = end ? indiaDateTimeParts(end.toISOString()) : { time: '' };
       const rows = [
-        ['Match ID', m.id || ''],
+        ['Match ID', m.matchDisplayId || ''],
+        ['Match Pass ID', m.ticketId || ''],
         ['Team A', m.homeTeamName || ''],
+        ['Team A ID', m.homeTeamId || ''],
         ['Team A Captain', m.homeTeamCaptain || ''],
         ['Team B', m.awayTeamName || ''],
+        ['Team B ID', m.awayTeamId || ''],
         ['Team B Captain', m.awayTeamCaptain || ''],
         ['Match Date', scheduled.date || m.date || ''],
         ['Start Time', scheduled.time || m.time || ''],
@@ -4368,7 +4446,33 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         rows.map(([label, value], index) => `<tr class="border-t border-outline-variant/50 ${index % 2 ? 'bg-surface-container-low' : ''}"><th scope="row" class="w-1/3 px-3 py-2 font-label text-label-md text-on-surface">${escapeHtml(label)}</th><td class="px-3 py-2 font-body text-body-sm text-on-surface-variant break-words">${escapeHtml(value || 'Not recorded')}</td></tr>`).join('') +
         `</tbody></table>`;
     }
-        function openMatchDetailsModal(matchId) {
+
+    function renderMatchTeamInfo(m, side, label) {
+      const name = side === 'home' ? m.homeTeamName : m.awayTeamName;
+      const captain = side === 'home' ? m.homeTeamCaptain : m.awayTeamCaptain;
+      const teamId = side === 'home' ? m.homeTeamId : m.awayTeamId;
+      const location = side === 'home' ? m.homeTeamLocation : m.awayTeamLocation;
+      return `
+        <section class="rounded-2xl border border-outline-variant/60 bg-surface-container-low p-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-title text-title-md text-on-surface">${label}</h3>
+            <span class="rounded-full bg-primary-container/60 px-2.5 py-0.5 font-label text-label-sm text-on-primary-container">Team ID</span>
+          </div>
+          <div class="mt-3 flex items-center gap-3">
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-on-primary ring-2 ring-primary/20">${matchTeamAvatarMarkup(m, side)}</span>
+            <div class="min-w-0">
+              <p class="truncate font-title text-title-md text-on-surface">${escapeHtml(name || 'Team')}</p>
+              <p class="truncate font-body text-label-sm text-on-surface-variant">${escapeHtml(captain ? 'Captain: ' + captain : 'Captain not listed')}</p>
+            </div>
+          </div>
+          <dl class="mt-3 grid gap-1.5 font-label text-label-sm">
+            <div class="flex items-start justify-between gap-3"><dt class="text-on-surface-variant">Team ID</dt><dd class="break-all text-right font-mono text-mono-sm text-on-surface">${escapeHtml(teamId || 'Not recorded')}</dd></div>
+            <div class="flex items-start justify-between gap-3"><dt class="text-on-surface-variant">Location</dt><dd class="text-right text-on-surface">${escapeHtml(location || 'Not recorded')}</dd></div>
+          </dl>
+        </section>`;
+    }
+
+    function openMatchDetailsModal(matchId) {
       const m = state.matches.find(x => x.id === matchId);
       if (!m) return;
       const cancellationRequest = state.matchCancellationRequests.find(request =>
@@ -4377,18 +4481,43 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       const cancellationAllowed = m.status === 'Match Confirmed'
         && Date.now() < Date.parse(m.scheduledAt) - 30 * 60000;
       const cancellationDeadlinePassed = Date.now() >= Date.parse(m.scheduledAt) - 30 * 60000;
+      const confirmedParts = m.confirmedAt ? indiaDateTimeParts(m.confirmedAt) : null;
+      const matchInfoRows = [
+        ['Format', m.format],
+        ['Match type', m.matchType],
+        ['Overs', m.overs ? `${m.overs} overs` : ''],
+        ['Duration', m.durationMinutes ? `${m.durationMinutes} minutes` : ''],
+        ['Playing XI', m.playingXiSize ? `${m.playingXiSize} players` : ''],
+        ['Ground', m.ground],
+        ['Ball type', m.ballType],
+        ['Status', m.status],
+        ['Confirmed at', confirmedParts ? `${confirmedParts.date} ${confirmedParts.time}` : ''],
+        ['Result', m.result]
+      ];
       document.getElementById('ctc-match-modal-body').innerHTML = `
         <div class="flex items-start justify-between">
           <div>
             <div class="flex items-center gap-2">${statusBadgeHtml(m.status)}</div>
-            <h2 class="font-display text-headline-md text-on-surface mt-1">${escapeHtml(state.myTeam.name)} vs ${escapeHtml(m.opponentName)}</h2>
-          ${renderMatchDetailsTable(m)}
+            <h2 class="font-display text-headline-md text-on-surface mt-1">${escapeHtml(m.homeTeamName)} vs ${escapeHtml(m.awayTeamName)}</h2>
+            <p class="mt-1 font-mono text-mono-sm text-on-surface-variant">${escapeHtml(m.matchDisplayId || 'Match ID pending')} • Match Pass ID ${escapeHtml(m.ticketId || 'pending')}</p>
+          <div class="mt-4">
+            <h3 class="font-title text-title-md text-on-surface">Match Details</h3>
+            ${renderMatchDetailsTable(m)}
+          </div>
           <div id="match-confirmed-roster" class="mt-4 flex flex-col gap-3"></div>
           </div>
           <button type="button" onclick="closeModal('ctc-match-modal')" aria-label="Close" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container">
             <span class="material-symbols-outlined text-title-md">close</span>
           </button>
         </div>
+
+        ${m.status === 'Match Confirmed' && m.ticketToken ? renderMatchPassTicket(m, { variant: 'details', actions: false }) : ''}
+        ${m.status === 'Match Confirmed' && m.ticketToken ? `
+          <div class="flex justify-end">
+            <button type="button" onclick="downloadMatchTicketPdf('${m.id}', this)" class="inline-flex items-center gap-1 rounded-full bg-[#F59E0B] px-3 py-1.5 font-label text-[11px] font-semibold text-[#3B2100] hover:bg-[#FBBF24] disabled:opacity-60">
+              <span class="material-symbols-outlined text-[15px]">download</span> Download PDF
+            </button>
+          </div>` : ''}
 
         <div class="grid grid-cols-2 gap-gutter-sm">
           <div class="rounded-lg bg-surface-container-low p-3">
@@ -4415,57 +4544,54 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           ` : ''}
         </div>
 
-        ${m.status === 'Match Confirmed' && m.ticketToken ? (() => {
-          const qr = makeQrDataUrl(matchVerificationUrl(m), 4);
-          return `
-            <section class="rounded-2xl bg-[#16233A] p-4 text-white shadow-lg">
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <p class="font-label text-[10px] uppercase tracking-[0.18em] text-[#F6A07E]">Stadium Match Pass</p>
-                  <p class="mt-1 truncate font-mono text-mono-sm text-white/80">${escapeHtml(m.ticketId || 'Ticket ID pending')}</p>
-                </div>
-                <span class="shrink-0 rounded-full border border-emerald-300/30 bg-emerald-400/10 px-2.5 py-1 font-label text-[10px] text-emerald-200">CONFIRMED</span>
-              </div>
-              <div class="mt-3 flex items-center gap-3">
-                <div class="shrink-0 rounded-xl bg-white p-1.5">${qr ? `<img src="${qr}" alt="Match ticket QR code" class="h-20 w-20" />` : '<span class="flex h-20 w-20 items-center justify-center text-center font-label text-[9px] text-slate-500">QR unavailable</span>'}</div>
-                <div class="min-w-0 font-label text-label-sm text-white/75">
-                  <p class="flex items-center gap-2 truncate"><span class="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-white/10">${matchTeamAvatarMarkup(m, 'home')}</span>${escapeHtml(m.homeTeamName)}${m.homeTeamCaptain ? ` · ${escapeHtml(m.homeTeamCaptain)}` : ''}</p>
-                  <p class="mt-1 flex items-center gap-2 truncate"><span class="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-white/10">${matchTeamAvatarMarkup(m, 'away')}</span>${escapeHtml(m.awayTeamName)}${m.awayTeamCaptain ? ` · ${escapeHtml(m.awayTeamCaptain)}` : ''}</p>
-                  <p class="mt-2 text-white/55">${escapeHtml(m.date)} • ${escapeHtml(m.time)}</p>
-                  <p class="truncate text-white/55">${escapeHtml(m.ground || 'Ground to be agreed')}</p>
-                </div>
-              </div>
-              <button type="button" onclick="downloadMatchTicketPdf('${m.id}', this)" class="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[#E85D2A] px-4 py-2 font-label text-label-md font-semibold text-white hover:bg-[#D94F1E] disabled:opacity-60">
-                <span class="material-symbols-outlined text-[18px]">download</span> Download Ticket
-              </button>
-            </section>`;
-        })() : ''}
-
-        ${cancellationRequest ? `
-          <section class="rounded-lg border border-warning/40 bg-warning-container/30 p-3">
-            <p class="font-title text-title-md text-on-surface">Cancellation approval ${cancellationRequest.direction === 'incoming' ? 'requested' : 'pending'}</p>
-            <p class="font-body text-body-sm text-on-surface-variant">${escapeHtml(cancellationRequest.reason)}${cancellationRequest.otherReason ? `: ${escapeHtml(cancellationRequest.otherReason)}` : ''}</p>
-            ${cancellationRequest.direction === 'incoming' && !cancellationDeadlinePassed ? `
-              <div class="mt-3 flex gap-2">
-                <button type="button" onclick="respondToCancellation('${cancellationRequest.id}', true)" class="rounded-full bg-primary px-4 py-2 text-label-md text-on-primary">Approve cancellation</button>
-                <button type="button" onclick="respondToCancellation('${cancellationRequest.id}', false)" class="rounded-full border border-error/40 px-4 py-2 text-label-md text-error">Reject</button>
-              </div>
-            ` : cancellationDeadlinePassed
-              ? '<p class="mt-2 text-label-sm text-on-surface-variant">Response deadline passed; match remains scheduled.</p>'
-              : ''}
-          </section>
-        ` : ''}
-
-        <div class="flex items-center justify-end gap-gutter-sm pt-2">
-          ${m.status === 'Match Confirmed' ? `
-            ${cancellationRequest ? '' : cancellationAllowed
-              ? `<button type="button" onclick="cancelConfirmedMatch('${m.id}')" class="px-4 py-2 rounded-full border border-error/40 text-error text-label-lg hover:bg-error-container/40">Request Cancellation</button>`
-              : '<span class="text-label-sm text-on-surface-variant">Cancellation deadline passed</span>'}
-            <button type="button" onclick="closeModal('ctc-match-modal'); openChatWithTeam('${m.opponentId}');" class="px-5 py-2 rounded-full bg-primary text-on-primary text-label-lg hover:bg-secondary">Open Team Chat</button>
-          ` : `
-            <button type="button" onclick="closeModal('ctc-match-modal')" class="px-5 py-2 rounded-full bg-primary text-on-primary text-label-lg">Done</button>
-          `}
+        <div class="grid gap-4 sm:grid-cols-2">
+          ${renderMatchTeamInfo(m, 'home', 'Team A Information')}
+          ${renderMatchTeamInfo(m, 'away', 'Team B Information')}
         </div>
+
+        <section class="rounded-2xl border border-outline-variant/60 bg-surface-container-low p-4">
+          <h3 class="font-title text-title-md text-on-surface">Match Information</h3>
+          <dl class="mt-2">
+            ${matchInfoRows.map(([label, value]) => `
+              <div class="flex items-start justify-between gap-4 border-b border-outline-variant/40 py-2 last:border-0">
+                <dt class="font-label text-label-md text-on-surface-variant">${escapeHtml(label)}</dt>
+                <dd class="max-w-[62%] text-right font-body text-body-sm text-on-surface break-words">${escapeHtml(String(value || 'Not recorded'))}</dd>
+              </div>`).join('')}
+          </dl>
+        </section>
+
+        <section class="rounded-2xl border border-outline-variant/60 bg-surface-container-low p-4">
+          <h3 class="font-title text-title-md text-on-surface">Request Cancellation</h3>
+          ${cancellationRequest ? `
+            <div class="mt-2 rounded-lg border border-warning/40 bg-warning-container/30 p-3">
+              <p class="font-title text-title-md text-on-surface">Cancellation approval ${cancellationRequest.direction === 'incoming' ? 'requested' : 'pending'}</p>
+              <p class="font-body text-body-sm text-on-surface-variant">${escapeHtml(cancellationRequest.reason)}${cancellationRequest.otherReason ? `: ${escapeHtml(cancellationRequest.otherReason)}` : ''}</p>
+              ${cancellationRequest.direction === 'incoming' && !cancellationDeadlinePassed ? `
+                <div class="mt-3 flex gap-2">
+                  <button type="button" onclick="respondToCancellation('${cancellationRequest.id}', true)" class="rounded-full bg-primary px-4 py-2 text-label-md text-on-primary">Approve cancellation</button>
+                  <button type="button" onclick="respondToCancellation('${cancellationRequest.id}', false)" class="rounded-full border border-error/40 px-4 py-2 text-label-md text-error">Reject</button>
+                </div>
+              ` : cancellationDeadlinePassed
+                ? '<p class="mt-2 text-label-sm text-on-surface-variant">Response deadline passed; match remains scheduled.</p>'
+                : ''}
+            </div>
+          ` : m.status === 'Match Confirmed' ? `
+            <p class="mt-1 font-body text-body-sm text-on-surface-variant">Cancellation requests must be sent before the 30-minute cutoff and approved by the other team.</p>
+            <div class="mt-3">
+              ${cancellationAllowed
+                ? `<button type="button" onclick="cancelConfirmedMatch('${m.id}')" class="rounded-full border border-error/40 px-4 py-2 font-label text-label-md text-error hover:bg-error-container/40">Request Cancellation</button>`
+                : '<span class="font-label text-label-sm text-on-surface-variant">Cancellation deadline passed</span>'}
+            </div>
+          ` : '<p class="mt-1 font-body text-body-sm text-on-surface-variant">Cancellation is only available for confirmed matches.</p>'}
+        </section>
+
+        <section class="rounded-2xl border border-outline-variant/60 bg-surface-container-low p-4">
+          <h3 class="font-title text-title-md text-on-surface">Open Chat</h3>
+          <p class="mt-1 font-body text-body-sm text-on-surface-variant">Talk to the opposing captain about this match.</p>
+          <button type="button" onclick="closeModal('ctc-match-modal'); openChatWithTeam('${m.opponentId}');" class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2 font-label text-label-md text-on-primary hover:bg-secondary">
+            <span class="material-symbols-outlined text-[18px]">chat</span> Open Team Chat
+          </button>
+        </section>
       `;
       openModal('ctc-match-modal');
       loadConfirmedMatchRoster(m);
@@ -5496,67 +5622,95 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
 
     function matchTeamPassMarkup(match, side) {
       const name = side === 'home' ? match.homeTeamName : match.awayTeamName;
+      const captain = side === 'home' ? match.homeTeamCaptain : match.awayTeamCaptain;
+      const location = side === 'home' ? match.homeTeamLocation : match.awayTeamLocation;
+      const teamId = side === 'home' ? match.homeTeamId : match.awayTeamId;
       return `
-        <div class="flex min-w-0 flex-col items-center gap-1.5 text-center">
-          <span class="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-white/10 text-white ring-2 ring-white/20 shadow-lg">${matchTeamAvatarMarkup(match, side)}</span>
-          <span class="max-w-[112px] truncate font-label text-label-md text-white">${escapeHtml(name)}</span>
+        <div class="flex min-w-0 items-center gap-2.5 rounded-xl bg-white/[0.06] p-2 ring-1 ring-white/10">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 text-white ring-2 ring-emerald-300/30 shadow-md">${matchTeamAvatarMarkup(match, side)}</span>
+          <div class="min-w-0 flex-1">
+            <p class="truncate font-label text-label-md font-semibold text-white">${escapeHtml(name)}</p>
+            <p class="truncate font-body text-[10px] text-emerald-100/65">${escapeHtml(captain ? 'Capt. ' + captain : 'Captain not listed')}${location ? ' • ' + escapeHtml(location) : ''}</p>
+            <p class="break-all font-mono text-[8px] leading-tight text-emerald-200/45" title="Team ID ${escapeHtml(teamId || '')}">ID ${escapeHtml(teamId || 'Not recorded')}</p>
+          </div>
         </div>`;
     }
 
-    function renderStadiumMatchPass(match) {
+    function renderMatchPassTicket(match, options = {}) {
       if (!match || match.status !== 'Match Confirmed' || !match.ticketToken) return '';
-      const verificationUrl = matchVerificationUrl(match);
-      const qr = makeQrDataUrl(verificationUrl, 4);
+      const compact = options.variant === 'confirm';
+      const qr = makeQrDataUrl(matchVerificationUrl(match), compact ? 3 : 4);
       const animationKey = match.ticketId || match.id;
-      const isNew = !ctcAnimatedTicketIds.has(animationKey);
+      const isNew = options.variant === 'home' && !ctcAnimatedTicketIds.has(animationKey);
       if (isNew) ctcAnimatedTicketIds.add(animationKey);
+      const status = String(match.status || '').toUpperCase() === 'MATCH CONFIRMED' ? 'CONFIRMED' : String(match.status || '').toUpperCase();
+      const passId = match.ticketId || 'Pending';
+      const matchId = match.matchDisplayId || 'Pending';
       return `
-        <section id="ctc-stadium-match-pass" data-ticket-id="${escapeHtml(match.ticketId || '')}" class="ctc-match-pass relative overflow-hidden rounded-3xl border border-[#E85D2A]/35 bg-[#16233A] text-white shadow-[0_20px_60px_rgba(217,104,70,0.25)] ${isNew ? 'ctc-match-pass-enter' : ''}">
+        <section ${options.id ? `id="${options.id}"` : ''} data-ticket-id="${escapeHtml(passId)}" class="ctc-match-pass relative overflow-hidden rounded-[26px] border border-emerald-400/30 bg-gradient-to-br from-[#0B3B2E] via-[#0F4A38] to-[#072B21] text-white shadow-[0_22px_60px_rgba(6,78,59,0.32)] ${isNew ? 'ctc-match-pass-enter' : ''} ${options.floating ? 'ctc-pass-float' : ''}">
           ${isNew ? '<span class="ctc-match-pass-glow" aria-hidden="true"></span>' : ''}
-          <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#E85D2A] via-[#F59E0B] to-[#E85D2A]"></div>
-          <div class="relative z-10 p-5">
+          <div class="h-1.5 bg-gradient-to-r from-[#F59E0B] via-emerald-300 to-[#F59E0B]"></div>
+          <div class="relative z-10 p-4 sm:p-5">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
-                <p class="font-label text-[11px] uppercase tracking-[0.2em] text-[#F6A07E]">Stadium Match Pass</p>
-                <h2 class="mt-1 font-display text-title-lg leading-tight">${escapeHtml(match.homeTeamName)} vs ${escapeHtml(match.awayTeamName)}</h2>
-                <p class="mt-1 font-mono text-mono-sm text-white/60">Ticket ${escapeHtml(match.ticketId || 'Pending ID')}</p>
+                <p class="font-label text-[10px] uppercase tracking-[0.22em] text-emerald-200/85">YOUR MATCH PASS</p>
+                <h2 class="mt-1 truncate font-display text-title-lg leading-tight text-white">${escapeHtml(match.homeTeamName)} <span class="text-emerald-300/60">vs</span> ${escapeHtml(match.awayTeamName)}</h2>
+                <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-[10px] text-emerald-100/60">
+                  <span>Match ID <span class="text-emerald-50">${escapeHtml(matchId)}</span></span>
+                  <span>Match Pass ID <span class="text-emerald-50">${escapeHtml(passId)}</span></span>
+                </div>
               </div>
-              <span class="shrink-0 rounded-full border border-emerald-300/30 bg-emerald-400/10 px-3 py-1 font-label text-label-sm text-emerald-200">CONFIRMED</span>
+              <span class="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-300/35 bg-emerald-400/15 px-2.5 py-1 font-label text-[10px] font-semibold tracking-wide text-emerald-100">
+                <span class="material-symbols-outlined text-[13px]">verified</span>${escapeHtml(status)}
+              </span>
             </div>
 
-            <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto] sm:items-start">
-              <div class="flex flex-col gap-3">
-                <div class="flex items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 px-3 py-3">
+            <div class="mt-4 grid gap-3 sm:grid-cols-[1fr_auto]">
+              <div class="flex flex-col gap-2">
+                <div class="grid gap-2">
                   ${matchTeamPassMarkup(match, 'home')}
-                  <span class="font-display text-title-md text-[#F6A07E]">VS</span>
+                  <div class="flex items-center gap-2 px-1">
+                    <span class="h-px flex-1 bg-emerald-200/15"></span>
+                    <span class="font-display text-[10px] tracking-[0.18em] text-orange-300">VS</span>
+                    <span class="h-px flex-1 bg-emerald-200/15"></span>
+                  </div>
                   ${matchTeamPassMarkup(match, 'away')}
                 </div>
-                <div class="grid grid-cols-2 gap-2 font-label text-label-sm">
-                  <div class="rounded-xl bg-white/5 p-2.5"><p class="text-white/50">Date</p><p class="mt-0.5 font-title text-label-lg text-white">${escapeHtml(match.date || 'Not recorded')}</p></div>
-                  <div class="rounded-xl bg-white/5 p-2.5"><p class="text-white/50">Start time</p><p class="mt-0.5 font-title text-label-lg text-white">${escapeHtml(match.time || 'Not recorded')}</p></div>
-                  <div class="rounded-xl bg-white/5 p-2.5"><p class="text-white/50">Format</p><p class="mt-0.5 font-title text-label-lg text-white">${escapeHtml(match.format || 'Cricket')}</p></div>
-                  <div class="rounded-xl bg-white/5 p-2.5"><p class="text-white/50">Ball type</p><p class="mt-0.5 font-title text-label-lg text-white">${escapeHtml(match.ballType || 'Not recorded')}</p></div>
-                  <div class="col-span-2 rounded-xl bg-white/5 p-2.5"><p class="text-white/50">Ground</p><p class="mt-0.5 truncate font-title text-label-lg text-white">${escapeHtml(match.ground || 'To be agreed')}</p></div>
+                <div class="grid grid-cols-2 gap-1.5 font-label text-[10px]">
+                  <div class="rounded-lg bg-white/5 p-2"><p class="text-emerald-100/45">DATE</p><p class="mt-0.5 font-title text-label-md text-white">${escapeHtml(match.date || 'Not recorded')}</p></div>
+                  <div class="rounded-lg bg-white/5 p-2"><p class="text-emerald-100/45">START</p><p class="mt-0.5 font-title text-label-md text-white">${escapeHtml(match.time || 'Not recorded')}</p></div>
+                  <div class="rounded-lg bg-white/5 p-2"><p class="text-emerald-100/45">FORMAT</p><p class="mt-0.5 font-title text-label-md text-white">${escapeHtml(match.format || 'Cricket')}</p></div>
+                  <div class="rounded-lg bg-white/5 p-2"><p class="text-emerald-100/45">BALL</p><p class="mt-0.5 font-title text-label-md text-white">${escapeHtml(match.ballType || 'Not recorded')}</p></div>
+                  <div class="col-span-2 rounded-lg bg-white/5 p-2"><p class="text-emerald-100/45">LOCATION</p><p class="mt-0.5 truncate font-title text-label-md text-white">${escapeHtml(match.ground || 'To be agreed')}</p></div>
                 </div>
               </div>
-              <div class="flex flex-col items-center gap-2 sm:pl-1">
-                <div class="rounded-2xl bg-white p-2 shadow-lg">
-                  ${qr ? `<img src="${qr}" alt="Match pass QR code" class="h-24 w-24" />` : '<span class="flex h-24 w-24 items-center justify-center text-center font-label text-[10px] text-slate-500">QR unavailable</span>'}
+
+              <div class="relative flex flex-row items-center justify-between gap-2 border-t border-dashed border-emerald-200/20 pt-3 sm:w-[122px] sm:flex-col sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
+                <div class="rounded-xl bg-white p-1.5 shadow-lg">
+                  ${qr ? `<img src="${qr}" alt="Match pass QR code" class="${compact ? 'h-20 w-20' : 'h-20 w-20 sm:h-24 sm:w-24'}" />` : '<span class="flex h-20 w-20 items-center justify-center text-center font-label text-[9px] text-slate-500">QR unavailable</span>'}
                 </div>
-                <p class="max-w-[112px] text-center font-label text-[10px] leading-tight text-white/55">Scan to verify this confirmed match</p>
+                <div class="text-right sm:text-center">
+                  <p class="font-label text-[9px] uppercase tracking-[0.14em] text-emerald-100/60">Scan to verify</p>
+                  <p class="mt-0.5 font-display text-[11px] tracking-[0.18em] text-orange-300">ADMIT ONE</p>
+                </div>
               </div>
             </div>
 
-            <div class="mt-4 flex flex-wrap gap-2">
-              <button type="button" onclick="openMatchDetailsModal('${match.id}')" class="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/5 px-4 py-2 font-label text-label-md text-white hover:bg-white/10">
-                <span class="material-symbols-outlined text-[18px]">confirmation_number</span> View Details
-              </button>
-              <button type="button" onclick="downloadMatchTicketPdf('${match.id}', this)" class="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#E85D2A] px-4 py-2 font-label text-label-md font-semibold text-white shadow-lg shadow-orange-900/30 hover:bg-[#D94F1E] disabled:opacity-60">
-                <span class="material-symbols-outlined text-[18px]">download</span> Download PDF
-              </button>
-            </div>
+            ${options.actions === false ? '' : `
+              <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-emerald-200/10 pt-3">
+                <button type="button" onclick="openMatchDetailsModal('${match.id}')" class="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/5 px-3.5 py-1.5 font-label text-[11px] text-white hover:bg-white/10">
+                  <span class="material-symbols-outlined text-[16px]">confirmation_number</span> View Details
+                </button>
+                <button type="button" onclick="downloadMatchTicketPdf('${match.id}', this)" class="inline-flex min-h-9 items-center justify-center gap-1 rounded-full bg-[#F59E0B] px-3 py-1.5 font-label text-[11px] font-semibold text-[#3B2100] shadow-md shadow-orange-900/20 hover:bg-[#FBBF24] disabled:opacity-60">
+                  <span class="material-symbols-outlined text-[15px]">download</span> PDF
+                </button>
+              </div>`}
           </div>
         </section>`;
+    }
+
+    function renderStadiumMatchPass(match) {
+      return renderMatchPassTicket(match, { variant: 'home', id: 'ctc-stadium-match-pass' });
     }
 
     function renderHomeMatchEmptyState() {
@@ -5655,87 +5809,110 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         try { awayLogo = await imageUrlToDataUrl(matchTeamLogoUrl(match, 'away')); } catch (error) { awayLogo = ''; }
 
         const doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-        doc.setFillColor(15, 23, 42);
+        doc.setFillColor(7, 43, 33);
         doc.rect(0, 0, 210, 297, 'F');
-        doc.setFillColor(232, 93, 42);
-        doc.rect(0, 0, 210, 40, 'F');
+        doc.setFillColor(245, 158, 11);
+        doc.rect(0, 0, 210, 34, 'F');
+        doc.setTextColor(7, 43, 33);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(24);
+        doc.text('BATZILO', 16, 17);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.text('CRICKET TEAM FINDER  •  YOUR MATCH PASS', 16, 24);
+        doc.setFontSize(8);
+        doc.text('OFFICIAL CONFIRMED MATCH TICKET', 16, 29);
+
+        doc.setFillColor(15, 74, 56);
+        doc.roundedRect(12, 44, 186, 230, 6, 6, 'F');
+        doc.setDrawColor(52, 211, 153);
+        doc.setLineWidth(0.5);
+        doc.roundedRect(12, 44, 186, 230, 6, 6, 'S');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(167, 243, 208);
+        doc.text('YOUR MATCH PASS', 20, 56);
+        doc.setFontSize(16);
+        doc.setTextColor(255, 255, 255);
+        doc.text(`${match.homeTeamName || 'Team A'} vs ${match.awayTeamName || 'Team B'}`.slice(0, 48), 20, 64);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(167, 243, 208);
+        doc.text(`Match ID ${match.matchDisplayId || 'Pending'}  •  Match Pass ID ${match.ticketId || 'Pending'}`, 20, 70);
+
+        doc.setFillColor(16, 185, 129);
+        doc.roundedRect(150, 49, 40, 8, 4, 4, 'F');
         doc.setTextColor(255, 255, 255);
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(26);
-        doc.text('BATZILO', 16, 19);
+        doc.setFontSize(7);
+        doc.text('CONFIRMED', 158, 54.5);
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(12);
+        doc.text(String(match.homeTeamName || 'Team A').slice(0, 28), 20, 86);
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
-        doc.text('CRICKET TEAM FINDER  •  STADIUM MATCH PASS', 16, 27);
-        doc.setFontSize(8);
-        doc.text('OFFICIAL CONFIRMED MATCH TICKET', 16, 34);
+        doc.setFontSize(7);
+        doc.setTextColor(167, 243, 208);
+        doc.text(`Captain: ${match.homeTeamCaptain || 'Not listed'}`, 20, 91, { maxWidth: 105 });
+        doc.text(`Team ID: ${match.homeTeamId || 'Not recorded'}`, 20, 95, { maxWidth: 105 });
+        if (homeLogo) doc.addImage(homeLogo, pdfImageFormat(homeLogo), 20, 98, 16, 16);
 
-        doc.setFillColor(255, 255, 255);
-        doc.roundedRect(14, 52, 182, 218, 6, 6, 'F');
-        doc.setTextColor(15, 23, 42);
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(9);
-        doc.text('TICKET ID', 22, 66);
-        doc.setFontSize(17);
-        doc.text(String(match.ticketId || 'BZL-MATCH'), 22, 75);
+        doc.setFontSize(10);
+        doc.setTextColor(251, 191, 36);
+        doc.text('VS', 101, 87);
 
-        doc.setFillColor(220, 252, 231);
-        doc.roundedRect(142, 60, 46, 10, 5, 5, 'F');
-        doc.setTextColor(22, 101, 52);
-        doc.setFontSize(8);
-        doc.text('CONFIRMED', 152, 66.5);
-
-        doc.setTextColor(15, 23, 42);
-        doc.setFontSize(13);
-        doc.text(String(match.homeTeamName || 'Home team').slice(0, 26), 22, 94);
+        doc.setFontSize(12);
+        doc.setTextColor(255, 255, 255);
+        doc.text(String(match.awayTeamName || 'Team B').slice(0, 28), 118, 86);
         doc.setFont('helvetica', 'normal');
-        doc.setTextColor(100, 116, 139);
-        doc.setFontSize(9);
-        doc.text('vs', 100, 94);
-        doc.setFont('helvetica', 'bold');
-        doc.setTextColor(15, 23, 42);
-        doc.setFontSize(13);
-        doc.text(String(match.awayTeamName || 'Away team').slice(0, 26), 118, 94);
-
-        if (homeLogo) doc.addImage(homeLogo, pdfImageFormat(homeLogo), 22, 100, 18, 18);
-        if (awayLogo) doc.addImage(awayLogo, pdfImageFormat(awayLogo), 118, 100, 18, 18);
+        doc.setFontSize(7);
+        doc.setTextColor(167, 243, 208);
+        doc.text(`Captain: ${match.awayTeamCaptain || 'Not listed'}`, 118, 91, { maxWidth: 72 });
+        doc.text(`Team ID: ${match.awayTeamId || 'Not recorded'}`, 118, 95, { maxWidth: 72 });
+        if (awayLogo) doc.addImage(awayLogo, pdfImageFormat(awayLogo), 118, 98, 16, 16);
 
         const details = [
-          ['Match date', match.date],
-          ['Start time', match.time],
-          ['Format', match.format],
-          ['Ground', match.ground],
-          ['Ball type', match.ballType],
-          ['Match type', match.matchType],
-          ['Booking status', 'CONFIRMED']
+          ['MATCH DATE', match.date],
+          ['START TIME', match.time],
+          ['FORMAT', match.format],
+          ['BALL TYPE', match.ballType],
+          ['GROUND / LOCATION', match.ground],
+          ['MATCH TYPE', match.matchType],
+          ['BOOKING STATUS', 'CONFIRMED']
         ];
-        let y = 132;
+        let y = 126;
         for (const [label, value] of details) {
           doc.setFont('helvetica', 'normal');
-          doc.setFontSize(8);
-          doc.setTextColor(100, 116, 139);
-          doc.text(String(label).toUpperCase(), 22, y);
+          doc.setFontSize(7);
+          doc.setTextColor(167, 243, 208);
+          doc.text(String(label), 20, y);
           doc.setFont('helvetica', 'bold');
-          doc.setFontSize(11);
-          doc.setTextColor(15, 23, 42);
-          doc.text(String(value || 'Not recorded').slice(0, 54), 22, y + 5);
-          y += 14;
+          doc.setFontSize(10);
+          doc.setTextColor(255, 255, 255);
+          doc.text(String(value || 'Not recorded').slice(0, 58), 20, y + 4.5, { maxWidth: 105 });
+          y += 13;
         }
 
         if (qrPng) {
-          doc.addImage(qrPng, 'PNG', 132, 145, 50, 50);
+          doc.addImage(qrPng, 'PNG', 132, 122, 52, 52);
           doc.setFont('helvetica', 'normal');
           doc.setFontSize(7);
-          doc.setTextColor(100, 116, 139);
-          doc.text('Scan to verify', 148, 200);
+          doc.setTextColor(167, 243, 208);
+          doc.text('SCAN TO VERIFY', 148, 180);
+          doc.setFont('helvetica', 'bold');
+          doc.setTextColor(251, 191, 36);
+          doc.text('ADMIT ONE', 153, 185);
         }
 
-        doc.setDrawColor(226, 232, 240);
-        doc.line(22, 226, 182, 226);
+        doc.setDrawColor(52, 211, 153);
+        doc.line(20, 248, 190, 248);
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(7);
-        doc.setTextColor(100, 116, 139);
-        doc.text('This pass is valid only while the match remains confirmed. Scan the QR code for live status.', 22, 234);
-        doc.text('BATZILO  •  cricket-two-khaki.vercel.app', 22, 240);
+        doc.setTextColor(167, 243, 208);
+        doc.text('This pass is valid only while the match remains confirmed. Scan the QR code for live status.', 20, 256);
+        doc.text('BATZILO  •  cricket-two-khaki.vercel.app', 20, 262);
 
         const safeTicketId = String(match.ticketId || 'MATCH').replace(/[^A-Za-z0-9_-]/g, '');
         doc.save(`BATZILO_Match_Ticket_${safeTicketId}.pdf`);
@@ -5834,9 +6011,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
                       aria-checked="${state.myTeam.available}"
                       aria-label="Toggle Available to Play status"
                       onclick="toggleMyTeamAvailability()"
-                      class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D96846] ${state.myTeam.available ? 'bg-[#D96846]' : 'bg-white/25'}"
+                      class="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D96846] ${state.myTeam.available ? 'border-emerald-400 bg-emerald-500 text-white shadow-lg shadow-emerald-500/30' : 'border-white/25 bg-white/10 text-white/55 hover:bg-white/15'}"
                     >
-                      <span class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${state.myTeam.available ? 'translate-x-5' : 'translate-x-0'}"></span>
+                      ${state.myTeam.available ? '<span class="ctc-check-ring absolute inset-0 rounded-full border-2 border-emerald-300" aria-hidden="true"></span>' : ''}
+                      <span class="material-symbols-outlined relative text-[22px]">${state.myTeam.available ? 'check' : 'sports_cricket'}</span>
                     </button>
                   </div>
                   <p class="mt-2 flex items-start gap-1.5 font-body text-label-sm text-white/55">
@@ -5845,7 +6023,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
                   </p>
                 </div>
 
-                <button type="button" onclick="navigateTo('my-team')" class="mt-3 w-full rounded-xl border border-[#D96846]/40 bg-[#D96846]/10 px-4 py-2.5 font-label text-label-lg text-[#E7E5EC] hover:bg-[#D96846]/20">
+                <button type="button" onclick="this.classList.add('bg-[#D96846]','text-white'); navigateTo('my-team')" class="mt-3 w-full rounded-xl border border-[#D96846]/40 bg-[#D96846]/10 px-4 py-2.5 font-label text-label-lg text-[#E7E5EC] transition-all duration-200 hover:bg-[#D96846] hover:text-white active:scale-[0.98]">
                   Open My Team Details
                 </button>
               </div>
@@ -5989,14 +6167,14 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
                   <div class="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 border-white bg-white font-display text-title-lg text-[#16233A]">
                     ${teamAvatarMarkup(team) || escapeHtml(team.short)}
                   </div>
-                  <span class="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white ${team.available ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+                  <span class="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white ${team.available ? 'bg-orange-500' : 'bg-slate-400'}"></span>
                 </div>
                 <div class="min-w-0">
                   <h3 class="font-title text-title-md text-on-surface truncate">${escapeHtml(team.name)}</h3>
                   <p class="font-body text-label-md text-on-surface-variant truncate">${escapeHtml(team.location)}</p>
                 </div>
               </div>
-              <span class="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 font-label text-label-sm ${team.available ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-amber-50 text-amber-700 ring-1 ring-amber-200'}"><span class="h-1.5 w-1.5 rounded-full ${team.available ? 'bg-emerald-500' : 'bg-amber-500'}"></span>${team.available ? 'Available' : 'Busy'}</span>
+              <span class="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 font-label text-label-sm ${team.available ? 'bg-orange-50 text-orange-700 ring-1 ring-orange-200' : 'bg-slate-100 text-slate-600 ring-1 ring-slate-200'}"><span class="h-1.5 w-1.5 rounded-full ${team.available ? 'bg-orange-500' : 'bg-slate-400'}"></span>${team.available ? 'Available' : 'Busy'}</span>
             </div>
 
             <div class="grid grid-cols-2 gap-2 pt-1 text-label-md text-on-surface-variant">
