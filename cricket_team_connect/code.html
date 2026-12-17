@@ -175,6 +175,7 @@
     @media (min-width: 421px) and (max-width: 1023px) {
       #ctc-floating-robot { bottom: max(88px, calc(env(safe-area-inset-bottom, 0px) + 76px)); }
     }
+    body.ctc-profile-page #ctc-floating-robot { display: none; }
     body.ctc-ai-panel-open { overflow: hidden; }
     /* AI panel shell — Royal Blue identity to match the assistant surface */
     #ctc-ai-panel > div { background: #16233A; }
@@ -1042,7 +1043,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       </div>
 
       <!-- Mobile Search Row -->
-      <div class="lg:hidden px-gutter-md pb-gutter-sm">
+      <div id="ctc-mobile-search-row" class="lg:hidden px-gutter-md pb-gutter-sm">
         <div class="relative w-full">
           <span class="material-symbols-outlined text-title-md text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
           <input id="ctc-mobile-search" type="search" oninput="handleTopSearch(this.value)" placeholder="Search team, location, ground, format..." aria-label="Search cricket teams mobile" class="w-full pl-10 pr-4 py-2 rounded-full bg-surface-container-low border border-outline-variant/80 text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
@@ -5170,6 +5171,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       const isHomeView = state.currentView === 'home';
       document.body.classList.toggle('ctc-home-page', isHomeView);
       if (main) main.classList.toggle('ctc-home-theme', isHomeView);
+      const isProfileView = state.currentView === 'profile';
+      document.body.classList.toggle('ctc-profile-page', isProfileView);
+      const mobileSearchRow = document.getElementById('ctc-mobile-search-row');
+      if (mobileSearchRow) mobileSearchRow.classList.toggle('hidden', isProfileView);
       const renderKey = activeUser ? state.currentView : 'signed-out';
       const shouldAnimate = renderKey !== lastRenderedViewKey;
       if (main) main.classList.toggle('ctc-no-enter', !shouldAnimate);
@@ -8503,17 +8508,21 @@ function renderOwnedTeamsPanel() {
               <span class="material-symbols-outlined">arrow_back</span>
             </button>
             <h1 class="font-display text-title-lg font-bold tracking-tight text-slate-900">Edit Profile</h1>
-            <span class="h-10 w-10" aria-hidden="true"></span>
+            <button type="button" onclick="toggleAiChatPanel()" aria-label="Open AI Assistant" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50">
+              <span class="material-symbols-outlined text-[21px]">smart_toy</span>
+            </button>
           </header>
 
           <section class="flex flex-col items-center gap-2 pt-1">
-            <button type="button" onclick="openAvatarSheet()" aria-label="Change profile avatar" class="relative h-[100px] w-[100px] rounded-full bg-white shadow-[0_14px_28px_rgba(15,23,42,0.16)]">
-              <span id="up-avatar-preview" class="flex h-full w-full items-center justify-center overflow-hidden rounded-full ${selectedAvatar ? 'bg-white text-slate-800' : 'bg-[#D96846] text-white'} font-display text-[42px] font-semibold">${profileAvatarMarkup(selectedAvatar) || escapeHtml(p.initials || initialsFromName(p.name))}</span>
-              <span class="absolute bottom-0 right-0 inline-flex h-8 w-8 items-center justify-center rounded-full border-[3px] border-white bg-[#D96846] text-white shadow-md">
-                <span class="material-symbols-outlined text-[17px]">photo_camera</span>
-              </span>
-            </button>
-            <p class="font-body text-body-sm text-slate-500">Tap the photo to choose your cricket avatar</p>
+            <div class="rounded-full border-2 border-dashed border-orange-300 p-1.5">
+              <button type="button" onclick="openAvatarSheet()" aria-label="Change profile avatar" class="relative h-[100px] w-[100px] rounded-full bg-white shadow-[0_14px_28px_rgba(15,23,42,0.16)]">
+                <span id="up-avatar-preview" class="flex h-full w-full items-center justify-center overflow-hidden rounded-full ${selectedAvatar ? 'bg-white text-slate-800' : 'bg-[#D96846] text-white'} font-display text-[42px] font-semibold">${profileAvatarMarkup(selectedAvatar) || escapeHtml(p.initials || initialsFromName(p.name))}</span>
+                <span class="absolute bottom-0 right-0 inline-flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-white bg-[#D96846] text-white shadow-md">
+                  <span class="material-symbols-outlined text-[19px]">photo_camera</span>
+                </span>
+              </button>
+            </div>
+            <p class="font-body text-body-sm text-slate-600">Tap the photo to choose your cricket avatar</p>
           </section>
 
           <div id="ctc-avatar-sheet" class="hidden fixed inset-0 z-[80] items-end justify-center bg-slate-900/40 backdrop-blur-[2px]" onclick="if(event.target===this) closeAvatarSheet()">
@@ -8553,20 +8562,22 @@ function renderOwnedTeamsPanel() {
 
 <form onsubmit="saveUserProfile(event)" class="flex flex-col gap-4 rounded-[24px] border border-slate-100 bg-white p-5 shadow-[0_18px_40px_rgba(15,23,42,0.08)]">
             <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Full Name</span><input id="up-name" type="text" value="${escapeHtml(p.name)}" required placeholder="Your full name" class="h-12 rounded-xl border-slate-200 bg-white px-4 text-body-md text-slate-900 placeholder:text-slate-400 focus:border-orange-400 focus:ring-orange-200" /></label>
-            <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Cricket User ID</span><span class="relative flex items-center"><input id="up-cricket-user-id" type="text" value="${escapeHtml(p.cricketUserId || '')}" readonly class="h-12 w-full rounded-xl border-slate-200 bg-slate-100 px-4 pr-11 text-body-md text-slate-500" /><span class="material-symbols-outlined pointer-events-none absolute right-3 text-[20px] text-slate-400">lock</span></span><span class="font-body text-label-sm text-slate-500">Your unique Cricket User ID chosen at registration.</span></label>
-            <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Mobile Number</span><span class="flex items-center"><span class="inline-flex h-12 items-center rounded-l-xl border border-r-0 border-slate-200 bg-slate-100 px-3 font-label text-label-md text-slate-500">+91</span><input id="up-phone" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" maxlength="10" value="${escapeHtml((p.phone || '').replace(/\D/g, '').slice(-10))}" class="h-12 min-w-0 flex-1 rounded-l-none rounded-r-xl border-slate-200 bg-white px-4 text-body-md text-slate-900 focus:border-orange-400 focus:ring-orange-200" /></span><span class="font-body text-label-sm text-slate-500">India mobile number; +91 is added automatically.</span></label>
-            <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Email</span><span class="relative flex items-center"><input id="up-email" type="email" value="${escapeHtml(p.email)}" readonly autocomplete="email" class="h-12 w-full rounded-xl border-slate-200 bg-slate-100 px-4 pr-11 text-body-md text-slate-500" /><span class="material-symbols-outlined pointer-events-none absolute right-3 text-[20px] text-slate-400">lock</span></span><span class="font-body text-label-sm text-slate-500">Email is locked to your signed-in account.</span></label>
+            <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Cricket User ID</span><span class="relative flex items-center"><input id="up-cricket-user-id" type="text" value="${escapeHtml(p.cricketUserId || '')}" readonly title="Cricket User ID cannot be changed" class="h-12 w-full rounded-xl border-slate-200 bg-slate-100 px-4 pr-11 text-body-md text-slate-600" /><span class="material-symbols-outlined pointer-events-none absolute right-3 text-[21px] text-slate-500">lock</span></span><span class="font-body text-[13px] leading-5 text-slate-600">Your unique Cricket User ID chosen at registration.</span></label>
+            <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Mobile Number</span><span class="flex items-center"><span class="inline-flex h-12 items-center rounded-l-xl border border-r-0 border-slate-200 bg-slate-100 px-3 font-label text-label-md text-slate-500">+91</span><input id="up-phone" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" maxlength="10" value="${escapeHtml((p.phone || '').replace(/\D/g, '').slice(-10))}" class="h-12 min-w-0 flex-1 rounded-l-none rounded-r-xl border-slate-200 bg-white px-4 text-body-md text-slate-900 focus:border-orange-400 focus:ring-orange-200" /></span><span class="font-body text-[13px] leading-5 text-slate-600">India mobile number; +91 is added automatically.</span></label>
+            <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Email</span><span class="relative flex items-center"><input id="up-email" type="email" value="${escapeHtml(p.email)}" readonly autocomplete="email" title="Email is locked to your signed-in account" class="h-12 w-full rounded-xl border-slate-200 bg-slate-100 px-4 pr-11 text-body-md text-slate-600" /><span class="material-symbols-outlined pointer-events-none absolute right-3 text-[21px] text-slate-500">lock</span></span><span class="font-body text-[13px] leading-5 text-slate-600">Email is locked to your signed-in account.</span></label>
             <div class="flex flex-col gap-4">
               <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Role</span><select id="up-role" required class="h-12 rounded-xl border-slate-200 bg-white px-3 text-body-md text-slate-900 focus:border-orange-400 focus:ring-orange-200"><option value="Batsman" ${(p.role === 'Batsman' || p.role === 'batsman' ? 'selected' : '')}>Batsman</option><option value="Bowler" ${(p.role === 'Bowler' || p.role === 'bowler' ? 'selected' : '')}>Bowler</option><option value="Fielder" ${(p.role === 'Fielder' || p.role === 'fielder' ? 'selected' : '')}>Fielder</option><option value="All-Rounder" ${(p.role === 'All-Rounder' || p.role === 'all-rounder' || p.role === 'allrounder' ? 'selected' : '')}>All-Rounder</option></select></label>
               <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Gender</span><select id="up-gender" class="h-12 rounded-xl border-slate-200 bg-white px-3 text-body-md text-slate-900 focus:border-orange-400 focus:ring-orange-200"><option value="male" ${p.gender === 'male' || p.gender === 'man' ? 'selected' : ''}>Male</option><option value="female" ${p.gender === 'female' || p.gender === 'woman' ? 'selected' : ''}>Female</option></select></label>
             </div>
             <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Optional Age</span><input id="up-age" type="number" min="1" max="120" step="1" value="${escapeHtml(p.age)}" class="h-12 rounded-xl border-slate-200 bg-white px-4 text-body-md text-slate-900 focus:border-orange-400 focus:ring-orange-200" /></label>
-            <p class="font-body text-label-sm text-slate-500">Your age is private to your account. It is not shown in public team listings and does not restrict match requests.</p>
+            <p class="font-body text-[13px] leading-5 text-slate-600">Your age is private to your account. It is not shown in public team listings and does not restrict match requests.</p>
             <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Playing Experience</span><select id="up-experience" class="h-12 rounded-xl border-slate-200 bg-white px-3 text-body-md text-slate-900 focus:border-orange-400 focus:ring-orange-200"><option value="" ${!p.experience ? 'selected' : ''}>Select experience</option><option value="Beginner" ${p.experience === 'Beginner' ? 'selected' : ''}>Beginner</option><option value="Less than 1 Year" ${p.experience === 'Less than 1 Year' ? 'selected' : ''}>Less than 1 Year</option><option value="1-2 Years" ${p.experience === '1-2 Years' ? 'selected' : ''}>1-2 Years</option><option value="3-5 Years" ${p.experience === '3-5 Years' ? 'selected' : ''}>3-5 Years</option><option value="6-10 Years" ${p.experience === '6-10 Years' ? 'selected' : ''}>6-10 Years</option><option value="More than 10 Years" ${p.experience === 'More than 10 Years' ? 'selected' : ''}>More than 10 Years</option></select></label>
             <label class="flex flex-col gap-1.5"><span class="font-label text-label-md text-slate-700">Bio (optional)</span><textarea id="up-bio" rows="3" class="rounded-xl border-slate-200 bg-white px-4 py-3 text-body-md text-slate-900 focus:border-orange-400 focus:ring-orange-200">${escapeHtml(p.bio)}</textarea></label>
-            <button type="submit" class="mt-1 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 to-orange-600 px-5 py-3 font-label text-label-lg font-semibold text-white shadow-lg shadow-orange-500/30 transition active:scale-[0.99]">
-              <span class="material-symbols-outlined text-[20px]">check_circle</span> Save Changes
-            </button>
+            <div class="sticky bottom-[78px] z-20 -mx-2 rounded-2xl bg-white/90 p-2 backdrop-blur lg:static lg:bg-transparent lg:p-0">
+              <button type="submit" class="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 to-orange-600 px-5 py-3 font-label text-label-lg font-semibold text-white shadow-lg shadow-orange-500/30 transition active:scale-[0.99]">
+                <span class="material-symbols-outlined text-[20px]">check_circle</span> Save Changes
+              </button>
+            </div>
           </form>
 
           <section class="rounded-xl bg-surface/90 border border-outline-variant/60 p-gutter-lg flex flex-col gap-gutter-md">
@@ -8577,24 +8588,21 @@ function renderOwnedTeamsPanel() {
               </div>
               <button type="button" onclick="navigateTo('my-team')" class="rounded-full bg-primary px-4 py-2 text-label-md text-on-primary">Manage Teams</button>
             </div>
-            ${teams.length ? `<div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+            ${teams.length ? `<div class="flex flex-col gap-3">
               ${teams.map((team, index) => {
                 const teamSlot = Number(team.teamSlot) || index + 1;
                 const teamLabel = `Team ${String.fromCharCode(64 + teamSlot)}`;
                 return `
-                  <article class="rounded-lg border border-outline-variant/60 bg-surface-container-low p-gutter-sm flex flex-col gap-2">
-                    <div class="flex items-center gap-3">
-                      <div class="relative h-12 w-12 shrink-0 rounded-xl bg-primary text-on-primary flex items-center justify-center font-display overflow-hidden">
-                        ${teamAvatarMarkup(team) || escapeHtml(team.short || initialsFromName(team.name))}
-                      </div>
-                      <div class="min-w-0">
-                        <p class="font-label text-label-sm text-primary">${teamLabel}${team.id ? '' : ' · Draft'}</p>
-                        <h3 class="truncate font-title text-title-md text-on-surface">${escapeHtml(team.name || 'New team')}</h3>
-                      </div>
+                  <article class="flex w-full items-center gap-3 rounded-2xl border border-outline-variant/60 bg-surface-container-low p-3">
+                    <div class="relative h-12 w-12 shrink-0 rounded-xl bg-primary text-on-primary flex items-center justify-center font-display overflow-hidden">
+                      ${teamAvatarMarkup(team) || escapeHtml(team.short || initialsFromName(team.name))}
                     </div>
-                    <p class="font-body text-body-sm text-on-surface-variant">${escapeHtml(team.location || 'Location not set')}</p>
-                    <p class="font-body text-body-sm text-on-surface-variant">Captain: ${escapeHtml(team.captain || 'Not set')} · ${Number(team.playersCount) || 0} players</p>
-                    <span class="w-fit rounded-full px-2.5 py-1 text-label-sm ${team.available ? 'bg-primary-container text-on-primary-container' : 'bg-surface-container text-on-surface-variant'}">${team.available ? 'Available' : 'Unavailable'}</span>
+                    <div class="min-w-0 flex-1">
+                      <p class="font-label text-label-sm text-primary">${teamLabel}${team.id ? '' : ' · Draft'}</p>
+                      <h3 class="truncate font-title text-title-md text-on-surface">${escapeHtml(team.name || 'New team')}</h3>
+                      <p class="truncate font-body text-body-sm text-on-surface-variant">${escapeHtml(team.location || 'Location not set')} · Captain: ${escapeHtml(team.captain || 'Not set')} · ${Number(team.playersCount) || 0} players</p>
+                    </div>
+                    <span class="shrink-0 rounded-full px-2.5 py-1 text-label-sm ${team.available ? 'bg-primary-container text-on-primary-container' : 'bg-surface-container text-on-surface-variant'}">${team.available ? 'Available' : 'Unavailable'}</span>
                   </article>`;
               }).join('')}
             </div>` : '<p class="rounded-lg bg-surface-container-low px-3 py-2 font-body text-body-sm text-on-surface-variant">No teams created yet. Create your first team to manage its profile and availability.</p>'}
