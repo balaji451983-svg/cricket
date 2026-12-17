@@ -92,29 +92,29 @@
                 <div class="flex min-w-0 flex-col items-center gap-1 text-center">
                   <span class="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-white/10 ring-2 ring-white/15">${logoMarkup(payload.home_team, payload.home_logo_path)}</span>
                   <span class="max-w-[110px] truncate font-label text-label-md">${escapeHtml(payload.home_team)}</span>
-                  <span class="max-w-[110px] truncate font-mono text-[8px] text-white/40" title="${escapeHtml(payload.team_a_id || '')}">ID ${escapeHtml(payload.team_a_id || '')}</span>
+                  <span class="max-w-[110px] truncate font-mono text-[8px] text-white/60" title="${escapeHtml(payload.team_a_id || '')}">ID ${escapeHtml(payload.team_a_id || '')}</span>
                 </div>
                 <span class="font-display text-title-md text-[#F6A07E]">VS</span>
                 <div class="flex min-w-0 flex-col items-center gap-1 text-center">
                   <span class="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-white/10 ring-2 ring-white/15">${logoMarkup(payload.away_team, payload.away_logo_path)}</span>
                   <span class="max-w-[110px] truncate font-label text-label-md">${escapeHtml(payload.away_team)}</span>
-                  <span class="max-w-[110px] truncate font-mono text-[8px] text-white/40" title="${escapeHtml(payload.team_b_id || '')}">ID ${escapeHtml(payload.team_b_id || '')}</span>
+                  <span class="max-w-[110px] truncate font-mono text-[8px] text-white/60" title="${escapeHtml(payload.team_b_id || '')}">ID ${escapeHtml(payload.team_b_id || '')}</span>
                 </div>
               </div>
 
               <dl class="mt-4 grid grid-cols-2 gap-2 font-label text-label-sm">
-                <div class="rounded-xl bg-white/5 p-2.5"><dt class="text-white/45">Date</dt><dd class="mt-0.5 font-title text-label-lg">${escapeHtml(payload.match_date)}</dd></div>
-                <div class="rounded-xl bg-white/5 p-2.5"><dt class="text-white/45">Start time</dt><dd class="mt-0.5 font-title text-label-lg">${escapeHtml(payload.match_time)}</dd></div>
-                <div class="rounded-xl bg-white/5 p-2.5"><dt class="text-white/45">Format</dt><dd class="mt-0.5 font-title text-label-lg">${escapeHtml(payload.format || 'Cricket')}</dd></div>
-                <div class="rounded-xl bg-white/5 p-2.5"><dt class="text-white/45">Ball type</dt><dd class="mt-0.5 font-title text-label-lg">${escapeHtml(payload.ball_type || 'Not recorded')}</dd></div>
-                <div class="col-span-2 rounded-xl bg-white/5 p-2.5"><dt class="text-white/45">Ground</dt><dd class="mt-0.5 truncate font-title text-label-lg">${escapeHtml(payload.ground || 'To be agreed')}</dd></div>
-                <div class="rounded-xl bg-white/5 p-2.5"><dt class="text-white/45">Match ID</dt><dd class="mt-0.5 font-mono text-mono-sm">${escapeHtml(payload.match_id || '')}</dd></div>
-                <div class="rounded-xl bg-white/5 p-2.5"><dt class="text-white/45">Match Pass ID</dt><dd class="mt-0.5 break-all font-mono text-mono-sm">${escapeHtml(payload.ticket_id || '')}</dd></div>
+                <div class="rounded-xl bg-white/5 p-2.5"><dt class="text-white/65">Date</dt><dd class="mt-0.5 font-title text-label-lg">${escapeHtml(payload.match_date)}</dd></div>
+                <div class="rounded-xl bg-white/5 p-2.5"><dt class="text-white/65">Start time</dt><dd class="mt-0.5 font-title text-label-lg">${escapeHtml(payload.match_time)}</dd></div>
+                <div class="rounded-xl bg-white/5 p-2.5"><dt class="text-white/65">Format</dt><dd class="mt-0.5 font-title text-label-lg">${escapeHtml(payload.format || 'Cricket')}</dd></div>
+                <div class="rounded-xl bg-white/5 p-2.5"><dt class="text-white/65">Ball type</dt><dd class="mt-0.5 font-title text-label-lg">${escapeHtml(payload.ball_type || 'Not recorded')}</dd></div>
+                <div class="col-span-2 rounded-xl bg-white/5 p-2.5"><dt class="text-white/65">Ground</dt><dd class="mt-0.5 truncate font-title text-label-lg">${escapeHtml(payload.ground || 'To be agreed')}</dd></div>
+                <div class="rounded-xl bg-white/5 p-2.5"><dt class="text-white/65">Match ID</dt><dd class="mt-0.5 font-mono text-mono-sm">${escapeHtml(payload.match_id || '')}</dd></div>
+                <div class="rounded-xl bg-white/5 p-2.5"><dt class="text-white/65">Match Pass ID</dt><dd class="mt-0.5 break-all font-mono text-mono-sm">${escapeHtml(payload.ticket_id || '')}</dd></div>
               </dl>
             </div>
           ` : ''}
 
-          <p class="mt-4 font-body text-label-sm text-white/40">Verified at ${escapeHtml(new Date().toLocaleString())}. Status is checked live against the BATZILO backend.</p>
+          <p class="mt-4 font-body text-label-sm text-white/60">Verified at ${escapeHtml(new Date().toLocaleString())}. Status is checked live against the BATZILO backend.</p>
         `;
       }
 
