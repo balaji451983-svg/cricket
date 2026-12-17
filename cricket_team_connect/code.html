@@ -1984,6 +1984,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         matchDashboardTab: 'upcoming',
         matchPassVisible: true,
         matchPassHomeVisible: true,
+        matchPassDismissedIds: [],
         editingMyTeam: false,
         userProfile: {
           name: '', initials: '', role: '', gender: '', age: '',
@@ -5925,6 +5926,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         showToast('Only a confirmed match has a Team Match Pass.', 'error');
         return;
       }
+      activeMatchPassMatchId = match.id;
       const names = matchPassUserTeamNames(match);
       const body = document.getElementById('ctc-match-pass-view-body');
       if (!body) return;
@@ -5949,7 +5951,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">visibility_off</span> Show Off
             </button>
           </div>
-          <span class="font-body text-label-sm text-blue-200/70">Controls the Home Page pass only. Your match stays confirmed either way.</span>
+          <span class="font-body text-label-sm text-blue-200/70">Controls the Home Page pass. Show On also restores a pass you removed. Your match stays confirmed either way.</span>
         </div>
 
         <div class="p-3 sm:p-5">
@@ -5983,8 +5985,12 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       return `
         <section ${options.id ? `id="${options.id}"` : ''} data-ticket-id="${escapeHtml(passId)}" style="--pass-notch:${escapeHtml(notchColor)}" class="ctc-match-pass relative mx-auto w-full max-w-4xl overflow-hidden rounded-[22px] border border-[#C9A15B]/55 bg-[#061324] text-white shadow-[0_18px_52px_rgba(2,12,27,0.5)] ${isNew ? 'ctc-match-pass-enter' : ''} ${options.floating ? 'ctc-pass-float' : ''}">
           <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-8%,rgba(59,130,246,.22),transparent_52%),linear-gradient(180deg,#08203A_0%,#071A30_55%,#051122_100%)]" aria-hidden="true"></div>
-          ${led('tl')}${led('tr')}${led('bl')}${led('br')}
+          ${led('tl')}${options.dismissible ? '' : led('tr')}${led('bl')}${led('br')}
           ${isNew ? '<span class="ctc-match-pass-glow" aria-hidden="true"></span>' : ''}
+          ${options.dismissible ? `
+            <button type="button" onclick="dismissHomeMatchPass('${match.id}')" aria-label="Remove this Match Pass from the Home Page" title="Remove from Home Page" class="ctc-pass-dismiss absolute right-2 top-2 z-20 inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-[#051122]/70 text-blue-100/70 backdrop-blur transition-all hover:border-red-300/60 hover:bg-red-500/20 hover:text-red-100 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>
+            </button>` : ''}
 
           <div class="ctc-pass-body relative z-10 grid md:grid-cols-[minmax(0,1fr)_216px] xl:grid-cols-[minmax(0,1fr)_244px]">
             <div class="ctc-pass-main min-w-0 p-3 sm:p-4">
@@ -5992,7 +5998,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
                 <div class="ctc-approval-glow inline-flex items-center gap-1.5 rounded-b-lg border border-[#C9A15B]/60 bg-gradient-to-r from-emerald-800 via-emerald-700 to-emerald-800 px-3 py-1 font-label text-[9px] font-bold uppercase tracking-[0.14em] text-white shadow-md">
                   <span class="material-symbols-outlined text-[13px] text-[#F0DCA8]">celebration</span> MATCH REQUEST ACCEPTED
                 </div>
-                <div class="ctc-pass-tr min-w-0 rounded-lg border border-[#C9A15B]/50 bg-[#0A2440]/85 px-2.5 py-1.5">
+                <div class="ctc-pass-tr min-w-0 rounded-lg border border-[#C9A15B]/50 bg-[#0A2440]/85 px-2.5 py-1.5 ${options.dismissible ? 'mr-7' : ''}">
                   <p class="font-label text-[8px] font-bold uppercase tracking-[0.16em] text-[#C9A15B]">TR · Ticket Reference</p>
                   <p class="break-all font-mono text-[12px] font-bold tracking-wide text-[#F0DCA8] sm:text-sm">${escapeHtml(passId)}</p>
                   <p class="font-label text-[8px] uppercase tracking-[0.1em] text-blue-200/75">Match ID ${escapeHtml(matchId)}</p>
@@ -6284,14 +6290,29 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
             doc.text(String(initialsFromName(name || 'XI')), cx, cy + 1.2, { align: 'center' });
           }
           doc.setFont('helvetica', 'bold');
-          doc.setFontSize(10);
           doc.setTextColor(WHITE[0], WHITE[1], WHITE[2]);
-          const nameLines = pdfFitLines(doc, name || 'Team', cardWidth - 10, 2);
-          doc.text(nameLines, cx, cardTop + 27, { align: 'center' });
+          // Auto-fit the team name so the full name fits in at most two lines.
+          let nameSize = 10;
+          let nameLines = [];
+          for (const candidate of [10, 9, 8, 7]) {
+            doc.setFontSize(candidate);
+            const lines = doc.splitTextToSize(String(name || 'Team'), cardWidth - 10);
+            nameSize = candidate;
+            nameLines = lines;
+            if (lines.length <= 2) break;
+          }
+          doc.setFontSize(nameSize);
+          doc.text(nameLines.slice(0, 2), cx, cardTop + 27, { align: 'center' });
           doc.setFont('helvetica', 'normal');
-          doc.setFontSize(6.5);
           doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
-          doc.text(`Captain: ${captain || 'Not listed'}`, cx, cardTop + 38, { align: 'center' });
+          const captainText = `Captain: ${captain || 'Not listed'}`;
+          let captainSize = 6.5;
+          doc.setFontSize(captainSize);
+          while (captainSize > 5 && doc.getTextWidth(captainText) > cardWidth - 8) {
+            captainSize -= 0.5;
+            doc.setFontSize(captainSize);
+          }
+          doc.text(pdfFitLines(doc, captainText, cardWidth - 8, 1), cx, cardTop + 38, { align: 'center' });
         };
         drawTeamCard(16, 'home', 'TEAM A', match.homeTeamName, match.homeTeamCaptain, homeLogo, homeIsMine, [150, 66, 36]);
         drawTeamCard(110, 'away', 'TEAM B', match.awayTeamName, match.awayTeamCaptain, awayLogo, awayIsMine, [18, 66, 112]);
@@ -6426,12 +6447,14 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       // mix information. Both the supervisor master flag and the user's own
       // Show On/Off preference must allow it.
       const upcomingPasses = upcomingConfirmedMatches();
-      const homePassBlock = (matchPassEnabled() && state.matchPassHomeVisible !== false && upcomingPasses.length)
+      const dismissedPassIds = new Set(matchPassDismissedIds());
+      const homeVisiblePasses = upcomingPasses.filter(match => !dismissedPassIds.has(match.id));
+      const homePassBlock = (matchPassEnabled() && state.matchPassHomeVisible !== false && homeVisiblePasses.length)
         ? `<div class="flex flex-col gap-3" aria-label="Your confirmed Team Match Passes">
             ${renderMatchConfirmedBadge()}
-            ${upcomingPasses.map(match => `
+            ${homeVisiblePasses.map(match => `
               <div class="ctc-home-pass-slot" data-match-id="${escapeHtml(match.id)}">
-                ${renderMatchPassTicket(match, { variant: 'home', notchColor: document.body.classList.contains('ctc-night') ? '#0F172A' : '#526F96' })}
+                ${renderMatchPassTicket(match, { variant: 'home', dismissible: true, notchColor: document.body.classList.contains('ctc-night') ? '#0F172A' : '#526F96' })}
               </div>`).join('')}
           </div>`
         : '';
@@ -10127,6 +10150,7 @@ function renderOwnedTeamsPanel() {
     const MATCH_PASS_SETTING_KEY = 'match_pass_visibility';
     let matchPassFlagLoaded = false;
     let matchPassFlagLoading = false;
+    let activeMatchPassMatchId = null;
 
     async function loadMatchPassVisibility(force) {
       if (!window.CRIC_SUPABASE_CLIENT || !activeUser) return false;
@@ -10182,10 +10206,36 @@ function renderOwnedTeamsPanel() {
       });
     }
 
+    function matchPassDismissedIds() {
+      return Array.isArray(state.matchPassDismissedIds) ? state.matchPassDismissedIds : [];
+    }
+
+    // Removing a pass from the Home Page only records a per-match dismissal.
+    // It never touches the booking, the ticket token or the Show On/Off setting.
+    async function dismissHomeMatchPass(matchId) {
+      if (!matchId) return;
+      const dismissed = matchPassDismissedIds().slice();
+      if (!dismissed.includes(matchId)) dismissed.push(matchId);
+      state.matchPassDismissedIds = dismissed;
+      if (state.currentView === 'home') renderCurrentView();
+      const saved = await saveState();
+      showToast('Match Pass removed from the Home Page. Re-enable it from Upcoming Matches → View Details.', 'visibility_off');
+      if (!saved && activeUser) showToast('The preference could not be saved to your account. Please retry.', 'error');
+    }
+
     async function setMatchPassHomeVisible(visible) {
       const next = Boolean(visible);
-      if (state.matchPassHomeVisible === next) return;
+      const dismissed = matchPassDismissedIds();
+      const restoreId = next && activeMatchPassMatchId && dismissed.includes(activeMatchPassMatchId) ? activeMatchPassMatchId : null;
+      if (state.matchPassHomeVisible === next && !restoreId) return;
       state.matchPassHomeVisible = next;
+      if (next) {
+        // Show On re-enables the pass the user is viewing, even if it was removed
+        // with the Home Page X, without touching other dismissed passes.
+        state.matchPassDismissedIds = activeMatchPassMatchId
+          ? dismissed.filter(id => id !== activeMatchPassMatchId)
+          : [];
+      }
       syncMatchPassHomeToggle();
       if (state.currentView === 'home') renderCurrentView();
       const saved = await saveState();
