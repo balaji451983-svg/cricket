@@ -431,27 +431,27 @@
       grid-template-columns: repeat(6, 4px);
       gap: 4px;
       pointer-events: none;
-      opacity: 0.7;
+      opacity: 0.5;
     }
     .ctc-pass-led > span {
       display: block;
       width: 3px;
       height: 3px;
       border-radius: 999px;
-      background: #f8e7b0;
-      box-shadow: 0 0 5px rgba(248, 231, 176, 0.8);
+      background: #f0dcaa;
+      box-shadow: 0 0 4px rgba(240, 220, 170, 0.55);
       animation: ctcLedBreathe 3.4s ease-in-out infinite;
     }
-    .ctc-pass-led > span:nth-child(3n + 1) { background: #fff6df; animation-delay: 0.35s; }
-    .ctc-pass-led > span:nth-child(3n + 2) { background: #f3cf86; animation-delay: 0.7s; }
+    .ctc-pass-led > span:nth-child(3n + 1) { background: #fff2d4; animation-delay: 0.35s; }
+    .ctc-pass-led > span:nth-child(3n + 2) { background: #e6c47a; animation-delay: 0.7s; }
     .ctc-pass-led > span:nth-child(4n) { animation-delay: 1.05s; }
-    .ctc-pass-led.tl { top: 14px; left: 14px; }
-    .ctc-pass-led.tr { top: 14px; right: 14px; }
-    .ctc-pass-led.bl { bottom: 14px; left: 14px; opacity: 0.4; }
-    .ctc-pass-led.br { bottom: 14px; right: 14px; opacity: 0.4; }
+    .ctc-pass-led.tl { top: 12px; left: 12px; }
+    .ctc-pass-led.tr { top: 12px; right: 12px; }
+    .ctc-pass-led.bl { bottom: 12px; left: 12px; opacity: 0.3; }
+    .ctc-pass-led.br { bottom: 12px; right: 12px; opacity: 0.3; }
     @keyframes ctcLedBreathe {
-      0%, 100% { opacity: 0.32; box-shadow: 0 0 3px rgba(248, 231, 176, 0.4); }
-      50% { opacity: 0.95; box-shadow: 0 0 9px rgba(248, 231, 176, 0.9); }
+      0%, 100% { opacity: 0.28; box-shadow: 0 0 3px rgba(240, 220, 170, 0.3); }
+      50% { opacity: 0.72; box-shadow: 0 0 7px rgba(240, 220, 170, 0.7); }
     }
 
     .ctc-pass-stub {
@@ -485,29 +485,53 @@
     .ctc-view-details-btn {
       position: relative;
       overflow: hidden;
-      border: 1px solid rgba(248, 231, 176, 0.8);
-      background: linear-gradient(100deg, #B8860B 0%, #E8C46A 45%, #F8E7B0 70%, #C8961E 100%);
-      color: #2B1B02;
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset, 0 6px 18px rgba(232, 196, 106, 0.28);
-      transition: transform 160ms ease, filter 200ms ease;
-      animation: ctcGoldPulse 3.2s ease-in-out infinite;
+      border: 1px solid rgba(216, 179, 96, 0.75);
+      background: linear-gradient(100deg, #9A6E0C 0%, #D8B35F 45%, #F0DCA8 70%, #A87A16 100%);
+      color: #2A1A02;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12) inset, 0 5px 14px rgba(201, 161, 91, 0.22);
+      transition: transform 160ms ease, filter 200ms ease, box-shadow 200ms ease;
+      animation: ctcGoldPulse 3.4s ease-in-out infinite;
     }
     .ctc-view-details-btn::after {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(110deg, transparent 28%, rgba(255, 255, 255, 0.55) 48%, transparent 68%);
+      background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.38) 48%, transparent 66%);
       transform: translateX(-120%);
-      animation: ctcGoldShimmer 3.8s ease-in-out infinite;
+      animation: ctcGoldShimmer 4s ease-in-out infinite;
     }
-    .ctc-view-details-btn:hover { filter: brightness(1.06); box-shadow: 0 8px 24px rgba(232, 196, 106, 0.45); }
+    .ctc-view-details-btn:hover { filter: brightness(1.05); box-shadow: 0 8px 20px rgba(201, 161, 91, 0.35); }
     .ctc-view-details-btn:active { transform: scale(0.97); }
-    @keyframes ctcGoldShimmer { 0%, 62% { transform: translateX(-120%); } 82%, 100% { transform: translateX(120%); } }
+    @keyframes ctcGoldShimmer { 0%, 64% { transform: translateX(-120%); } 84%, 100% { transform: translateX(120%); } }
     @keyframes ctcGoldPulse {
-      0%, 100% { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset, 0 6px 16px rgba(232, 196, 106, 0.25); }
-      50% { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.24) inset, 0 8px 24px rgba(232, 196, 106, 0.45); }
+      0%, 100% { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12) inset, 0 5px 13px rgba(201, 161, 91, 0.2); }
+      50% { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2) inset, 0 7px 20px rgba(201, 161, 91, 0.38); }
     }
     .ctc-view-details-btn > * { position: relative; z-index: 1; }
+
+    /* Golden VS and subtle approval glow — visual only, no workflow changes. */
+    .ctc-vs-gold {
+      background: linear-gradient(180deg, #FFF3CE 0%, #F2D07E 48%, #B8860B 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: #F2D07E;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 6px rgba(232, 196, 106, 0.35));
+      letter-spacing: 0.04em;
+    }
+    .ctc-approval-glow {
+      animation: ctcApprovalBreathe 3.6s ease-in-out infinite;
+    }
+    @keyframes ctcApprovalBreathe {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(201, 161, 91, 0.25) inset, 0 0 0 rgba(201, 161, 91, 0); }
+      50% { box-shadow: 0 0 0 1px rgba(232, 196, 106, 0.4) inset, 0 0 14px rgba(201, 161, 91, 0.24); }
+    }
+    .ctc-stub-label {
+      color: #E8EEF8;
+      font-weight: 700;
+      text-shadow: none;
+      -webkit-font-smoothing: antialiased;
+    }
 
     /* Chat presentation polish — lightweight, no layout thrash. */
     .ctc-chat-bubble { transition: transform 160ms ease, box-shadow 160ms ease; }
@@ -520,7 +544,7 @@
     .ctc-chat-send:hover { box-shadow: 0 6px 18px rgba(217, 104, 70, 0.45); }
     @media (prefers-reduced-motion: reduce) {
       .ctc-pass-led > span, .ctc-view-details-btn, .ctc-view-details-btn::after,
-      .ctc-chat-bubble, .ctc-chat-panel-enter { animation: none; }
+      .ctc-approval-glow, .ctc-chat-bubble, .ctc-chat-panel-enter { animation: none; }
       .ctc-chat-bubble:hover { transform: none; }
     }
 
@@ -5780,29 +5804,29 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       const isHome = side === 'home';
       const name = isHome ? match.homeTeamName : match.awayTeamName;
       const gradient = isHome
-        ? 'from-[#D96846] via-[#B64A2E] to-[#7A2A18]'
-        : 'from-[#1E4E8C] via-[#123A66] to-[#0B2A4A]';
+        ? 'from-[#B5522F] via-[#94391F] to-[#632012]'
+        : 'from-[#174270] via-[#103055] to-[#08213A]';
       return `
-        <div class="relative flex min-w-0 flex-1 items-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r ${gradient} p-2 shadow-lg ring-1 ring-white/20 sm:gap-3 sm:p-3">
-          <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 text-white ring-2 ring-white/30 shadow-md sm:h-14 sm:w-14">${matchTeamAvatarMarkup(match, side)}</span>
+        <div class="relative flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden rounded-lg bg-gradient-to-r ${gradient} p-1.5 shadow-md ring-1 ring-white/15 sm:gap-2.5 sm:p-2.5">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 text-white ring-2 ring-white/25 shadow sm:h-12 sm:w-12">${matchTeamAvatarMarkup(match, side)}</span>
           <div class="min-w-0 flex-1">
-            <p class="font-label text-[8px] font-bold uppercase tracking-[0.16em] text-white/80">Team ${isHome ? 'A' : 'B'}</p>
-            <p class="truncate font-display text-[11px] font-extrabold uppercase leading-tight text-white sm:text-[15px]">${escapeHtml(name || 'Team')}</p>
-            <p class="hidden truncate font-label text-[8px] text-white/75 sm:block">${isHome ? 'HOST / CHALLENGER' : 'ACCEPTED'}</p>
+            <p class="font-label text-[8px] font-bold uppercase tracking-[0.14em] text-white/75">Team ${isHome ? 'A' : 'B'}</p>
+            <p class="truncate font-display text-[10px] font-extrabold uppercase leading-tight text-white sm:text-[14px]">${escapeHtml(name || 'Team')}</p>
+            <p class="hidden truncate font-label text-[8px] text-white/70 sm:block">${isHome ? 'HOST / CHALLENGER' : 'ACCEPTED'}</p>
           </div>
         </div>`;
     }
 
     function renderMatchConfirmedBadge() {
       return `
-        <div class="mx-auto flex w-fit items-center gap-2.5 rounded-full border border-emerald-300/70 bg-emerald-50 px-4 py-2 shadow-[0_0_26px_rgba(16,185,129,0.2)]">
-          <span class="ctc-pass-check relative flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#123A66] to-emerald-500 text-white shadow-md shadow-emerald-500/25">
+        <div class="mx-auto flex w-fit items-center gap-2 rounded-full border border-emerald-300/60 bg-emerald-50/95 px-3 py-1.5 shadow-[0_0_20px_rgba(16,185,129,0.16)]">
+          <span class="ctc-pass-check relative flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#123A66] to-emerald-500 text-white shadow">
             <span class="ctc-confirm-orbit absolute inset-0 rounded-full border border-dashed border-emerald-300" aria-hidden="true"></span>
-            <svg viewBox="0 0 24 24" class="h-5 w-5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="ctc-confirm-check-path"></path></svg>
+            <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="ctc-confirm-check-path"></path></svg>
           </span>
           <span class="text-left">
-            <span class="block font-label text-[9px] uppercase tracking-[0.16em] text-emerald-700">Match status</span>
-            <span class="block font-display text-title-md font-extrabold uppercase tracking-wide text-emerald-900">Match Confirmed</span>
+            <span class="block font-label text-[8px] uppercase tracking-[0.14em] text-emerald-700">Match status</span>
+            <span class="block font-display text-[13px] font-extrabold uppercase tracking-wide text-emerald-900">Match Confirmed</span>
           </span>
         </div>`;
     }
@@ -5813,7 +5837,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       const verificationUrl = matchVerificationUrl(match);
       const qr = makeQrDataUrl(verificationUrl, compact ? 3 : 4);
       const barcodeValue = match.ticketId || match.matchDisplayId || '';
-      const barcode = makeBarcodeDataUrl(barcodeValue, { width: compact ? 1.6 : 2, height: compact ? 42 : 52 });
+      const barcode = makeBarcodeDataUrl(barcodeValue, { width: compact ? 1.6 : 2, height: compact ? 40 : 48 });
       const animationKey = match.ticketId || match.id;
       const isNew = options.variant === 'home' && !ctcAnimatedTicketIds.has(animationKey);
       if (isNew) ctcAnimatedTicketIds.add(animationKey);
@@ -5828,83 +5852,83 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         ['OVERS', match.overs ? `${match.overs} OVERS` : 'N/A']
       ];
       return `
-        <section ${options.id ? `id="${options.id}"` : ''} data-ticket-id="${escapeHtml(passId)}" style="--pass-notch:${escapeHtml(notchColor)}" class="ctc-match-pass relative mx-auto w-full max-w-5xl overflow-hidden rounded-[28px] border border-[#C9A15B]/60 bg-[#07182B] text-white shadow-[0_26px_80px_rgba(2,12,27,0.55)] ${isNew ? 'ctc-match-pass-enter' : ''} ${options.floating ? 'ctc-pass-float' : ''}">
-          <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-10%,rgba(59,130,246,.35),transparent_55%),linear-gradient(180deg,#0B2A4A_0%,#0A1F38_55%,#061525_100%)]" aria-hidden="true"></div>
+        <section ${options.id ? `id="${options.id}"` : ''} data-ticket-id="${escapeHtml(passId)}" style="--pass-notch:${escapeHtml(notchColor)}" class="ctc-match-pass relative mx-auto w-full max-w-4xl overflow-hidden rounded-[22px] border border-[#C9A15B]/55 bg-[#061324] text-white shadow-[0_18px_52px_rgba(2,12,27,0.5)] ${isNew ? 'ctc-match-pass-enter' : ''} ${options.floating ? 'ctc-pass-float' : ''}">
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-8%,rgba(59,130,246,.22),transparent_52%),linear-gradient(180deg,#08203A_0%,#071A30_55%,#051122_100%)]" aria-hidden="true"></div>
           ${led('tl')}${led('tr')}${led('bl')}${led('br')}
           ${isNew ? '<span class="ctc-match-pass-glow" aria-hidden="true"></span>' : ''}
 
-          <div class="ctc-pass-body relative z-10 grid md:grid-cols-[minmax(0,1fr)_240px] xl:grid-cols-[minmax(0,1fr)_270px]">
-            <div class="ctc-pass-main min-w-0 p-4 sm:p-6">
-              <div class="flex flex-wrap items-start justify-between gap-3">
-                <div class="inline-flex items-center gap-1.5 rounded-b-lg border border-[#C9A15B]/70 bg-gradient-to-r from-emerald-700 via-emerald-600 to-emerald-700 px-4 py-1.5 font-label text-[10px] font-bold uppercase tracking-[0.16em] text-white shadow-lg">
-                  <span class="material-symbols-outlined text-[14px] text-[#F8E7B0]">celebration</span> MATCH REQUEST ACCEPTED
+          <div class="ctc-pass-body relative z-10 grid md:grid-cols-[minmax(0,1fr)_216px] xl:grid-cols-[minmax(0,1fr)_244px]">
+            <div class="ctc-pass-main min-w-0 p-3 sm:p-4">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="ctc-approval-glow inline-flex items-center gap-1.5 rounded-b-lg border border-[#C9A15B]/60 bg-gradient-to-r from-emerald-800 via-emerald-700 to-emerald-800 px-3 py-1 font-label text-[9px] font-bold uppercase tracking-[0.14em] text-white shadow-md">
+                  <span class="material-symbols-outlined text-[13px] text-[#F0DCA8]">celebration</span> MATCH REQUEST ACCEPTED
                 </div>
-                <div class="ctc-pass-tr min-w-0 rounded-xl border border-[#C9A15B]/55 bg-[#0A2440]/85 px-3 py-2 shadow-[0_0_22px_rgba(201,161,91,0.14)]">
-                  <p class="font-label text-[8px] font-bold uppercase tracking-[0.18em] text-[#C9A15B]">TR · Ticket Reference</p>
-                  <p class="break-all font-mono text-[13px] font-bold tracking-wide text-[#F8E7B0] sm:text-base">${escapeHtml(passId)}</p>
-                  <p class="font-label text-[8px] uppercase tracking-[0.12em] text-blue-200/80">Match ID ${escapeHtml(matchId)}</p>
+                <div class="ctc-pass-tr min-w-0 rounded-lg border border-[#C9A15B]/50 bg-[#0A2440]/85 px-2.5 py-1.5">
+                  <p class="font-label text-[8px] font-bold uppercase tracking-[0.16em] text-[#C9A15B]">TR · Ticket Reference</p>
+                  <p class="break-all font-mono text-[12px] font-bold tracking-wide text-[#F0DCA8] sm:text-sm">${escapeHtml(passId)}</p>
+                  <p class="font-label text-[8px] uppercase tracking-[0.1em] text-blue-200/75">Match ID ${escapeHtml(matchId)}</p>
                 </div>
               </div>
 
-              <h2 class="mt-3 text-center font-display text-[26px] font-black uppercase tracking-[0.04em] text-[#F8E7B0] drop-shadow-[0_3px_0_rgba(0,0,0,.35)] sm:text-4xl">YOUR MATCH PASS</h2>
-              <p class="mx-auto mt-1 max-w-2xl text-center font-body text-[11px] text-blue-100/90 sm:text-xs">🏏 Congratulations! Best of luck to both teams. Play hard, play fair!</p>
-              <div class="mx-auto mt-3 h-px max-w-3xl bg-gradient-to-r from-transparent via-emerald-400/80 to-transparent"></div>
+              <h2 class="mt-2 text-center font-display text-[22px] font-black uppercase tracking-[0.04em] text-[#F0DCA8] drop-shadow-[0_2px_0_rgba(0,0,0,.35)] sm:text-3xl">YOUR MATCH PASS</h2>
+              <p class="mx-auto mt-0.5 max-w-2xl text-center font-body text-[10px] text-blue-100/85 sm:text-[11px]">🏏 Congratulations! Best of luck to both teams. Play hard, play fair!</p>
+              <div class="mx-auto mt-2 h-px max-w-3xl bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent"></div>
 
-              <div class="mt-4 flex items-stretch gap-2">
+              <div class="mt-3 flex items-stretch gap-1.5 sm:gap-2">
                 ${matchTeamPassMarkup(match, 'home')}
-                <div class="flex shrink-0 flex-col items-center justify-center px-0.5 sm:px-2">
-                  <span class="font-display text-2xl font-black text-[#F8E7B0] drop-shadow sm:text-3xl">VS</span>
-                  <span class="mt-1 hidden rounded bg-[#0B2A4A] px-1.5 py-0.5 text-center font-label text-[7px] uppercase tracking-[0.12em] text-emerald-300 ring-1 ring-emerald-400/30 sm:block">Approved</span>
+                <div class="flex shrink-0 flex-col items-center justify-center px-0.5 sm:px-1.5">
+                  <span class="ctc-vs-gold font-display text-[22px] font-black sm:text-3xl">VS</span>
+                  <span class="ctc-approval-glow mt-0.5 hidden rounded bg-[#0B2A4A] px-1.5 py-0.5 text-center font-label text-[7px] font-bold uppercase tracking-[0.1em] text-[#F0DCA8] ring-1 ring-[#C9A15B]/35 sm:block">Approved</span>
                 </div>
                 ${matchTeamPassMarkup(match, 'away')}
               </div>
 
-              <div class="mt-3 grid grid-cols-2 gap-1.5 rounded-lg border border-blue-300/30 bg-[#0A2440]/80 p-2 font-label text-[9px] sm:grid-cols-4">
+              <div class="mt-2 grid grid-cols-2 gap-1.5 rounded-md border border-blue-300/25 bg-[#0A2440]/75 p-1.5 font-label text-[9px] sm:grid-cols-4">
                 ${infoCells.map(([label, value]) => {
                   const isOvers = label === 'OVERS';
                   return `
-                    <div class="min-w-0 border-white/10 sm:border-r sm:pr-2 sm:last:border-r-0">
-                      <p class="${isOvers ? 'text-[#F8E7B0]' : 'text-blue-200/85'}">${label}:</p>
-                      <p class="truncate font-bold ${isOvers ? 'rounded bg-[#C9A15B]/15 px-1.5 py-0.5 text-[#F8E7B0] ring-1 ring-[#C9A15B]/40' : 'text-white'}">${escapeHtml(String(value || 'Not recorded'))}</p>
+                    <div class="min-w-0 border-white/10 sm:border-r sm:pr-1.5 sm:last:border-r-0">
+                      <p class="${isOvers ? 'font-bold text-[#F0DCA8]' : 'text-blue-200/80'}">${label}:</p>
+                      <p class="truncate font-bold ${isOvers ? 'rounded bg-[#C9A15B]/15 px-1.5 py-0.5 text-[#F0DCA8] ring-1 ring-[#C9A15B]/35' : 'text-white'}">${escapeHtml(String(value || 'Not recorded'))}</p>
                     </div>`;
                 }).join('')}
               </div>
 
-              <div class="mt-1.5 rounded-lg border border-blue-300/30 bg-[#0A2440]/80 p-2 font-label text-[9px]">
-                <div class="grid gap-1 sm:grid-cols-[1fr_1fr_1.4fr]">
-                  <span><span class="text-blue-200/85">DATE:</span> <strong class="text-white">${escapeHtml(match.date || 'TBD')}</strong></span>
-                  <span><span class="text-blue-200/85">TIME:</span> <strong class="text-white">${escapeHtml(match.time || 'TBD')}</strong></span>
-                  <span class="min-w-0"><span class="text-blue-200/85">LOCATION:</span> <strong class="text-white">${escapeHtml(match.ground || 'TBD')}</strong></span>
+              <div class="mt-1.5 rounded-md border border-blue-300/25 bg-[#0A2440]/75 p-1.5 font-label text-[9px]">
+                <div class="grid gap-0.5 sm:grid-cols-[1fr_1fr_1.4fr]">
+                  <span><span class="text-blue-200/80">DATE:</span> <strong class="font-bold text-white">${escapeHtml(match.date || 'TBD')}</strong></span>
+                  <span><span class="text-blue-200/80">TIME:</span> <strong class="font-bold text-white">${escapeHtml(match.time || 'TBD')}</strong></span>
+                  <span class="min-w-0"><span class="text-blue-200/80">LOCATION:</span> <strong class="font-bold text-white">${escapeHtml(match.ground || 'TBD')}</strong></span>
                 </div>
               </div>
             </div>
 
-            <aside class="ctc-pass-stub relative flex flex-col items-center justify-center gap-3 p-4 sm:p-5">
+            <aside class="ctc-pass-stub relative flex flex-col items-center justify-center gap-2 p-3 sm:p-4">
               <span aria-hidden="true" class="ctc-pass-notch a"></span>
               <span aria-hidden="true" class="ctc-pass-notch b"></span>
-              <div class="flex w-full items-center justify-center gap-3">
-                <div class="shrink-0 rounded-lg bg-white p-1.5 shadow-lg">
-                  ${qr ? `<img src="${qr}" alt="Match pass QR code" class="${compact ? 'h-20 w-20' : 'h-24 w-24 md:h-28 md:w-28'}" />` : '<span class="flex h-24 w-24 items-center justify-center text-center font-label text-[9px] text-slate-500">QR unavailable</span>'}
+              <div class="flex w-full items-center justify-center gap-2.5">
+                <div class="shrink-0 rounded-md bg-white p-1 shadow-md">
+                  ${qr ? `<img src="${qr}" alt="Match pass QR code" class="${compact ? 'h-16 w-16' : 'h-20 w-20 md:h-24 md:w-24'}" />` : '<span class="flex h-20 w-20 items-center justify-center text-center font-label text-[8px] text-slate-500">QR unavailable</span>'}
                 </div>
-                <div class="flex flex-col items-center gap-1.5">
-                  <button type="button" onclick="downloadMatchTicketPdf('${match.id}', this)" aria-label="Download match pass PDF" title="Download match pass PDF" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-all hover:scale-105 hover:bg-white/20 active:scale-95 disabled:opacity-60">
-                    <span class="material-symbols-outlined text-[19px]">download</span>
+                <div class="flex flex-col items-center gap-1">
+                  <button type="button" onclick="downloadMatchTicketPdf('${match.id}', this)" aria-label="Download match pass PDF" title="Download match pass PDF" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-all hover:scale-105 hover:bg-white/20 active:scale-95 disabled:opacity-60">
+                    <span class="material-symbols-outlined text-[17px]">download</span>
                   </button>
-                  <p class="text-center font-label text-[8px] font-bold uppercase tracking-[0.1em] text-blue-200/85">Download QR</p>
+                  <p class="text-center font-label text-[8px] font-bold uppercase tracking-[0.08em] text-blue-200/85">Download QR</p>
                 </div>
               </div>
-              <div class="w-full border-t border-dashed border-blue-200/25 pt-3 text-center">
-                <p class="font-label text-[8px] uppercase tracking-[0.16em] text-blue-200/70">Detachable match stub</p>
-                ${barcode ? `<img src="${barcode}" alt="Match barcode" class="mx-auto mt-1.5 h-12 w-full max-w-[230px] object-contain" />` : ''}
-                <p class="mt-1 break-all font-mono text-[8px] text-slate-300">${escapeHtml(barcodeValue)}</p>
+              <div class="w-full border-t border-dashed border-blue-200/25 pt-2 text-center">
+                <p class="ctc-stub-label font-label text-[9px] uppercase tracking-[0.14em]">Detachable match stub</p>
+                ${barcode ? `<img src="${barcode}" alt="Match barcode" class="mx-auto mt-1 h-10 w-full max-w-[198px] object-contain" />` : ''}
+                <p class="mt-0.5 break-all font-mono text-[8px] font-semibold text-white/90">${escapeHtml(barcodeValue)}</p>
               </div>
             </aside>
           </div>
 
           ${options.showViewDetails === false ? '' : `
-            <div class="relative z-10 flex justify-center border-t border-white/10 bg-[#061525]/70 px-4 py-3 sm:px-6">
-              <button type="button" onclick="openMatchDetailsModal('${match.id}')" class="ctc-view-details-btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-6 py-2.5 font-label text-[11px] font-extrabold uppercase tracking-[0.16em] sm:w-auto sm:min-w-[240px]">
-                <span class="material-symbols-outlined text-[17px]">visibility</span> View Details
+            <div class="relative z-10 flex justify-center border-t border-white/10 bg-[#051122]/70 px-3 py-2 sm:px-4">
+              <button type="button" onclick="openMatchDetailsModal('${match.id}')" class="ctc-view-details-btn inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full px-5 py-2 font-label text-[10px] font-extrabold uppercase tracking-[0.14em] sm:w-auto sm:min-w-[210px]">
+                <span class="material-symbols-outlined text-[16px]">visibility</span> View Details
               </button>
             </div>`}
         </section>`;
@@ -5974,18 +5998,45 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     }
 
     async function makeQrPngDataUrl(text) {
-      const gifUrl = makeQrDataUrl(text, 8);
-      if (!gifUrl) return '';
-      const image = await loadImageElement(gifUrl);
+      const qrUrl = makeQrDataUrl(text, 8);
+      if (!qrUrl) return '';
+      const image = await loadImageElement(qrUrl);
+      // Keep the QR at its native resolution and add a clean white quiet zone.
+      // Upscaling the module grid is what makes embedded QR codes look blurry.
+      const quiet = 12;
       const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 512;
+      canvas.width = image.naturalWidth + quiet * 2;
+      canvas.height = image.naturalHeight + quiet * 2;
       const context = canvas.getContext('2d');
       if (!context) return '';
+      context.imageSmoothingEnabled = false;
       context.fillStyle = '#ffffff';
       context.fillRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      context.drawImage(image, quiet, quiet);
       return canvas.toDataURL('image/png');
+    }
+
+    function addFittedPdfImage(doc, data, format, x, y, boxWidth, boxHeight) {
+      if (!data) return;
+      let width = boxWidth;
+      let height = boxHeight;
+      try {
+        const props = doc.getImageProperties(data);
+        if (props && props.width > 0 && props.height > 0) {
+          const ratio = Math.min(boxWidth / props.width, boxHeight / props.height);
+          width = props.width * ratio;
+          height = props.height * ratio;
+        }
+      } catch (error) {
+        // Fall back to the requested box if the image dimensions are unavailable.
+      }
+      doc.addImage(data, format, x + (boxWidth - width) / 2, y + (boxHeight - height) / 2, width, height);
+    }
+
+    function wrapPdfText(doc, value, maxWidth) {
+      const text = String(value == null || value === '' ? 'Not recorded' : value);
+      const lines = doc.splitTextToSize(text, maxWidth);
+      return Array.isArray(lines) ? lines.slice(0, 2) : [text];
     }
 
     async function downloadMatchTicketPdf(matchId, button) {
@@ -6008,132 +6059,168 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         const verificationUrl = matchVerificationUrl(match);
         if (!verificationUrl) throw new Error('Ticket verification reference is missing.');
         const qrPng = await makeQrPngDataUrl(verificationUrl);
-        const barcodePng = makeBarcodeDataUrl(match.ticketId || match.matchDisplayId || '', { width: 2, height: 70 });
+        const barcodeValue = match.ticketId || match.matchDisplayId || '';
+        const barcodePng = makeBarcodeDataUrl(barcodeValue, { width: 2, height: 64 });
         let homeLogo = '';
         let awayLogo = '';
         try { homeLogo = await imageUrlToDataUrl(matchTeamLogoUrl(match, 'home')); } catch (error) { homeLogo = ''; }
         try { awayLogo = await imageUrlToDataUrl(matchTeamLogoUrl(match, 'away')); } catch (error) { awayLogo = ''; }
 
-        const doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-        doc.setFillColor(10, 31, 56);
+        // Dedicated print layout — A4 portrait, one page, fixed print-safe margins.
+        const doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+        const NAVY = [8, 24, 44];
+        const PANEL = [12, 38, 68];
+        const GOLD = [232, 196, 106];
+        const MUTED = [183, 205, 232];
+
+        // Header band.
+        doc.setFillColor(...NAVY);
         doc.rect(0, 0, 210, 297, 'F');
-        doc.setFillColor(245, 158, 11);
-        doc.rect(0, 0, 210, 34, 'F');
-        doc.setTextColor(10, 31, 56);
+        doc.setFillColor(201, 161, 91);
+        doc.rect(0, 0, 210, 25, 'F');
+        doc.setTextColor(10, 22, 40);
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(24);
-        doc.text('BATZILO', 16, 17);
+        doc.setFontSize(20);
+        doc.text('BATZILO', 14, 12);
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
-        doc.text('CRICKET TEAM FINDER  •  YOUR MATCH PASS', 16, 24);
+        doc.setFontSize(7.5);
+        doc.text('CRICKET TEAM FINDER  •  OFFICIAL MATCH PASS', 14, 18);
+        doc.setFont('helvetica', 'bold');
         doc.setFontSize(8);
-        doc.text('OFFICIAL CONFIRMED MATCH TICKET', 16, 29);
+        doc.text('MATCH CONFIRMED', 196, 12, { align: 'right' });
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7);
+        doc.text(`TR ${match.ticketId || 'Pending'}`, 196, 18, { align: 'right' });
 
-        doc.setFillColor(18, 58, 102);
-        doc.roundedRect(12, 44, 186, 230, 6, 6, 'F');
-        doc.setDrawColor(96, 165, 250);
-        doc.setLineWidth(0.5);
-        doc.roundedRect(12, 44, 186, 230, 6, 6, 'S');
+        // Ticket panel.
+        doc.setFillColor(...PANEL);
+        doc.roundedRect(12, 31, 186, 237, 6, 6, 'F');
+        doc.setDrawColor(...GOLD);
+        doc.setLineWidth(0.6);
+        doc.roundedRect(12, 31, 186, 237, 6, 6, 'S');
 
+        // Title area.
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.setTextColor(...GOLD);
+        doc.text('YOUR MATCH PASS', 20, 41);
+        doc.setFontSize(13);
+        doc.setTextColor(255, 255, 255);
+        doc.text('MATCH TICKET', 20, 49);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.5);
+        doc.setTextColor(...MUTED);
+        doc.text(`Match ID  ${match.matchDisplayId || 'Pending'}   •   Pass ID  ${match.ticketId || 'Pending'}`, 20, 56, { maxWidth: 118 });
+
+        // Team cards — same geometry and typography for both sides.
+        const teamCards = [
+          { x: 18, label: 'TEAM A', name: match.homeTeamName, captain: match.homeTeamCaptain, location: match.homeTeamLocation, logo: homeLogo },
+          { x: 108, label: 'TEAM B', name: match.awayTeamName, captain: match.awayTeamCaptain, location: match.awayTeamLocation, logo: awayLogo }
+        ];
+        teamCards.forEach(card => {
+          doc.setFillColor(8, 30, 54);
+          doc.roundedRect(card.x, 62, 84, 40, 4, 4, 'F');
+          doc.setDrawColor(147, 197, 253);
+          doc.setLineWidth(0.3);
+          doc.roundedRect(card.x, 62, 84, 40, 4, 4, 'S');
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(7);
+          doc.setTextColor(...GOLD);
+          doc.text(card.label, card.x + 4, 69);
+          doc.setFillColor(18, 52, 88);
+          doc.roundedRect(card.x + 4, 72, 16, 16, 3, 3, 'F');
+          if (card.logo) addFittedPdfImage(doc, card.logo, pdfImageFormat(card.logo), card.x + 5, 73, 14, 14);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(9.5);
+          doc.setTextColor(255, 255, 255);
+          doc.text(wrapPdfText(doc, card.name, 58), card.x + 23, 77);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(6.8);
+          doc.setTextColor(...MUTED);
+          doc.text(doc.splitTextToSize(`Captain: ${card.captain || 'Not listed'}`, 58).slice(0, 2), card.x + 23, 84);
+          doc.text(doc.splitTextToSize(`Location: ${card.location || 'Not recorded'}`, 76).slice(0, 1), card.x + 4, 97);
+        });
+
+        // VS marker between the two equal cards.
+        doc.setFillColor(12, 38, 68);
+        doc.circle(105, 82, 6, 'F');
+        doc.setDrawColor(...GOLD);
+        doc.setLineWidth(0.4);
+        doc.circle(105, 82, 6, 'S');
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(9);
-        doc.setTextColor(191, 219, 254);
-        doc.text('YOUR MATCH PASS', 20, 56);
-        doc.setFontSize(16);
-        doc.setTextColor(255, 255, 255);
-        doc.text(`${match.homeTeamName || 'Team A'} vs ${match.awayTeamName || 'Team B'}`.slice(0, 48), 20, 64);
-        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(...GOLD);
+        doc.text('VS', 105, 85, { align: 'center' });
+
+        // Vertical tear-off divider.
+        doc.setDrawColor(147, 197, 253);
+        doc.setLineDashPattern([2, 2], 0);
+        doc.line(108, 62, 108, 238);
+        doc.setLineDashPattern([], 0);
+
+        // Match information — fixed two-column label/value rows on the left.
+        doc.setFont('helvetica', 'bold');
         doc.setFontSize(8);
-        doc.setTextColor(191, 219, 254);
-        doc.text(`Match ID ${match.matchDisplayId || 'Pending'}  •  Match Pass ID ${match.ticketId || 'Pending'}`, 20, 70);
-
-        doc.setFillColor(16, 185, 129);
-        doc.roundedRect(150, 49, 40, 8, 4, 4, 'F');
-        doc.setTextColor(255, 255, 255);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(7);
-        doc.text('CONFIRMED', 158, 54.5);
-
-        doc.setTextColor(255, 255, 255);
-        doc.setFontSize(12);
-        doc.text(String(match.homeTeamName || 'Team A').slice(0, 28), 20, 86);
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(7);
-        doc.setTextColor(191, 219, 254);
-        doc.text(`Captain: ${match.homeTeamCaptain || 'Not listed'}`, 20, 91, { maxWidth: 105 });
-        if (homeLogo) doc.addImage(homeLogo, pdfImageFormat(homeLogo), 20, 96, 16, 16);
-
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(10);
-        doc.setTextColor(251, 191, 36);
-        doc.text('VS', 101, 87);
-
-        doc.setFontSize(12);
-        doc.setTextColor(255, 255, 255);
-        doc.text(String(match.awayTeamName || 'Team B').slice(0, 28), 118, 86);
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(7);
-        doc.setTextColor(191, 219, 254);
-        doc.text(`Captain: ${match.awayTeamCaptain || 'Not listed'}`, 118, 91, { maxWidth: 72 });
-        if (awayLogo) doc.addImage(awayLogo, pdfImageFormat(awayLogo), 118, 96, 16, 16);
-
+        doc.setTextColor(...GOLD);
+        doc.text('MATCH INFORMATION', 18, 114);
         const details = [
           ['MATCH DATE', match.date],
           ['START TIME', match.time],
           ['FORMAT', match.format],
-          ['BALL TYPE', match.ballType],
-          ['GROUND / LOCATION', match.ground],
           ['MATCH TYPE', match.matchType],
-          ['BOOKING STATUS', 'CONFIRMED']
+          ['OVERS', match.overs ? `${match.overs} OVERS` : ''],
+          ['BALL TYPE', match.ballType],
+          ['GROUND / LOCATION', match.ground]
         ];
-        let y = 126;
-        for (const [label, value] of details) {
+        let y = 123;
+        details.forEach(([label, value]) => {
           doc.setFont('helvetica', 'normal');
-          doc.setFontSize(7);
-          doc.setTextColor(191, 219, 254);
+          doc.setFontSize(6.5);
+          doc.setTextColor(...MUTED);
           doc.text(String(label), 20, y);
           doc.setFont('helvetica', 'bold');
-          doc.setFontSize(10);
-          doc.setTextColor(255, 255, 255);
-          doc.text(String(value || 'Not recorded').slice(0, 58), 20, y + 4.5, { maxWidth: 105 });
-          y += 13;
-        }
+          doc.setFontSize(9);
+          doc.setTextColor(label === 'OVERS' ? GOLD[0] : 255, label === 'OVERS' ? GOLD[1] : 255, label === 'OVERS' ? GOLD[2] : 255);
+          doc.text(doc.splitTextToSize(String(value || 'Not recorded'), 78).slice(0, 2), 20, y + 4.5);
+          y += 12;
+        });
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7.5);
+        doc.setTextColor(134, 239, 172);
+        doc.text('BOOKING STATUS: CONFIRMED', 20, 211);
 
+        // QR verification panel on the right.
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(116, 112, 64, 64, 3, 3, 'F');
+        if (qrPng) addFittedPdfImage(doc, qrPng, 'PNG', 119, 115, 58, 58);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7);
+        doc.setTextColor(...GOLD);
+        doc.text('SCAN TO VERIFY', 148, 184, { align: 'center' });
+
+        // Barcode panel on the right, below the QR, with high-contrast label.
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(116, 190, 64, 26, 3, 3, 'F');
+        if (barcodePng) addFittedPdfImage(doc, barcodePng, 'PNG', 118, 192, 60, 15);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6.5);
+        doc.setTextColor(15, 23, 42);
+        doc.text(barcodeValue, 148, 211, { align: 'center', maxWidth: 56 });
+
+        // Footer inside the ticket panel.
         doc.setDrawColor(147, 197, 253);
         doc.setLineDashPattern([2, 2], 0);
-        doc.line(126, 80, 126, 238);
+        doc.line(20, 226, 190, 226);
         doc.setLineDashPattern([], 0);
-
-        if (qrPng) {
-          doc.addImage(qrPng, 'PNG', 132, 116, 52, 52);
-          doc.setFont('helvetica', 'normal');
-          doc.setFontSize(7);
-          doc.setTextColor(191, 219, 254);
-          doc.text('SCAN TO VERIFY', 148, 174);
-          doc.setFont('helvetica', 'bold');
-          doc.setTextColor(251, 191, 36);
-          doc.text('ADMIT ONE', 153, 179);
-        }
-        if (barcodePng) {
-          doc.addImage(barcodePng, 'PNG', 130, 186, 56, 18);
-          doc.setFont('helvetica', 'normal');
-          doc.setFontSize(6);
-          doc.setTextColor(15, 23, 42);
-          doc.text(String(match.ticketId || match.matchDisplayId || ''), 136, 208, { maxWidth: 48 });
-        }
-
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(8);
         doc.setTextColor(134, 239, 172);
-        doc.text('READY FOR TEAM', 20, 242);
-
-        doc.setDrawColor(96, 165, 250);
-        doc.line(20, 248, 190, 248);
+        doc.text('READY FOR TEAM', 20, 234);
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(7);
-        doc.setTextColor(191, 219, 254);
-        doc.text('This pass is valid only while the match remains confirmed. Scan the QR code for live status.', 20, 256);
-        doc.text('BATZILO  •  cricket-two-khaki.vercel.app', 20, 262);
+        doc.setFontSize(6.5);
+        doc.setTextColor(...MUTED);
+        doc.text('Valid only while the match remains confirmed. Scan the QR code for live status.', 20, 241, { maxWidth: 168 });
+        doc.text('BATZILO  •  cricket-two-khaki.vercel.app', 20, 251, { maxWidth: 168 });
 
         const safeTicketId = String(match.ticketId || 'MATCH').replace(/[^A-Za-z0-9_-]/g, '');
         doc.save(`BATZILO_Match_Ticket_${safeTicketId}.pdf`);
@@ -6168,49 +6255,57 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         .filter(m => Date.parse(m.scheduledAt) + (Number(m.durationMinutes) || 90) * 60000 >= Date.now())
         .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
 
+      // A single pass component is rendered first whenever a confirmed match exists.
+      // No duplicate pass or data is created; only the placement changes.
+      const passBlock = nextMatch
+        ? `<div class="ctc-home-pass-slot flex flex-col gap-2">${renderMatchConfirmedBadge()}${renderStadiumMatchPass(nextMatch)}</div>`
+        : '';
+
       return `
-        <div class="flex flex-col gap-gutter-lg ctc-page-enter">
+        <div class="flex flex-col gap-3 sm:gap-gutter-md ctc-page-enter">
           ${renderCooldownBanner()}
-          <!-- AURORA CHAMPIONSHIP HERO — cinematic stadium, glass status card, real dashboard data -->
-          <section class="relative overflow-hidden rounded-3xl border border-white/10 shadow-xl">
+          ${passBlock}
+
+          <!-- AURORA CHAMPIONSHIP HERO — team details and dashboard overview -->
+          <section class="relative overflow-hidden rounded-2xl border border-white/10 shadow-lg">
             <div aria-hidden="true" class="ctc-hero-stage absolute inset-0"></div>
-            <div class="relative z-10 grid gap-6 p-5 sm:p-8 xl:grid-cols-[1.25fr_0.9fr] xl:items-center">
+            <div class="relative z-10 grid gap-4 p-4 sm:p-6 xl:grid-cols-[1.25fr_0.9fr] xl:items-center">
               <div class="text-[#F6F5F2]">
-                <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 font-label text-label-sm uppercase tracking-[0.16em] text-[#D96846]">
+                <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 font-label text-label-sm uppercase tracking-[0.14em] text-[#D96846]">
                   <span class="h-1.5 w-1.5 rounded-full bg-[#D96846]"></span> Team Matchmaking Dashboard
                 </span>
-                <h1 class="mt-4 font-display text-[2.1rem] leading-[1.08] sm:text-5xl font-extrabold tracking-tight text-balance">
+                <h1 class="mt-3 font-display text-[1.85rem] leading-[1.08] sm:text-4xl font-extrabold tracking-tight text-balance">
                   Find Your Team. <span class="ctc-prism-text-bright">Own Your Game.</span>
                 </h1>
-                <p class="mt-3 max-w-xl font-body text-body-md text-white/90 text-pretty">
+                <p class="mt-2 max-w-xl font-body text-body-sm text-white/85 text-pretty">
                   ${state.userProfile.name ? `Welcome back, ${escapeHtml(state.userProfile.name)}. ` : ''}Connect with cricket teams, discover matches and bring your game to life.
                 </p>
-                <div class="mt-5 flex flex-wrap items-center gap-2.5">
-                  <button type="button" onclick="navigateTo('${state.myTeam.name ? 'find-teams' : 'my-team'}')" class="inline-flex items-center gap-2 rounded-full bg-[#D96846] px-5 py-2.5 font-label text-label-lg font-semibold text-white hover:bg-[#C25435]">
+                <div class="mt-3.5 flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="navigateTo('${state.myTeam.name ? 'find-teams' : 'my-team'}')" class="inline-flex items-center gap-1.5 rounded-full bg-[#D96846] px-4 py-2 font-label text-label-md font-semibold text-white hover:bg-[#C25435]">
                     <span class="material-symbols-outlined text-title-md">travel_explore</span> ${state.myTeam.name ? 'Find a Team' : 'Create Team Profile'}
                   </button>
-                  <button type="button" onclick="navigateTo('upcoming')" class="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/5 px-5 py-2.5 font-label text-label-lg text-[#F6F5F2] hover:bg-white/10">
+                  <button type="button" onclick="navigateTo('upcoming')" class="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/5 px-4 py-2 font-label text-label-md text-[#F6F5F2] hover:bg-white/10">
                     <span class="material-symbols-outlined text-title-md">event_available</span> Explore Matches
                   </button>
-                  <button type="button" onclick="toggleAiChatPanel()" class="inline-flex items-center gap-2 rounded-full border border-[#D96846]/40 bg-[#D96846]/10 px-5 py-2.5 font-label text-label-lg text-[#E7E5EC] hover:bg-[#D96846]/20">
+                  <button type="button" onclick="toggleAiChatPanel()" class="inline-flex items-center gap-1.5 rounded-full border border-[#D96846]/40 bg-[#D96846]/10 px-4 py-2 font-label text-label-md text-[#E7E5EC] hover:bg-[#D96846]/20">
                     <span class="material-symbols-outlined text-title-md">smart_toy</span> AI Assistant
                   </button>
                 </div>
-                <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-label text-label-md text-white/80">
+                <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-label text-label-md text-white/75">
                   <span class="inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-body-md text-[#C7D4A4]">groups</span><span class="tabular-nums">${availableTeamsCount}</span> teams available</span>
                   <span class="inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-body-md text-[#F0A88F]">verified</span><span class="tabular-nums">${confirmedCount}</span> confirmed matches</span>
                   <span class="inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-body-md text-[#D96846]">forum</span><span class="tabular-nums">${unreadChats}</span> unread messages</span>
                 </div>
               </div>
 
-              <div class="ctc-hero-glass rounded-2xl p-5 text-[#F6F5F2]">
+              <div class="ctc-hero-glass rounded-xl p-4 text-[#F6F5F2]">
                 <div class="flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <span class="w-12 h-12 rounded-xl bg-[#D96846]/15 border border-[#D96846]/30 flex items-center justify-center overflow-hidden shrink-0">
-                      ${state.myTeam.avatar ? teamAvatarMarkup(state.myTeam) : `<span class="font-display text-title-lg text-[#E7E5EC]">${escapeHtml((state.myTeam.short || state.myTeam.name || 'XI').slice(0, 2).toUpperCase())}</span>`}
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="h-10 w-10 rounded-lg bg-[#D96846]/15 border border-[#D96846]/30 flex items-center justify-center overflow-hidden shrink-0">
+                      ${state.myTeam.avatar ? teamAvatarMarkup(state.myTeam) : `<span class="font-display text-title-md text-[#E7E5EC]">${escapeHtml((state.myTeam.short || state.myTeam.name || 'XI').slice(0, 2).toUpperCase())}</span>`}
                     </span>
                     <div class="min-w-0">
-                      <p class="font-label text-label-sm uppercase tracking-[0.14em] text-[#D96846]">My Active Team</p>
+                      <p class="font-label text-label-sm uppercase tracking-[0.12em] text-[#D96846]">My Active Team</p>
                       <p class="font-title text-title-md truncate">${escapeHtml(state.myTeam.name || 'No team published yet')}</p>
                     </div>
                   </div>
@@ -6220,14 +6315,14 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
                   </span>
                 </div>
 
-                <div class="mt-4 rounded-xl border border-white/10 bg-[#2F3020]/45 p-3.5">
+                <div class="mt-3 rounded-lg border border-white/10 bg-[#2F3020]/45 p-2.5">
                   <div class="flex items-center justify-between gap-3">
                     <div>
                       <p class="font-label text-label-sm text-white/90">Match Availability</p>
                       <p class="font-title text-label-lg">${state.myTeam.available ? 'Available to Play' : 'Unavailable'}</p>
                     </div>
-                    <div class="relative flex h-16 w-16 shrink-0 items-center justify-center">
-                      <span aria-hidden="true" class="absolute h-12 w-12 rotate-45 rounded-[14px] border transition-all duration-300 ${state.myTeam.available ? 'border-emerald-300/60 bg-emerald-400/10 shadow-[0_0_22px_rgba(52,211,153,.35)]' : 'border-white/20 bg-white/5'}"></span>
+                    <div class="relative flex h-14 w-14 shrink-0 items-center justify-center">
+                      <span aria-hidden="true" class="absolute h-10 w-10 rotate-45 rounded-[12px] border transition-all duration-300 ${state.myTeam.available ? 'border-emerald-300/60 bg-emerald-400/10 shadow-[0_0_18px_rgba(52,211,153,.3)]' : 'border-white/20 bg-white/5'}"></span>
                       <span aria-hidden="true" class="ctc-bubble-rise absolute left-1 top-2 h-1.5 w-1.5 rounded-full bg-blue-200/70"></span>
                       <span aria-hidden="true" class="ctc-bubble-rise-slow absolute bottom-2 right-1 h-2 w-2 rounded-full bg-emerald-200/60"></span>
                       ${state.myTeam.available ? '<span class="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#D96846] text-white shadow" aria-hidden="true"><span class="material-symbols-outlined text-[12px]">sports_cricket</span></span>' : ''}
@@ -6237,116 +6332,116 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
                         aria-checked="${state.myTeam.available}"
                         aria-label="Toggle Available to Play status"
                         onclick="toggleMyTeamAvailability()"
-                        class="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D96846] ${state.myTeam.available ? 'border-emerald-400 bg-emerald-500 text-white shadow-lg shadow-emerald-500/30' : 'border-white/25 bg-white/10 text-white/90 hover:bg-white/15'}"
+                        class="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D96846] ${state.myTeam.available ? 'border-emerald-400 bg-emerald-500 text-white shadow-lg shadow-emerald-500/30' : 'border-white/25 bg-white/10 text-white/90 hover:bg-white/15'}"
                       >
                         ${state.myTeam.available ? '<span class="ctc-avail-orbit absolute inset-0 rounded-full border border-dashed border-emerald-200/80" aria-hidden="true"></span>' : ''}
                         ${state.myTeam.available
-                          ? '<svg viewBox="0 0 24 24" class="relative h-6 w-6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="ctc-avail-check-path"></path></svg>'
-                          : '<span class="material-symbols-outlined relative text-[22px]">sports_cricket</span>'}
+                          ? '<svg viewBox="0 0 24 24" class="relative h-5 w-5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="ctc-avail-check-path"></path></svg>'
+                          : '<span class="material-symbols-outlined relative text-[20px]">sports_cricket</span>'}
                       </button>
                     </div>
                   </div>
-                  <p class="mt-2 flex items-start gap-1.5 font-body text-label-sm text-white/90">
+                  <p class="mt-1.5 flex items-start gap-1.5 font-body text-label-sm text-white/90">
                     <span class="material-symbols-outlined text-body-md text-[#C7D4A4]">event_available</span>
                     <span>${state.myTeam.matchSlot ? escapeHtml(describeMatchSlot(state.myTeam.matchSlot)) : 'No match slot published yet — add one when you are ready.'}</span>
                   </p>
                 </div>
 
-                <button type="button" onclick="this.classList.add('bg-[#D96846]','text-white'); navigateTo('my-team')" class="mt-3 w-full rounded-xl border border-[#D96846]/40 bg-[#D96846]/10 px-4 py-2.5 font-label text-label-lg text-[#E7E5EC] transition-all duration-200 hover:bg-[#D96846] hover:text-white active:scale-[0.98]">
+                <button type="button" onclick="this.classList.add('bg-[#D96846]','text-white'); navigateTo('my-team')" class="mt-2.5 w-full rounded-lg border border-[#D96846]/40 bg-[#D96846]/10 px-3 py-2 font-label text-label-md text-[#E7E5EC] transition-all duration-200 hover:bg-[#D96846] hover:text-white active:scale-[0.98]">
                   Open My Team Details
                 </button>
               </div>
             </div>
           </section>
 
-          ${nextMatch ? `<div class="flex flex-col gap-3">${renderMatchConfirmedBadge()}${renderStadiumMatchPass(nextMatch)}</div>` : renderHomeMatchEmptyState()}
+          ${nextMatch ? '' : renderHomeMatchEmptyState()}
 
           <!-- Available Teams Discovery Strip -->
-          <section class="flex flex-col gap-gutter-md">
+          <section class="flex flex-col gap-gutter-sm">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="font-display text-title-lg sm:text-headline-md text-on-surface">Teams Ready to Play Now</h2>
-              <button type="button" onclick="navigateTo('find-teams')" class="font-label text-label-lg text-primary hover:underline flex items-center gap-1 shrink-0">
+              <h2 class="font-display text-title-md sm:text-title-lg text-on-surface">Teams Ready to Play Now</h2>
+              <button type="button" onclick="navigateTo('find-teams')" class="font-label text-label-md text-primary hover:underline flex items-center gap-1 shrink-0">
                 <span>Browse All Teams</span>
                 <span class="material-symbols-outlined text-title-md">arrow_forward</span>
               </button>
             </div>
-            <div class="flex snap-x gap-gutter-md overflow-x-auto pb-2 md:grid md:grid-cols-3 md:overflow-visible">
+            <div class="flex snap-x gap-gutter-sm overflow-x-auto pb-1.5 md:grid md:grid-cols-3 md:overflow-visible">
               ${featuredTeams.map(team => renderTeamCard(team)).join('')}
             </div>
           </section>
 
           <!-- Glanceable 4-Metric Row -->
-          <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <button type="button" onclick="navigateTo('find-teams')" class="ctc-home-card group relative overflow-hidden rounded-2xl border border-white/70 bg-gradient-to-br from-white via-white to-orange-50/70 p-4 text-left shadow-[0_10px_24px_-14px_rgba(15,23,42,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-16px_rgba(217,104,70,0.45)] active:scale-[0.985]">
+          <section class="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+            <button type="button" onclick="navigateTo('find-teams')" class="ctc-home-card group relative overflow-hidden rounded-xl border border-white/70 bg-gradient-to-br from-white via-white to-orange-50/70 p-3 text-left shadow-[0_8px_20px_-14px_rgba(15,23,42,0.35)] transition-all hover:-translate-y-0.5 active:scale-[0.985]">
               <div class="flex items-start justify-between gap-2">
                 <span class="font-label text-label-sm uppercase tracking-wide text-slate-500">Teams</span>
-                <span class="ctc-card-icon flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-md shadow-orange-500/25"><span class="material-symbols-outlined text-[21px]">groups</span></span>
+                <span class="ctc-card-icon flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow"><span class="material-symbols-outlined text-[19px]">groups</span></span>
               </div>
-              <p class="mt-3 font-display text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">${availableTeamsCount}</p>
-              <p class="mt-1 font-body text-label-sm text-orange-700">Available now</p>
+              <p class="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums">${availableTeamsCount}</p>
+              <p class="font-body text-label-sm text-orange-700">Available now</p>
             </button>
 
-            <button type="button" onclick="navigateTo('requests')" class="ctc-home-card group relative overflow-hidden rounded-2xl border border-white/70 bg-gradient-to-br from-white via-white to-amber-50/70 p-4 text-left shadow-[0_10px_24px_-14px_rgba(15,23,42,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-16px_rgba(245,158,11,0.4)] active:scale-[0.985]">
+            <button type="button" onclick="navigateTo('requests')" class="ctc-home-card group relative overflow-hidden rounded-xl border border-white/70 bg-gradient-to-br from-white via-white to-amber-50/70 p-3 text-left shadow-[0_8px_20px_-14px_rgba(15,23,42,0.35)] transition-all hover:-translate-y-0.5 active:scale-[0.985]">
               <div class="flex items-start justify-between gap-2">
                 <span class="font-label text-label-sm uppercase tracking-wide text-slate-500">Pending</span>
-                <span class="ctc-card-icon flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-amber-500/25"><span class="material-symbols-outlined text-[21px]">pending_actions</span></span>
+                <span class="ctc-card-icon flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow"><span class="material-symbols-outlined text-[19px]">pending_actions</span></span>
               </div>
-              <p class="mt-3 font-display text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">${pendingCount}</p>
-              <p class="mt-1 font-body text-label-sm text-amber-700">Awaiting response</p>
+              <p class="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums">${pendingCount}</p>
+              <p class="font-body text-label-sm text-amber-700">Awaiting response</p>
             </button>
 
-            <button type="button" onclick="navigateTo('upcoming')" class="ctc-home-card group relative overflow-hidden rounded-2xl border border-white/70 bg-gradient-to-br from-white via-white to-emerald-50/70 p-4 text-left shadow-[0_10px_24px_-14px_rgba(15,23,42,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-16px_rgba(16,185,129,0.35)] active:scale-[0.985]">
+            <button type="button" onclick="navigateTo('upcoming')" class="ctc-home-card group relative overflow-hidden rounded-xl border border-white/70 bg-gradient-to-br from-white via-white to-emerald-50/70 p-3 text-left shadow-[0_8px_20px_-14px_rgba(15,23,42,0.35)] transition-all hover:-translate-y-0.5 active:scale-[0.985]">
               <div class="flex items-start justify-between gap-2">
                 <span class="font-label text-label-sm uppercase tracking-wide text-slate-500">Confirmed</span>
-                <span class="ctc-card-icon flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-md shadow-emerald-500/25"><span class="material-symbols-outlined text-[21px]">verified</span></span>
+                <span class="ctc-card-icon flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow"><span class="material-symbols-outlined text-[19px]">verified</span></span>
               </div>
-              <p class="mt-3 font-display text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">${confirmedCount}</p>
-              <p class="mt-1 font-body text-label-sm text-emerald-700">On your calendar</p>
+              <p class="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums">${confirmedCount}</p>
+              <p class="font-body text-label-sm text-emerald-700">On your calendar</p>
             </button>
 
-            <button type="button" onclick="navigateTo('chat')" class="ctc-home-card group relative overflow-hidden rounded-2xl border border-white/70 bg-gradient-to-br from-white via-white to-blue-50/70 p-4 text-left shadow-[0_10px_24px_-14px_rgba(15,23,42,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-16px_rgba(59,130,246,0.35)] active:scale-[0.985]">
+            <button type="button" onclick="navigateTo('chat')" class="ctc-home-card group relative overflow-hidden rounded-xl border border-white/70 bg-gradient-to-br from-white via-white to-blue-50/70 p-3 text-left shadow-[0_8px_20px_-14px_rgba(15,23,42,0.35)] transition-all hover:-translate-y-0.5 active:scale-[0.985]">
               <div class="flex items-start justify-between gap-2">
                 <span class="font-label text-label-sm uppercase tracking-wide text-slate-500">Unread</span>
-                <span class="ctc-card-icon flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-slate-700 to-[#16233A] text-white shadow-md shadow-slate-700/25"><span class="material-symbols-outlined text-[21px]">forum</span></span>
+                <span class="ctc-card-icon flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-slate-700 to-[#16233A] text-white shadow"><span class="material-symbols-outlined text-[19px]">forum</span></span>
               </div>
-              <p class="mt-3 font-display text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">${unreadChats}</p>
-              <p class="mt-1 font-body text-label-sm text-slate-600">Active team chats</p>
+              <p class="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums">${unreadChats}</p>
+              <p class="font-body text-label-sm text-slate-600">Active team chats</p>
             </button>
           </section>
 
           <!-- Incoming Requests & Upcoming Confirmed -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
-            <section class="ctc-home-card rounded-xl bg-surface/95 backdrop-blur-sm border border-outline-variant/60 p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md">
+            <section class="ctc-home-card rounded-xl bg-surface/95 backdrop-blur-sm border border-outline-variant/60 p-gutter-md flex flex-col gap-gutter-sm">
               <div class="flex items-center justify-between gap-2">
-                <h2 class="font-display text-title-lg sm:text-headline-md text-on-surface">Incoming Match Invitations</h2>
+                <h2 class="font-display text-title-md sm:text-title-lg text-on-surface">Incoming Match Invitations</h2>
                 <button type="button" onclick="navigateTo('requests')" class="font-label text-label-md text-primary hover:underline shrink-0">View All</button>
               </div>
               ${incomingPending.length === 0 ? `
-                <div class="rounded-lg bg-surface-container-low p-gutter-md text-center">
-                  <p class="font-body text-body-md text-on-surface-variant">No pending incoming invitations right now.</p>
+                <div class="rounded-lg bg-surface-container-low p-3 text-center">
+                  <p class="font-body text-body-sm text-on-surface-variant">No pending incoming invitations right now.</p>
                 </div>
               ` : incomingPending.map(req => `
-                <div class="rounded-xl bg-surface-container-low border border-primary/20 p-gutter-md flex flex-col gap-gutter-sm transition-colors hover:border-primary/40">
+                <div class="rounded-lg bg-surface-container-low border border-primary/20 p-3 flex flex-col gap-2 transition-colors hover:border-primary/40">
                   <div class="flex items-start justify-between gap-2">
-                    <div class="flex items-center gap-3">
-                      <div class="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center font-title text-label-lg shrink-0">${escapeHtml(req.teamShort)}</div>
+                    <div class="flex items-center gap-2.5">
+                      <div class="h-9 w-9 rounded-lg bg-primary text-on-primary flex items-center justify-center font-title text-label-md shrink-0">${escapeHtml(req.teamShort)}</div>
                       <div>
                         <p class="font-title text-title-md text-on-surface">${escapeHtml(req.teamName)}</p>
-                        <p class="font-body text-label-md text-on-surface-variant">Captain: ${escapeHtml(req.captain)} • ${escapeHtml(req.format)}</p>
+                        <p class="font-body text-label-sm text-on-surface-variant">Captain: ${escapeHtml(req.captain)} • ${escapeHtml(req.format)}</p>
                       </div>
                     </div>
                     ${statusBadgeHtml(req.status)}
                   </div>
-                  <p class="font-body text-body-md text-on-surface text-pretty">${escapeHtml(req.message)}</p>
-                  <div class="flex flex-wrap items-center gap-gutter-md text-label-md text-on-surface-variant">
+                  <p class="font-body text-body-sm text-on-surface text-pretty">${escapeHtml(req.message)}</p>
+                  <div class="flex flex-wrap items-center gap-gutter-sm text-label-md text-on-surface-variant">
                     <span class="flex items-center gap-1"><span class="material-symbols-outlined text-body-md text-primary">calendar_today</span><span class="font-mono text-mono-sm">${escapeHtml(req.date)} • ${escapeHtml(req.time)}</span></span>
                     <span class="flex items-center gap-1"><span class="material-symbols-outlined text-body-md text-primary">location_on</span><span>${escapeHtml(req.ground)}</span></span>
                   </div>
-                  <div class="flex items-center gap-gutter-sm pt-1">
-                    <button type="button" onclick="respondToRequest('${req.id}', true)" class="px-4 py-2 rounded-full bg-primary text-on-primary text-label-lg hover:bg-secondary active:scale-95 transition-all flex items-center gap-1.5">
+                  <div class="flex items-center gap-2 pt-0.5">
+                    <button type="button" onclick="respondToRequest('${req.id}', true)" class="ctc-approval-glow px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#9A6E0C] to-[#C8961E] text-label-md font-semibold text-[#2A1A02] hover:brightness-105 active:scale-95 transition-all flex items-center gap-1.5">
                       <span class="material-symbols-outlined text-title-md">check</span><span>Accept Match</span>
                     </button>
-                    <button type="button" onclick="respondToRequest('${req.id}', false)" class="px-4 py-2 rounded-full border border-error/40 text-error text-label-lg hover:bg-error-container/40 active:scale-95 transition-all flex items-center gap-1.5">
+                    <button type="button" onclick="respondToRequest('${req.id}', false)" class="px-3.5 py-1.5 rounded-full border border-error/40 text-error text-label-md hover:bg-error-container/40 active:scale-95 transition-all flex items-center gap-1.5">
                       <span class="material-symbols-outlined text-title-md">close</span><span>Reject</span>
                     </button>
                   </div>
@@ -6354,26 +6449,26 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
               `).join('')}
             </section>
 
-            <section class="ctc-home-card rounded-xl bg-surface/95 backdrop-blur-sm border border-outline-variant/60 p-gutter-lg flex flex-col gap-gutter-md">
+            <section class="ctc-home-card rounded-xl bg-surface/95 backdrop-blur-sm border border-outline-variant/60 p-gutter-md flex flex-col gap-gutter-sm">
               <div class="flex items-center justify-between gap-2">
-                <h2 class="font-display text-title-lg sm:text-headline-md text-on-surface">Upcoming Confirmed Matches</h2>
+                <h2 class="font-display text-title-md sm:text-title-lg text-on-surface">Upcoming Confirmed Matches</h2>
                 <button type="button" onclick="navigateTo('upcoming')" class="font-label text-label-md text-primary hover:underline shrink-0">Match Dashboard</button>
               </div>
               ${upcoming.length === 0 ? `
-                <div class="rounded-lg bg-surface-container-low p-gutter-md text-center">
-                  <p class="font-body text-body-md text-on-surface-variant">No confirmed matches scheduled yet.</p>
+                <div class="rounded-lg bg-surface-container-low p-3 text-center">
+                  <p class="font-body text-body-sm text-on-surface-variant">No confirmed matches scheduled yet.</p>
                 </div>
               ` : upcoming.map(m => `
-                <div class="rounded-xl bg-surface-container border border-outline-variant/60 p-gutter-md flex items-center justify-between gap-gutter-md transition-colors hover:border-primary/40">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-lg bg-secondary text-on-secondary flex items-center justify-center font-title text-label-lg shrink-0">${escapeHtml(m.opponentShort)}</div>
+                <div class="rounded-lg bg-surface-container border border-outline-variant/60 p-3 flex items-center justify-between gap-gutter-sm transition-colors hover:border-primary/40">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="h-9 w-9 rounded-lg bg-secondary text-on-secondary flex items-center justify-center font-title text-label-md shrink-0">${escapeHtml(m.opponentShort)}</div>
                     <div class="min-w-0">
                       <p class="font-title text-title-md text-on-surface truncate">vs ${escapeHtml(m.opponentName)}</p>
                       <p class="font-mono text-mono-sm text-on-surface-variant">${escapeHtml(m.date)} • ${escapeHtml(m.time)} • ${escapeHtml(m.format)}</p>
                       <p class="font-body text-label-sm text-primary truncate">${escapeHtml(m.ground)}</p>
                     </div>
                   </div>
-                  <div class="flex flex-col items-end gap-2 shrink-0">
+                  <div class="flex flex-col items-end gap-1.5 shrink-0">
                     ${statusBadgeHtml(m.status)}
                     <button type="button" onclick="openMatchDetailsModal('${m.id}')" class="font-label text-label-md text-primary hover:underline">Details</button>
                   </div>
@@ -6388,11 +6483,11 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
 
     function renderTeamCard(team) {
       return `
-        <article class="ctc-home-card h-full min-w-[260px] snap-start rounded-2xl border border-white/70 bg-gradient-to-br from-white via-white to-orange-50/50 p-4 shadow-[0_12px_30px_-18px_rgba(15,23,42,0.45)] transition-all hover:-translate-y-1 hover:shadow-[0_18px_36px_-18px_rgba(217,104,70,0.4)] md:min-w-0 flex flex-col justify-between gap-gutter-md">
+        <article class="ctc-home-card h-full min-w-[230px] snap-start rounded-xl border border-white/70 bg-gradient-to-br from-white via-white to-orange-50/50 p-3.5 shadow-[0_8px_22px_-16px_rgba(15,23,42,0.4)] transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-16px_rgba(217,104,70,0.4)] md:min-w-0 flex flex-col justify-between gap-gutter-sm">
           <div class="flex flex-col gap-gutter-sm">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-3 min-w-0">
-                <div class="relative h-14 w-14 shrink-0 rounded-full bg-gradient-to-br from-orange-500 to-[#16233A] p-[3px] shadow-lg">
+                <div class="relative h-12 w-12 shrink-0 rounded-full bg-gradient-to-br from-orange-500 to-[#16233A] p-[3px] shadow-md">
                   <span class="ctc-avatar-orbit absolute -inset-1 rounded-full border-2 border-dashed border-orange-300/70" aria-hidden="true"></span>
                   <div class="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 border-white bg-white font-display text-title-lg text-[#16233A]">
                     ${teamAvatarMarkup(team) || escapeHtml(team.short)}
@@ -6415,9 +6510,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
             </div>
           </div>
 
-          <div class="flex items-center gap-gutter-sm pt-2 border-t border-outline-variant/40">
-            <button type="button" onclick="openTeamProfileModal('${team.id}')" class="flex-1 rounded-full border border-orange-300 bg-orange-50 px-3 py-2 font-label text-label-md text-orange-700 transition-all hover:bg-orange-100 active:scale-95">View Team</button>
-            <button type="button" onclick="openSendRequestModal('${team.id}')" class="flex-1 rounded-full bg-[#D96846] px-3 py-2 font-label text-label-md text-white shadow-md shadow-orange-500/25 transition-all hover:bg-[#C25435] active:scale-95">Send Request</button>
+          <div class="flex items-center gap-2 pt-1.5 border-t border-outline-variant/40">
+            <button type="button" onclick="openTeamProfileModal('${team.id}')" class="flex-1 rounded-full border border-orange-300 bg-orange-50 px-3 py-1.5 font-label text-label-md text-orange-700 transition-all hover:bg-orange-100 active:scale-95">View Team</button>
+            <button type="button" onclick="openSendRequestModal('${team.id}')" class="flex-1 rounded-full bg-[#D96846] px-3 py-1.5 font-label text-label-md text-white shadow-md shadow-orange-500/25 transition-all hover:bg-[#C25435] active:scale-95">Send Request</button>
           </div>
         </article>
       `;
