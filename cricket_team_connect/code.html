@@ -5797,7 +5797,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
                     <div class="rounded-lg bg-white p-1.5 shadow-lg">
                       ${qr ? `<img src="${qr}" alt="Match pass QR code" class="${compact ? 'h-20 w-20' : 'h-24 w-24'}" />` : '<span class="flex h-24 w-24 items-center justify-center text-center font-label text-[9px] text-slate-500">QR unavailable</span>'}
                     </div>
-                    <button type="button" onclick="downloadMatchTicketPdf('${match.id}', this)" class="inline-flex h-8 items-center justify-center gap-1 rounded-md bg-white px-3 font-label text-[10px] font-bold text-slate-800 shadow hover:bg-blue-50 disabled:opacity-60">
+                    <button type="button" onclick="downloadMatchTicketPdf('${match.id}', this)" aria-label="Download match pass PDF" class="inline-flex h-8 items-center justify-center gap-1 rounded-md bg-white px-3 font-label text-[10px] font-bold text-slate-800 shadow hover:bg-blue-50 disabled:opacity-60">
                       <span class="material-symbols-outlined text-[16px]">download</span> DOWNLOAD
                     </button>
                     <button type="button" onclick="openMatchDetailsModal('${match.id}')" class="inline-flex h-7 items-center justify-center gap-1 rounded-md border border-white/30 bg-white/5 px-3 font-label text-[9px] text-white hover:bg-white/10">
