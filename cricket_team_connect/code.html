@@ -629,6 +629,59 @@
     }
 
     /* =====================================================================
+       TEAM CHALLENGE REVIEW DIALOG (Send Match Request confirmation).
+       Scoped to .ctc-match-review so every other confirmation dialog keeps
+       its existing appearance and behaviour.
+       ===================================================================== */
+    .ctc-match-review {
+      max-width: 440px;
+      padding: 24px;
+      border-radius: 24px;
+      border-color: #E2E8F0;
+      box-shadow: 0 24px 60px -24px rgba(15, 23, 42, 0.5);
+    }
+    .ctc-match-review #ctc-action-confirm-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #0F172A;
+    }
+    .ctc-match-review #ctc-action-confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .ctc-match-review #ctc-action-confirm-cancel {
+      border-radius: 999px;
+      border-color: #0B2A4A;
+      background: #FFFFFF;
+      color: #0B2A4A;
+      font-weight: 700;
+      transition: background-color 160ms ease, transform 120ms ease;
+    }
+    .ctc-match-review #ctc-action-confirm-cancel:hover { background: #F1F5F9; }
+    .ctc-match-review #ctc-action-confirm-cancel:active { transform: scale(0.97); }
+    .ctc-match-review #ctc-action-confirm-confirm {
+      border-radius: 999px;
+      background: linear-gradient(100deg, #9A6E0C 0%, #D8B35F 45%, #F0DCA8 70%, #A87A16 100%);
+      color: #2A1A02;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(201, 161, 91, 0.35);
+      transition: filter 160ms ease, transform 120ms ease, box-shadow 160ms ease;
+    }
+    .ctc-match-review #ctc-action-confirm-confirm:hover { filter: brightness(1.05); box-shadow: 0 6px 20px rgba(201, 161, 91, 0.45); }
+    .ctc-match-review #ctc-action-confirm-confirm:active { transform: scale(0.97); }
+    @media (max-width: 420px) {
+      .ctc-match-review { padding: 20px; }
+      .ctc-match-review #ctc-action-confirm-actions { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ctc-match-review #ctc-action-confirm-confirm,
+      .ctc-match-review #ctc-action-confirm-cancel { transition: none; }
+    }
+
+    /* =====================================================================
        ROYAL BLUE HOMEPAGE THEME
        Light mode only. The Midnight Royal Purple navigation rail stays as
        is; the homepage becomes a lighter, coordinated royal-blue workspace.
@@ -1908,7 +1961,8 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     <section class="w-full max-w-md rounded-xl border border-outline-variant bg-surface shadow-xl p-gutter-lg ctc-page-enter">
       <h2 id="ctc-action-confirm-title" class="font-display text-title-md text-on-surface">Confirm action</h2>
       <p id="ctc-action-confirm-body" class="mt-2 font-body text-body-md text-on-surface-variant"></p>
-      <div class="mt-5 flex items-center justify-end gap-gutter-sm">
+      <div id="ctc-action-confirm-rich" class="hidden"></div>
+      <div id="ctc-action-confirm-actions" class="mt-5 flex items-center justify-end gap-gutter-sm">
         <button id="ctc-action-confirm-cancel" type="button" class="px-4 py-2 rounded-full border border-outline-variant text-label-lg text-on-surface-variant hover:bg-surface-container">Keep Team</button>
         <button id="ctc-action-confirm-confirm" type="button" class="px-4 py-2 rounded-full bg-error text-on-error text-label-lg">Archive Team</button>
       </div>
@@ -4403,6 +4457,15 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       const confirmed = await askConfirm({
         title: 'Send Match Request',
         message: `Review before sending. Date: ${date ? formatIndiaDateLong(date) : 'Not set'}; Start time: ${time ? formatTime12h(time) : 'Not set'}; Duration: ${date && time ? hoursLabel : 'Not set'}; End time: ${explicitEndTime ? formatTime12h(explicitEndTime) : 'Not set'}; Ground: ${ground || 'To be agreed'}; Opponent: ${team.name}. A request is not a confirmed booking.`,
+        subtitle: 'Review your match details before sending.',
+        details: [
+          ['Opponent', team.name],
+          ['Date', date ? formatIndiaDateLong(date) : 'Not set'],
+          ['Duration', hoursLabel],
+          ['Start Time', time ? formatTime12h(time) : 'Not set', { chip: !time }],
+          ['Ground', ground || 'To be agreed']
+        ],
+        note: 'A request is not a confirmed booking.',
         confirmLabel: 'Send Match Request',
         cancelLabel: 'Keep Editing'
       });
@@ -11935,9 +11998,42 @@ function renderOwnedTeamsPanel() {
 
     // Reusable action-specific confirmation (no generic Yes/No).
     let actionConfirmResolver = null;
+    // Structured review rows for the Team Challenge confirmation. Only rendered
+    // when a caller passes `details`; every other confirmation keeps its dialog.
+    function renderActionConfirmDetails(options) {
+      const rows = (options.details || []).map(([label, value, rowOptions]) => {
+        const isChip = rowOptions && rowOptions.chip;
+        return `
+          <div class="flex items-center justify-between gap-4 border-b border-slate-200/90 px-4 py-3 last:border-0">
+            <span class="font-body text-[13px] text-slate-500">${escapeHtml(label)}</span>
+            ${isChip
+              ? `<span class="shrink-0 rounded-full border border-[#D8B15A]/50 bg-[#F6ECD5] px-2.5 py-0.5 font-label text-[11px] font-bold text-[#7A5A12]">${escapeHtml(value)}</span>`
+              : `<span class="max-w-[62%] text-right font-body text-[13px] font-semibold text-slate-900">${escapeHtml(value)}</span>`}
+          </div>`;
+      }).join('');
+      return `
+        <p class="mt-1 font-body text-[13px] text-slate-500">${escapeHtml(options.subtitle || '')}</p>
+        <div class="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">${rows}</div>
+        ${options.note ? `
+          <div class="mt-3 flex items-center gap-2 rounded-lg bg-[#EEF4FB] px-3 py-2.5 font-body text-[12.5px] text-slate-700">
+            <span class="material-symbols-outlined text-[16px] text-[#526F96]" aria-hidden="true">info</span>
+            <span>${escapeHtml(options.note)}</span>
+          </div>` : ''}`;
+    }
+
     function askConfirm(options) {
       const modal = document.getElementById('ctc-action-confirm-modal');
       if (!modal) return Promise.resolve(window.confirm(options.message || 'Continue?'));
+      const section = modal.querySelector('section');
+      const body = document.getElementById('ctc-action-confirm-body');
+      const rich = document.getElementById('ctc-action-confirm-rich');
+      const hasDetails = Array.isArray(options.details) && options.details.length > 0;
+      if (section) section.classList.toggle('ctc-match-review', hasDetails);
+      if (body) body.classList.toggle('hidden', hasDetails);
+      if (rich) {
+        rich.classList.toggle('hidden', !hasDetails);
+        rich.innerHTML = hasDetails ? renderActionConfirmDetails(options) : '';
+      }
       document.getElementById('ctc-action-confirm-title').textContent = options.title || 'Confirm action';
       document.getElementById('ctc-action-confirm-body').textContent = options.message || '';
       document.getElementById('ctc-action-confirm-confirm').textContent = options.confirmLabel || 'Confirm';
