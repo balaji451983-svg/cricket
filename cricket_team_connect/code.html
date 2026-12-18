@@ -6711,7 +6711,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
           main.innerHTML = renderLiveScoreboardView();
           break;
         case 'history':
-          main.innerHTML = renderMatchDashboardView('history');
+          main.innerHTML = renderMatchHistoryView();
           break;
         case 'chat':
           main.innerHTML = renderChatView();
@@ -10778,7 +10778,10 @@ function renderOwnedTeamsPanel() {
       state.activeScoreboardId = matchId;
       try {
         await loadLiveScoreboard(matchId);
-        subscribeLiveScoreboard(matchId);
+        // Completed scorecards never change; subscribing would be a wasted
+        // realtime channel and repeated refetches.
+        const match = (state.matches || []).find(item => item.id === matchId);
+        if (!match || match.status !== 'Completed') subscribeLiveScoreboard(matchId);
       } catch (error) {
         console.error('Could not load the live scoreboard.', error);
         showToast('The scoreboard could not be loaded. Please retry.', 'error');
@@ -10804,16 +10807,26 @@ function renderOwnedTeamsPanel() {
         showToast('That match is no longer available.', 'error');
         return;
       }
-      if (matchTimePassed(match)) {
-        openExpiredMatchModal(matchId);
-        return;
-      }
-      if (!matchInProgress(match) && match.status !== 'Completed' && !matchIsOnScheduledDate(match)) {
-        openScoreboardDateNotice(matchId);
-        return;
+      // Completed matches are always viewable: the saved board is opened in
+      // read-only mode (the Live Scoreboard hides scoring controls for a
+      // completed board). Expiry/date gates apply only to unfinished matches.
+      if (match.status !== 'Completed') {
+        if (matchTimePassed(match)) {
+          openExpiredMatchModal(matchId);
+          return;
+        }
+        if (!matchInProgress(match) && !matchIsOnScheduledDate(match)) {
+          openScoreboardDateNotice(matchId);
+          return;
+        }
       }
       const board = (state.scoreboards || []).find(item => item.matchId === matchId);
       if (!board) {
+        if (match.status === 'Completed') {
+          showToast('No saved scorecard is available for this match.', 'info');
+          openMatchDetailsModal(matchId);
+          return;
+        }
         notStartedMatchId = matchId;
         state.liveScoreboard = null;
         state.activeScoreboardId = null;
@@ -12251,15 +12264,48 @@ function renderOwnedTeamsPanel() {
 
     function escapeRegex(value) { return String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
+    // One result classification used by every Match History section.
+    // Derived only from the saved match record, never invented.
+    function matchResultKind(match, teamId) {
+      if (!match) return 'unknown';
+      if (match.status === 'Cancelled') return 'cancelled';
+      if (match.status !== 'Completed') return matchTimePassed(match) ? 'expired' : 'upcoming';
+      const result = String(match.result || '').trim();
+      if (/tied|tie\b/i.test(result)) return 'tied';
+      if (/\bno result\b|\babandoned\b/i.test(result)) return 'no_result';
+      // Use the team names recorded on THIS match, not just the primary team.
+      const homeIsMine = match.homeTeamId === teamId;
+      const teamName = (homeIsMine ? match.homeTeamName : match.awayTeamName) || ownedTeamName(teamId);
+      const opponent = match.opponentName || (homeIsMine ? match.awayTeamName : match.homeTeamName) || '';
+      if (teamName && new RegExp(escapeRegex(teamName) + '\\s+(won|beat)', 'i').test(result)) return 'won';
+      if (opponent && new RegExp(escapeRegex(opponent) + '\\s+(won|beat)', 'i').test(result)) return 'lost';
+      if (!result) return 'no_result';
+      return /won|beat/i.test(result) ? 'lost' : 'no_result';
+    }
+
+    function matchResultChip(kind) {
+      const map = {
+        won: ['WON', 'bg-emerald-100 text-emerald-800 border-emerald-300'],
+        lost: ['LOST', 'bg-red-100 text-red-800 border-red-300'],
+        tied: ['TIED', 'bg-blue-100 text-blue-800 border-blue-300'],
+        no_result: ['NO RESULT', 'bg-slate-100 text-slate-700 border-slate-300'],
+        cancelled: ['CANCELLED', 'bg-surface-container text-on-surface-variant border-outline-variant'],
+        upcoming: ['UPCOMING', 'bg-primary-container/60 text-on-primary-container border-primary/30'],
+        expired: ['TIME PASSED', 'bg-amber-100 text-amber-800 border-amber-300']
+      };
+      const [label, classes] = map[kind] || map.no_result;
+      return `<span class="inline-flex shrink-0 items-center rounded-full border px-1.5 py-0.5 font-label text-[8.5px] font-extrabold uppercase tracking-wide ${classes}">${label}</span>`;
+    }
+
     function matchAnalyticsStats(teamId) {
       const teamName = ownedTeamName(teamId);
       const completed = (state.matches || []).filter(m => m.status === 'Completed' && (m.homeTeamId === teamId || m.awayTeamId === teamId));
       let won = 0; let lost = 0; let tied = 0;
       for (const match of completed) {
-        const result = match.result || '';
-        if (/tied|tie/i.test(result)) tied++;
-        else if (new RegExp(escapeRegex(teamName) + ' won', 'i').test(result)) won++;
-        else lost++;
+        const kind = matchResultKind(match, teamId);
+        if (kind === 'tied') tied++;
+        else if (kind === 'won') won++;
+        else if (kind === 'lost') lost++;
       }
       const total = completed.length;
       const innings = ((state.matchAnalytics && state.matchAnalytics.innings) || []);
@@ -12268,8 +12314,13 @@ function renderOwnedTeamsPanel() {
         if (inningsRow.batting_team_id === teamId) runs += Number(inningsRow.runs) || 0;
         if (inningsRow.bowling_team_id === teamId) wickets += Number(inningsRow.wickets) || 0;
       }
+      // Recent form is newest first: W / L / T chips built from real results.
+      const recentResults = completed.slice(0, 5).map(match => {
+        const kind = matchResultKind(match, teamId);
+        return kind === 'won' ? 'W' : kind === 'lost' ? 'L' : kind === 'tied' ? 'T' : '-';
+      });
       // Some completed matches only have result text, no innings rows. Never invent numbers.
-      return { total, won, lost, tied, winPct: total ? Math.round((won / total) * 100) : 0, runs, wickets, recent: completed.slice(0, 5), hasScorecards: innings.length > 0 };
+      return { total, won, lost, tied, winPct: total ? Math.round((won / total) * 100) : 0, runs, wickets, recent: completed.slice(0, 5), recentResults, hasScorecards: innings.length > 0, teamName };
     }
 
     function renderBarChart(title, bars, icon) {
@@ -12328,31 +12379,302 @@ function renderOwnedTeamsPanel() {
         }).join('') + `</tbody></table></section>`;
     }
 
+    function analyticsStatTile(label, value, tone = '') {
+      return `<div class="rounded-lg border border-outline-variant/40 bg-surface-container-low px-2.5 py-1.5">
+        <p class="font-label text-[9px] font-semibold uppercase tracking-wide text-on-surface-variant">${escapeHtml(label)}</p>
+        <p class="mt-0.5 font-title text-[16px] font-extrabold leading-none tabular-nums text-on-surface ${tone}">${escapeHtml(String(value))}</p>
+      </div>`;
+    }
+
     function renderMatchAnalyticsSection(teamId) {
       const key = teamId || (state.myTeam && state.myTeam.id);
       if (key && !matchAnalyticsLoading) loadMatchAnalytics(key);
-      if (!key) return `<section class="rounded-xl border border-outline-variant/60 p-4"><h2 class="font-title text-title-lg">Match Analytics</h2><p>No team selected.</p></section>`;
+      if (!key) return '';
       const stats = matchAnalyticsStats(key);
-      const recentBars = stats.recent.map((match, index) => ({ label: `Match ${index + 1}`, value: /won/i.test(match.result || '') ? 1 : /tied/i.test(match.result || '') ? 0.5 : 0 })).reverse();
-      const recentTable = stats.recent.length ? `<table class="w-full text-left"><thead><tr><th class="px-2 py-1">Match</th><th>Opponent</th><th>Date</th><th>Result</th><th>Score</th></tr></thead><tbody>${stats.recent.map(match => `<tr class="border-t border-outline-variant/50"><td class="px-2 py-1 font-mono text-label-sm">${escapeHtml(match.id ? match.id.slice(0,8) : '')}</td><td>${escapeHtml(match.opponentName || match.awayTeamName || match.homeTeamName || '')}</td><td>${escapeHtml(match.date || '')}</td><td>${escapeHtml(match.result || 'Completed')}</td><td>${escapeHtml(match.score || match.result || 'Not recorded')}</td></tr>`).join('')}</tbody></table>` : '<p class="font-body text-label-sm text-on-surface-variant">No completed matches.</p>';
-      return `<section class="flex flex-col gap-4 rounded-xl border border-primary/25 bg-surface/90 p-gutter-md">
-        <div class="flex items-center justify-between gap-3"><h2 class="flex items-center gap-2 font-title text-title-lg"><span class="material-symbols-outlined text-primary">query_stats</span>Team &amp; Player Analytics</h2><span class="font-label text-label-sm text-on-surface-variant">${stats.total} completed</span></div>
-        ${matchAnalyticsError ? `<p class="rounded-lg bg-error/10 p-3 text-label-sm text-error">${escapeHtml(matchAnalyticsError)}</p>` : ''}
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          ${[['Total Matches', stats.total],['Matches Won', stats.won],['Matches Lost', stats.lost],['Matches Tied', stats.tied],['Win Percentage', stats.winPct + '%'],['Total Runs', stats.runs],['Total Wickets', stats.wickets],['Recent Results', stats.recent.length]].map(([label,value]) => `<div class="rounded-lg bg-surface-container-low p-3"><p class="font-label text-label-sm text-on-surface-variant">${label}</p><p class="mt-1 font-title text-title-md tabular-nums">${value}</p></div>`).join('')}
+      const pct = value => stats.total ? Math.round((value / stats.total) * 100) : 0;
+      const recentChips = stats.recentResults.length
+        ? stats.recentResults.map(result => `<span class="inline-flex h-5 w-5 items-center justify-center rounded-full font-label text-[9px] font-extrabold ${result === 'W' ? 'bg-emerald-500 text-white' : result === 'L' ? 'bg-red-500 text-white' : result === 'T' ? 'bg-blue-400 text-white' : 'bg-surface-container-high text-on-surface-variant'}">${result}</span>`).join('')
+        : '<span class="font-body text-[10px] text-on-surface-variant">No completed matches</span>';
+      const filterTile = (kind, label, count, share, classes) => `
+        <button type="button" onclick="setMatchHistoryFilter('${kind}'); scrollToMatchHistoryTable();" class="rounded-md px-1.5 py-1 text-left ring-1 transition-colors ${classes}">
+          <span class="block font-label text-[8px] font-bold uppercase tracking-wide">${label} ${count}/${stats.total}</span>
+          <span class="block font-title text-[11px] font-extrabold">${share}%</span>
+        </button>`;
+      return `<section class="flex flex-col gap-2 rounded-xl border border-outline-variant/60 bg-surface p-2.5 shadow-sm" aria-label="Team and player analytics">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="flex items-center gap-1.5 font-title text-[13.5px] font-extrabold text-on-surface"><span class="material-symbols-outlined text-[17px] text-primary" aria-hidden="true">query_stats</span>Team &amp; Player Analytics</h2>
+          <span class="rounded-full bg-surface-container px-2 py-0.5 font-label text-[9px] font-bold text-on-surface-variant">${stats.total} completed</span>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          ${renderWinLossDonut(stats)}
-          ${renderBarChart('Runs Scored', [{ label: 'Team runs', value: stats.runs }], 'sports_cricket')}
-          ${renderBarChart('Wickets Taken', [{ label: 'Wickets', value: stats.wickets }], 'sports_baseball')}
-          ${renderBarChart('Recent Match Performance', recentBars, 'history')}
-          ${renderPlayerPerformanceChart(key)}
+        ${matchAnalyticsError ? `<p class="rounded-lg bg-error/10 px-2.5 py-1.5 font-body text-[10.5px] text-error">${escapeHtml(matchAnalyticsError)}</p>` : ''}
+        <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+          ${analyticsStatTile('Total Matches Played', stats.total)}
+          ${analyticsStatTile('Matches Won', stats.won, 'text-emerald-700')}
+          ${analyticsStatTile('Matches Lost', stats.lost, 'text-red-600')}
+          ${analyticsStatTile('Matches Tied', stats.tied, 'text-blue-600')}
+          ${analyticsStatTile('Win Percentage', stats.winPct + '%')}
+          ${analyticsStatTile('Total Runs Scored', stats.runs)}
+          ${analyticsStatTile('Total Wickets Taken', stats.wickets)}
+          <div class="rounded-lg border border-outline-variant/40 bg-surface-container-low px-2.5 py-1.5">
+            <p class="font-label text-[9px] font-semibold uppercase tracking-wide text-on-surface-variant">Recent Results</p>
+            <div class="mt-1 flex items-center gap-1">${recentChips}</div>
+          </div>
         </div>
-        <section class="overflow-x-auto"><h4 class="mb-2 font-title text-title-md">Match History</h4>${recentTable}</section>
-        ${renderPlayerStatsTable()}
-        ${!stats.total ? '<p class="rounded-lg border border-dashed border-outline-variant p-4 text-label-sm text-on-surface-variant">No completed matches recorded. Statistics will appear after matches are completed.</p>' : ''}
+        <div class="rounded-lg border border-outline-variant/40 bg-surface-container-low p-2.5">
+          <p class="flex items-center justify-between gap-2 font-label text-[10px] font-bold text-on-surface">Match Win/Loss <span class="font-normal text-on-surface-variant">${stats.total} completed</span></p>
+          <div class="mt-1.5 flex h-2 overflow-hidden rounded-full bg-surface-container-high" role="img" aria-label="Win, loss and tie distribution">
+            ${stats.won ? `<span class="h-full bg-emerald-500" style="width:${pct(stats.won)}%"></span>` : ''}
+            ${stats.lost ? `<span class="h-full bg-red-400" style="width:${pct(stats.lost)}%"></span>` : ''}
+            ${stats.tied ? `<span class="h-full bg-blue-400" style="width:${pct(stats.tied)}%"></span>` : ''}
+          </div>
+          <div class="mt-1.5 grid grid-cols-3 gap-1.5">
+            ${filterTile('won', 'Won', stats.won, pct(stats.won), 'bg-emerald-50 text-emerald-800 ring-emerald-200 hover:bg-emerald-100')}
+            ${filterTile('lost', 'Lost', stats.lost, pct(stats.lost), 'bg-red-50 text-red-800 ring-red-200 hover:bg-red-100')}
+            ${filterTile('tied', 'Tied', stats.tied, pct(stats.tied), 'bg-blue-50 text-blue-800 ring-blue-200 hover:bg-blue-100')}
+          </div>
+          <button type="button" onclick="scrollToMatchHistoryTable()" class="mt-1.5 inline-flex items-center gap-1 font-label text-[9.5px] font-semibold text-primary hover:underline">View Full Match Breakdown &amp; Live Scorecard <span class="material-symbols-outlined text-[13px]" aria-hidden="true">arrow_forward</span></button>
+        </div>
+        ${!stats.total ? '<p class="rounded-lg border border-dashed border-outline-variant p-2.5 text-center font-body text-[10.5px] text-on-surface-variant">No completed matches recorded. Statistics appear after matches are completed.</p>' : ''}
       </section>`;
     }
+    // ---------------------- Match History redesign ----------------------
+    let matchHistoryFilter = 'all';
+    const MATCH_HISTORY_FILTERS = [
+      ['all', 'All Matches'], ['upcoming', 'Upcoming'], ['completed', 'Completed'],
+      ['won', 'Won'], ['lost', 'Lost'], ['tied', 'Tied'], ['cancelled', 'Cancelled']
+    ];
+
+    function setMatchHistoryFilter(filter) {
+      matchHistoryFilter = MATCH_HISTORY_FILTERS.some(([key]) => key === filter) ? filter : 'all';
+      renderCurrentView();
+    }
+
+    function scrollToMatchHistoryTable() {
+      const target = document.getElementById('ctc-match-history-table');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function oversLabel(balls) {
+      const legal = Number(balls) || 0;
+      return `${Math.floor(legal / 6)}.${legal % 6}`;
+    }
+
+    // One entry per real match with saved scores taken from the scorecard
+    // innings rows. Nothing is invented: hasData is false when no scorecard
+    // was saved for that match.
+    function historyEntries(teamId) {
+      const innings = (state.matchAnalytics && state.matchAnalytics.innings) || [];
+      return (state.matches || [])
+        .filter(match => (match.homeTeamId === teamId || match.awayTeamId === teamId) && !matchPastRetention(match))
+        .map(match => {
+          const rows = innings.filter(row => row.match_id === match.id);
+          const mine = rows.filter(row => row.batting_team_id === teamId);
+          const theirs = rows.filter(row => row.batting_team_id !== teamId);
+          const sum = (list, field) => list.reduce((total, row) => total + (Number(row[field]) || 0), 0);
+          return {
+            match,
+            kind: matchResultKind(match, teamId),
+            hasData: rows.length > 0,
+            myRuns: sum(mine, 'runs'), myWickets: sum(mine, 'wickets'), myBalls: sum(mine, 'legal_balls'),
+            oppRuns: sum(theirs, 'runs'), oppWickets: sum(theirs, 'wickets'), oppBalls: sum(theirs, 'legal_balls')
+          };
+        })
+        .sort((a, b) => Date.parse(b.match.scheduledAt || '') - Date.parse(a.match.scheduledAt || ''));
+    }
+
+    function filterHistoryEntries(entries) {
+      if (matchHistoryFilter === 'all') return entries;
+      if (matchHistoryFilter === 'completed') return entries.filter(entry => entry.match.status === 'Completed');
+      if (matchHistoryFilter === 'upcoming') return entries.filter(entry => entry.kind === 'upcoming' || entry.kind === 'expired');
+      if (matchHistoryFilter === 'cancelled') return entries.filter(entry => entry.kind === 'cancelled');
+      return entries.filter(entry => entry.kind === matchHistoryFilter);
+    }
+
+    function historyEntryCounts(entries) {
+      const counts = { all: entries.length, upcoming: 0, completed: 0, won: 0, lost: 0, tied: 0, cancelled: 0 };
+      for (const entry of entries) {
+        if (entry.match.status === 'Completed') counts.completed++;
+        if (entry.kind === 'upcoming' || entry.kind === 'expired') counts.upcoming++;
+        if (entry.kind === 'won') counts.won++;
+        if (entry.kind === 'lost') counts.lost++;
+        if (entry.kind === 'tied') counts.tied++;
+        if (entry.kind === 'cancelled') counts.cancelled++;
+      }
+      return counts;
+    }
+
+    // Aggregates every batting/bowling stat from the saved innings JSON.
+    function playerAggregates(teamId) {
+      const innings = (state.matchAnalytics && state.matchAnalytics.innings) || [];
+      const players = new Map();
+      const player = name => {
+        const key = String(name || '').trim();
+        if (!key) return null;
+        if (!players.has(key)) players.set(key, { name: key, matches: new Set(), runs: 0, balls: 0, fours: 0, sixes: 0, legalBalls: 0, runsConceded: 0, wickets: 0, bestWickets: 0, bestRuns: Infinity });
+        return players.get(key);
+      };
+      for (const row of innings) {
+        if (row.batting_team_id === teamId) {
+          const batting = row.batting_stats && typeof row.batting_stats === 'object' ? row.batting_stats : {};
+          for (const [name, stat] of Object.entries(batting)) {
+            const entry = player(name); if (!entry) continue;
+            entry.matches.add(row.match_id);
+            entry.runs += Number(stat.runs) || 0;
+            entry.balls += Number(stat.balls) || 0;
+            entry.fours += Number(stat.fours) || 0;
+            entry.sixes += Number(stat.sixes) || 0;
+          }
+        }
+        if (row.bowling_team_id === teamId) {
+          const bowling = row.bowling_stats && typeof row.bowling_stats === 'object' ? row.bowling_stats : {};
+          for (const [name, stat] of Object.entries(bowling)) {
+            const entry = player(name); if (!entry) continue;
+            entry.matches.add(row.match_id);
+            entry.legalBalls += Number(stat.legal_balls) || 0;
+            entry.runsConceded += Number(stat.runs_conceded) || 0;
+            const wickets = Number(stat.wickets) || 0;
+            entry.wickets += wickets;
+            const conceded = Number(stat.runs_conceded) || 0;
+            if (wickets > entry.bestWickets || (wickets === entry.bestWickets && conceded < entry.bestRuns)) {
+              entry.bestWickets = wickets;
+              entry.bestRuns = conceded;
+            }
+          }
+        }
+      }
+      return Array.from(players.values()).map(entry => ({
+        ...entry,
+        matchesPlayed: entry.matches.size,
+        best: entry.bestWickets ? `${entry.bestWickets}/${entry.bestRuns === Infinity ? 0 : entry.bestRuns}` : '—'
+      }));
+    }
+
+    function historyTableHead(columns) {
+      return `<thead class="bg-surface-container-low font-label text-[8.5px] uppercase tracking-wide text-on-surface-variant"><tr>${columns.map(([label, extra]) => `<th class="whitespace-nowrap px-2 py-1.5 ${extra || ''}">${escapeHtml(label)}</th>`).join('')}</tr></thead>`;
+    }
+
+    function renderRunsScoredTable(entries) {
+      const rows = entries.filter(entry => entry.match.status === 'Completed');
+      return `<section class="overflow-hidden rounded-xl border border-outline-variant/60 bg-surface">
+        <h2 class="flex items-center gap-1.5 border-b border-outline-variant/40 px-2.5 py-2 font-title text-[12.5px] font-extrabold text-on-surface"><span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">sports_cricket</span>Runs Scored</h2>
+        ${rows.length ? `<div class="overflow-x-auto"><table class="w-full min-w-[560px] text-left font-body text-[10.5px]">
+          ${historyTableHead([['#'], ['Opponent'], ['Date'], ['Runs', 'text-right'], ['Wkts', 'text-right'], ['Overs', 'text-right'], ['Final Score'], ['Result']])}
+          <tbody>${rows.map((entry, index) => `<tr role="button" tabindex="0" onclick="openHistoryMatch('${entry.match.id}')" onkeydown="if(event.key==='Enter'){openHistoryMatch('${entry.match.id}')}" class="cursor-pointer border-t border-outline-variant/30 transition-colors hover:bg-surface-container-low/70">
+            <td class="px-2 py-1.5 tabular-nums">${index + 1}</td>
+            <td class="max-w-[110px] truncate px-2 py-1.5 font-semibold text-on-surface">vs ${escapeHtml(entry.match.opponentName || 'Opponent')}</td>
+            <td class="whitespace-nowrap px-2 py-1.5 text-on-surface-variant">${escapeHtml(entry.match.date || '')}</td>
+            <td class="px-2 py-1.5 text-right font-semibold tabular-nums">${entry.hasData ? entry.myRuns : '—'}</td>
+            <td class="px-2 py-1.5 text-right tabular-nums">${entry.hasData ? entry.myWickets : '—'}</td>
+            <td class="px-2 py-1.5 text-right tabular-nums">${entry.hasData ? oversLabel(entry.myBalls) : '—'}</td>
+            <td class="whitespace-nowrap px-2 py-1.5 tabular-nums">${entry.hasData ? `${entry.myRuns}/${entry.myWickets}` : 'Not recorded'}</td>
+            <td class="px-2 py-1.5">${matchResultChip(entry.kind)}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>` : `<p class="px-2.5 py-3 text-center font-body text-[10.5px] text-on-surface-variant">No completed matches yet.</p>`}
+      </section>`;
+    }
+
+    function renderBowlingTable(teamId) {
+      const players = playerAggregates(teamId)
+        .filter(entry => entry.legalBalls > 0)
+        .sort((a, b) => b.wickets - a.wickets || a.runsConceded - b.runsConceded);
+      return `<section class="overflow-hidden rounded-xl border border-outline-variant/60 bg-surface">
+        <h2 class="flex items-center gap-1.5 border-b border-outline-variant/40 px-2.5 py-2 font-title text-[12.5px] font-extrabold text-on-surface"><span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">sports_baseball</span>Wickets Taken · Bowling</h2>
+        ${players.length ? `<div class="overflow-x-auto"><table class="w-full min-w-[560px] text-left font-body text-[10.5px]">
+          ${historyTableHead([['Player Name'], ['Matches', 'text-right'], ['Overs', 'text-right'], ['Runs', 'text-right'], ['Wickets', 'text-right'], ['Economy', 'text-right'], ['Best Bowling', 'text-right']])}
+          <tbody>${players.map(entry => `<tr class="border-t border-outline-variant/30">
+            <td class="whitespace-nowrap px-2 py-1.5 font-semibold text-on-surface">${escapeHtml(entry.name)}</td>
+            <td class="px-2 py-1.5 text-right tabular-nums">${entry.matchesPlayed}</td>
+            <td class="px-2 py-1.5 text-right tabular-nums">${oversLabel(entry.legalBalls)}</td>
+            <td class="px-2 py-1.5 text-right tabular-nums">${entry.runsConceded}</td>
+            <td class="px-2 py-1.5 text-right font-bold tabular-nums">${entry.wickets}</td>
+            <td class="px-2 py-1.5 text-right tabular-nums">${entry.legalBalls ? (entry.runsConceded / (entry.legalBalls / 6)).toFixed(2) : '—'}</td>
+            <td class="px-2 py-1.5 text-right tabular-nums">${entry.best}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>` : `<p class="px-2.5 py-3 text-center font-body text-[10.5px] text-on-surface-variant">No bowling records saved yet.</p>`}
+      </section>`;
+    }
+
+    function renderPerformanceIndexTable(teamId) {
+      const players = playerAggregates(teamId)
+        .map(entry => ({ ...entry, index: entry.runs + 20 * entry.wickets }))
+        .sort((a, b) => b.index - a.index);
+      return `<section class="overflow-hidden rounded-xl border border-outline-variant/60 bg-surface">
+        <h2 class="flex items-center gap-1.5 border-b border-outline-variant/40 px-2.5 py-2 font-title text-[12.5px] font-extrabold text-on-surface"><span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">emoji_events</span>Player Performance Index <span class="font-label text-[8.5px] font-normal text-on-surface-variant">(Runs + 20 × Wickets)</span></h2>
+        ${players.length ? `<div class="overflow-x-auto"><table class="w-full min-w-[440px] text-left font-body text-[10.5px]">
+          ${historyTableHead([['Player Name'], ['Matches', 'text-right'], ['Total Runs', 'text-right'], ['Total Wickets', 'text-right'], ['Performance Index', 'text-right']])}
+          <tbody>${players.map((entry, index) => `<tr class="border-t border-outline-variant/30">
+            <td class="whitespace-nowrap px-2 py-1.5 font-semibold text-on-surface"><span class="mr-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-primary-container font-label text-[8px] font-bold text-on-primary-container">${index + 1}</span>${escapeHtml(entry.name)}</td>
+            <td class="px-2 py-1.5 text-right tabular-nums">${entry.matchesPlayed}</td>
+            <td class="px-2 py-1.5 text-right tabular-nums">${entry.runs}</td>
+            <td class="px-2 py-1.5 text-right tabular-nums">${entry.wickets}</td>
+            <td class="px-2 py-1.5 text-right font-extrabold tabular-nums text-primary">${entry.index}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>` : `<p class="px-2.5 py-3 text-center font-body text-[10.5px] text-on-surface-variant">No player records saved yet.</p>`}
+      </section>`;
+    }
+
+    function renderFullMatchHistoryTable(entries) {
+      return `<section id="ctc-match-history-table" class="scroll-mt-20 overflow-hidden rounded-xl border border-outline-variant/60 bg-surface">
+        <h2 class="flex items-center gap-1.5 border-b border-outline-variant/40 px-2.5 py-2 font-title text-[12.5px] font-extrabold text-on-surface"><span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">history</span>Complete Match History</h2>
+        ${entries.length ? `<div class="overflow-x-auto"><table class="w-full min-w-[720px] text-left font-body text-[10.5px]">
+          ${historyTableHead([['Match No.'], ['Opponent'], ['Date'], ['Format'], ['Our Score'], ['Opponent Score'], ['Overs'], ['Result'], ['Action']])}
+          <tbody>${entries.map((entry, index) => `<tr class="border-t border-outline-variant/30 transition-colors hover:bg-surface-container-low/70">
+            <td class="px-2 py-1.5 tabular-nums">${index + 1}</td>
+            <td class="max-w-[120px] truncate px-2 py-1.5 font-semibold text-on-surface">vs ${escapeHtml(entry.match.opponentName || 'Opponent')}</td>
+            <td class="whitespace-nowrap px-2 py-1.5 text-on-surface-variant">${escapeHtml(entry.match.date || '')}</td>
+            <td class="whitespace-nowrap px-2 py-1.5">${escapeHtml(entry.match.format || entry.match.matchType || 'Cricket')}</td>
+            <td class="whitespace-nowrap px-2 py-1.5 font-semibold tabular-nums">${entry.hasData ? `${entry.myRuns}/${entry.myWickets}` : 'Not recorded'}</td>
+            <td class="whitespace-nowrap px-2 py-1.5 tabular-nums">${entry.hasData ? `${entry.oppRuns}/${entry.oppWickets}` : 'Not recorded'}</td>
+            <td class="whitespace-nowrap px-2 py-1.5 tabular-nums">${entry.hasData ? oversLabel(entry.myBalls) : '—'}</td>
+            <td class="px-2 py-1.5">${matchResultChip(entry.kind)}</td>
+            <td class="px-2 py-1.5"><button type="button" onclick="openHistoryMatch('${entry.match.id}')" class="inline-flex min-h-7 items-center gap-0.5 rounded-full border border-outline-variant px-2 font-label text-[9.5px] font-semibold text-on-surface hover:bg-surface-container">View <span class="material-symbols-outlined text-[12px]" aria-hidden="true">arrow_forward</span></button></td>
+          </tr>`).join('')}</tbody>
+        </table></div>` : `<p class="px-2.5 py-4 text-center font-body text-[10.5px] text-on-surface-variant">No matches for this filter.</p>`}
+      </section>`;
+    }
+
+    // Completed matches open the saved historical scoreboard (read-only);
+    // matches without a saved board fall back to the match details modal.
+    async function openHistoryMatch(matchId) {
+      const match = (state.matches || []).find(item => item.id === matchId);
+      if (!match) { showToast('That match is no longer available.', 'error'); return; }
+      if (match.status === 'Completed') {
+        const hasBoard = (state.scoreboards || []).some(board => board.matchId === matchId);
+        if (hasBoard) { await openScoreboardForMatch(matchId); return; }
+        openMatchDetailsModal(matchId);
+        return;
+      }
+      if (matchTimePassed(match)) { openExpiredMatchModal(matchId); return; }
+      openMatchDetailsModal(matchId);
+    }
+
+    function renderMatchHistoryView() {
+      const teamId = state.myTeam && state.myTeam.id;
+      const allEntries = historyEntries(teamId);
+      const entries = filterHistoryEntries(allEntries);
+      const counts = historyEntryCounts(allEntries);
+      return `<div class="flex flex-col gap-2.5 ctc-page-enter">
+        <header class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <h1 class="flex items-center gap-1.5 font-display text-[20px] font-extrabold leading-tight text-on-surface">Match History</h1>
+            <p class="mt-0.5 font-body text-[11.5px] leading-snug text-on-surface-variant">Track your fixtures, completed results, scorecards and team analytics.</p>
+          </div>
+          <div class="flex shrink-0 items-center gap-1" aria-hidden="true">
+            <span class="material-symbols-outlined text-[24px] text-primary">sports_cricket</span>
+            <span class="material-symbols-outlined text-[13px] text-secondary">sports_baseball</span>
+            <span class="flex items-end gap-[2px]"><span class="h-4 w-[2px] rounded bg-primary"></span><span class="h-4 w-[2px] rounded bg-primary"></span><span class="h-4 w-[2px] rounded bg-primary"></span></span>
+          </div>
+        </header>
+        <div class="ctc-hide-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5" role="tablist" aria-label="Match history filters">
+          ${MATCH_HISTORY_FILTERS.map(([key, label]) => `<button type="button" role="tab" aria-selected="${matchHistoryFilter === key}" onclick="setMatchHistoryFilter('${key}')" class="shrink-0 whitespace-nowrap rounded-full px-3 py-1 font-label text-[10.5px] font-semibold transition-colors ${matchHistoryFilter === key ? 'bg-primary text-on-primary' : 'border border-outline-variant bg-surface text-on-surface-variant hover:border-primary/40 hover:text-primary'}">${label}${counts[key] ? ` (${counts[key]})` : ''}</button>`).join('')}
+        </div>
+        ${renderMatchAnalyticsSection(teamId)}
+        ${renderRunsScoredTable(entries)}
+        ${renderBowlingTable(teamId)}
+        ${renderPerformanceIndexTable(teamId)}
+        ${renderFullMatchHistoryTable(entries)}
+      </div>`;
+    }
+
     function matchCardDateLabel(match) {
       if (!match) return '';
       const parsed = match.scheduledAt
