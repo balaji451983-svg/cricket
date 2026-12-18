@@ -560,6 +560,59 @@
     }
 
     /* =====================================================================
+       NEW MATCH CHALLENGE POPUP — premium dark cricket theme.
+       Scoped to #ctc-request-modal so no other screen changes.
+       ===================================================================== */
+    #ctc-request-modal {
+      background: rgba(11, 20, 36, 0.74);
+      -webkit-backdrop-filter: blur(7px);
+      backdrop-filter: blur(7px);
+    }
+    #ctc-request-modal input, #ctc-request-modal select, #ctc-request-modal textarea { color-scheme: dark; }
+    #ctc-request-modal input:focus, #ctc-request-modal select:focus, #ctc-request-modal textarea:focus {
+      outline: none;
+      box-shadow: none;
+    }
+    #ctc-request-modal option { background: #172536; color: #F5F7FA; }
+    .ctc-challenge-panel { animation: ctcChallengeIn 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    @keyframes ctcChallengeIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.965); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .ctc-gold-bat-float { animation: ctcBatFloat 4.6s ease-in-out infinite; filter: drop-shadow(0 0 5px rgba(216, 177, 90, 0.45)); }
+    @keyframes ctcBatFloat {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-2px) rotate(3deg); }
+    }
+    .ctc-bat-shine { animation: ctcBatShine 4.6s ease-in-out infinite; }
+    @keyframes ctcBatShine { 0%, 100% { opacity: 0.18; } 50% { opacity: 0.5; } }
+
+    .ctc-challenge-slot {
+      transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
+    }
+    .ctc-challenge-slot:not(:disabled):hover { border-color: rgba(54, 189, 245, 0.65); }
+    .ctc-challenge-slot:not(:disabled):active { transform: scale(0.98); }
+    .ctc-challenge-slot.is-selected {
+      border-color: #8BEA16;
+      background: rgba(139, 234, 22, 0.10);
+      box-shadow: 0 0 0 1px #8BEA16 inset, 0 0 18px rgba(139, 234, 22, 0.22);
+    }
+    .ctc-challenge-submit {
+      background: linear-gradient(180deg, #9DF52B, #8BEA16);
+      color: #0B1424;
+      box-shadow: 0 6px 20px rgba(139, 234, 22, 0.28);
+      transition: transform 140ms ease, box-shadow 180ms ease, filter 180ms ease;
+    }
+    .ctc-challenge-submit:hover { filter: brightness(1.04); box-shadow: 0 8px 28px rgba(139, 234, 22, 0.42); }
+    .ctc-challenge-submit:active { transform: scale(0.985); }
+    .ctc-challenge-slot-enter { animation: ctcSlotIn 220ms ease-out both; }
+    @keyframes ctcSlotIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .ctc-challenge-panel, .ctc-gold-bat-float, .ctc-bat-shine, .ctc-challenge-slot-enter { animation: none; }
+      .ctc-challenge-slot, .ctc-challenge-submit { transition: none; }
+    }
+
+    /* =====================================================================
        ROYAL BLUE HOMEPAGE THEME
        Light mode only. The Midnight Royal Purple navigation rail stays as
        is; the homepage becomes a lighter, coordinated royal-blue workspace.
@@ -1452,79 +1505,97 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
   </div>
 
   <!-- MODAL: SEND MATCH REQUEST -->
-  <div id="ctc-request-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-req-modal-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-scrim/50 backdrop-blur-sm">
-    <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl bg-surface border border-outline-variant shadow-xl p-gutter-lg flex flex-col gap-gutter-md ctc-page-enter">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-gutter-sm">
-          <span class="w-9 h-9 rounded-lg bg-primary-container text-primary flex items-center justify-center">
-            <span class="material-symbols-outlined text-title-md">sports_cricket</span>
+  <div id="ctc-request-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-req-modal-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-gutter-md">
+    <div class="ctc-challenge-panel my-auto flex max-h-[94dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[#35485B] bg-[#172536] text-[#F5F7FA] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)]">
+
+      <header class="flex shrink-0 items-center justify-between gap-3 border-b border-[#35485B]/70 bg-[#172536] px-4 py-3">
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#D8B15A]/40 bg-[#202F40] shadow-[0_0_18px_rgba(216,177,90,0.14)]">
+            <svg viewBox="0 0 32 32" class="ctc-gold-bat-float h-7 w-7" aria-hidden="true">
+              <defs>
+                <linearGradient id="ctcGoldBatGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#F7E7B0"></stop>
+                  <stop offset="45%" stop-color="#D8B15A"></stop>
+                  <stop offset="100%" stop-color="#8C6A22"></stop>
+                </linearGradient>
+              </defs>
+              <g transform="rotate(38 16 16)" fill="url(#ctcGoldBatGrad)">
+                <rect x="14.6" y="2.4" width="2.8" height="5.6" rx="1.3"></rect>
+                <path d="M13.3 7.6h5.4c1 0 1.9.9 1.9 1.9v10.8c0 1-.9 1.9-1.9 1.9h-5.4c-1 0-1.9-.9-1.9-1.9V9.5c0-1 .9-1.9 1.9-1.9z"></path>
+              </g>
+              <path d="M15.4 22.6l-2.2 4.2" stroke="#8C6A22" stroke-width="1" opacity="0.6"></path>
+              <circle cx="23.6" cy="24.4" r="3.2" fill="url(#ctcGoldBatGrad)"></circle>
+              <path d="M21.6 22.7c1.1.9 2.6 1.3 4.2.9" fill="none" stroke="#8C6A22" stroke-width="0.8"></path>
+              <circle class="ctc-bat-shine" cx="25" cy="23" r="4.6" fill="#FFF6D8" opacity="0.3"></circle>
+            </svg>
           </span>
-          <h2 id="ctc-req-modal-title" class="font-display text-headline-md text-on-surface">Send Match Request</h2>
-        </div>
-        <button type="button" onclick="closeModal(&#39;ctc-request-modal&#39;)" aria-label="Close modal" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container">
-          <span class="material-symbols-outlined text-title-md">close</span>
-        </button>
-      </div>
-
-      <form id="ctc-request-form" onsubmit="submitMatchRequest(event)" class="flex flex-col gap-gutter-md">
-        <input type="hidden" id="req-opponent-id">
-        <div class="rounded-lg bg-surface-container-low border border-primary/20 p-3 flex items-center justify-between">
-          <div>
-            <p class="font-label text-label-sm text-on-surface-variant">Opponent Team</p>
-            <p id="req-opponent-name" class="font-title text-title-md text-on-surface">Team Name</p>
+          <div class="min-w-0">
+            <h2 id="ctc-req-modal-title" class="truncate font-display text-title-lg font-extrabold tracking-tight text-white">New Match Challenge</h2>
+            <p class="font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-[#A7B5C5]">Batzilo Matchmaking</p>
           </div>
-          <span id="req-opponent-avail" class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Available</span>
+        </div>
+        <button type="button" onclick="closeModal(&#39;ctc-request-modal&#39;)" aria-label="Close modal" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#35485B] text-[#A7B5C5] transition-all hover:border-[#36BDF5]/60 hover:text-white active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36BDF5]">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </header>
+
+      <form id="ctc-request-form" onsubmit="submitMatchRequest(event)" class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-3.5 sm:p-4">
+        <input type="hidden" id="req-opponent-id">
+        <input id="req-time" type="hidden">
+        <input id="req-end-time" type="hidden">
+
+        <!-- Team versus -->
+        <div class="rounded-xl border border-[#35485B] bg-[#202F40] p-3">
+          <div class="flex items-center justify-center gap-2 sm:gap-3">
+            <div class="flex min-w-0 flex-1 items-center justify-end gap-1.5 text-right">
+              <p id="req-my-team-name" class="min-w-0 truncate font-display text-[13px] font-extrabold text-white sm:text-[15px]">Your Team</p>
+              <span id="req-my-team-logo" class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 font-display text-[11px] text-white ring-2 ring-[#D8B15A]/45"></span>
+            </div>
+            <span class="ctc-vs-gold shrink-0 font-display text-[20px] font-black sm:text-2xl">VS</span>
+            <div class="flex min-w-0 flex-1 items-center gap-1.5">
+              <span id="req-opponent-logo" class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 font-display text-[11px] text-white ring-2 ring-[#36BDF5]/45"></span>
+              <p id="req-opponent-name" class="min-w-0 truncate font-display text-[13px] font-extrabold text-white sm:text-[15px]">Team Name</p>
+            </div>
+          </div>
+          <div class="mt-1.5 flex justify-center">
+            <span id="req-opponent-avail" class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Available</span>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-md text-on-surface">Match Date</span>
-            <input id="req-date" type="date" class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface focus:border-primary focus:ring-primary">
+        <!-- Date and duration -->
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_150px]">
+          <label class="flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#35485B] bg-[#202F40] px-2.5 py-1.5">
+            <span class="flex items-center gap-1 font-label text-[9px] font-bold uppercase tracking-[0.12em] text-[#A7B5C5]"><span class="material-symbols-outlined text-[13px] text-[#36BDF5]" aria-hidden="true">calendar_month</span>Match Date</span>
+            <input id="req-date" type="date" class="w-full border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-white focus:ring-0">
           </label>
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-md text-on-surface">Match Duration</span>
-            <select id="req-duration-choice" class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface focus:border-primary focus:ring-primary">
-              <option value="60">1 hour (60 minutes)</option>
-              <option value="120" selected>2 hours (120 minutes)</option>
-              <option value="180">3 hours (180 minutes)</option>
+          <label class="flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#35485B] bg-[#202F40] px-2.5 py-1.5">
+            <span class="flex items-center gap-1 font-label text-[9px] font-bold uppercase tracking-[0.12em] text-[#A7B5C5]"><span class="material-symbols-outlined text-[13px] text-[#36BDF5]" aria-hidden="true">timer</span>Duration</span>
+            <select id="req-duration-choice" class="w-full border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-white focus:ring-0">
+              <option value="60">1 hour</option>
+              <option value="120" selected>2 hours</option>
+              <option value="180">3 hours</option>
             </select>
           </label>
         </div>
 
-        <div class="flex flex-col gap-2">
+        <!-- Confirmed slots -->
+        <section class="rounded-xl border border-[#35485B] bg-[#202F40] p-3" aria-labelledby="req-slot-heading">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-label text-label-md text-on-surface">Match Start Time <span class="font-label text-label-sm text-on-surface-variant">(optional)</span></span>
-            <span class="font-label text-label-sm text-on-surface-variant">16 one-hour slots · 4:00 AM–8:00 PM IST</span>
+            <p id="req-slot-heading" class="flex items-center gap-1.5 font-display text-[13px] font-bold text-white">
+              <span class="material-symbols-outlined text-[16px] text-[#D8B15A]" aria-hidden="true">schedule</span> Confirmed Match Slots
+              <span class="font-label text-[10px] font-semibold uppercase tracking-wide text-[#A7B5C5]">IST · optional</span>
+            </p>
           </div>
-          <input id="req-time" type="hidden">
-          <div id="req-slot-grid" role="group" aria-label="Available one-hour match start times" class="ctc-slot-grid grid grid-cols-2 gap-2 sm:grid-cols-3"></div>
-          <p id="req-slot-note" class="font-body text-label-sm text-on-surface-variant" aria-live="polite">Select a match date to see the 16 one-hour slots.</p>
-          <p id="req-booking-summary" class="rounded-lg bg-primary-container/30 px-3 py-2 font-body text-label-sm text-on-primary-container" aria-live="polite">Choose a date and start time to review your match slot.</p>
-                  <label class="flex flex-col gap-1">
-            <span class="font-label text-label-md text-on-surface">Match End Time <span class="font-label text-label-sm text-on-surface-variant">(calculated)</span></span>
-            <input id="req-end-time" type="time" readonly aria-readonly="true" class="rounded-lg border-outline-variant bg-surface-container-low text-body-md text-on-surface">
-          </label></div>
+          <div id="req-slot-grid" role="group" aria-label="Confirmed match start times" class="ctc-slot-grid mt-2 grid grid-cols-2 gap-2"></div>
+          <p id="req-slot-note" class="mt-1.5 font-body text-[11px] leading-snug text-[#A7B5C5]" aria-live="polite">Choose a match date to see confirmed slots.</p>
+          <p id="req-booking-summary" class="mt-1.5 rounded-lg border border-[#35485B]/70 bg-[#16233A] px-2.5 py-1.5 font-body text-[11px] leading-snug text-[#A7B5C5]" aria-live="polite">No match start time selected. Sending without a time is allowed.</p>
+        </section>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-md text-on-surface">Overs</span>
-            <input id="req-overs" type="number" min="1" max="100" step="1" value="20" class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface focus:border-primary focus:ring-primary">
-          </label>
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-md text-on-surface">Playing XI Size</span>
-            <input id="req-xi-size" type="number" min="2" max="15" step="1" value="11" class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface focus:border-primary focus:ring-primary">
-          </label>
-        </div>
-
-        <label class="flex flex-col gap-1">
-          <span class="font-label text-label-md text-on-surface">Ground Location</span>
-          <input id="req-ground" type="text" placeholder="e.g., Greenpark Turf Stadium, Indiranagar" class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface focus:border-primary focus:ring-primary">
-        </label>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-md text-on-surface">Cricket Format</span>
-            <select id="req-format" class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface focus:border-primary focus:ring-primary">
+        <!-- Match specifications -->
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#35485B] bg-[#202F40] px-2.5 py-1.5">
+            <span class="flex items-center gap-1 font-label text-[9px] font-bold uppercase tracking-[0.12em] text-[#A7B5C5]"><span class="material-symbols-outlined text-[13px] text-[#D8B15A]" aria-hidden="true">sports_cricket</span>Format</span>
+            <select id="req-format" class="w-full border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-white focus:ring-0">
               <option value="T20">T20 (20 Overs)</option>
               <option value="ODI">ODI (50 Overs)</option>
               <option value="Test Cricket">Test Cricket</option>
@@ -1532,40 +1603,49 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
               <option value="Leather Ball">Leather Ball Cricket</option>
             </select>
           </label>
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-md text-on-surface">Match Type</span>
-            <select id="req-type" class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface focus:border-primary focus:ring-primary">
+          <label class="flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#35485B] bg-[#202F40] px-2.5 py-1.5">
+            <span class="flex items-center gap-1 font-label text-[9px] font-bold uppercase tracking-[0.12em] text-[#A7B5C5]"><span class="material-symbols-outlined text-[13px] text-[#D8B15A]" aria-hidden="true">category</span>Match Type</span>
+            <select id="req-type" class="w-full border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-white focus:ring-0">
               <option value="Friendly Match">Friendly Match</option>
               <option value="Practice Scrimmage">Practice Scrimmage</option>
               <option value="Weekend League">Weekend League</option>
             </select>
           </label>
+          <label class="flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#35485B] bg-[#202F40] px-2.5 py-1.5">
+            <span class="flex items-center gap-1 font-label text-[9px] font-bold uppercase tracking-[0.12em] text-[#A7B5C5]"><span class="material-symbols-outlined text-[13px] text-[#D8B15A]" aria-hidden="true">numbers</span>Overs</span>
+            <input id="req-overs" type="number" min="1" max="100" step="1" value="20" class="w-full border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-white focus:ring-0">
+          </label>
+          <label class="flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#35485B] bg-[#202F40] px-2.5 py-1.5">
+            <span class="flex items-center gap-1 font-label text-[9px] font-bold uppercase tracking-[0.12em] text-[#A7B5C5]"><span class="material-symbols-outlined text-[13px] text-[#D8B15A]" aria-hidden="true">groups</span>Playing XI</span>
+            <input id="req-xi-size" type="number" min="2" max="15" step="1" value="11" class="w-full border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-white focus:ring-0">
+          </label>
+          <label class="col-span-2 flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#35485B] bg-[#202F40] px-2.5 py-1.5">
+            <span class="flex items-center gap-1 font-label text-[9px] font-bold uppercase tracking-[0.12em] text-[#A7B5C5]"><span class="material-symbols-outlined text-[13px] text-[#D8B15A]" aria-hidden="true">location_on</span>Ground / Location</span>
+            <input id="req-ground" type="text" placeholder="e.g., Greenpark Turf Stadium, Indiranagar" class="w-full border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-white placeholder:font-normal placeholder:text-[#7E8FA1] focus:ring-0">
+          </label>
+          <div class="col-span-2 flex items-center gap-1.5 rounded-xl border border-[#35485B]/70 bg-[#202F40]/60 px-2.5 py-1.5">
+            <span class="material-symbols-outlined text-[14px] text-[#D8B15A]" aria-hidden="true">sports_baseball</span>
+            <span class="font-label text-[9px] font-bold uppercase tracking-[0.12em] text-[#A7B5C5]">Ball</span>
+            <span id="req-ball-type" class="truncate font-body text-[12px] font-semibold text-white">Not recorded</span>
+          </div>
         </div>
 
-        <label class="flex flex-col gap-1">
-          <span class="font-label text-label-md text-on-surface">Additional Message</span>
-          <textarea id="req-message" rows="3" placeholder="Share pitch details, ball type, or kit notes..." class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface focus:border-primary focus:ring-primary"></textarea>
+        <label class="flex flex-col gap-0.5 rounded-xl border border-[#35485B] bg-[#202F40] px-2.5 py-1.5">
+          <span class="flex items-center gap-1 font-label text-[9px] font-bold uppercase tracking-[0.12em] text-[#A7B5C5]"><span class="material-symbols-outlined text-[13px] text-[#36BDF5]" aria-hidden="true">chat</span>Additional Message</span>
+          <textarea id="req-message" rows="2" placeholder="Share pitch details, kit notes or anything the other captain should know…" class="w-full resize-none border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-white placeholder:font-normal placeholder:text-[#7E8FA1] focus:ring-0"></textarea>
         </label>
 
-        <div class="flex items-center justify-end gap-gutter-sm pt-2">
-          <button type="button" onclick="closeModal(&#39;ctc-request-modal&#39;)" class="px-4 py-2 rounded-full border border-outline-variant text-label-lg text-on-surface-variant hover:bg-surface-container">Cancel</button>
-          <button id="req-submit-btn" type="submit" class="px-5 py-2 rounded-full bg-primary text-on-primary text-label-lg shadow-sm hover:bg-secondary active:scale-95 transition-all flex items-center gap-2 disabled:cursor-wait disabled:opacity-60">
-            <span class="material-symbols-outlined text-title-md">send</span>
-            <span id="req-submit-label">Send Match Request</span>
+        <div class="flex flex-col gap-2 pt-0.5">
+          <button id="req-submit-btn" type="submit" class="ctc-challenge-submit flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 py-3 font-display text-[15px] font-extrabold tracking-wide disabled:cursor-wait disabled:opacity-70">
+            <span id="req-submit-label">Send Match Invite</span>
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">arrow_forward</span>
           </button>
+          <button type="button" onclick="closeModal(&#39;ctc-request-modal&#39;)" class="min-h-10 w-full rounded-xl px-4 py-2 font-label text-label-md font-semibold text-[#A7B5C5] transition-colors hover:text-white">Cancel</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: VIEW TEAM PROFILE -->
-  <div id="ctc-team-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-team-modal-title" class="hidden fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain p-gutter-md bg-scrim/50 backdrop-blur-sm">
-    <div id="ctc-team-modal-body" class="w-full max-w-2xl overflow-y-auto overscroll-contain rounded-xl bg-surface border border-outline-variant shadow-xl p-gutter-lg flex flex-col gap-gutter-md ctc-page-enter">
-      <!-- Populated dynamically -->
-    </div>
-  </div>
-
-  <!-- MODAL: MATCH DETAILS -->
   <div id="ctc-match-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain p-gutter-md bg-scrim/50 backdrop-blur-sm">
     <div id="ctc-match-modal-body" class="my-4 w-full max-w-3xl overflow-y-auto overscroll-contain rounded-xl bg-surface border border-outline-variant shadow-xl p-gutter-lg flex flex-col gap-gutter-md ctc-page-enter">
       <!-- Populated dynamically -->
@@ -2385,6 +2465,16 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
     }
 
+    // IST times are stored as HH:MM (24-hour) and always displayed as 12-hour AM/PM.
+    function formatTime12h(value) {
+      const raw = String(value || '').slice(0, 5);
+      const [hours, minutes] = raw.split(':').map(Number);
+      if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return raw || '—';
+      const period = hours >= 12 ? 'PM' : 'AM';
+      const hour12 = hours % 12 === 0 ? 12 : hours % 12;
+      return `${String(hour12).padStart(2, '0')}:${String(minutes).padStart(2, '0')} ${period}`;
+    }
+
     function formatIndiaDateLong(date) {
       if (!date) return '';
       const parsed = new Date(`${date}T12:00:00+05:30`);
@@ -2551,21 +2641,21 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       const duration = Number(document.getElementById('req-duration-choice')?.value);
       const slot = selectedRequestSlot();
       if (slot && MATCH_SLOT_DURATIONS.includes(duration)) {
-        summary.textContent = `Selected match: ${formatIndiaDateLong(slot.matchDate)} · ${slot.startTime}–${slot.endTime} India time · ${duration / 60} hour${duration === 60 ? '' : 's'} (${duration} minutes).`;
+        summary.textContent = `Selected: ${formatIndiaDateLong(slot.matchDate)} · ${formatTime12h(slot.startTime)} – ${formatTime12h(slot.endTime)} IST · ${duration / 60} hour${duration === 60 ? '' : 's'}.`;
         return;
       }
       if (requestSlotsLoading) {
-        summary.textContent = 'Checking both teams’ saved availability…';
+        summary.textContent = 'Checking confirmed availability for both teams…';
         return;
       }
       const hasAvailableSlot = requestAvailableSlots.some(slot =>
         slot.matchDate === date && slot.slotStatus === 'available'
       );
       summary.textContent = !date
-        ? 'No match start time selected. You can send without one, or choose a match date to see available slots.'
+        ? 'No match start time selected. Sending without a time is allowed.'
         : hasAvailableSlot
-          ? 'Choose an available one-hour start time, or send without a match start time.'
-          : 'No match start time selected. You can send without one, or choose another date or duration.';
+          ? 'Choose a confirmed slot, or send without a match start time.'
+          : 'No match start time selected. You can still send the invite, or choose another date or duration.';
     }
 
     function requestSlotStatusLabel(status) {
@@ -2580,7 +2670,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     }
 
     function requestSlotGridEmptyState(message) {
-      return `<p class="sm:col-span-2 rounded-xl border border-outline-variant/60 bg-surface-container-low p-4 font-body text-body-sm text-on-surface-variant">${escapeHtml(message)}</p>`;
+      return `<p class="col-span-2 rounded-xl border border-[#35485B] bg-[#16233A] p-3 text-center font-body text-[12px] text-[#A7B5C5]">${escapeHtml(message)}</p>`;
     }
 
     function renderRequestSlotGrid() {
@@ -2592,52 +2682,69 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       const duration = Number(document.getElementById('req-duration-choice')?.value);
       const selected = document.getElementById('req-time')?.value || '';
       if (!MATCH_SLOT_DURATIONS.includes(duration)) {
-        grid.innerHTML = requestSlotGridEmptyState('Choose a 1, 2, or 3 hour match duration to see the 16 one-hour slots.');
+        grid.innerHTML = requestSlotGridEmptyState('Choose a 1, 2, or 3 hour match duration.');
         if (note) note.textContent = 'Match duration must be 1, 2, or 3 hours.';
         return;
       }
       if (!date) {
-        grid.innerHTML = requestSlotGridEmptyState('Select a match date to see the 16 one-hour slots.');
-        if (note) note.textContent = 'Slots run hourly from 4:00 AM to 8:00 PM India time.';
+        grid.innerHTML = requestSlotGridEmptyState('Select a match date to see confirmed slots.');
+        if (note) note.textContent = 'Only confirmed slots for both teams are shown · India Standard Time.';
         return;
       }
       if (requestSlotsLoading) {
-        grid.innerHTML = MATCH_SLOT_START_TIMES.map(start => `
-          <div class="ctc-slot-skeleton flex min-h-14 flex-col items-start justify-center rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2" aria-hidden="true">
-            <span class="font-title text-title-md text-on-surface-variant">${start} – ${addMinutesToTime(start, duration)}</span>
-            <span class="font-label text-label-sm text-on-surface-variant">Checking…</span>
+        grid.innerHTML = Array.from({ length: 4 }, () => `
+          <div class="flex min-h-12 items-center justify-center rounded-xl border border-[#35485B] bg-[#16233A]" aria-hidden="true">
+            <span class="ctc-slot-skeleton h-3 w-24 rounded bg-white/15"></span>
           </div>`).join('');
-        if (note) note.textContent = 'Checking both teams’ saved availability…';
+        if (note) note.textContent = 'Checking confirmed availability for both teams…';
         return;
       }
-      if (!requestAvailableSlots.length) {
-        grid.innerHTML = requestSlotGridEmptyState('No one-hour slot data is available for this date. Choose another date.');
-        if (note) note.textContent = 'No slot data was returned for this date.';
-        return;
+      // Only rows the backend marked 'available' are genuinely confirmed for
+      // both teams: saved windows cover the slot, teams are available, no
+      // cooldown, no confirmed booking or pending request conflict, not past.
+      const confirmed = [];
+      const seen = new Set();
+      for (const slot of requestAvailableSlots) {
+        if (slot.slotStatus !== 'available') continue;
+        if (!slot.matchDate || slot.matchDate !== date) continue;
+        if (seen.has(slot.startTime)) continue;
+        seen.add(slot.startTime);
+        confirmed.push(slot);
       }
-      grid.innerHTML = requestAvailableSlots.map(slot => {
-        const available = slot.slotStatus === 'available';
-        const isSelected = available && slot.startTime === selected;
-        const label = requestSlotStatusLabel(slot.slotStatus);
-        const displayEnd = slot.slotStatus === 'invalid' ? '—' : slot.endTime;
-        return `<button type="button" onclick="selectRequestSlot('${slot.startTime}')" ${available ? '' : 'disabled'} aria-pressed="${isSelected}" title="${escapeHtml(label)}" class="ctc-slot-btn flex min-h-14 flex-col items-start justify-center rounded-xl border px-3 py-2 text-left ${isSelected ? 'border-primary bg-primary-container ring-2 ring-primary/30' : available ? 'border-primary/30 bg-surface hover:border-primary/60 hover:bg-primary-container/30' : 'cursor-not-allowed border-outline-variant/50 bg-surface-container-low/70 opacity-70'}">
-          <span class="font-title text-title-md text-on-surface">${slot.startTime} – ${displayEnd}</span>
-          <span class="font-label text-label-sm ${isSelected || available ? 'text-primary' : 'text-on-surface-variant'}">${escapeHtml(label)}</span>
-        </button>`;
-      }).join('');
-      const availableCount = requestAvailableSlots.filter(slot => slot.slotStatus === 'available').length;
+      confirmed.sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+      const card = slot => {
+        const isSelected = slot.startTime === selected;
+        return `
+          <button type="button" onclick="selectRequestSlot('${slot.startTime}')" aria-pressed="${isSelected}" class="ctc-challenge-slot ctc-challenge-slot-enter ${isSelected ? 'is-selected' : ''} flex min-h-12 flex-col items-start justify-center gap-0.5 rounded-xl border border-[#35485B] bg-[#16233A] px-2.5 py-1.5 text-left">
+            <span class="whitespace-nowrap font-display text-[11px] font-bold leading-tight text-white sm:text-[12px]">${formatTime12h(slot.startTime)} – ${formatTime12h(slot.endTime)}</span>
+            <span class="flex items-center gap-1 font-label text-[9px] font-semibold uppercase tracking-wide ${isSelected ? 'text-[#8BEA16]' : 'text-[#36BDF5]'}"><span class="material-symbols-outlined text-[11px]" aria-hidden="true">check_circle</span>Confirmed</span>
+          </button>`;
+      };
+      const group = (title, icon, list) => list.length ? `
+        <div class="col-span-2 flex items-center gap-1.5 pt-0.5">
+          <span class="material-symbols-outlined text-[14px] text-[#D8B15A]" aria-hidden="true">${icon}</span>
+          <span class="font-label text-[10px] font-bold uppercase tracking-[0.14em] text-[#A7B5C5]">${title}</span>
+          <span class="h-px flex-1 bg-[#35485B]/70"></span>
+        </div>
+        <div class="col-span-2 grid grid-cols-2 gap-2">${list.map(card).join('')}</div>` : '';
+      const morning = confirmed.filter(slot => timeToMinutes(slot.startTime) < 12 * 60);
+      const evening = confirmed.filter(slot => timeToMinutes(slot.startTime) >= 12 * 60);
+      grid.innerHTML = confirmed.length
+        ? `${group('Morning', 'wb_sunny', morning)}${group('Evening', 'dark_mode', evening)}`
+        : requestSlotGridEmptyState('No confirmed match slots available.');
       if (note) {
-        note.textContent = availableCount
-          ? `${availableCount} of ${requestAvailableSlots.length} one-hour starts ${availableCount === 1 ? 'is' : 'are'} available on ${formatIndiaDateLong(date)} for a ${duration / 60}-hour match.`
-          : `No one-hour start time is available on ${formatIndiaDateLong(date)} for a ${duration / 60}-hour match. Choose another date or duration.`;
+        note.textContent = confirmed.length
+          ? `${confirmed.length} confirmed slot${confirmed.length === 1 ? '' : 's'} on ${formatIndiaDateLong(date)} · ${duration / 60}-hour match · IST. Time selection is optional.`
+          : `No confirmed match slots available on ${formatIndiaDateLong(date)}. You can still send the invite without a time, or choose another date or duration.`;
       }
     }
 
     function selectRequestSlot(startTime) {
       const slot = requestAvailableSlots.find(item => item.startTime === startTime && item.slotStatus === 'available');
-      if (!slot) return;
       const input = document.getElementById('req-time');
-      if (input) input.value = slot.startTime;
+      if (!slot || !input) return;
+      // Selecting the same slot again clears it; time selection stays optional.
+      input.value = input.value === startTime ? '' : startTime;
       renderRequestSlotGrid();
       updateRequestBookingSummary();
     }
@@ -2683,7 +2790,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         if (note) {
           if (available.length > 0) {
             const hours = duration / 60;
-            const base = `${available.length} open start${available.length === 1 ? '' : 's'} on ${formatIndiaDateLong(dateInput.value)} for a ${hours}-hour match.`;
+            const base = `${available.length} confirmed start${available.length === 1 ? '' : 's'} on ${formatIndiaDateLong(dateInput.value)} for a ${hours}-hour match.`;
             if (previousSelection && !preferred) {
               note.textContent = options && options.prefillNote
                 ? `${options.prefillNote} Your saved start is unavailable with this opponent. ${base} Choose another start below.`
@@ -2691,15 +2798,15 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
             } else if (options && options.prefillNote) {
               note.textContent = `${options.prefillNote} ${base}`;
             } else {
-              note.textContent = `${base} Select a start and send the request.`;
+              note.textContent = `${base} Selecting a start is optional.`;
             }
           } else {
             const alternatives = requestCommonDates
               .filter(sharedDate => sharedDate !== dateInput.value)
               .slice(0, 3);
             note.textContent = alternatives.length
-              ? `No open start on this date for a ${duration / 60}-hour match. Next shared availability: ${alternatives.map(formatIndiaDateLong).join(', ')}.`
-              : 'These teams have no shared saved window for this date and duration. Confirm availability in MyTeam or choose another opponent.';
+              ? `No confirmed slot on this date for a ${duration / 60}-hour match. Next shared availability: ${alternatives.map(formatIndiaDateLong).join(', ')}.`
+              : 'No confirmed slot for this date and duration. You can still send the invite without a time, or check availability in My Team.';
           }
         }
       } catch (error) {
@@ -2713,7 +2820,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           : 'Could not load available times. Check your connection and try again.';
         const note = document.getElementById('req-slot-note');
         if (note) note.textContent = message;
-        grid.innerHTML = `<div role="alert" class="sm:col-span-2 rounded-xl border border-error/30 bg-error-container/40 p-4 font-body text-body-sm text-on-surface">${escapeHtml(message)} <button type="button" onclick="refreshRequestTimeOptions()" class="ml-1 font-label text-primary underline">Retry</button></div>`;
+        grid.innerHTML = `<div role="alert" class="col-span-2 rounded-xl border border-error/40 bg-error-container/40 p-3 font-body text-[12px] text-on-surface">${escapeHtml(message)} <button type="button" onclick="refreshRequestTimeOptions({ autoSelect: false })" class="ml-1 font-label text-primary underline">Retry</button></div>`;
         summary.textContent = 'No match slot is selected.';
       }
     }
@@ -4174,6 +4281,15 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       }
       document.getElementById('req-opponent-id').value = team.id;
       document.getElementById('req-opponent-name').textContent = team.name;
+      const myTeamEl = state.myTeam || {};
+      const myNameEl = document.getElementById('req-my-team-name');
+      if (myNameEl) myNameEl.textContent = myTeamEl.name || 'Your Team';
+      const myLogoEl = document.getElementById('req-my-team-logo');
+      if (myLogoEl) myLogoEl.innerHTML = teamAvatarMarkup(myTeamEl) || escapeHtml((myTeamEl.short || myTeamEl.name || 'XI').slice(0, 2).toUpperCase());
+      const oppLogoEl = document.getElementById('req-opponent-logo');
+      if (oppLogoEl) oppLogoEl.innerHTML = teamAvatarMarkup(team) || escapeHtml(team.short || initialsFromName(team.name));
+      const ballEl = document.getElementById('req-ball-type');
+      if (ballEl) ballEl.textContent = team.ballType || myTeamEl.ballType || 'Not recorded';
       const availEl = document.getElementById('req-opponent-avail');
       availEl.textContent = team.available ? 'Available' : 'Currently Busy';
       availEl.className = team.available
@@ -4267,7 +4383,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       const hoursLabel = durationMinutes === 60 ? '1 hour' : `${durationMinutes / 60} hours`;
       const confirmed = await askConfirm({
         title: 'Send Match Request',
-        message: `Review before sending. Date: ${date || 'Not set'}; Start time: ${time || 'Not set'}; Duration: ${date && time ? hoursLabel : 'Not set'}; End time: ${explicitEndTime || 'Not set'}; Ground: ${ground || 'To be agreed'}; Opponent: ${team.name}. A request is not a confirmed booking.`,
+        message: `Review before sending. Date: ${date ? formatIndiaDateLong(date) : 'Not set'}; Start time: ${time ? formatTime12h(time) : 'Not set'}; Duration: ${date && time ? hoursLabel : 'Not set'}; End time: ${explicitEndTime ? formatTime12h(explicitEndTime) : 'Not set'}; Ground: ${ground || 'To be agreed'}; Opponent: ${team.name}. A request is not a confirmed booking.`,
         confirmLabel: 'Send Match Request',
         cancelLabel: 'Keep Editing'
       });
@@ -4329,12 +4445,12 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         requestSlotsLoading = false;
         requestAvailableSlots = [];
         closeModal('ctc-request-modal');
-        showToast(date && time ? `Match request sent to ${team.name} for ${formatIndiaDateLong(date)} at ${time}.` : `Match request sent to ${team.name}.`, 'send');
+        showToast(date && time ? `Match request sent to ${team.name} for ${formatIndiaDateLong(date)} at ${formatTime12h(time)}.` : `Match request sent to ${team.name}.`, 'send');
         renderCurrentView();
       } finally {
         matchRequestSubmitting = false;
         if (submitBtn) submitBtn.disabled = false;
-        if (submitLabel) submitLabel.textContent = 'Send Match Request';
+        if (submitLabel) submitLabel.textContent = 'Send Match Invite';
       }
     }
 
