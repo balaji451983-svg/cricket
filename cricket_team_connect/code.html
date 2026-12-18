@@ -1135,7 +1135,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
   <script>
     // Apply the saved theme before first paint to avoid a light/dark flash.
     try {
-      if (localStorage.getItem('ctc_theme') === 'dark') document.body.classList.add('ctc-night');
+      try {
+        const savedTheme = localStorage.getItem('ctc_theme');
+        if (savedTheme === 'dark' || (savedTheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.body.classList.add('ctc-night');
+      } catch (error) {}
     } catch (error) {}
   </script>
 
@@ -1249,6 +1252,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
             <div id="ctc-account-menu" role="menu" class="hidden absolute right-0 top-full mt-2 w-52 rounded-xl bg-surface border border-outline-variant/70 shadow-xl p-1.5 z-50">
               <button type="button" role="menuitem" onclick="closeAccountMenu(); navigateTo('profile')" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left text-label-md text-on-surface hover:bg-surface-container-low">
                 <span class="material-symbols-outlined text-title-md">account_circle</span><span>Profile</span>
+              </button>
+              <button type="button" role="menuitem" onclick="closeAccountMenu(); navigateTo('settings')" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left text-label-md text-on-surface hover:bg-surface-container-low">
+                <span class="material-symbols-outlined text-title-md">settings</span><span>Settings</span>
               </button>
               <button id="ctc-account-signin" type="button" role="menuitem" onclick="closeAccountMenu(); openCtcSignIn()" class="hidden w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left text-label-md text-on-surface hover:bg-surface-container-low">
                 <span class="material-symbols-outlined text-title-md">login</span><span>Sign in / Create account</span>
@@ -1985,6 +1991,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         matchPassVisible: true,
         matchPassHomeVisible: true,
         matchPassDismissedIds: [],
+        dashboardTemplate: (() => { try { const saved = localStorage.getItem('ctc_dashboard_template'); return saved === 'modern' ? 'modern' : 'classic'; } catch (error) { return 'classic'; } })(),
         editingMyTeam: false,
         userProfile: {
           name: '', initials: '', role: '', gender: '', age: '',
@@ -3219,7 +3226,13 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           '', window.location.href
         );
       } catch (e) {}
-      applyCtcTheme(preferredCtcTheme(), false);
+      // Restore the account's saved display mode (light / dark / system) across
+      // devices; fall back to this device's stored choice.
+      const serverNightMode = profile.preferences && ['light', 'dark', 'system'].includes(profile.preferences.theme)
+        ? profile.preferences.theme
+        : null;
+      if (serverNightMode) { try { localStorage.setItem('ctc_theme', serverNightMode); } catch (error) {} }
+      applyCtcTheme(serverNightMode || preferredCtcTheme(), false);
       syncCtcLanguageControl();
       updateAccountMenu(user);
       const fingerprint = accountRenderFingerprint(next, user.id);
@@ -3364,36 +3377,60 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     }
 
     function preferredCtcTheme() {
-      try { return localStorage.getItem('ctc_theme') === 'dark' ? 'dark' : 'light'; } catch (error) { return 'light'; }
+      try {
+        const saved = localStorage.getItem('ctc_theme');
+        return saved === 'dark' || saved === 'system' ? saved : 'light';
+      } catch (error) { return 'light'; }
+    }
+
+    // 'light' | 'dark' | 'system'. System follows the device colour scheme.
+    function resolvedCtcTheme(mode) {
+      if (mode === 'system') {
+        try { return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (error) { return 'light'; }
+      }
+      return mode === 'dark' ? 'dark' : 'light';
     }
 
     function applyCtcTheme(mode, persist) {
-      const theme = mode === 'dark' ? 'dark' : 'light';
+      const choice = mode === 'dark' || mode === 'system' ? mode : 'light';
+      const theme = resolvedCtcTheme(choice);
       state.settings.theme = theme;
+      state.settings.themeMode = choice;
       document.body.classList.toggle('ctc-night', theme === 'dark');
       // Only an explicit user choice updates the saved preference. Bootstrap and
       // auth transitions must never overwrite the stored theme (that used to reset
       // dark mode to light on refresh / sign-out).
       if (persist) {
-        try { localStorage.setItem('ctc_theme', theme); } catch (error) {}
+        try { localStorage.setItem('ctc_theme', choice); } catch (error) {}
       }
       const icon = document.getElementById('ctc-theme-icon');
       const button = document.getElementById('ctc-theme-toggle');
       if (icon) icon.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
       if (button) button.setAttribute('aria-label', theme === 'dark' ? 'Switch to morning mode' : 'Switch to night mode');
       if (persist && activeUser && window.CricSupabaseIntegration) {
-        window.CricSupabaseIntegration.updatePreferences({ theme }, activeUser.id).catch(error => {
+        window.CricSupabaseIntegration.updatePreferences({ theme: choice }, activeUser.id).catch(error => {
           console.error('Could not save the selected theme.', error);
           showToast('Theme preference could not be saved.', 'error');
         });
         if (window.ctcPreferencesChannel) {
-          window.ctcPreferencesChannel.postMessage({ type: 'preferences', userId: activeUser.id, theme });
+          window.ctcPreferencesChannel.postMessage({ type: 'preferences', userId: activeUser.id, theme: choice });
         }
       }
     }
 
     function toggleCtcTheme() {
       applyCtcTheme(state.settings.theme === 'dark' ? 'light' : 'dark', true);
+    }
+
+    // Settings → Appearance: Light / Dark / System, applied immediately.
+    function selectDisplayMode(mode) {
+      if (!['light', 'dark', 'system'].includes(mode)) return;
+      applyCtcTheme(mode, true);
+      showToast(
+        mode === 'system' ? 'Display mode now follows your device.' : mode === 'dark' ? 'Dark Mode applied.' : 'Light Mode applied.',
+        mode === 'dark' ? 'dark_mode' : mode === 'system' ? 'contrast' : 'light_mode'
+      );
+      renderCurrentView();
     }
 
     function setCtcLanguage(language) {
@@ -5555,9 +5592,12 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       } else {
         clearSuspendedLoginOverlay();
       }
+      // The royal-blue home theme belongs to the Classic dashboard. The Modern
+      // template keeps the standard surface palette so its light layout stays readable.
       const isHomeView = state.currentView === 'home';
-      document.body.classList.toggle('ctc-home-page', isHomeView);
-      if (main) main.classList.toggle('ctc-home-theme', isHomeView);
+      const isClassicHome = isHomeView && (!activeUser || dashboardTemplate() === 'classic');
+      document.body.classList.toggle('ctc-home-page', isClassicHome);
+      if (main) main.classList.toggle('ctc-home-theme', isClassicHome);
       const isProfileView = state.currentView === 'profile';
       document.body.classList.toggle('ctc-profile-page', isProfileView);
       document.body.classList.toggle('ctc-hide-assistant', state.currentView === 'upcoming' || state.currentView === 'history');
@@ -5674,7 +5714,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
 
       switch (state.currentView) {
         case 'home':
-          main.innerHTML = renderHomeView();
+          main.innerHTML = renderDashboardHome();
           break;
         case 'find-teams':
           main.innerHTML = renderFindTeamsView();
@@ -5725,7 +5765,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           main.innerHTML = renderProfileView();
           break;
         default:
-          main.innerHTML = renderHomeView();
+          main.innerHTML = renderDashboardHome();
       }
       applyCtcTranslations(main);
       if (state.currentView === 'my-team' && state.editingMyTeam) {
@@ -6427,6 +6467,198 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           button.innerHTML = originalHtml;
         }
       }
+    }
+
+    // =========================================================================
+    // DASHBOARD TEMPLATES
+    // Classic keeps the original dashboard. Modern recreates the BATZILO
+    // reference design. Both read exactly the same state and backend data.
+    // =========================================================================
+    function dashboardTemplate() {
+      return state.dashboardTemplate === 'modern' ? 'modern' : 'classic';
+    }
+
+    function renderDashboardHome() {
+      return dashboardTemplate() === 'modern' ? renderModernHomeView() : renderHomeView();
+    }
+
+    function setDashboardTemplate(template) {
+      const next = template === 'modern' ? 'modern' : 'classic';
+      if (state.dashboardTemplate === next) return;
+      state.dashboardTemplate = next;
+      try { localStorage.setItem('ctc_dashboard_template', next); } catch (error) {}
+      renderCurrentView();
+      saveState();
+      showToast(next === 'modern' ? 'Modern BATZILO dashboard applied.' : 'Classic dashboard applied.', 'dashboard');
+    }
+
+    function renderModernTeamCircle(team) {
+      return `
+        <article class="flex w-[92px] shrink-0 snap-start flex-col items-center text-center">
+          <div class="relative h-[74px] w-[74px] rounded-full border-[3px] ${team.available ? 'border-emerald-400' : 'border-slate-300'} bg-white p-[3px] shadow-md">
+            <div class="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-orange-500 to-[#16233A] font-display text-title-lg text-white">
+              ${teamAvatarMarkup(team) || escapeHtml(team.short || initialsFromName(team.name))}
+            </div>
+            ${team.available ? '<span class="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-500" aria-hidden="true"></span>' : ''}
+          </div>
+          <p class="mt-1 w-full truncate font-title text-[12px] font-bold text-on-surface">${escapeHtml(team.name)}</p>
+          <p class="w-full truncate font-body text-[10px] text-on-surface-variant">${escapeHtml(team.location || 'Location not set')}</p>
+          <span class="mt-0.5 rounded-full px-1.5 py-0.5 font-label text-[9px] font-semibold ${team.available ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${team.available ? 'Available' : 'Busy'}</span>
+          <button type="button" onclick="openSendRequestModal('${team.id}')" class="mt-1 min-h-8 w-full rounded-full bg-[#D96846] px-2 py-1 font-label text-[10px] font-bold text-white transition-all hover:bg-[#C25435] active:scale-95">Challenge</button>
+        </article>`;
+    }
+
+    function renderModernStadiumPass(match) {
+      const passId = match.ticketId || 'Pending';
+      const matchId = match.matchDisplayId || 'Pending';
+      const qr = makeQrDataUrl(matchVerificationUrl(match), 3);
+      const barcodeValue = match.ticketId || match.matchDisplayId || '';
+      const barcode = makeBarcodeDataUrl(barcodeValue, { width: 1.4, height: 34 });
+      return `
+        <article class="relative overflow-hidden rounded-2xl border border-[#C9A15B]/45 bg-gradient-to-b from-[#0B2545] to-[#07182B] text-white shadow-[0_12px_32px_-18px_rgba(2,12,27,0.85)]" data-modern-pass-id="${escapeHtml(match.id)}">
+          <div aria-hidden="true" class="pointer-events-none absolute -right-6 top-6 h-24 w-24 rounded-full border border-white/10"></div>
+          <div class="relative flex items-center justify-between gap-2 border-b border-dashed border-blue-200/20 px-3 py-2">
+            <p class="inline-flex items-center gap-1.5 font-label text-[10px] font-extrabold uppercase tracking-[0.12em] text-white/90">
+              <span class="material-symbols-outlined text-[15px] text-[#F0DCA8]" aria-hidden="true">stadium</span> Stadium Match Pass
+            </p>
+            <div class="min-w-0 text-right">
+              <p class="font-label text-[8px] uppercase tracking-[0.14em] text-blue-200/70">Ticket #</p>
+              <p class="truncate font-mono text-[10px] font-bold text-[#F0DCA8]">${escapeHtml(passId)}</p>
+            </div>
+          </div>
+          <div class="relative p-3">
+            <div class="flex items-start justify-between gap-2">
+              <h2 class="font-display text-[20px] font-black uppercase leading-none tracking-wide text-white sm:text-2xl">NEXT MATCH</h2>
+              <span class="rounded-full border border-emerald-300/50 bg-emerald-400/15 px-2 py-0.5 font-label text-[9px] font-extrabold uppercase tracking-wide text-emerald-200">Confirmed</span>
+            </div>
+            <div class="mt-2 flex items-stretch gap-2">
+              <div class="flex min-w-0 flex-1 items-center gap-1.5">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 text-white ring-2 ring-white/25 sm:h-9 sm:w-9">${matchTeamAvatarMarkup(match, 'home')}</span>
+                <p class="min-w-0 truncate font-display text-[11px] font-extrabold uppercase text-white sm:text-[13px]">${escapeHtml(match.homeTeamName || 'Team A')}</p>
+              </div>
+              <span class="ctc-vs-gold flex shrink-0 items-center px-1 font-display text-[17px] font-black sm:text-xl">VS</span>
+              <div class="flex min-w-0 flex-1 items-center justify-end gap-1.5 text-right">
+                <p class="min-w-0 truncate font-display text-[11px] font-extrabold uppercase text-white sm:text-[13px]">${escapeHtml(match.awayTeamName || 'Team B')}</p>
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 text-white ring-2 ring-white/25 sm:h-9 sm:w-9">${matchTeamAvatarMarkup(match, 'away')}</span>
+              </div>
+            </div>
+            <p class="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-body text-[10px] text-blue-100/85 sm:text-[11px]">
+              <span>${escapeHtml(match.date || 'TBD')}</span><span aria-hidden="true">•</span>
+              <span>${escapeHtml(match.time || 'TBD')}</span><span aria-hidden="true">•</span>
+              <span>${escapeHtml(match.format || 'Cricket')}</span><span aria-hidden="true">•</span>
+              <span class="min-w-0 truncate">${escapeHtml(match.ground || 'Ground TBD')}</span><span aria-hidden="true">•</span>
+              <span>${escapeHtml(match.ballType || 'Ball not set')}</span>
+            </p>
+            <div class="mt-2.5 flex flex-wrap items-center gap-2 border-t border-white/10 pt-2.5">
+              <div class="shrink-0 rounded bg-white p-0.5">
+                ${qr ? `<img src="${qr}" alt="Match pass QR code" class="h-14 w-14" />` : '<span class="flex h-14 w-14 items-center justify-center text-center font-label text-[7px] text-slate-500">QR unavailable</span>'}
+              </div>
+              <div class="min-w-0 flex-1">
+                ${barcode ? `<img src="${barcode}" alt="Match barcode" class="h-7 w-full max-w-[150px] object-contain" />` : ''}
+                <p class="truncate font-mono text-[8px] text-blue-200/75">${escapeHtml(barcodeValue)}</p>
+              </div>
+              <button type="button" onclick="openMatchDetailsModal('${match.id}')" class="ml-auto inline-flex min-h-9 items-center justify-center gap-1 rounded-full bg-[#D96846] px-3 py-1.5 font-label text-[10px] font-bold text-white transition-all hover:bg-[#C25435] active:scale-95">
+                View Details <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderModernHomeView() {
+      const availableTeamsCount = state.teams.filter(t => t.available).length;
+      const unreadChats = getUnreadChatCount();
+      const incomingPending = state.matchRequests.filter(r => r.direction === 'incoming' && r.status === 'Pending');
+      const featuredTeams = state.teams.filter(t => t.available).slice(0, 8);
+      const upcomingPasses = upcomingConfirmedMatches();
+      const dismissedPassIds = new Set(matchPassDismissedIds());
+      const visiblePasses = upcomingPasses.filter(match => !dismissedPassIds.has(match.id));
+      const showPasses = matchPassEnabled() && state.matchPassHomeVisible !== false && visiblePasses.length;
+      const myTeam = state.myTeam || {};
+      return `
+        <div class="flex flex-col gap-2.5 sm:gap-4 ctc-page-enter">
+
+          <section class="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#0E2A4D] via-[#0A1F3A] to-[#071729] text-white shadow-xl">
+            <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_-10%,rgba(217,104,70,.28),transparent_46%)]"></div>
+            <div class="relative z-10 p-3.5 sm:p-5">
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-label text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F07836]">
+                <span class="h-1.5 w-1.5 rounded-full bg-[#F07836]"></span> Team Matchmaking Dashboard
+              </span>
+              <h1 class="mt-2 font-display text-[1.6rem] font-black leading-[1.05] tracking-tight text-balance sm:text-4xl">
+                Find Your Team. <span class="text-[#F07836]">Own Your Game.</span>
+              </h1>
+              <div class="mt-3 flex flex-wrap items-center gap-2">
+                <button type="button" onclick="navigateTo('${myTeam.name ? 'find-teams' : 'my-team'}')" class="inline-flex items-center gap-1.5 rounded-full bg-[#D96846] px-3.5 py-1.5 font-label text-label-md font-semibold text-white shadow-md shadow-[#D96846]/25 transition-all hover:bg-[#C25435] active:scale-95">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">travel_explore</span> ${myTeam.name ? 'Find a Team' : 'Create Team Profile'}
+                </button>
+                <button type="button" onclick="navigateTo('upcoming')" class="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/5 px-3.5 py-1.5 font-label text-label-md text-white transition-all hover:bg-white/10 active:scale-95">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_available</span> Explore Matches
+                </button>
+              </div>
+              <div class="mt-3 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-2.5 py-2">
+                <div class="flex min-w-0 items-center gap-2">
+                  <span class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/20 bg-white/10">
+                    ${myTeam.avatar ? teamAvatarMarkup(myTeam) : `<span class="font-display text-[11px] font-bold text-white">${escapeHtml((myTeam.short || myTeam.name || 'XI').slice(0, 2).toUpperCase())}</span>`}
+                  </span>
+                  <div class="min-w-0">
+                    <p class="font-label text-[9px] uppercase tracking-[0.1em] text-white/55">Active Team:</p>
+                    <p class="truncate font-title text-[13px] font-bold text-white">${escapeHtml(myTeam.name || 'No team published yet')}</p>
+                  </div>
+                </div>
+                <div class="flex shrink-0 items-center gap-2">
+                  <span class="font-label text-[10px] text-white/70">${myTeam.available ? 'Available' : 'Unavailable'}</span>
+                  <button type="button" role="switch" aria-checked="${Boolean(myTeam.available)}" aria-label="Toggle Available to Play status" onclick="toggleMyTeamAvailability()" class="relative h-6 w-11 rounded-full border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F07836] ${myTeam.available ? 'border-emerald-300 bg-emerald-500' : 'border-white/30 bg-white/15'}">
+                    <span class="absolute top-0.5 h-[18px] w-[18px] rounded-full bg-white shadow transition-all ${myTeam.available ? 'left-[22px]' : 'left-0.5'}"></span>
+                  </button>
+                  <span class="hidden font-label text-[9px] text-white/45 sm:block">Status: Active</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          ${showPasses
+            ? `<div class="flex flex-col gap-2.5" aria-label="Your confirmed Team Match Passes">${visiblePasses.map(match => renderModernStadiumPass(match)).join('')}</div>`
+            : `${upcomingPasses.length ? '' : `<section class="rounded-xl border border-dashed border-outline-variant/70 bg-surface/70 p-3 text-center"><p class="font-body text-[12px] text-on-surface-variant">No confirmed match yet. Find a team and send a request to get started.</p></section>`}`}
+
+          <section class="flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-display text-[15px] font-extrabold tracking-tight text-on-surface sm:text-title-lg">Teams Ready to Play Now</h2>
+              <button type="button" onclick="navigateTo('find-teams')" class="inline-flex shrink-0 items-center gap-0.5 font-label text-[11px] font-bold text-primary hover:underline">View All (${availableTeamsCount}) <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span></button>
+            </div>
+            ${featuredTeams.length
+              ? `<div class="flex snap-x gap-2.5 overflow-x-auto pb-1.5">${featuredTeams.map(team => renderModernTeamCircle(team)).join('')}</div>`
+              : '<p class="rounded-lg bg-surface-container-low p-3 text-center font-body text-[12px] text-on-surface-variant">No teams are available right now.</p>'}
+          </section>
+
+          <section class="rounded-xl border border-outline-variant/60 bg-surface/95 p-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="flex min-w-0 items-center gap-1.5 font-display text-[15px] font-extrabold tracking-tight text-on-surface">
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">mail</span> Incoming Invitations (${incomingPending.length})
+              </h2>
+              <button type="button" onclick="navigateTo('requests')" class="shrink-0 font-label text-[11px] font-bold text-primary hover:underline">View All</button>
+            </div>
+            ${incomingPending.length === 0
+              ? '<p class="mt-1.5 font-body text-[12px] text-on-surface-variant">No pending incoming invitations right now.</p>'
+              : incomingPending.map(req => `
+                <div class="mt-2 rounded-lg border border-primary/20 bg-surface-container-low p-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex min-w-0 items-center gap-2">
+                      <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary font-title text-label-md text-on-primary">${escapeHtml(req.teamShort)}</span>
+                      <div class="min-w-0">
+                        <p class="truncate font-title text-title-md text-on-surface">${escapeHtml(req.teamName)}</p>
+                        <p class="truncate font-body text-label-sm text-on-surface-variant">${escapeHtml(req.date)} • ${escapeHtml(req.time)} • ${escapeHtml(req.format)}</p>
+                      </div>
+                    </div>
+                    ${statusBadgeHtml(req.status)}
+                  </div>
+                  <div class="mt-1.5 flex items-center gap-2">
+                    <button type="button" onclick="respondToRequest('${req.id}', true)" class="rounded-full bg-primary px-3 py-1 font-label text-label-sm font-semibold text-on-primary active:scale-95">Accept</button>
+                    <button type="button" onclick="respondToRequest('${req.id}', false)" class="rounded-full border border-error/40 px-3 py-1 font-label text-label-sm text-error active:scale-95">Reject</button>
+                  </div>
+                </div>`).join('')}
+          </section>
+
+        </div>`;
     }
 
     function renderHomeView() {
@@ -10980,7 +11212,7 @@ function renderOwnedTeamsPanel() {
     const CTC_PREFS_STORAGE_KEY = 'batzilo.preferences.v1';
     const CTC_SETTINGS_SECTIONS = [
       { key: 'account', title: 'Account Settings', icon: 'person', description: 'Profile, email, phone, recovery.' },
-      { key: 'appearance', title: 'Appearance & Themes', icon: 'palette', description: 'Royal Blue or Sunset Orange; light/night mode stays separate.' },
+      { key: 'appearance', title: 'Appearance & Themes', icon: 'palette', description: 'Dashboard template, light/dark/system and brand colours.' },
       { key: 'accessibility', title: 'Accessibility', icon: 'accessibility_new', description: 'Text, contrast, motion, keyboard, touch.' },
       { key: 'notifications', title: 'Notification Preferences', icon: 'notifications', description: 'Match, chat and team alerts.' },
       { key: 'privacy', title: 'Privacy & Security', icon: 'lock', description: 'Protections and sign out.' },
@@ -11106,22 +11338,94 @@ function renderOwnedTeamsPanel() {
             </div>
           </div>`;
       } else if (section === 'appearance') {
+        const template = dashboardTemplate();
+        const displayMode = state.settings.themeMode || preferredCtcTheme();
+        const templateCard = (key, name, description, preview) => {
+          const active = template === key;
+          return `
+            <article class="flex flex-col overflow-hidden rounded-xl border ${active ? 'border-primary ring-1 ring-primary' : 'border-outline-variant/60'} bg-surface">
+              <div class="h-24 overflow-hidden border-b border-outline-variant/40">${preview}</div>
+              <div class="flex flex-1 flex-col gap-1 p-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="font-title text-title-md text-on-surface">${name}</h4>
+                  ${active ? '<span class="shrink-0 rounded-full bg-primary-container px-2 py-0.5 font-label text-[10px] font-bold uppercase text-on-primary-container">Active</span>' : ''}
+                </div>
+                <p class="font-body text-label-sm text-on-surface-variant">${description}</p>
+                <button type="button" onclick="setDashboardTemplate('${key}')" ${active ? 'disabled' : ''} class="mt-1 w-fit rounded-full ${active ? 'border border-outline-variant text-on-surface-variant opacity-60' : 'bg-primary text-on-primary'} px-3 py-1.5 font-label text-label-md font-semibold">${active ? 'Selected' : 'Select Template'}</button>
+              </div>
+            </article>`;
+        };
+        const classicPreview = `
+          <div class="h-full bg-[#526F96] p-2">
+            <div class="rounded-lg bg-gradient-to-br from-[#2B3F63] to-[#16233A] p-1.5">
+              <div class="h-1 w-12 rounded bg-white/40"></div>
+              <div class="mt-1 h-1.5 w-20 rounded bg-white/80"></div>
+              <div class="mt-1 flex gap-1"><div class="h-2 w-8 rounded-full bg-[#D96846]"></div><div class="h-2 w-10 rounded-full bg-white/20"></div></div>
+            </div>
+            <div class="mt-1 grid grid-cols-3 gap-1">
+              <div class="h-6 rounded bg-white/90"></div><div class="h-6 rounded bg-white/90"></div><div class="h-6 rounded bg-white/90"></div>
+            </div>
+          </div>`;
+        const modernPreview = `
+          <div class="h-full bg-[#F0F4FA] p-2">
+            <div class="rounded-lg bg-gradient-to-br from-[#0E2A4D] to-[#071729] p-1.5">
+              <div class="h-1 w-10 rounded bg-[#F07836]/80"></div>
+              <div class="mt-1 h-1.5 w-16 rounded bg-white"></div>
+              <div class="mt-1 h-1.5 w-10 rounded bg-[#F07836]"></div>
+              <div class="mt-1 h-2 w-full rounded bg-white/10"></div>
+            </div>
+            <div class="mt-1 rounded bg-[#0B2545] p-1">
+              <div class="h-1 w-8 rounded bg-[#F0DCA8]"></div>
+              <div class="mt-0.5 flex gap-1"><div class="h-3 w-3 rounded-full bg-white/30"></div><div class="h-3 flex-1 rounded bg-white/10"></div><div class="h-3 w-3 rounded-full bg-white/30"></div></div>
+            </div>
+            <div class="mt-1 flex justify-center gap-1">
+              <div class="h-4 w-4 rounded-full border-2 border-emerald-400 bg-white"></div><div class="h-4 w-4 rounded-full border-2 border-emerald-400 bg-white"></div><div class="h-4 w-4 rounded-full border-2 border-emerald-400 bg-white"></div>
+            </div>
+          </div>`;
         panel = `
           <div class="flex flex-col gap-gutter-md">
-            <div><h2 class="font-title text-title-lg">Appearance &amp; Themes</h2><p class="font-body text-body-sm text-on-surface-variant">Manual selection only. Changes apply after Save Changes. Morning/Night mode is separate from your Royal Blue / Sunset Orange theme.</p></div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-              <button type="button" class="ctc-theme-card ${pending.theme === 'royal-blue' ? 'is-selected' : ''}" onclick="updateSettingsDraft('theme','royal-blue')">
-                <span class="flex items-center justify-between"><strong class="font-title">Royal Blue</strong>${pending.theme === 'royal-blue' ? '<span class="material-symbols-outlined text-primary">check_circle</span>' : ''}</span>
-                <span class="ctc-theme-swatches"><span style="background:#211832"></span><span style="background:#526F96"></span><span style="background:#607FA6"></span><span style="background:#829BB9"></span><span style="background:#F07836"></span></span>
-                <span class="block font-body text-label-sm text-on-surface-variant">Deep navy, royal blue, soft highlights, orange accents, white text.</span>
-              </button>
-              <button type="button" class="ctc-theme-card ${pending.theme === 'sunset-orange' ? 'is-selected' : ''}" onclick="updateSettingsDraft('theme','sunset-orange')">
-                <span class="flex items-center justify-between"><strong class="font-title">Sunset Orange</strong>${pending.theme === 'sunset-orange' ? '<span class="material-symbols-outlined text-primary">check_circle</span>' : ''}</span>
-                <span class="ctc-theme-swatches"><span style="background:#251A1A"></span><span style="background:#E87935"></span><span style="background:#F29A52"></span><span style="background:#3B2925"></span><span style="background:#F5B477"></span></span>
-                <span class="block font-body text-label-sm text-on-surface-variant">Deep warm background, orange accents, elevated surfaces, soft highlights, white text.</span>
-              </button>
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div><h2 class="font-title text-title-lg">Appearance &amp; Themes</h2><p class="font-body text-body-sm text-on-surface-variant">Dashboard template and display mode. Both are independent of the Royal Blue / Sunset Orange colour theme.</p></div>
+              <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-1 rounded-full border border-outline-variant px-3 py-1.5 text-label-md hover:bg-surface-container"><span class="material-symbols-outlined text-[18px]">arrow_back</span>Back to Dashboard</button>
             </div>
-            <button type="button" class="w-fit rounded-full border border-outline-variant px-4 py-2 text-label-md" onclick="previewPendingTheme()">Preview selection (unsaved)</button>
+
+            <section class="rounded-xl border border-outline-variant/60 p-3">
+              <h3 class="font-title text-title-md">Dashboard Template</h3>
+              <p class="mt-0.5 font-body text-label-sm text-on-surface-variant">Switches the dashboard instantly. Both templates use the same teams, matches and Supabase data.</p>
+              <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                ${templateCard('classic', 'Classic Dashboard', 'The original BATZILO dashboard with the full match pass, activity cards and confirmed match lists.', classicPreview)}
+                ${templateCard('modern', 'Modern BATZILO Dashboard', 'Navy hero, active team status, compact stadium match pass and circular team cards.', modernPreview)}
+              </div>
+            </section>
+
+            <section class="rounded-xl border border-outline-variant/60 p-3">
+              <h3 class="font-title text-title-md">Display Mode</h3>
+              <p class="mt-0.5 font-body text-label-sm text-on-surface-variant">Applies immediately and is remembered on this account.</p>
+              <div class="mt-2 grid grid-cols-3 gap-2">
+                ${[['light','Light Mode','light_mode'],['dark','Dark Mode','dark_mode'],['system','System Default','contrast']].map(([mode,label,icon]) => `
+                  <button type="button" onclick="selectDisplayMode('${mode}')" aria-pressed="${displayMode === mode ? 'true' : 'false'}" class="flex flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2.5 text-label-md font-semibold transition-all ${displayMode === mode ? 'border-primary bg-primary text-on-primary' : 'border-outline-variant text-on-surface hover:bg-surface-container'}">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">${icon}</span>${label}
+                  </button>`).join('')}
+              </div>
+            </section>
+
+            <section class="rounded-xl border border-outline-variant/60 p-3">
+              <h3 class="font-title text-title-md">Colour Theme</h3>
+              <p class="mt-0.5 font-body text-label-sm text-on-surface-variant">Brand palette. Changes apply after Save Changes.</p>
+              <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <button type="button" class="ctc-theme-card ${pending.theme === 'royal-blue' ? 'is-selected' : ''}" onclick="updateSettingsDraft('theme','royal-blue')">
+                  <span class="flex items-center justify-between"><strong class="font-title">Royal Blue</strong>${pending.theme === 'royal-blue' ? '<span class="material-symbols-outlined text-primary">check_circle</span>' : ''}</span>
+                  <span class="ctc-theme-swatches"><span style="background:#211832"></span><span style="background:#526F96"></span><span style="background:#607FA6"></span><span style="background:#829BB9"></span><span style="background:#F07836"></span></span>
+                  <span class="block font-body text-label-sm text-on-surface-variant">Deep navy, royal blue, soft highlights, orange accents, white text.</span>
+                </button>
+                <button type="button" class="ctc-theme-card ${pending.theme === 'sunset-orange' ? 'is-selected' : ''}" onclick="updateSettingsDraft('theme','sunset-orange')">
+                  <span class="flex items-center justify-between"><strong class="font-title">Sunset Orange</strong>${pending.theme === 'sunset-orange' ? '<span class="material-symbols-outlined text-primary">check_circle</span>' : ''}</span>
+                  <span class="ctc-theme-swatches"><span style="background:#251A1A"></span><span style="background:#E87935"></span><span style="background:#F29A52"></span><span style="background:#3B2925"></span><span style="background:#F5B477"></span></span>
+                  <span class="block font-body text-label-sm text-on-surface-variant">Deep warm background, orange accents, elevated surfaces, soft highlights, white text.</span>
+                </button>
+              </div>
+              <button type="button" class="mt-2 w-fit rounded-full border border-outline-variant px-4 py-2 text-label-md" onclick="previewPendingTheme()">Preview selection (unsaved)</button>
+            </section>
           </div>`;
       } else if (section === 'accessibility') {
         panel = `
@@ -11668,6 +11972,13 @@ function renderOwnedTeamsPanel() {
         if (loadingAccountUserId === user.id) loadingAccountUserId = null;
       }
     });
+
+    // Follow the device colour scheme while "System Default" is selected.
+    try {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+        if (preferredCtcTheme() === 'system') applyCtcTheme('system', false);
+      });
+    } catch (error) {}
 
     // Keep the supervisor-controlled Match Pass flag fresh when a device returns
     // to the tab, so a change made on another device is picked up everywhere.
