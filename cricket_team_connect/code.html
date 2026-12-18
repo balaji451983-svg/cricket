@@ -12612,6 +12612,25 @@ function renderOwnedTeamsPanel() {
       </section>`;
     }
 
+    // Compact summary list from the reference design: newest completed
+    // matches with final scores and a clear WON/LOST badge.
+    function renderMatchHistorySummary(entries) {
+      const rows = entries.filter(entry => entry.match.status === 'Completed').slice(0, 6);
+      return `<section class="overflow-hidden rounded-xl border border-outline-variant/60 bg-surface">
+        <h2 class="flex items-center gap-1.5 border-b border-outline-variant/40 px-2.5 py-2 font-title text-[12.5px] font-extrabold text-on-surface"><span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">fact_check</span>Match History Summary</h2>
+        ${rows.length ? `<ul class="divide-y divide-outline-variant/30">${rows.map(entry => `<li>
+          <button type="button" onclick="openHistoryMatch('${entry.match.id}')" class="flex w-full items-center gap-2 px-2.5 py-1.5 text-left transition-colors hover:bg-surface-container-low/70">
+            <span class="h-2 w-2 shrink-0 rounded-full ${entry.kind === 'won' ? 'bg-emerald-500' : entry.kind === 'lost' ? 'bg-red-500' : 'bg-blue-400'}" aria-hidden="true"></span>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate font-body text-[10.5px] font-semibold text-on-surface">vs ${escapeHtml(entry.match.opponentName || 'Opponent')} · ${escapeHtml(entry.match.format || entry.match.matchType || 'Cricket')}</span>
+              <span class="block truncate font-mono text-[9px] text-on-surface-variant">${entry.hasData ? `${entry.myRuns}/${entry.myWickets} vs ${entry.oppRuns}/${entry.oppWickets}` : 'Score not recorded'} · ${escapeHtml(entry.match.date || '')}</span>
+            </span>
+            ${matchResultChip(entry.kind)}
+          </button>
+        </li>`).join('')}</ul>` : `<p class="px-2.5 py-3 text-center font-body text-[10.5px] text-on-surface-variant">No completed matches yet.</p>`}
+      </section>`;
+    }
+
     function renderFullMatchHistoryTable(entries) {
       return `<section id="ctc-match-history-table" class="scroll-mt-20 overflow-hidden rounded-xl border border-outline-variant/60 bg-surface">
         <h2 class="flex items-center gap-1.5 border-b border-outline-variant/40 px-2.5 py-2 font-title text-[12.5px] font-extrabold text-on-surface"><span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">history</span>Complete Match History</h2>
@@ -12671,6 +12690,7 @@ function renderOwnedTeamsPanel() {
         ${renderRunsScoredTable(entries)}
         ${renderBowlingTable(teamId)}
         ${renderPerformanceIndexTable(teamId)}
+        ${renderMatchHistorySummary(entries)}
         ${renderFullMatchHistoryTable(entries)}
       </div>`;
     }
