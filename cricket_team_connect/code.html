@@ -2446,6 +2446,13 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       }
     }
 
+    function clearMtRosterRow(index) {
+      const name = document.getElementById('mt-player-name-' + index);
+      const role = document.getElementById('mt-player-role-' + index);
+      if (name) name.value = '';
+      if (role) role.value = '';
+    }
+
     // UI convenience only: grows the existing optional player rows.
     function addMtRosterPlayer() {
       const select = document.getElementById('mt-players');
@@ -7773,9 +7780,13 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         const name = escapeHtml(player.name || '');
         const roleValue = player.role || '';
         const options = '<option value=""' + (roleValue ? '' : ' selected') + '>Optional role</option>' + CTC_PLAYER_ROLES.map(role => '<option value="' + escapeHtml(role) + '"' + (roleValue === role ? ' selected' : '') + '>' + escapeHtml(role) + '</option>').join('');
-        html += '<div class="rounded-lg border border-outline-variant/60 bg-surface p-2 grid grid-cols-1 gap-1">' +
-          '<label class="flex flex-col gap-1"><span class="font-label text-label-sm">Player ' + (i + 1) + ' Name (optional)</span><input id="mt-player-name-' + i + '" type="text" value="' + name + '" class="rounded-lg border-outline-variant" /></label>' +
-          '<label class="flex flex-col gap-1"><span class="font-label text-label-sm">Role (optional)</span><select id="mt-player-role-' + i + '" class="rounded-lg border-outline-variant">' + options + '</select></label>' +
+        html += '<div class="rounded-lg border border-outline-variant/60 bg-surface p-2 grid grid-cols-1 gap-1" data-roster-row="' + i + '">' +
+          '<div class="flex items-center justify-between gap-1">' +
+            '<span class="font-label text-[10px] font-bold uppercase tracking-wide text-on-surface-variant">Player ' + (i + 1) + '</span>' +
+            '<button type="button" onclick="clearMtRosterRow(' + i + ')" aria-label="Clear player ' + (i + 1) + '" class="flex h-6 w-6 items-center justify-center rounded-full text-error hover:bg-error/10"><span class="material-symbols-outlined text-[14px]">delete</span></button>' +
+          '</div>' +
+          '<input id="mt-player-name-' + i + '" type="text" placeholder="Player name (optional)" value="' + name + '" class="rounded-lg border-outline-variant text-[13px]" />' +
+          '<select id="mt-player-role-' + i + '" class="rounded-lg border-outline-variant text-[13px]">' + options + '</select>' +
           '</div>';
       }
       container.innerHTML = html;
@@ -7787,37 +7798,31 @@ function renderOwnedTeamsPanel() {
       const teamCount = teams.filter(team => team.id).length;
       const hasDraft = teams.some(team => !team.id);
       return `
-        <section class="rounded-xl bg-surface/90 border border-outline-variant/60 p-gutter-md flex flex-col gap-gutter-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="font-title text-title-lg text-on-surface">My Teams</h2>
-              <p class="font-body text-body-sm text-on-surface-variant">${teamCount}/3 teams created. Each team has its own profile and availability.</p>
-            </div>
-            <button type="button" onclick="beginCreateTeam()" ${teamCount >= 3 || hasDraft ? 'disabled' : ''} class="rounded-full bg-primary px-4 py-2 text-label-md text-on-primary disabled:cursor-not-allowed disabled:opacity-50">
-              ${teamCount >= 3 ? 'Team limit reached' : hasDraft ? 'Complete current draft' : 'Create Team'}
-            </button>
+        <section class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2 px-0.5">
+            <p class="font-label text-[10px] font-bold uppercase tracking-[0.12em] text-on-surface-variant">My Teams <span class="tabular-nums">${teamCount}/3</span></p>
+            ${teamCount >= 3 ? '<span class="font-label text-[10px] font-semibold text-on-surface-variant">Limit reached</span>' : ''}
           </div>
-          ${teams.length ? `<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-sm">
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5" role="group" aria-label="Switch team">
             ${teams.map((team, index) => {
               const teamSlot = Number(team.teamSlot) || index + 1;
               const teamLabel = `Team ${String.fromCharCode(64 + teamSlot)}`;
-              const selected = team === state.myTeam;
+              // Compare by ID: the active team and the owned list can be separate objects.
+              const selected = team.id && state.myTeam.id
+                ? team.id === state.myTeam.id
+                : team === state.myTeam;
               const id = escapeHtml(team.id || '');
               return `
-                <article class="rounded-lg border ${selected ? 'border-primary bg-primary-container/30' : 'border-outline-variant/60 bg-surface-container-low'} p-gutter-sm flex flex-col gap-2">
-                  <button type="button" onclick="selectOwnedTeam('${id}')" class="text-left">
-                    <span class="font-label text-label-sm text-primary">${teamLabel}${selected ? ' • Active' : ''}</span>
-                    <span class="block font-title text-title-md text-on-surface truncate">${escapeHtml(team.name || 'New team')}</span>
-                    <span class="block font-body text-body-sm text-on-surface-variant truncate">${escapeHtml(team.location || 'Add a team location')}</span>
-                    <span class="mt-1 w-fit rounded-full px-2.5 py-1 text-label-sm ${team.available ? 'bg-primary-container text-on-primary-container' : 'bg-surface-container text-on-surface-variant'}">${team.available ? 'Available' : 'Unavailable'}</span>
-                  </button>
-                  <div class="flex items-center gap-2 border-t border-outline-variant/50 pt-2">
-                    <button type="button" onclick="editOwnedTeam('${id}')" class="text-label-sm text-primary hover:underline">Edit</button>
-                    <button type="button" onclick="deleteOwnedTeam('${id}')" class="text-label-sm text-error hover:underline">Delete</button>
-                  </div>
-                </article>`;
+                <button type="button" onclick="selectOwnedTeam('${id}')" aria-pressed="${selected}" class="inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 font-label text-[11px] font-semibold transition-all active:scale-95 ${selected ? 'bg-primary text-on-primary shadow-sm' : 'border border-outline-variant bg-surface text-on-surface-variant hover:border-primary/40 hover:text-primary'}">
+                  <span class="h-1.5 w-1.5 rounded-full ${selected ? 'bg-on-primary' : team.available ? 'bg-emerald-500' : 'bg-slate-400'}" aria-hidden="true"></span>
+                  <span class="max-w-[130px] truncate">${teamLabel} • ${escapeHtml(team.name || 'New team')}</span>
+                </button>`;
             }).join('')}
-          </div>` : '<p class="rounded-lg bg-surface-container-low px-3 py-2 font-body text-body-sm text-on-surface-variant">Create your first team to publish availability and receive match requests.</p>'}
+            <button type="button" onclick="beginCreateTeam()" ${teamCount >= 3 || hasDraft ? 'disabled' : ''} class="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/40 bg-surface px-3 py-1.5 font-label text-[11px] font-semibold text-primary transition-all hover:bg-primary-container/40 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>${teamCount >= 3 ? 'Team limit reached' : hasDraft ? 'Complete current draft' : 'Create Team'}
+            </button>
+          </div>
+          ${hasDraft ? '<p class="px-0.5 font-body text-[11px] text-on-surface-variant">Finish the current draft team to create another.</p>' : ''}
         </section>`;
     }
 
@@ -8448,7 +8453,7 @@ function renderOwnedTeamsPanel() {
         return;
       }
       summary.className = 'rounded-lg border border-primary/30 bg-primary-container/40 px-3 py-2 font-body text-body-sm text-on-primary-container';
-      summary.innerHTML = `<strong>${escapeHtml(formatIndiaDateLong(date))}</strong> · <strong>${startTime}–${escapeHtml(addMinutesToTime(startTime, durationMinutes))}</strong> India time · ${durationMinutes / 60} hour${durationMinutes === 60 ? '' : 's'}. This slot is saved when you submit the form.`;
+      summary.innerHTML = `<strong>${escapeHtml(formatIndiaDateLong(date))}</strong> · <strong>${escapeHtml(formatTime12h(startTime))}–${escapeHtml(formatTime12h(addMinutesToTime(startTime, durationMinutes)))}</strong> India time · ${durationMinutes / 60} hour${durationMinutes === 60 ? '' : 's'}. This slot is saved when you submit the form.`;
     }
 
     function renderMyTeamSlotPicker() {
@@ -8490,9 +8495,9 @@ function renderOwnedTeamsPanel() {
           : disabled
             ? 'cursor-not-allowed border-outline-variant/50 bg-surface-container-low/70 opacity-70'
             : 'border-primary/30 bg-surface hover:border-primary/60 hover:bg-primary-container/30';
-        const button = `<button type="button" onclick="selectMyTeamSlot('${start}')" ${disabled ? 'disabled' : ''} aria-pressed="${selected}" title="${escapeHtml(status.label)}" class="ctc-slot-btn flex min-h-14 flex-col items-start justify-center rounded-xl border px-3 py-2 text-left ${visual}">
-          <span class="font-title text-title-md text-on-surface">${start} – ${end}</span>
-          <span class="font-label text-label-sm ${selected || !disabled ? 'text-primary' : 'text-on-surface-variant'}">${escapeHtml(status.label)}</span>
+        const button = `<button type="button" onclick="selectMyTeamSlot('${start}')" ${disabled ? 'disabled' : ''} aria-pressed="${selected}" title="${escapeHtml(status.label)}" class="ctc-slot-btn flex min-h-9 flex-col items-center justify-center rounded-full border px-2 py-1 text-center ${visual}">
+          <span class="font-label text-[11px] font-bold text-on-surface">${formatTime12h(start)} – ${formatTime12h(end)}</span>
+          <span class="font-label text-[8px] ${selected || !disabled ? 'text-primary' : 'text-on-surface-variant'}">${escapeHtml(status.label)}</span>
         </button>`;
         return myTeamSlotDraft.confirmOpen && confirmedStart === start ? button + confirmation : button;
       }).join('');
@@ -8791,6 +8796,12 @@ function renderOwnedTeamsPanel() {
       }
     }
 
+    let myTeamDetailsTab = 'overview';
+    function setMyTeamDetailsTab(tab) {
+      myTeamDetailsTab = ['overview', 'squad', 'schedule'].includes(tab) ? tab : 'overview';
+      renderCurrentView();
+    }
+
     function renderMyTeamView() {
       const t = state.myTeam;
       ensureMyTeamSlotDraft(t);
@@ -8852,7 +8863,9 @@ function renderOwnedTeamsPanel() {
                   <div class="grid grid-cols-5 gap-1.5">
                     ${TEAM_AVATARS.map((avatar, index) => {
                       const selected = t.avatar === avatar.id;
-                      return `<button type="button" data-team-avatar-choice="${avatar.id}" aria-pressed="${selected}" onclick="selectTeamAvatar('${avatar.id}')" class="flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-1.5 text-center transition-all active:scale-95 ${selected ? 'border-primary bg-primary-container/50 ring-2 ring-primary/30' : 'border-outline-variant/60 bg-surface hover:border-primary/40 hover:bg-primary-container/30'}"><span class="ctc-avatar-bob h-11 w-11 shrink-0" style="animation-delay:${(index * 0.22).toFixed(2)}s">${profileAvatarMarkup(avatar.id)}</span><span class="w-full truncate font-label text-[9px] leading-tight text-on-surface">${escapeHtml(avatar.name)}</span></button>`;
+                      return `<button type="button" data-team-avatar-choice="${avatar.id}" aria-pressed="${selected}" onclick="selectTeamAvatar('${avatar.id}')" class="relative flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-1.5 text-center transition-all active:scale-95 ${selected ? 'border-primary bg-primary-container/50 ring-2 ring-primary/30' : 'border-outline-variant/60 bg-surface hover:border-primary/40 hover:bg-primary-container/30'}">
+                        ${selected ? '<span class="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-on-primary ring-2 ring-surface" aria-hidden="true"><span class="material-symbols-outlined text-[11px]">check</span></span>' : ''}
+                        <span class="ctc-avatar-bob h-11 w-11 shrink-0" style="animation-delay:${(index * 0.22).toFixed(2)}s">${profileAvatarMarkup(avatar.id)}</span><span class="w-full truncate font-label text-[9px] leading-tight text-on-surface">${escapeHtml(avatar.name)}</span></button>`;
                     }).join('')}
                     <button type="button" onclick="setEditMediaTab('logo')" class="flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border border-dashed border-outline-variant bg-surface px-1 py-1.5 text-center transition-colors hover:border-primary/50 hover:bg-primary-container/20">
                       <span class="flex h-11 w-11 items-center justify-center rounded-full border border-dashed border-primary/50 text-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">add_photo_alternate</span></span>
@@ -8958,15 +8971,55 @@ function renderOwnedTeamsPanel() {
           ` : (() => {
             const slot = t.matchSlot || null;
             const slotActive = Boolean(slot && slot.matchDate && slot.matchDate >= indiaToday());
-            const infoRow = (icon, label, value, extra) => `
-              <div class="flex items-center justify-between gap-3 px-2.5 py-1.5">
-                <dt class="flex min-w-0 items-center gap-1.5 font-label text-[11px] text-on-surface-variant"><span class="material-symbols-outlined text-[15px] text-primary/80" aria-hidden="true">${icon}</span>${label}</dt>
-                <dd class="max-w-[60%] truncate text-right font-body text-[12px] font-semibold text-on-surface">${value}${extra || ''}</dd>
+            const tab = myTeamDetailsTab;
+            const tabButton = (key, label) => `<button type="button" role="tab" aria-selected="${tab === key}" onclick="setMyTeamDetailsTab('${key}')" class="ctc-media-tab px-1 py-1.5 font-label text-[12px] font-semibold ${tab === key ? 'is-active' : ''}">${label}</button>`;
+            const metaRow = (icon, label, value) => `
+              <div class="flex items-center gap-2 py-1 font-body text-[13px]">
+                <span class="material-symbols-outlined text-[17px] text-primary/80" aria-hidden="true">${icon}</span>
+                <span class="min-w-0"><span class="text-on-surface-variant">${label}:</span> <span class="font-semibold text-on-surface break-words">${value}</span></span>
               </div>`;
+            const slotCard = `
+              <div class="mt-1.5 rounded-lg border ${slotActive ? 'border-emerald-200 bg-emerald-50/60' : 'border-outline-variant/60 bg-surface-container-low'} p-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="flex items-center gap-1.5 font-title text-[13px] font-bold text-on-surface"><span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">sports_cricket</span>Published Match Slot</p>
+                  ${slot ? (slotActive ? `
+                    <span class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-white px-2 py-0.5">
+                      <span class="ctc-active-dot h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                      <span class="font-label text-[9px] font-extrabold uppercase tracking-wide text-emerald-700">Active</span>
+                    </span>` : `
+                    <span class="rounded-full border border-outline-variant bg-surface px-2 py-0.5 font-label text-[9px] font-bold uppercase text-on-surface-variant">Expired</span>`) : ''}
+                </div>
+                ${slot
+                  ? `<p class="mt-0.5 font-body text-[12px] text-on-surface-variant">Match Slot: <span class="font-semibold text-on-surface">${escapeHtml(describeMatchSlot(slot))}</span></p>
+                     <div class="mt-1 flex flex-wrap items-center gap-2">
+                       <button type="button" onclick="navigateTo('upcoming')" class="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-white px-2.5 py-1 font-label text-[10px] font-bold text-primary hover:bg-primary-container/40">View Matches <span class="material-symbols-outlined text-[13px]" aria-hidden="true">arrow_forward</span></button>
+                       <button type="button" onclick="clearPublishedMatchSlot()" class="inline-flex items-center gap-1 rounded-full border border-error/40 px-2.5 py-1 font-label text-[10px] font-semibold text-error hover:bg-error/10"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">delete</span>Remove</button>
+                     </div>`
+                  : '<p class="mt-0.5 font-body text-[12px] text-on-surface-variant">No match slot saved yet. Use Edit Team Details to choose a date, start time and duration.</p>'}
+              </div>`;
+            const overview = `
+              ${metaRow('badge', 'Captain', escapeHtml(t.captain || 'Not listed'))}
+              ${metaRow('sports_cricket', 'Format', `${escapeHtml(t.format || 'Not set')}${t.ballType ? ` ${escapeHtml(t.ballType)}` : ''}`)}
+              ${metaRow('location_on', 'Preferred Ground', escapeHtml(t.preferredGround || 'Not set'))}
+              ${slotCard}`;
+            const squad = `
+              ${metaRow('groups', 'Squad Size', `${escapeHtml(String(t.playersCount || 0))} Players`)}
+              <div class="mt-1 flex flex-col gap-1">
+                ${t.roster.length ? t.roster.map(p => `
+                  <div class="flex items-center justify-between gap-2 rounded-md border border-outline-variant/50 bg-surface-container px-2 py-1">
+                    <span class="truncate font-body text-[12px] text-on-surface">${escapeHtml(p.name)}</span>
+                    <span class="shrink-0 rounded-full bg-surface px-2 py-0.5 font-label text-[9px] font-semibold text-primary ring-1 ring-outline-variant/60">${escapeHtml(p.role || 'Player')}</span>
+                  </div>`).join('') : '<p class="font-body text-[12px] text-on-surface-variant">No players registered yet.</p>'}
+              </div>`;
+            const schedule = `
+              ${metaRow('call', 'Contact', `<span class="font-mono">${escapeHtml(t.contact || 'Not shared')}</span>`)}
+              ${metaRow('event', 'Available Dates', (t.availableDates || []).length ? escapeHtml((t.availableDates || []).join(', ')) : 'No dates saved yet')}
+              ${metaRow('schedule', 'Saved Windows', (t.availabilityWindows || []).length ? escapeHtml((t.availabilityWindows || []).map(w => `${w.matchDate} ${w.startTime}–${w.endTime}`).join(' · ')) : 'No saved windows yet')}
+              ${metaRow('map', 'Ground Map', t.groundMapUrl ? `<a href="${escapeHtml(t.groundMapUrl)}" target="_blank" rel="noopener noreferrer" class="text-primary underline">Open map</a>` : 'Not provided')}`;
             return `
-            <div class="rounded-xl bg-surface/90 border border-outline-variant/60 p-3 flex flex-col gap-2.5">
-              <div class="flex flex-wrap items-start gap-2.5">
-                <div class="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary font-display text-title-lg text-on-primary">
+            <div class="rounded-xl bg-surface/90 border border-outline-variant/60 p-3 flex flex-col gap-2">
+              <div class="flex items-start gap-2.5">
+                <div class="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary font-display text-title-lg text-on-primary">
                   ${teamAvatarMarkup(t) || escapeHtml(t.short)}
                 </div>
                 <div class="min-w-0 flex-1">
@@ -8976,55 +9029,21 @@ function renderOwnedTeamsPanel() {
                   </div>
                   <p class="truncate font-body text-label-sm text-on-surface-variant">${escapeHtml(t.location || 'Location not set')} • ${escapeHtml(t.experience || 'Experience not set')}</p>
                 </div>
-                <button type="button" onclick="toggleEditMyTeam(true)" class="w-full shrink-0 rounded-full bg-primary px-3 py-1.5 font-label text-label-sm font-semibold text-on-primary transition-all hover:bg-secondary active:scale-95 sm:w-auto">Edit Team Details</button>
+                <details class="relative shrink-0">
+                  <summary aria-label="Team actions menu" class="flex h-8 w-8 cursor-pointer list-none items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container">
+                    <span class="material-symbols-outlined text-[19px]" aria-hidden="true">more_vert</span>
+                  </summary>
+                  <div class="absolute right-0 z-20 mt-1 w-44 rounded-lg border border-outline-variant bg-surface p-1 shadow-lg">
+                    <button type="button" onclick="toggleEditMyTeam(true)" class="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left font-label text-[12px] text-on-surface hover:bg-surface-container-low"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>Edit Team Details</button>
+                    <button type="button" onclick="deleteOwnedTeam('${t.id}')" class="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left font-label text-[12px] text-error hover:bg-error/10"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">delete</span>Delete Team</button>
+                  </div>
+                </details>
               </div>
-
-              ${t.description ? `<p class="font-body text-label-sm leading-snug text-on-surface-variant text-pretty">${escapeHtml(t.description)}</p>` : ''}
-
-              <div class="rounded-lg border ${slotActive ? 'border-emerald-200 bg-emerald-50/60' : 'border-outline-variant/60 bg-surface-container-low'} px-2.5 py-2">
-                <div class="flex items-center justify-between gap-2">
-                  <p class="font-label text-[9px] font-bold uppercase tracking-[0.12em] text-on-surface-variant">Published Match Slot</p>
-                  ${slot ? (slotActive ? `
-                    <span class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-white px-2 py-0.5">
-                      <span class="ctc-active-dot h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
-                      <span class="font-label text-[9px] font-extrabold uppercase tracking-wide text-emerald-700">Active</span>
-                    </span>` : `
-                    <span class="rounded-full border border-outline-variant bg-surface px-2 py-0.5 font-label text-[9px] font-bold uppercase text-on-surface-variant">Expired</span>`) : ''}
-                </div>
-                ${slot
-                  ? `<p class="mt-0.5 font-title text-label-lg font-bold text-on-surface">${escapeHtml(describeMatchSlot(slot))}</p>
-                     <div class="mt-1 flex flex-wrap items-center gap-2">
-                       <button type="button" onclick="navigateTo('upcoming')" class="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-white px-2.5 py-1 font-label text-[10px] font-bold text-primary hover:bg-primary-container/40">View Matches <span class="material-symbols-outlined text-[13px]">arrow_forward</span></button>
-                       <button type="button" onclick="clearPublishedMatchSlot()" class="inline-flex items-center gap-1 rounded-full border border-error/40 px-2.5 py-1 font-label text-[10px] font-semibold text-error hover:bg-error/10"><span class="material-symbols-outlined text-[13px]">delete</span>Remove</button>
-                     </div>`
-                  : '<p class="mt-0.5 font-body text-label-sm text-on-surface-variant">No match slot saved yet. Use Edit Team Details to choose a date, start time and duration.</p>'}
+              <div class="flex items-center gap-4 border-b border-outline-variant/50" role="tablist" aria-label="Team details sections">
+                ${tabButton('overview', 'Overview')}${tabButton('squad', 'Squad')}${tabButton('schedule', 'Schedule')}
               </div>
-
-              <dl class="divide-y divide-outline-variant/40 overflow-hidden rounded-lg border border-outline-variant/50 bg-surface">
-                ${infoRow('badge', 'Captain', escapeHtml(t.captain || 'Not listed'))}
-                ${infoRow('sports_cricket', 'Format', `${escapeHtml(t.format || 'Not set')} ${t.ballType ? `(${escapeHtml(t.ballType)})` : ''}`)}
-                ${infoRow('location_on', 'Preferred Ground', escapeHtml(t.preferredGround || 'Not set'))}
-                ${infoRow('call', 'Contact', `<span class="font-mono">${escapeHtml(t.contact || 'Not shared')}</span>`)}
-                ${infoRow('groups', 'Squad Size', `${escapeHtml(String(t.playersCount || 0))} Players`)}
-                ${infoRow('event', 'Available Dates', (t.availableDates || []).length ? escapeHtml((t.availableDates || []).join(', ')) : 'No dates saved yet')}
-                ${infoRow('schedule', 'Saved Windows', (t.availabilityWindows || []).length ? escapeHtml((t.availabilityWindows || []).map(w => `${w.matchDate} ${w.startTime}–${w.endTime}`).join(' · ')) : 'No saved windows yet')}
-              </dl>
-
-              ${t.groundMapUrl ? `<a href="${escapeHtml(t.groundMapUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex w-fit items-center gap-1.5 rounded-full border border-primary/40 px-3 py-1 font-label text-[11px] text-primary hover:bg-primary-container/40"><span class="material-symbols-outlined text-[14px]">location_on</span>Open ground map</a>` : ''}
-
-              <div class="flex flex-col gap-1">
-                <div class="flex items-center justify-between gap-2">
-                  <h3 class="font-title text-label-lg font-bold text-on-surface">Squad Players &amp; Roles</h3>
-                  <span class="font-label text-[10px] font-semibold text-on-surface-variant tabular-nums">${t.roster.length} registered</span>
-                </div>
-                ${t.roster.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
-                  ${t.roster.map(p => `
-                    <div class="flex items-center justify-between gap-2 rounded-md border border-outline-variant/50 bg-surface-container px-2 py-1">
-                      <span class="truncate font-body text-[12px] text-on-surface">${escapeHtml(p.name)}</span>
-                      <span class="shrink-0 font-label text-[10px] font-semibold text-primary">${escapeHtml(p.role)}</span>
-                    </div>
-                  `).join('')}
-                </div>` : '<p class="font-body text-label-sm text-on-surface-variant">No players registered yet.</p>'}
+              <div class="pt-0.5">
+                ${tab === 'squad' ? squad : tab === 'schedule' ? schedule : overview}
               </div>
             </div>`;
           })()}
