@@ -2554,6 +2554,98 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
     }
 
+    // --------------------------- Match countdown ---------------------------
+    // The countdown is always derived from the confirmed booking's absolute
+    // timestamp (scheduledAt, a timestamptz), so it survives refresh, month and
+    // year changes, leap years, and device timezones without stored state.
+    function matchStartMs(match) {
+      const raw = match && match.scheduledAt;
+      if (!raw) return NaN;
+      const parsed = Date.parse(raw);
+      return Number.isFinite(parsed) ? parsed : NaN;
+    }
+
+    function matchEndMs(match) {
+      const start = matchStartMs(match);
+      if (!Number.isFinite(start)) return NaN;
+      return start + (Number(match && match.durationMinutes) || 90) * 60000;
+    }
+
+    function countdownParts(msRemaining) {
+      const totalSeconds = Math.max(0, Math.floor(msRemaining / 1000));
+      return {
+        days: Math.floor(totalSeconds / 86400),
+        hours: Math.floor((totalSeconds % 86400) / 3600),
+        minutes: Math.floor((totalSeconds % 3600) / 60),
+        seconds: totalSeconds % 60
+      };
+    }
+
+    function passCountdownMarkup(match, compact) {
+      const start = matchStartMs(match);
+      const end = matchEndMs(match);
+      const unit = (key, label) => `<span class="inline-flex items-baseline gap-0.5"><span data-cd="${key}" class="tabular-nums text-[#F0DCA8]">--</span><span class="text-[7px] font-bold uppercase text-blue-200/60">${label}</span></span>`;
+      if (!Number.isFinite(start)) {
+        return compact
+          ? `<div class="ctc-countdown flex items-center justify-center gap-1.5 rounded-md border border-[#C9A15B]/25 bg-[#061324]/70 px-2 py-1">
+              <span class="font-label text-[7px] font-bold uppercase tracking-[0.12em] text-[#C9A15B]">Starts in</span>
+              <span class="font-mono text-[9px] font-semibold text-[#B7CDE8]">Time to be announced</span>
+            </div>`
+          : `<div class="ctc-countdown w-full rounded-md border border-[#C9A15B]/25 bg-[#061324]/70 px-2 py-1 text-center">
+              <p class="font-label text-[7px] font-bold uppercase tracking-[0.14em] text-[#C9A15B]">Match starts in</p>
+              <p class="font-mono text-[10px] font-semibold text-[#B7CDE8]">Match time to be announced</p>
+            </div>`;
+      }
+      const data = `data-pass-countdown data-start-at="${start}" data-end-at="${Number.isFinite(end) ? end : start}"`;
+      if (compact) {
+        return `<div class="ctc-countdown flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 rounded-md border border-[#C9A15B]/25 bg-[#061324]/70 px-2 py-1" ${data}>
+          <span class="font-label text-[7px] font-bold uppercase tracking-[0.12em] text-[#C9A15B]">Starts in</span>
+          <span data-cd-digits class="flex items-center gap-1 font-mono text-[9px] font-bold leading-tight">${unit('days','D')}${unit('hours','H')}${unit('minutes','M')}${unit('seconds','S')}</span>
+          <span data-cd-status class="hidden font-label text-[8px] font-bold uppercase tracking-wide text-emerald-300"></span>
+        </div>`;
+      }
+      return `<div class="ctc-countdown w-full rounded-md border border-[#C9A15B]/25 bg-[#061324]/70 px-2 py-1 text-center" ${data}>
+        <p class="font-label text-[7px] font-bold uppercase tracking-[0.14em] text-[#C9A15B]">Match starts in</p>
+        <p data-cd-digits class="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 font-mono text-[10px] font-bold leading-tight sm:text-[11px]">
+          ${unit('days','D')}${unit('hours','H')}${unit('minutes','M')}${unit('seconds','S')}
+        </p>
+        <p data-cd-status class="hidden font-label text-[9px] font-bold uppercase tracking-wide text-emerald-300"></p>
+      </div>`;
+    }
+
+    let passCountdownInterval = null;
+    function refreshPassCountdowns() {
+      const now = Date.now();
+      document.querySelectorAll('[data-pass-countdown]').forEach(node => {
+        const start = Number(node.dataset.startAt);
+        if (!Number.isFinite(start)) return;
+        const end = Number(node.dataset.endAt) || start;
+        const digits = node.querySelector('[data-cd-digits]');
+        const status = node.querySelector('[data-cd-status]');
+        const remaining = start - now;
+        if (remaining > 0) {
+          const parts = countdownParts(remaining);
+          Object.keys(parts).forEach(key => {
+            const value = node.querySelector('[data-cd="' + key + '"]');
+            if (value) value.textContent = String(parts[key]).padStart(2, '0');
+          });
+          if (digits) digits.classList.remove('hidden');
+          if (status) { status.classList.add('hidden'); status.textContent = ''; }
+        } else {
+          if (digits) digits.classList.add('hidden');
+          if (status) {
+            status.textContent = now < end ? 'Match started' : 'Match completed';
+            status.classList.remove('hidden');
+          }
+        }
+      });
+    }
+    function startPassCountdowns() {
+      if (passCountdownInterval) { refreshPassCountdowns(); return; }
+      refreshPassCountdowns();
+      passCountdownInterval = setInterval(refreshPassCountdowns, 1000);
+    }
+
     // IST times are stored as HH:MM (24-hour) and always displayed as 12-hour AM/PM.
     function formatTime12h(value) {
       const raw = String(value || '').slice(0, 5);
@@ -6128,11 +6220,11 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         ? 'from-[#B5522F] via-[#94391F] to-[#632012]'
         : 'from-[#174270] via-[#103055] to-[#08213A]';
       return `
-        <div class="relative flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden rounded-lg bg-gradient-to-r ${gradient} p-1.5 shadow-md ring-1 ring-white/15 sm:gap-2.5 sm:p-2.5">
-          <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 text-white ring-2 ring-white/25 shadow sm:h-12 sm:w-12">${matchTeamAvatarMarkup(match, side)}</span>
+        <div class="relative flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden rounded-lg bg-gradient-to-r ${gradient} p-1.5 shadow-md ring-1 ring-white/15 sm:gap-2 sm:p-2">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 text-white ring-2 ring-white/25 shadow sm:h-10 sm:w-10">${matchTeamAvatarMarkup(match, side)}</span>
           <div class="min-w-0 flex-1">
             <p class="font-label text-[8px] font-bold uppercase tracking-[0.14em] text-white/75">Team ${isHome ? 'A' : 'B'}</p>
-            <p class="truncate font-display text-[10px] font-extrabold uppercase leading-tight text-white sm:text-[14px]">${escapeHtml(name || 'Team')}</p>
+            <p class="truncate font-display text-[9px] font-extrabold uppercase leading-tight text-white sm:text-[13px]">${escapeHtml(name || 'Team')}</p>
             <p class="hidden truncate font-label text-[8px] text-white/70 sm:block">${isHome ? 'HOST / CHALLENGER' : 'ACCEPTED'}</p>
           </div>
         </div>`;
@@ -6140,14 +6232,14 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
 
     function renderMatchConfirmedBadge() {
       return `
-        <div class="mx-auto flex w-fit items-center gap-2 rounded-full border border-emerald-300/60 bg-emerald-50/95 px-3 py-1.5 shadow-[0_0_20px_rgba(16,185,129,0.16)]">
-          <span class="ctc-pass-check relative flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#123A66] to-emerald-500 text-white shadow">
+        <div class="mx-auto flex w-fit items-center gap-1.5 rounded-full border border-emerald-300/60 bg-emerald-50/95 px-2.5 py-1 shadow-[0_0_16px_rgba(16,185,129,0.14)]">
+          <span class="ctc-pass-check relative flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#123A66] to-emerald-500 text-white shadow">
             <span class="ctc-confirm-orbit absolute inset-0 rounded-full border border-dashed border-emerald-300" aria-hidden="true"></span>
-            <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="ctc-confirm-check-path"></path></svg>
+            <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="ctc-confirm-check-path"></path></svg>
           </span>
           <span class="text-left">
-            <span class="block font-label text-[8px] uppercase tracking-[0.14em] text-emerald-700">Match status</span>
-            <span class="block font-display text-[13px] font-extrabold uppercase tracking-wide text-emerald-900">Match Confirmed</span>
+            <span class="block font-label text-[7px] uppercase tracking-[0.14em] text-emerald-700">Match status</span>
+            <span class="block font-display text-[12px] font-extrabold uppercase tracking-wide text-emerald-900">Match Confirmed</span>
           </span>
         </div>`;
     }
@@ -6292,26 +6384,26 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
             </button>` : ''}
 
           <div class="ctc-pass-body relative z-10 grid md:grid-cols-[minmax(0,1fr)_216px] xl:grid-cols-[minmax(0,1fr)_244px]">
-            <div class="ctc-pass-main min-w-0 p-3 sm:p-4">
+            <div class="ctc-pass-main min-w-0 p-2.5 sm:p-3">
               <div class="flex flex-wrap items-start justify-between gap-2">
-                <div class="ctc-approval-glow inline-flex items-center gap-1.5 rounded-b-lg border border-[#C9A15B]/60 bg-gradient-to-r from-emerald-800 via-emerald-700 to-emerald-800 px-3 py-1 font-label text-[9px] font-bold uppercase tracking-[0.14em] text-white shadow-md">
-                  <span class="material-symbols-outlined text-[13px] text-[#F0DCA8]">celebration</span> MATCH REQUEST ACCEPTED
+                <div class="ctc-approval-glow inline-flex items-center gap-1.5 rounded-b-lg border border-[#C9A15B]/60 bg-gradient-to-r from-emerald-800 via-emerald-700 to-emerald-800 px-2.5 py-0.5 font-label text-[8px] font-bold uppercase tracking-[0.14em] text-white shadow-md">
+                  <span class="material-symbols-outlined text-[12px] text-[#F0DCA8]">celebration</span> MATCH REQUEST ACCEPTED
                 </div>
-                <div class="ctc-pass-tr min-w-0 rounded-lg border border-[#C9A15B]/50 bg-[#0A2440]/85 px-2.5 py-1.5 ${options.dismissible ? 'mr-7' : ''}">
-                  <p class="font-label text-[8px] font-bold uppercase tracking-[0.16em] text-[#C9A15B]">TR · Ticket Reference</p>
-                  <p class="break-all font-mono text-[12px] font-bold tracking-wide text-[#F0DCA8] sm:text-sm">${escapeHtml(passId)}</p>
-                  <p class="font-label text-[8px] uppercase tracking-[0.1em] text-blue-200/75">Match ID ${escapeHtml(matchId)}</p>
+                <div class="ctc-pass-tr min-w-0 rounded-lg border border-[#C9A15B]/50 bg-[#0A2440]/85 px-2 py-1 ${options.dismissible ? 'mr-7' : ''}">
+                  <p class="font-label text-[7px] font-bold uppercase tracking-[0.16em] text-[#C9A15B]">TR · Ticket Reference</p>
+                  <p class="break-all font-mono text-[11px] font-bold tracking-wide text-[#F0DCA8] sm:text-[13px]">${escapeHtml(passId)}</p>
+                  <p class="font-label text-[7px] uppercase tracking-[0.1em] text-blue-200/75">Match ID ${escapeHtml(matchId)}</p>
                 </div>
               </div>
 
-              <h2 class="mt-2 text-center font-display text-[22px] font-black uppercase tracking-[0.04em] text-[#F0DCA8] drop-shadow-[0_2px_0_rgba(0,0,0,.35)] sm:text-3xl">TEAM MATCH PASS</h2>
-              <p class="mx-auto mt-0.5 max-w-2xl text-center font-body text-[10px] text-blue-100/85 sm:text-[11px]">🏏 Congratulations! Best of luck to both teams. Play hard, play fair!</p>
-              <div class="mx-auto mt-2 h-px max-w-3xl bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent"></div>
+              <h2 class="mt-1.5 text-center font-display text-[18px] font-black uppercase tracking-[0.04em] text-[#F0DCA8] drop-shadow-[0_2px_0_rgba(0,0,0,.35)] sm:text-2xl">TEAM MATCH PASS</h2>
+              <p class="mx-auto mt-0.5 max-w-2xl text-center font-body text-[9px] text-blue-100/85 sm:text-[10px]">🏏 Congratulations! Best of luck to both teams. Play hard, play fair!</p>
+              <div class="mx-auto mt-1.5 h-px max-w-3xl bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent"></div>
 
-              <div class="mt-3 flex items-stretch gap-1.5 sm:gap-2">
+              <div class="mt-2 flex items-stretch gap-1.5 sm:gap-2">
                 ${matchTeamPassMarkup(match, 'home')}
                 <div class="flex shrink-0 flex-col items-center justify-center px-0.5 sm:px-1.5">
-                  <span class="ctc-vs-gold font-display text-[22px] font-black sm:text-3xl">VS</span>
+                  <span class="ctc-vs-gold font-display text-[19px] font-black sm:text-2xl">VS</span>
                   <span class="ctc-approval-glow mt-0.5 hidden rounded bg-[#0B2A4A] px-1.5 py-0.5 text-center font-label text-[7px] font-bold uppercase tracking-[0.1em] text-[#F0DCA8] ring-1 ring-[#C9A15B]/35 sm:block">Approved</span>
                 </div>
                 ${matchTeamPassMarkup(match, 'away')}
@@ -6337,32 +6429,33 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
               </div>
             </div>
 
-            <aside class="ctc-pass-stub relative flex flex-col items-center justify-center gap-2 p-3 sm:p-4">
+            <aside class="ctc-pass-stub relative flex flex-col items-center justify-center gap-1.5 p-2.5 sm:p-3">
               <span aria-hidden="true" class="ctc-pass-notch a"></span>
               <span aria-hidden="true" class="ctc-pass-notch b"></span>
-              <div class="flex w-full items-center justify-center gap-2.5">
+              <div class="flex w-full items-center justify-center gap-2">
                 <div class="shrink-0 rounded-md bg-white p-1 shadow-md">
-                  ${qr ? `<img src="${qr}" alt="Match pass QR code" class="${compact ? 'h-16 w-16' : 'h-20 w-20 md:h-24 md:w-24'}" />` : '<span class="flex h-20 w-20 items-center justify-center text-center font-label text-[8px] text-slate-500">QR unavailable</span>'}
+                  ${qr ? `<img src="${qr}" alt="Match pass QR code" class="${compact ? 'h-14 w-14' : 'h-16 w-16 md:h-20 md:w-20'}" />` : '<span class="flex h-16 w-16 items-center justify-center text-center font-label text-[8px] text-slate-500">QR unavailable</span>'}
                 </div>
                 <div class="flex flex-col items-center gap-1">
-                  <button type="button" onclick="downloadMatchTicketPdf('${match.id}', this)" aria-label="Download match pass PDF" title="Download match pass PDF" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-all hover:scale-105 hover:bg-white/20 active:scale-95 disabled:opacity-60">
-                    <span class="material-symbols-outlined text-[17px]">download</span>
+                  <button type="button" onclick="downloadMatchTicketPdf('${match.id}', this)" aria-label="Download match pass PDF" title="Download match pass PDF" class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-all hover:scale-105 hover:bg-white/20 active:scale-95 disabled:opacity-60">
+                    <span class="material-symbols-outlined text-[15px]">download</span>
                   </button>
-                  <p class="text-center font-label text-[8px] font-bold uppercase tracking-[0.08em] text-blue-200/85">Download PDF</p>
+                  <p class="text-center font-label text-[7px] font-bold uppercase tracking-[0.08em] text-blue-200/85">Download PDF</p>
                 </div>
               </div>
-              <div class="w-full border-t border-dashed border-blue-200/25 pt-2 text-center">
-                <p class="ctc-stub-label font-label text-[9px] uppercase tracking-[0.14em]">Detachable match stub</p>
-                ${barcode ? `<img src="${barcode}" alt="Match barcode" class="mx-auto mt-1 h-10 w-full max-w-[198px] object-contain" />` : ''}
-                <p class="mt-0.5 break-all font-mono text-[8px] font-semibold text-white/90">${escapeHtml(barcodeValue)}</p>
+              ${passCountdownMarkup(match)}
+              <div class="w-full border-t border-dashed border-blue-200/25 pt-1.5 text-center">
+                <p class="ctc-stub-label font-label text-[8px] uppercase tracking-[0.12em]">Detachable match stub</p>
+                ${barcode ? `<img src="${barcode}" alt="Match barcode" class="mx-auto mt-0.5 h-9 w-full max-w-[180px] object-contain" />` : ''}
+                <p class="mt-0.5 break-all font-mono text-[7px] font-semibold text-white/90">${escapeHtml(barcodeValue)}</p>
               </div>
             </aside>
           </div>
 
           ${options.showViewDetails === false ? '' : `
-            <div class="relative z-10 flex justify-center border-t border-white/10 bg-[#051122]/70 px-3 py-2 sm:px-4">
-              <button type="button" onclick="openMatchDetailsModal('${match.id}')" class="ctc-view-details-btn inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full px-5 py-2 font-label text-[10px] font-extrabold uppercase tracking-[0.14em] sm:w-auto sm:min-w-[210px]">
-                <span class="material-symbols-outlined text-[16px]">visibility</span> View Details
+            <div class="relative z-10 flex justify-center border-t border-white/10 bg-[#051122]/70 px-3 py-1.5 sm:px-4">
+              <button type="button" onclick="openMatchDetailsModal('${match.id}')" class="ctc-view-details-btn inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-full px-5 py-1.5 font-label text-[10px] font-extrabold uppercase tracking-[0.14em] sm:w-auto sm:min-w-[190px]">
+                <span class="material-symbols-outlined text-[15px]">visibility</span> View Details
               </button>
             </div>`}
         </section>`;
@@ -6808,7 +6901,8 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
               <span class="min-w-0 truncate">${escapeHtml(match.ground || 'Ground TBD')}</span><span aria-hidden="true">•</span>
               <span>${escapeHtml(match.ballType || 'Ball not set')}</span>
             </p>
-            <div class="mt-2.5 flex flex-wrap items-center gap-2 border-t border-white/10 pt-2.5">
+            <div class="mt-1.5">${passCountdownMarkup(match, true)}</div>
+            <div class="mt-2 flex flex-wrap items-center gap-2 border-t border-white/10 pt-2">
               <div class="shrink-0 rounded bg-white p-0.5">
                 ${qr ? `<img src="${qr}" alt="Match pass QR code" class="h-14 w-14" />` : '<span class="flex h-14 w-14 items-center justify-center text-center font-label text-[7px] text-slate-500">QR unavailable</span>'}
               </div>
@@ -6951,24 +7045,24 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         : '';
 
       return `
-        <div class="flex flex-col gap-2.5 sm:gap-gutter-md ctc-page-enter">
+        <div class="flex flex-col gap-2 sm:gap-3 ctc-page-enter">
           ${renderCooldownBanner()}
 
           <!-- AURORA CHAMPIONSHIP HERO — team details and dashboard overview -->
           <section class="relative overflow-hidden rounded-2xl border border-white/10 shadow-lg">
             <div aria-hidden="true" class="ctc-hero-stage absolute inset-0"></div>
-            <div class="relative z-10 grid gap-3 p-3 sm:p-5 xl:grid-cols-[1.25fr_0.9fr] xl:items-center">
+            <div class="relative z-10 grid gap-2.5 p-3 sm:p-4 xl:grid-cols-[1.25fr_0.9fr] xl:items-center">
               <div class="text-[#F6F5F2]">
-                <span class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-label text-label-sm font-semibold uppercase tracking-[0.12em] text-[#D96846]">
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-label text-[10px] font-semibold uppercase tracking-[0.12em] text-[#D96846]">
                   <span class="h-1.5 w-1.5 rounded-full bg-[#D96846]"></span> Team Matchmaking Dashboard
                 </span>
-                <h1 class="mt-2 font-display text-[1.55rem] leading-[1.06] sm:text-4xl font-extrabold tracking-tight text-balance">
+                <h1 class="mt-1.5 font-display text-[1.45rem] leading-[1.06] sm:text-4xl font-extrabold tracking-tight text-balance">
                   Find Your Team. <span class="ctc-prism-text-bright">Own Your Game.</span>
                 </h1>
-                <p class="mt-1.5 max-w-xl font-body text-[13px] leading-snug text-white/85 text-pretty">
+                <p class="mt-1 max-w-xl font-body text-[12.5px] leading-snug text-white/85 text-pretty">
                   ${state.userProfile.name ? `Welcome back, ${escapeHtml(state.userProfile.name)}. ` : ''}Connect with cricket teams, discover matches and bring your game to life.
                 </p>
-                <div class="mt-3 flex flex-wrap items-center gap-2">
+                <div class="mt-2.5 flex flex-wrap items-center gap-2">
                   <button type="button" onclick="navigateTo('${state.myTeam.name ? 'find-teams' : 'my-team'}')" class="inline-flex items-center gap-1.5 rounded-full bg-[#D96846] px-4 py-2 font-label text-label-md font-semibold text-white hover:bg-[#C25435]">
                     <span class="material-symbols-outlined text-title-md">travel_explore</span> ${state.myTeam.name ? 'Find a Team' : 'Create Team Profile'}
                   </button>
@@ -6976,17 +7070,17 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
                     <span class="material-symbols-outlined text-title-md">event_available</span> Explore Matches
                   </button>
                 </div>
-                <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-label text-[11px] font-semibold text-white/80">
+                <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-label text-[11px] font-semibold text-white/80">
                   <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px] text-[#C7D4A4]">groups</span><span class="tabular-nums">${availableTeamsCount}</span> teams available</span>
                   <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px] text-[#F0A88F]">verified</span><span class="tabular-nums">${confirmedCount}</span> confirmed matches</span>
                   <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px] text-[#D96846]">forum</span><span class="tabular-nums">${unreadChats}</span> unread messages</span>
                 </div>
               </div>
 
-              <div class="ctc-hero-glass rounded-xl p-3 text-[#F6F5F2]">
+              <div class="ctc-hero-glass rounded-xl p-2.5 text-[#F6F5F2]">
                 <div class="flex items-center justify-between gap-3">
                   <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="h-9 w-9 rounded-lg bg-[#D96846]/15 border border-[#D96846]/30 flex items-center justify-center overflow-hidden shrink-0">
+                    <span class="h-8 w-8 rounded-lg bg-[#D96846]/15 border border-[#D96846]/30 flex items-center justify-center overflow-hidden shrink-0">
                       ${state.myTeam.avatar ? teamAvatarMarkup(state.myTeam) : `<span class="font-display text-title-md text-[#E7E5EC]">${escapeHtml((state.myTeam.short || state.myTeam.name || 'XI').slice(0, 2).toUpperCase())}</span>`}
                     </span>
                     <div class="min-w-0">
@@ -7002,27 +7096,21 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
 
                 <div class="mt-2 rounded-lg border border-white/10 bg-[#2F3020]/45 p-2">
                   <div class="flex items-center justify-between gap-3">
-                    <div>
-                      <p class="font-label text-label-sm font-semibold text-white/90">Match Availability</p>
-                      <p class="font-title text-label-lg font-bold">${state.myTeam.available ? 'Available to Play' : 'Unavailable'}</p>
+                    <div class="min-w-0">
+                      <p class="font-label text-[10px] font-bold uppercase tracking-wide text-white/85">Available Matches</p>
+                      <p class="truncate font-title text-label-lg font-bold ${state.myTeam.available ? 'text-emerald-200' : 'text-white/70'}">${state.myTeam.available ? 'Available to Play' : 'Unavailable'}</p>
                     </div>
-                    <div class="relative flex h-12 w-12 shrink-0 items-center justify-center">
-                      <span aria-hidden="true" class="absolute h-9 w-9 rotate-45 rounded-[11px] border transition-all duration-300 ${state.myTeam.available ? 'border-emerald-300/60 bg-emerald-400/10 shadow-[0_0_18px_rgba(52,211,153,.3)]' : 'border-white/20 bg-white/5'}"></span>
-                      <span aria-hidden="true" class="ctc-bubble-rise absolute left-1 top-2 h-1.5 w-1.5 rounded-full bg-blue-200/70"></span>
-                      <span aria-hidden="true" class="ctc-bubble-rise-slow absolute bottom-2 right-1 h-2 w-2 rounded-full bg-emerald-200/60"></span>
-                      ${state.myTeam.available ? '<span class="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#D96846] text-white shadow" aria-hidden="true"><span class="material-symbols-outlined text-[12px]">sports_cricket</span></span>' : ''}
+                    <div class="flex shrink-0 items-center gap-2">
+                      <span class="font-label text-[10px] font-extrabold uppercase tracking-wide ${state.myTeam.available ? 'text-emerald-300' : 'text-white/50'}">${state.myTeam.available ? 'On' : 'Off'}</span>
                       <button
                         type="button"
                         role="switch"
                         aria-checked="${state.myTeam.available}"
-                        aria-label="Toggle Available to Play status"
+                        aria-label="Available to play"
                         onclick="toggleMyTeamAvailability()"
-                        class="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D96846] ${state.myTeam.available ? 'border-emerald-400 bg-emerald-500 text-white shadow-lg shadow-emerald-500/30' : 'border-white/25 bg-white/10 text-white/90 hover:bg-white/15'}"
+                        class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D96846] focus-visible:ring-offset-2 focus-visible:ring-offset-[#16233A] ${state.myTeam.available ? 'border-emerald-300 bg-emerald-500' : 'border-white/35 bg-white/15'}"
                       >
-                        ${state.myTeam.available ? '<span class="ctc-avail-orbit absolute inset-0 rounded-full border border-dashed border-emerald-200/80" aria-hidden="true"></span>' : ''}
-                        ${state.myTeam.available
-                          ? '<svg viewBox="0 0 24 24" class="relative h-5 w-5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="ctc-avail-check-path"></path></svg>'
-                          : '<span class="material-symbols-outlined relative text-[20px]">sports_cricket</span>'}
+                        <span aria-hidden="true" class="absolute left-0.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 rounded-full bg-white shadow transition-transform duration-200 ${state.myTeam.available ? 'translate-x-[22px]' : 'translate-x-0'}"></span>
                       </button>
                     </div>
                   </div>
@@ -7063,7 +7151,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
                 <span class="font-label text-[10px] font-bold uppercase tracking-wide text-slate-500">Teams</span>
                 <span class="ctc-card-icon flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow"><span class="material-symbols-outlined text-[17px]">groups</span></span>
               </div>
-              <p class="mt-1.5 font-display text-[22px] font-black leading-none tracking-tight text-slate-900 tabular-nums">${availableTeamsCount}</p>
+              <p class="mt-1 font-display text-[20px] font-black leading-none tracking-tight text-slate-900 tabular-nums">${availableTeamsCount}</p>
               <p class="mt-0.5 font-body text-[11px] font-semibold text-orange-700">Available now</p>
             </button>
 
@@ -7072,7 +7160,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
                 <span class="font-label text-[10px] font-bold uppercase tracking-wide text-slate-500">Pending</span>
                 <span class="ctc-card-icon flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow"><span class="material-symbols-outlined text-[17px]">pending_actions</span></span>
               </div>
-              <p class="mt-1.5 font-display text-[22px] font-black leading-none tracking-tight text-slate-900 tabular-nums">${pendingCount}</p>
+              <p class="mt-1 font-display text-[20px] font-black leading-none tracking-tight text-slate-900 tabular-nums">${pendingCount}</p>
               <p class="mt-0.5 font-body text-[11px] font-semibold text-amber-700">Awaiting response</p>
             </button>
 
@@ -7081,7 +7169,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
                 <span class="font-label text-[10px] font-bold uppercase tracking-wide text-slate-500">Confirmed</span>
                 <span class="ctc-card-icon flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow"><span class="material-symbols-outlined text-[17px]">verified</span></span>
               </div>
-              <p class="mt-1.5 font-display text-[22px] font-black leading-none tracking-tight text-slate-900 tabular-nums">${confirmedCount}</p>
+              <p class="mt-1 font-display text-[20px] font-black leading-none tracking-tight text-slate-900 tabular-nums">${confirmedCount}</p>
               <p class="mt-0.5 font-body text-[11px] font-semibold text-emerald-700">On your calendar</p>
             </button>
 
@@ -7090,7 +7178,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
                 <span class="font-label text-[10px] font-bold uppercase tracking-wide text-slate-500">Unread</span>
                 <span class="ctc-card-icon flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-slate-700 to-[#16233A] text-white shadow"><span class="material-symbols-outlined text-[17px]">forum</span></span>
               </div>
-              <p class="mt-1.5 font-display text-[22px] font-black leading-none tracking-tight text-slate-900 tabular-nums">${unreadChats}</p>
+              <p class="mt-1 font-display text-[20px] font-black leading-none tracking-tight text-slate-900 tabular-nums">${unreadChats}</p>
               <p class="mt-0.5 font-body text-[11px] font-semibold text-slate-600">Active team chats</p>
             </button>
           </section>
@@ -12264,6 +12352,9 @@ function renderOwnedTeamsPanel() {
         if (loadingAccountUserId === user.id) loadingAccountUserId = null;
       }
     });
+
+    // One shared one-second ticker updates every rendered Match Pass countdown.
+    startPassCountdowns();
 
     // Follow the device colour scheme while "System Default" is selected.
     try {
