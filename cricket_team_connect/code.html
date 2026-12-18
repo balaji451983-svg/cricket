@@ -628,6 +628,199 @@
       #ctc-request-form { scroll-behavior: auto; }
     }
 
+    /* My Team Details + Edit Team Details pages (theme tokens only). */
+    .ctc-field-box {
+      border: 1px solid #C9D8E8;
+      border-radius: 10px;
+      background-color: #FFFFFF;
+      padding: 6px 10px 7px;
+      transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+    }
+    .ctc-field-box:focus-within {
+      border-color: #D96846;
+      box-shadow: 0 0 0 3px rgba(217, 104, 70, 0.14);
+    }
+    .ctc-field-label {
+      display: block;
+      font-family: 'DM Sans', 'Noto Sans Tamil', sans-serif;
+      font-size: 10.5px;
+      line-height: 14px;
+      font-weight: 500;
+      color: #4A6280;
+      margin-bottom: 1px;
+    }
+    .ctc-field-box input,
+    .ctc-field-box select,
+    .ctc-field-box textarea {
+      width: 100%;
+      min-width: 0;
+      border: 0 !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0;
+      font-family: 'DM Sans', 'Noto Sans Tamil', sans-serif;
+      font-size: 13.5px;
+      line-height: 19px;
+      font-weight: 600;
+      color: #211832;
+      outline: none;
+    }
+    .ctc-field-box input::placeholder,
+    .ctc-field-box textarea::placeholder { color: #6886AA; font-weight: 400; }
+    .ctc-field-box select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: none !important;
+      padding-right: 20px !important;
+      cursor: pointer;
+    }
+    .ctc-field-box input[type="date"] { padding-right: 0 !important; cursor: pointer; }
+    .ctc-field-box textarea { resize: vertical; min-height: 40px; font-weight: 500; }
+    body.ctc-night .ctc-field-box { background-color: #333425; border-color: #555645; }
+    body.ctc-night .ctc-field-box input,
+    body.ctc-night .ctc-field-box select,
+    body.ctc-night .ctc-field-box textarea { background-color: transparent !important; border-color: transparent !important; color: #F6F5F2 !important; }
+    body.ctc-night .ctc-field-box input::placeholder,
+    body.ctc-night .ctc-field-box textarea::placeholder { color: #C9C6D2 !important; }
+    body.ctc-night .ctc-field-label { color: #D5D2DC; }
+    body.ctc-theme-sunset .ctc-field-box { background-color: #3B2925; border-color: rgba(244, 233, 226, 0.22); }
+    body.ctc-theme-sunset .ctc-field-box input,
+    body.ctc-theme-sunset .ctc-field-box select,
+    body.ctc-theme-sunset .ctc-field-box textarea { background-color: transparent !important; border-color: transparent !important; color: #FFFFFF !important; }
+    body.ctc-theme-sunset .ctc-field-box input::placeholder,
+    body.ctc-theme-sunset .ctc-field-box textarea::placeholder { color: #F4E9E2 !important; }
+    body.ctc-theme-sunset .ctc-field-label { color: #F4E9E2; }
+
+    .ctc-segment-tab {
+      border-bottom: 2px solid transparent;
+      color: #4A6280;
+      transition: color 160ms ease, border-color 160ms ease;
+    }
+    .ctc-segment-tab:hover { color: #D96846; }
+    .ctc-segment-tab.is-active {
+      border-bottom-color: #D96846;
+      color: #D96846;
+    }
+    body.ctc-night .ctc-segment-tab { color: #D5D2DC; }
+    body.ctc-night .ctc-segment-tab.is-active { border-bottom-color: #F2A184; color: #F2A184 !important; }
+    body.ctc-theme-sunset .ctc-segment-tab { color: #F4E9E2; }
+    body.ctc-theme-sunset .ctc-segment-tab.is-active { border-bottom-color: #F29A52; color: #F29A52 !important; }
+
+    .ctc-switch {
+      position: relative;
+      display: inline-flex;
+      height: 20px;
+      width: 36px;
+      flex-shrink: 0;
+      align-items: center;
+      border-radius: 9999px;
+      border: 1px solid #C9D8E8;
+      background-color: #F0F4FA;
+      padding: 2px;
+      cursor: pointer;
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+    .ctc-switch-thumb {
+      height: 14px;
+      width: 14px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      box-shadow: 0 1px 2px rgba(33, 24, 50, 0.28);
+      transform: translateX(0);
+      transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .ctc-switch.is-on { background-color: #50B9A5; border-color: #50B9A5; }
+    .ctc-switch.is-on .ctc-switch-thumb { transform: translateX(16px); }
+    .ctc-switch:focus-visible { outline: 2px solid #D96846; outline-offset: 2px; }
+    .ctc-switch:disabled { cursor: wait; opacity: 0.65; }
+    body.ctc-night .ctc-switch { background-color: #333425; border-color: #555645; }
+    body.ctc-night .ctc-switch.is-on { background-color: #50B9A5; border-color: #50B9A5; }
+    body.ctc-theme-sunset .ctc-switch { background-color: #2C1E1B; border-color: rgba(244, 233, 226, 0.25); }
+    body.ctc-theme-sunset .ctc-switch.is-on { background-color: #50B9A5; border-color: #50B9A5; }
+    @media (prefers-reduced-motion: reduce) {
+      .ctc-switch, .ctc-switch-thumb { transition: none; }
+    }
+
+    .ctc-slot-card {
+      background-color: rgba(247, 227, 219, 0.55);
+      border: 1px solid rgba(217, 104, 70, 0.25);
+    }
+    body.ctc-night .ctc-slot-card { background-color: rgba(217, 104, 70, 0.16); border-color: rgba(242, 161, 132, 0.35); }
+    body.ctc-theme-sunset .ctc-slot-card { background-color: rgba(245, 180, 119, 0.16); border-color: rgba(242, 154, 82, 0.4); }
+
+    .ctc-roster-input {
+      border: 0 !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 600;
+      color: #211832;
+      outline: none;
+    }
+    .ctc-roster-input::placeholder { color: #6886AA; font-weight: 400; }
+    .ctc-roster-role {
+      border: 1px solid rgba(201, 216, 232, 0.8);
+      border-radius: 9999px;
+      background-color: #F7FAFD;
+      padding: 2px 18px 2px 8px !important;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 10px;
+      line-height: 14px;
+      font-weight: 600;
+      color: #4A6280;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: none !important;
+      cursor: pointer;
+    }
+    body.ctc-night .ctc-roster-input { background-color: transparent !important; color: #F6F5F2 !important; }
+    body.ctc-night .ctc-roster-role { background-color: #333425 !important; border-color: #555645; color: #F6F5F2 !important; }
+    body.ctc-theme-sunset .ctc-roster-input { background-color: transparent !important; color: #FFFFFF !important; }
+    body.ctc-theme-sunset .ctc-roster-role { background-color: #2C1E1B !important; border-color: rgba(244, 233, 226, 0.22); color: #F4E9E2 !important; }
+
+    .ctc-more-details summary { list-style: none; }
+    .ctc-more-details summary::-webkit-details-marker { display: none; }
+    .ctc-more-details[open] .ctc-details-caret { transform: rotate(180deg); }
+
+    /* Fixed above the bottom nav so the action bar never slides under the AI
+       button while scrolling; JS aligns left/right to the main column. */
+    .ctc-edit-save-bar {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+      z-index: 35;
+    }
+    /* Opacity-only entry for the edit page: a retained transform on an ancestor
+       would become the containing block for the fixed save bar. */
+    .ctc-edit-page-enter { animation: ctcEditPageFade 220ms cubic-bezier(0.2, 0, 0, 1) forwards; }
+    .ctc-no-enter .ctc-edit-page-enter { animation: none; }
+    @keyframes ctcEditPageFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ctc-edit-page-enter { animation: none; }
+    }
+    @media (min-width: 1024px) {
+      .ctc-edit-save-bar { bottom: 12px; }
+    }
+    body.ctc-team-edit-page #ctc-mobile-search-row { display: none !important; }
+    body.ctc-team-edit-page #ctc-floating-robot { bottom: calc(140px + env(safe-area-inset-bottom, 0px)) !important; }
+    @media (min-width: 1024px) {
+      body.ctc-team-edit-page #ctc-floating-robot { bottom: 96px !important; }
+    }
+    body.ctc-team-edit-page #ctc-main-view { padding-bottom: calc(10.5rem + env(safe-area-inset-bottom, 0px)); }
+    @media (min-width: 1024px) {
+      body.ctc-team-edit-page #ctc-main-view { padding-bottom: 7.5rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ctc-field-box, .ctc-segment-tab, .ctc-details-caret { transition: none; }
+    }
+
     /* Edit Team Details duration pills and the single ACTIVE pulse. */
     .ctc-duration-pill {
       border-radius: 999px;
@@ -638,23 +831,32 @@
     }
     .ctc-duration-pill:hover { border-color: #D96846; color: #D96846; }
     .ctc-duration-pill.is-active { background: #D96846; border-color: #D96846; color: #FFFFFF; box-shadow: 0 4px 12px rgba(217, 104, 70, 0.28); }
-    body.ctc-night .ctc-duration-pill { background: #1B2B45; border-color: #33475F; color: #D5D2DC; }
+    body.ctc-night .ctc-duration-pill { background: #333425; border-color: #555645; color: #D5D2DC; }
+    body.ctc-night .ctc-duration-pill:hover { border-color: #F2A184; color: #F2A184; }
     body.ctc-night .ctc-duration-pill.is-active { background: #D96846; border-color: #D96846; color: #FFFFFF; }
+    body.ctc-theme-sunset .ctc-duration-pill { background: #3B2925; border-color: rgba(244, 233, 226, 0.22); color: #F4E9E2; }
+    body.ctc-theme-sunset .ctc-duration-pill:hover { border-color: #F29A52; color: #F29A52; }
+    body.ctc-theme-sunset .ctc-duration-pill.is-active { background: #E87935; border-color: #E87935; color: #FFFFFF; }
+    body.ctc-night .hover\:bg-primary-container\/40:hover,
+    body.ctc-night .hover\:bg-primary-container:hover { background-color: rgba(217, 104, 70, 0.24) !important; }
+    body.ctc-night .ctc-team-details-card .hover\:bg-surface-container-low:hover { background-color: #3A3B2A !important; }
 
     .ctc-media-tab {
       border-bottom: 2px solid transparent;
-      color: #475569;
-      transition: color 160ms ease, border-color 160ms ease;
+      color: #4A6280;
+      transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
     }
     .ctc-media-tab:hover { color: #D96846; }
-    .ctc-media-tab.is-active { border-bottom-color: #D96846; color: #D96846; }
-    body.ctc-night .ctc-media-tab { color: #B9C4D2; }
-    body.ctc-night .ctc-media-tab.is-active { border-bottom-color: #F2A184; color: #F2A184; }
+    .ctc-media-tab.is-active { border-bottom-color: #D96846; background-color: rgba(247, 227, 219, 0.8); color: #D96846; }
+    body.ctc-night .ctc-media-tab { color: #D5D2DC; }
+    body.ctc-night .ctc-media-tab.is-active { border-bottom-color: #F2A184; background-color: rgba(217, 104, 70, 0.2); color: #F2A184; }
+    body.ctc-theme-sunset .ctc-media-tab { color: #F4E9E2; }
+    body.ctc-theme-sunset .ctc-media-tab.is-active { border-bottom-color: #F29A52; background-color: rgba(245, 180, 119, 0.2); color: #F29A52; }
 
     .ctc-active-dot { animation: ctcActivePulse 2.2s ease-in-out infinite; }
     @keyframes ctcActivePulse {
-      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
-      50% { opacity: 0.6; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0); }
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(80, 185, 165, 0.45); }
+      50% { opacity: 0.6; box-shadow: 0 0 0 4px rgba(80, 185, 165, 0); }
     }
     @media (prefers-reduced-motion: reduce) { .ctc-active-dot { animation: none; } }
 
@@ -895,6 +1097,22 @@
     body.ctc-night .text-on-success-container { color: #DCE3C8 !important; }
     body.ctc-night .bg-warning-container { background-color: #42301C !important; }
     body.ctc-night .text-on-warning-container { color: #F5D9C4 !important; }
+    /* Night mode: translucent token variants used by the team details/edit screens. */
+    body.ctc-night .bg-surface-container-low\/60,
+    body.ctc-night .bg-surface-container-low\/70 { background-color: rgba(51, 52, 37, 0.72) !important; }
+    body.ctc-night .bg-primary-container\/30,
+    body.ctc-night .bg-primary-container\/40,
+    body.ctc-night .bg-primary-container\/60 { background-color: rgba(217, 104, 70, 0.22) !important; }
+    body.ctc-night .bg-primary-container\/30.text-on-primary-container,
+    body.ctc-night .bg-primary-container\/40.text-on-primary-container,
+    body.ctc-night .bg-primary-container\/60.text-on-primary-container { color: #FFD9C9 !important; }
+    body.ctc-night .bg-error-container\/40 { background-color: rgba(74, 36, 24, 0.62) !important; }
+    body.ctc-night .bg-warning-container\/40,
+    body.ctc-night .bg-warning-container\/60 { background-color: rgba(66, 48, 28, 0.72) !important; }
+    body.ctc-night .border-outline-variant\/40,
+    body.ctc-night .border-outline-variant\/50,
+    body.ctc-night .border-outline-variant\/80 { border-color: rgba(213, 210, 220, 0.22) !important; }
+    body.ctc-night .text-on-surface-variant\/60 { color: rgba(213, 210, 220, 0.72) !important; }
     body.ctc-night input,
     body.ctc-night textarea,
     body.ctc-night select { color-scheme: dark; }
@@ -1069,6 +1287,15 @@ body.ctc-theme-sunset .text-primary { color: #F29A52 !important; }
 body.ctc-theme-sunset .text-on-primary { color: #FFFFFF !important; }
 body.ctc-theme-sunset .text-on-primary-container { color: #3B2925 !important; }
 body.ctc-theme-sunset .text-on-primary-container:hover { color: #3B2925 !important; }
+body.ctc-theme-sunset .bg-primary-container\/30.text-on-primary-container,
+body.ctc-theme-sunset .bg-primary-container\/40.text-on-primary-container,
+body.ctc-theme-sunset .bg-primary-container\/60.text-on-primary-container { color: #FFFFFF !important; }
+body.ctc-theme-sunset .bg-surface-container-low\/60,
+body.ctc-theme-sunset .bg-surface-container-low\/70 { background-color: rgba(44, 30, 27, 0.72) !important; }
+body.ctc-theme-sunset .bg-error-container\/40 { background-color: rgba(59, 41, 37, 0.7) !important; }
+body.ctc-theme-sunset .bg-warning-container\/40,
+body.ctc-theme-sunset .bg-warning-container\/60 { background-color: rgba(230, 199, 122, 0.16) !important; }
+body.ctc-theme-sunset .text-on-surface-variant\/60 { color: rgba(244, 233, 226, 0.7) !important; }
 body.ctc-theme-sunset .text-on-surface { color: #FFFFFF !important; }
 body.ctc-theme-sunset .text-on-surface-variant { color: #F4E9E2 !important; }
 body.ctc-theme-sunset .text-on-surface-variant\/75 { color: rgba(244, 233, 226, 0.75) !important; }
@@ -2451,14 +2678,21 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       const role = document.getElementById('mt-player-role-' + index);
       if (name) name.value = '';
       if (role) role.value = '';
+      if (typeof updateMtRosterInitial === 'function') updateMtRosterInitial(index, '');
     }
 
     // UI convenience only: grows the existing optional player rows.
     function addMtRosterPlayer() {
       const select = document.getElementById('mt-players');
       if (!select) return;
-      const current = Number(select.value) || 4;
-      const next = Math.min(20, current + 1);
+      const selected = Number(select.value) || 0;
+      const renderedRows = document.querySelectorAll('#mt-roster-entries [data-roster-row]').length;
+      const current = selected || renderedRows;
+      if (current >= 20) {
+        showToast('A roster can include up to 20 players.', 'info');
+        return;
+      }
+      const next = current ? Math.min(20, current + 1) : 4;
       select.value = String(next);
       renderMtRosterEntries();
     }
@@ -2524,10 +2758,12 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       }
     }
 
-    function saveState() {
+    function saveState(options = {}) {
       updateBadges();
       if (!activeUser || !window.CricSupabaseIntegration) return Promise.resolve(false);
       const ownerId = activeUser.id;
+      const persistLiveTeam = Boolean(options && options.persistLiveTeam);
+      const editingDraft = Boolean(state.editingMyTeam) && !persistLiveTeam;
       const snapshot = JSON.parse(JSON.stringify(state));
       snapshot.conversations = {};
       // Do not persist transient moderation, supervisor or cached policy data.
@@ -2538,9 +2774,16 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       snapshot.cooldownSettings = null;
       snapshot.matchPassVisible = null;   // global supervisor flag is re-read from Supabase on load
       snapshot.preferences = {};   // server app_user_settings is canonical
+      // Edit Team Details is a dedicated, transient screen: never persist its
+      // navigation flag or unsaved draft fields, otherwise a reload or another
+      // background save could resurrect or push half-edited team data.
+      snapshot.editingMyTeam = false;
+      snapshot.teamBeforeEditId = null;
       stateSaveQueue = stateSaveQueue.then(async () => {
         if (!activeUser || activeUser.id !== ownerId) return false;
-        await syncOwnedTeam(ownerId);
+        if (!editingDraft) {
+          await syncOwnedTeam(ownerId);
+        }
         if (!activeUser || activeUser.id !== ownerId) return false;
         snapshot.myTeam.id = state.myTeam.id;
         snapshot.myTeam.teamSlot = state.myTeam.teamSlot;
@@ -2548,6 +2791,28 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         snapshot.ownedTeams = (state.ownedTeams || [])
           .filter(team => team.name && team.id)
           .map(team => Object.assign({}, team));
+        if (editingDraft) {
+          const editSnapshot = myTeamEditSnapshot;
+          if (editSnapshot && editSnapshot.teamId && editSnapshot.fields) {
+            // Keep the saved profile in app_state while a draft is open; slot
+            // availability (availableDates/matchSlot/windows) is committed
+            // immediately through its own RPC, so those live fields stay.
+            const { availableDates, ...savedFields } = editSnapshot.fields;
+            const canonicalRoster = (savedFields.roster || []).map(player => ({ name: player.name || '', role: player.role || '' }));
+            snapshot.myTeam = Object.assign({}, snapshot.myTeam, savedFields, { roster: canonicalRoster });
+            snapshot.ownedTeams = snapshot.ownedTeams.map(team =>
+              team.id === editSnapshot.teamId ? Object.assign({}, team, savedFields, { roster: canonicalRoster }) : team
+            );
+          } else {
+            // Unsaved new-team draft: persist only the already-saved teams.
+            const savedTeams = snapshot.ownedTeams.filter(team => team.id);
+            snapshot.ownedTeams = savedTeams;
+            snapshot.myTeam = savedTeams.find(team => team.id === state.teamBeforeEditId)
+              || savedTeams[0]
+              || freshAccountState().myTeam;
+            snapshot.activeTeamId = snapshot.myTeam.id || null;
+          }
+        }
         const notifications = snapshot.notifications
           .filter(item => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.id))
           .map(item => ({
@@ -3329,6 +3594,8 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         || ownedTeams[0]
         || Object.assign(freshAccountState().myTeam, stored.myTeam || {});
       next.teamBeforeEditId = null;
+      // The edit screen is always entered explicitly from My Team Details.
+      next.editingMyTeam = false;
       next.teams = (publicTeamsResult.data || []).map(team => ({
         ...team,
         short: initialsFromName(team.name),
@@ -4390,6 +4657,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         }
       }
       if (view !== 'policy-center') state.policySlug = null;
+      // Leaving the dedicated edit screen through navigation discards the
+      // unsaved draft; only Save Team Profile writes changes to Supabase.
+      if (state.editingMyTeam) discardMyTeamEditDraft();
       if (view !== state.currentView && !window.__ctcSuppressHistory) {
         try {
           window.history.pushState({ ctcView: view, ctcPolicySlug: state.policySlug || null }, '', window.location.href);
@@ -4418,6 +4688,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     function handleTopSearch(val) {
       state.searchQuery = val.trim();
       if (state.currentView !== 'find-teams' && state.searchQuery.length > 0) {
+        if (state.editingMyTeam) discardMyTeamEditDraft();
         state.currentView = 'find-teams';
       }
       // Typing must not write the whole account state to Supabase per keystroke.
@@ -6075,11 +6346,13 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       document.body.classList.toggle('ctc-home-page', isClassicHome);
       if (main) main.classList.toggle('ctc-home-theme', isClassicHome);
       const isProfileView = state.currentView === 'profile';
+      const isEditTeamView = state.currentView === 'my-team' && Boolean(state.editingMyTeam);
       document.body.classList.toggle('ctc-profile-page', isProfileView);
+      document.body.classList.toggle('ctc-team-edit-page', isEditTeamView);
       document.body.classList.toggle('ctc-hide-assistant', state.currentView === 'upcoming' || state.currentView === 'history');
       const mobileSearchRow = document.getElementById('ctc-mobile-search-row');
-      if (mobileSearchRow) mobileSearchRow.classList.toggle('hidden', isProfileView);
-      const renderKey = activeUser ? state.currentView : 'signed-out';
+      if (mobileSearchRow) mobileSearchRow.classList.toggle('hidden', isProfileView || isEditTeamView);
+      const renderKey = activeUser ? state.currentView + (isEditTeamView ? ':edit' : '') : 'signed-out';
       const shouldAnimate = renderKey !== lastRenderedViewKey;
       if (main) main.classList.toggle('ctc-no-enter', !shouldAnimate);
       if (!ctcAuthReady && !activeUser) {
@@ -6199,7 +6472,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           main.innerHTML = renderOpponentTeamsView();
           break;
         case 'my-team':
-          main.innerHTML = renderMyTeamView();
+          main.innerHTML = state.editingMyTeam ? renderEditMyTeamView() : renderMyTeamView();
           break;
         case 'requests':
           main.innerHTML = renderRequestsView();
@@ -6247,6 +6520,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       if (state.currentView === 'my-team' && state.editingMyTeam) {
         renderMyTeamSlotPicker();
         renderMtRosterEntries();
+        syncEditTeamSaveBarBounds();
       }
       if (!cooldownCountdownTimer) {
         cooldownCountdownTimer = setInterval(refreshCooldownCountdowns, 1000);
@@ -7605,20 +7879,110 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       `;
     }
 
-    function toggleEditMyTeam(editing) {
-      if (!editing && state.editingMyTeam && !state.myTeam.id) {
-        state.ownedTeams = (state.ownedTeams || []).filter(team => team !== state.myTeam);
-        state.myTeam = state.ownedTeams.find(team => team.id === state.teamBeforeEditId)
-          || state.ownedTeams[0]
-          || freshAccountState().myTeam;
-        state.activeTeamId = state.myTeam.id || null;
+    let myTeamEditSnapshot = null;
+    // Selecting an avatar updates state.myTeam.avatar immediately (so the
+    // draft survives re-renders). Capture the saved team's editable fields on
+    // entry so Cancel restores them before saveState() persists anything.
+    function captureMyTeamEditSnapshot(team) {
+      if (!team || !team.id) return { teamId: '', fields: null };
+      return {
+        teamId: team.id,
+        fields: {
+          name: team.name || '',
+          short: team.short || '',
+          avatar: team.avatar || '',
+          captain: team.captain || '',
+          contact: team.contact || '',
+          location: team.location || '',
+          playersCount: Number(team.playersCount) || 0,
+          format: team.format || '',
+          ballType: team.ballType || '',
+          preferredGround: team.preferredGround || '',
+          groundMapUrl: team.groundMapUrl || '',
+          experience: team.experience || '',
+          description: team.description || '',
+          roster: (Array.isArray(team.roster) ? team.roster : []).map(player => ({ name: player.name || '', role: player.role || '' })),
+          availableDates: Array.isArray(team.availableDates) ? [...team.availableDates] : []
+        }
+      };
+    }
+
+    function restoreMyTeamEditSnapshot() {
+      const snapshot = myTeamEditSnapshot;
+      myTeamEditSnapshot = null;
+      if (!snapshot || !snapshot.fields) return;
+      if ((state.myTeam.id || '') !== snapshot.teamId) return;
+      // availableDates is intentionally not restored: it is committed
+      // immediately by the slot-publishing RPCs, even from the edit screen.
+      const { availableDates, ...profileFields } = snapshot.fields;
+      Object.assign(state.myTeam, profileFields, {
+        roster: snapshot.fields.roster.map(player => ({ name: player.name, role: player.role }))
+      });
+    }
+
+    // Leave the dedicated edit screen and drop every unsaved draft value.
+    // Published match slots and availability windows are committed immediately
+    // through their own Supabase RPCs, so those live fields are kept.
+    function discardMyTeamEditDraft() {
+      if (state.editingMyTeam) {
+        restoreMyTeamEditSnapshot();
+        pendingTeamLogoFile = null;
+        resetMyTeamSlotDraft();
+        if (!state.myTeam.id) {
+          state.ownedTeams = (state.ownedTeams || []).filter(team => team !== state.myTeam);
+          state.myTeam = state.ownedTeams.find(team => team.id === state.teamBeforeEditId)
+            || state.ownedTeams[0]
+            || freshAccountState().myTeam;
+          state.activeTeamId = state.myTeam.id || null;
+        }
         state.teamBeforeEditId = null;
+        state.editingMyTeam = false;
       }
-      if (!editing) pendingTeamLogoFile = null;
-      resetMyTeamSlotDraft();
-      state.editingMyTeam = editing;
+      myTeamEditSnapshot = null;
+    }
+
+    // The Edit Team Details save bar is fixed above the bottom nav; keep its
+    // left/right edges aligned with the main content column as the window,
+    // sidebar, or scrollbar changes.
+    function syncEditTeamSaveBarBounds() {
+      const bar = document.querySelector('.ctc-edit-save-bar');
+      const main = document.getElementById('ctc-main-view');
+      if (!bar || !main) return;
+      const rect = main.getBoundingClientRect();
+      const styles = window.getComputedStyle(main);
+      const padLeft = parseFloat(styles.paddingLeft) || 0;
+      const padRight = parseFloat(styles.paddingRight) || 0;
+      const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+      const left = Math.max(0, Math.round(rect.left + padLeft));
+      const right = Math.max(0, Math.round(viewportWidth - rect.right + padRight));
+      bar.style.left = left + 'px';
+      bar.style.right = right + 'px';
+      if (!window.__ctcEditBarObserver) {
+        window.__ctcEditBarObserver = true;
+        window.addEventListener('resize', syncEditTeamSaveBarBounds);
+        if (typeof ResizeObserver !== 'undefined') {
+          const observer = new ResizeObserver(() => {
+            if (state.currentView === 'my-team' && state.editingMyTeam) syncEditTeamSaveBarBounds();
+          });
+          observer.observe(main);
+        }
+      }
+    }
+
+    function toggleEditMyTeam(editing) {
+      const nextEditing = Boolean(editing);
+      if (nextEditing) {
+        myTeamEditSnapshot = captureMyTeamEditSnapshot(state.myTeam);
+        resetMyTeamSlotDraft();
+        state.editingMyTeam = true;
+      } else {
+        discardMyTeamEditDraft();
+      }
       saveState();
       renderCurrentView({ preserveForms: false });
+      if (nextEditing) {
+        try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (error) { window.scrollTo(0, 0); }
+      }
     }
 
     async function beginCreateTeam() {
@@ -7650,32 +8014,48 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       state.ownedTeams.push(team);
       state.myTeam = team;
       state.activeTeamId = null;
+      myTeamEditSnapshot = { teamId: '', fields: null };
       resetMyTeamSlotDraft();
       state.editingMyTeam = true;
       renderCurrentView({ preserveForms: false });
+      try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (error) { window.scrollTo(0, 0); }
+    }
+
+    function teamAvatarSummaryText(avatarId) {
+      const chosen = TEAM_AVATARS.find(avatar => avatar.id === avatarId);
+      return chosen ? `Selected avatar: ${chosen.name}` : 'Using team initials until an avatar is chosen.';
+    }
+
+    function renderTeamAvatarChoices(selectedId) {
+      return TEAM_AVATARS.map((avatar, index) => {
+        const selected = selectedId === avatar.id;
+        return `<button type="button" data-team-avatar-choice="${avatar.id}" aria-pressed="${selected ? 'true' : 'false'}" aria-label="Choose avatar ${escapeHtml(avatar.name)}" onclick="selectTeamAvatar('${avatar.id}')" class="group flex min-w-0 flex-col items-center gap-1.5 rounded-xl px-0.5 py-1 outline-none transition-transform active:scale-95">
+          <span class="relative flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full sm:h-14 sm:w-14 ${selected ? 'ring-2 ring-primary' : 'ring-1 ring-outline-variant/60 group-hover:ring-primary/50'}">
+            <span class="ctc-avatar-bob block h-full w-full overflow-hidden rounded-full" style="animation-delay:${(index * 0.22).toFixed(2)}s">${profileAvatarMarkup(avatar.id)}</span>
+            ${selected ? '<span class="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-on-primary ring-2 ring-surface" aria-hidden="true"><span class="material-symbols-outlined text-[13px] font-bold">check</span></span>' : ''}
+          </span>
+          <span class="line-clamp-2 w-full text-center font-label text-[9.5px] leading-[1.15] ${selected ? 'font-bold text-primary' : 'font-medium text-on-surface-variant'}">${escapeHtml(avatar.name)}</span>
+        </button>`;
+      }).join('');
     }
 
     function selectTeamAvatar(id) {
       if (!TEAM_AVATARS.some(avatar => avatar.id === id)) return;
       state.myTeam.avatar = id;
-      document.querySelectorAll('[data-team-avatar-choice]').forEach(button => {
-        const selected = button.dataset.teamAvatarChoice === id;
-        button.setAttribute('aria-pressed', String(selected));
-        button.classList.toggle('border-primary', selected);
-        button.classList.toggle('bg-primary-container/50', selected);
-        button.classList.toggle('ring-2', selected);
-        button.classList.toggle('ring-primary/30', selected);
-        button.classList.toggle('border-outline-variant/60', !selected);
-        button.classList.toggle('bg-surface', !selected);
-      });
+      const choices = document.getElementById('mt-avatar-choices');
+      if (choices) choices.innerHTML = renderTeamAvatarChoices(id);
       const summary = document.getElementById('mt-avatar-summary');
-      const chosen = TEAM_AVATARS.find(avatar => avatar.id === id);
-      if (summary) summary.textContent = chosen ? `Selected: ${chosen.name}` : 'Using initials until an avatar is selected.';
+      if (summary) summary.textContent = teamAvatarSummaryText(id);
     }
 
     function selectOwnedTeam(teamId) {
       const team = (state.ownedTeams || []).find(item => (item.id || '') === (teamId || ''));
       if (!team) return;
+      if (state.editingMyTeam) {
+        restoreMyTeamEditSnapshot();
+        pendingTeamLogoFile = null;
+        resetMyTeamSlotDraft();
+      }
       if (state.editingMyTeam && !state.myTeam.id && state.myTeam !== team) {
         state.ownedTeams = state.ownedTeams.filter(item => item !== state.myTeam);
       }
@@ -7687,6 +8067,8 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       invalidateTeamBookingCalendar();
       resetMyTeamSlotDraft();
       state.teamBeforeEditId = null;
+      myTeamEditSnapshot = null;
+      myTeamDetailsTab = 'overview';
       state.editingMyTeam = false;
       saveState();
       renderCurrentView({ preserveForms: false });
@@ -7702,6 +8084,8 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       invalidateTeamBookingCalendar();
       resetMyTeamSlotDraft();
       state.teamBeforeEditId = null;
+      myTeamEditSnapshot = captureMyTeamEditSnapshot(team);
+      myTeamDetailsTab = 'overview';
       state.editingMyTeam = true;
       renderCurrentView({ preserveForms: false });
     }
@@ -7742,6 +8126,8 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       }
       state.editingMyTeam = false;
       state.teamBeforeEditId = null;
+      myTeamEditSnapshot = null;
+      myTeamDetailsTab = 'overview';
       resetMyTeamSlotDraft();
       const saved = await saveState();
       if (!saved) return;
@@ -7771,39 +8157,54 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       const source = currentHasData ? currentRoster : savedRoster;
       const savedProvided = savedRoster.filter(player => player.name || player.role).length;
       const count = requestedCount || (source.filter(player => player.name || player.role).length || savedProvided);
-      if (!count) { container.innerHTML = '<p class="font-body text-label-sm text-on-surface-variant sm:col-span-2">No player count selected. You can save without a roster.</p>'; return; }
+      if (!count) {
+        container.innerHTML = '<p class="rounded-xl border border-dashed border-outline-variant/70 bg-surface-container-low/60 px-3 py-3 font-body text-[12px] text-on-surface-variant">No player count selected yet. Tap <strong class="font-semibold text-on-surface">+ Add Player</strong> or choose Number of Players in Basic Info. You can also save without a roster.</p>';
+        return;
+      }
       const shownCount = Math.max(4, Math.min(20, count));
-      // Build without nested template escaping pitfalls.
       let html = '';
       for (let i = 0; i < shownCount; i++) {
         const player = source[i] || { name: '', role: '' };
         const name = escapeHtml(player.name || '');
-        const roleValue = player.role || '';
-        const options = '<option value=""' + (roleValue ? '' : ' selected') + '>Optional role</option>' + CTC_PLAYER_ROLES.map(role => '<option value="' + escapeHtml(role) + '"' + (roleValue === role ? ' selected' : '') + '>' + escapeHtml(role) + '</option>').join('');
-        html += '<div class="rounded-lg border border-outline-variant/60 bg-surface p-2 grid grid-cols-1 gap-1" data-roster-row="' + i + '">' +
-          '<div class="flex items-center justify-between gap-1">' +
-            '<span class="font-label text-[10px] font-bold uppercase tracking-wide text-on-surface-variant">Player ' + (i + 1) + '</span>' +
-            '<button type="button" onclick="clearMtRosterRow(' + i + ')" aria-label="Clear player ' + (i + 1) + '" class="flex h-6 w-6 items-center justify-center rounded-full text-error hover:bg-error/10"><span class="material-symbols-outlined text-[14px]">delete</span></button>' +
-          '</div>' +
-          '<input id="mt-player-name-' + i + '" type="text" placeholder="Player name (optional)" value="' + name + '" class="rounded-lg border-outline-variant text-[13px]" />' +
-          '<select id="mt-player-role-' + i + '" class="rounded-lg border-outline-variant text-[13px]">' + options + '</select>' +
+        const roleValue = CTC_PLAYER_ROLES.includes(player.role) ? player.role : '';
+        const initial = initialsFromName(player.name || '');
+        const options = '<option value=""' + (roleValue ? '' : ' selected') + '>Role</option>' + CTC_PLAYER_ROLES.map(role => '<option value="' + escapeHtml(role) + '"' + (roleValue === role ? ' selected' : '') + '>' + escapeHtml(role) + '</option>').join('');
+        html += '<div class="flex items-center gap-1.5 rounded-xl border border-outline-variant/50 bg-surface px-2 py-1.5" data-roster-row="' + i + '">' +
+            '<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-container font-title text-[10px] font-bold text-on-primary-container" data-roster-initial="' + i + '" aria-hidden="true">' + (initial ? escapeHtml(initial) : '<span class="material-symbols-outlined text-[15px]">person</span>') + '</span>' +
+            '<div class="flex min-w-0 flex-1 items-center gap-1.5">' +
+              '<input id="mt-player-name-' + i + '" type="text" placeholder="Player name" value="' + name + '" maxlength="60" autocomplete="off" oninput="updateMtRosterInitial(' + i + ', this.value)" aria-label="Player ' + (i + 1) + ' name" class="ctc-roster-input min-w-0 flex-1" />' +
+              '<span class="relative shrink-0">' +
+                '<select id="mt-player-role-' + i + '" aria-label="Player ' + (i + 1) + ' role" class="ctc-roster-role">' + options + '</select>' +
+                '<span class="material-symbols-outlined pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-[12px] text-on-surface-variant" aria-hidden="true">expand_more</span>' +
+              '</span>' +
+            '</div>' +
+            '<button type="button" onclick="focusMtRosterRow(' + i + ')" aria-label="Edit player ' + (i + 1) + '" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span></button>' +
+            '<button type="button" onclick="clearMtRosterRow(' + i + ')" aria-label="Clear player ' + (i + 1) + '" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-error transition-colors hover:bg-error/10"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span></button>' +
           '</div>';
       }
       container.innerHTML = html;
       const countLabel = document.getElementById('mt-roster-count');
       if (countLabel) countLabel.textContent = String(count);
     }
+
+    function updateMtRosterInitial(index, value) {
+      const badge = document.querySelector('[data-roster-initial="' + index + '"]');
+      if (!badge) return;
+      const initials = initialsFromName(value || '');
+      badge.innerHTML = initials ? escapeHtml(initials) : '<span class="material-symbols-outlined text-[15px]">person</span>';
+    }
+
+    function focusMtRosterRow(index) {
+      const input = document.getElementById('mt-player-name-' + index);
+      if (input) { try { input.focus(); } catch (error) {} }
+    }
 function renderOwnedTeamsPanel() {
       const teams = state.ownedTeams || [];
       const teamCount = teams.filter(team => team.id).length;
       const hasDraft = teams.some(team => !team.id);
       return `
-        <section class="flex flex-col gap-1.5">
-          <div class="flex items-center justify-between gap-2 px-0.5">
-            <p class="font-label text-[10px] font-bold uppercase tracking-[0.12em] text-on-surface-variant">My Teams <span class="tabular-nums">${teamCount}/3</span></p>
-            ${teamCount >= 3 ? '<span class="font-label text-[10px] font-semibold text-on-surface-variant">Limit reached</span>' : ''}
-          </div>
-          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5" role="group" aria-label="Switch team">
+        <section class="flex flex-col gap-1.5" aria-label="My teams">
+          <div class="flex items-center gap-2 overflow-x-auto pb-0.5" role="group" aria-label="Switch team">
             ${teams.map((team, index) => {
               const teamSlot = Number(team.teamSlot) || index + 1;
               const teamLabel = `Team ${String.fromCharCode(64 + teamSlot)}`;
@@ -7813,13 +8214,13 @@ function renderOwnedTeamsPanel() {
                 : team === state.myTeam;
               const id = escapeHtml(team.id || '');
               return `
-                <button type="button" onclick="selectOwnedTeam('${id}')" aria-pressed="${selected}" class="inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 font-label text-[11px] font-semibold transition-all active:scale-95 ${selected ? 'bg-primary text-on-primary shadow-sm' : 'border border-outline-variant bg-surface text-on-surface-variant hover:border-primary/40 hover:text-primary'}">
-                  <span class="h-1.5 w-1.5 rounded-full ${selected ? 'bg-on-primary' : team.available ? 'bg-emerald-500' : 'bg-slate-400'}" aria-hidden="true"></span>
-                  <span class="max-w-[130px] truncate">${teamLabel} • ${escapeHtml(team.name || 'New team')}</span>
+                <button type="button" onclick="selectOwnedTeam('${id}')" aria-pressed="${selected}" class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 font-label text-[12px] font-semibold transition-all active:scale-95 ${selected ? 'bg-primary text-on-primary shadow-sm' : 'border border-outline-variant bg-surface text-on-surface-variant hover:border-primary/40 hover:text-primary'}">
+                  <span class="h-1.5 w-1.5 rounded-full ${selected ? 'bg-on-primary' : team.available ? 'bg-success' : 'bg-outline-variant'}" aria-hidden="true"></span>
+                  <span class="max-w-[150px] truncate">${teamLabel} • ${escapeHtml(team.name || 'New team')}</span>
                 </button>`;
             }).join('')}
-            <button type="button" onclick="beginCreateTeam()" ${teamCount >= 3 || hasDraft ? 'disabled' : ''} class="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/40 bg-surface px-3 py-1.5 font-label text-[11px] font-semibold text-primary transition-all hover:bg-primary-container/40 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50">
-              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>${teamCount >= 3 ? 'Team limit reached' : hasDraft ? 'Complete current draft' : 'Create Team'}
+            <button type="button" onclick="beginCreateTeam()" ${teamCount >= 3 || hasDraft ? 'disabled' : ''} class="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/40 bg-surface px-3.5 py-2 font-label text-[12px] font-semibold text-primary transition-all hover:bg-primary-container/40 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">add</span>${teamCount >= 3 ? 'Team limit reached' : hasDraft ? 'Complete current draft' : 'Create Team'}
             </button>
           </div>
           ${hasDraft ? '<p class="px-0.5 font-body text-[11px] text-on-surface-variant">Finish the current draft team to create another.</p>' : ''}
@@ -8427,6 +8828,14 @@ function renderOwnedTeamsPanel() {
       };
     }
 
+    // The team's own published slot stays valid while it is unchanged, even if a
+    // pending request or confirmed fixture now overlaps it.
+    function myTeamSlotIsPublished(team, date, startTime, durationMinutes) {
+      const saved = team && team.matchSlot;
+      return Boolean(saved && saved.matchDate === date && saved.startTime === startTime
+        && Number(saved.durationMinutes) === Number(durationMinutes));
+    }
+
     function updateMyTeamSlotSummary() {
       const summary = document.getElementById('mt-slot-summary');
       if (!summary) return;
@@ -8447,13 +8856,14 @@ function renderOwnedTeamsPanel() {
         summary.textContent = 'Review the selected slot below, then confirm to save it to Supabase or cancel to choose another time.';
         return;
       }
-      if (status.status !== 'available') {
+      const published = myTeamSlotIsPublished(state.myTeam, date, startTime, durationMinutes);
+      if (status.status !== 'available' && !published) {
         summary.className = 'rounded-lg border border-warning/40 bg-warning-container/40 px-3 py-2 font-body text-body-sm text-on-warning-container';
         summary.textContent = `This selection is not available (${status.label}). Choose another slot.`;
         return;
       }
       summary.className = 'rounded-lg border border-primary/30 bg-primary-container/40 px-3 py-2 font-body text-body-sm text-on-primary-container';
-      summary.innerHTML = `<strong>${escapeHtml(formatIndiaDateLong(date))}</strong> · <strong>${escapeHtml(formatTime12h(startTime))}–${escapeHtml(formatTime12h(addMinutesToTime(startTime, durationMinutes)))}</strong> India time · ${durationMinutes / 60} hour${durationMinutes === 60 ? '' : 's'}. This slot is saved when you submit the form.`;
+      summary.innerHTML = `<strong>${escapeHtml(formatIndiaDateLong(date))}</strong> · <strong>${escapeHtml(formatTime12h(startTime))}–${escapeHtml(formatTime12h(addMinutesToTime(startTime, durationMinutes)))}</strong> India time · ${durationMinutes / 60} hour${durationMinutes === 60 ? '' : 's'}. ${published ? 'This slot is already published.' : 'This slot is saved when you submit the form.'}`;
     }
 
     function renderMyTeamSlotPicker() {
@@ -8463,17 +8873,17 @@ function renderOwnedTeamsPanel() {
       const { date, durationMinutes } = myTeamSlotDraft;
       if (!date || !MATCH_SLOT_DURATIONS.includes(Number(durationMinutes))) {
         myTeamSlotDraft.confirmOpen = false;
-        grid.innerHTML = '<p class="col-span-2 sm:col-span-3 lg:col-span-4 rounded-xl border border-outline-variant/60 bg-surface-container-low p-4 font-body text-body-sm text-on-surface-variant">Choose a match date to see all 16 one-hour slots between 4:00 AM and 8:00 PM India time.</p>';
+        grid.innerHTML = '<p class="col-span-full rounded-xl border border-dashed border-outline-variant/70 bg-surface-container-low/60 p-3.5 font-body text-[12px] text-on-surface-variant">Choose a match date to see all 16 one-hour slots between 4:00 AM and 8:00 PM India time.</p>';
         updateMyTeamSlotSummary();
         return;
       }
       const feedback = myTeamSlotFeedback
-        ? `<p role="status" class="col-span-2 sm:col-span-3 lg:col-span-4 rounded-lg border border-primary/40 bg-primary-container/40 px-3 py-2 font-body text-body-sm text-on-primary-container">${escapeHtml(myTeamSlotFeedback)}</p>`
+        ? `<p role="status" class="col-span-full rounded-lg border border-primary/40 bg-primary-container/40 px-3 py-2 font-body text-body-sm text-on-primary-container">${escapeHtml(myTeamSlotFeedback)}</p>`
         : '';
       const confirmedStart = myTeamSlotDraft.startTime;
       const confirmedEnd = confirmedStart ? addMinutesToTime(confirmedStart, durationMinutes) : '';
       const confirmation = myTeamSlotDraft.confirmOpen && confirmedStart
-        ? `<section class="col-span-2 sm:col-span-3 lg:col-span-4 rounded-xl border border-primary/50 bg-primary-container/40 p-4">
+        ? `<section class="col-span-full rounded-xl border border-primary/50 bg-primary-container/40 p-4">
             <p class="font-label text-label-sm text-on-surface-variant">Confirm availability slot</p>
             <p class="mt-1 font-title text-title-md text-on-surface">${escapeHtml(state.myTeam.name || 'Your team')}</p>
             <p class="mt-1 font-body text-body-sm text-on-surface-variant">${escapeHtml(formatIndiaDateLong(date))} · ${escapeHtml(confirmedStart)}–${escapeHtml(confirmedEnd)} IST · ${durationMinutes / 60} hour${durationMinutes === 60 ? '' : 's'} match</p>
@@ -8488,16 +8898,18 @@ function renderOwnedTeamsPanel() {
         const status = myTeamSlotStatus(state.myTeam, date, start, durationMinutes);
         const tooLate = timeToMinutes(start) + Number(durationMinutes) > MATCH_SLOT_DAY_END_MINUTES;
         const end = tooLate ? '—' : addMinutesToTime(start, durationMinutes);
-        const selected = myTeamSlotDraft.startTime === start && status.status === 'available';
-        const disabled = status.status !== 'available';
+        const published = myTeamSlotIsPublished(state.myTeam, date, start, durationMinutes);
+        const selected = myTeamSlotDraft.startTime === start && (status.status === 'available' || published);
+        const disabled = status.status !== 'available' && !published;
+        const slotLabel = selected ? (published ? 'Published' : 'Selected') : status.label;
         const visual = selected
-          ? 'border-primary bg-primary-container ring-2 ring-primary/30'
+          ? 'border-primary bg-primary text-on-primary shadow-[0_4px_12px_-6px_rgba(217,104,70,0.65)]'
           : disabled
-            ? 'cursor-not-allowed border-outline-variant/50 bg-surface-container-low/70 opacity-70'
-            : 'border-primary/30 bg-surface hover:border-primary/60 hover:bg-primary-container/30';
-        const button = `<button type="button" onclick="selectMyTeamSlot('${start}')" ${disabled ? 'disabled' : ''} aria-pressed="${selected}" title="${escapeHtml(status.label)}" class="ctc-slot-btn flex min-h-9 flex-col items-center justify-center rounded-full border px-2 py-1 text-center ${visual}">
-          <span class="font-label text-[11px] font-bold text-on-surface">${formatTime12h(start)} – ${formatTime12h(end)}</span>
-          <span class="font-label text-[8px] ${selected || !disabled ? 'text-primary' : 'text-on-surface-variant'}">${escapeHtml(status.label)}</span>
+            ? 'cursor-not-allowed border-outline-variant/50 bg-surface-container-low opacity-60'
+            : 'border-outline-variant bg-surface text-on-surface hover:border-primary/60 hover:bg-primary-container/40';
+        const button = `<button type="button" onclick="selectMyTeamSlot('${start}')" ${disabled ? 'disabled' : ''} aria-pressed="${selected}" title="${escapeHtml(selected ? slotLabel : status.label)} · ${formatTime12h(start)}${tooLate ? '' : '–' + formatTime12h(end)}" class="ctc-slot-btn flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-full border px-1 py-1 text-center sm:px-2 ${visual}">
+          <span class="inline-flex items-center gap-0.5 whitespace-nowrap font-label text-[11px] font-bold sm:gap-1 sm:text-[11.5px] ${selected ? 'text-on-primary' : disabled ? 'text-on-surface-variant' : 'text-on-surface'}">${selected ? '<span class="material-symbols-outlined text-[13px]" aria-hidden="true">check_circle</span>' : ''}${formatTime12h(start)}</span>
+          <span class="font-label text-[8.5px] font-semibold uppercase tracking-wide ${selected ? 'text-on-primary' : disabled ? 'text-on-surface-variant' : 'text-primary'}">${escapeHtml(slotLabel)}</span>
         </button>`;
         return myTeamSlotDraft.confirmOpen && confirmedStart === start ? button + confirmation : button;
       }).join('');
@@ -8707,34 +9119,41 @@ function renderOwnedTeamsPanel() {
         showToast('Enter a valid contact number (7–15 digits, optional +country code).', 'error');
         return;
       }
-      state.myTeam.name = teamName;
-      state.myTeam.short = initialsFromName(teamName);
-      state.myTeam.captain = document.getElementById('mt-captain').value.trim() || state.userProfile.name;
-      state.myTeam.contact = contactRaw || state.userProfile.phone;
-      state.myTeam.location = document.getElementById('mt-location').value.trim();
       const requestedPlayerCount = Number(document.getElementById('mt-players').value) || 0;
       if (requestedPlayerCount && (requestedPlayerCount < 4 || requestedPlayerCount > 20)) {
         showToast('Player count is optional. If selected, choose between 4 and 20.', 'error');
         return;
       }
-      state.myTeam.playersCount = requestedPlayerCount;
-      state.myTeam.format = document.getElementById('mt-format').value;
-      state.myTeam.ballType = document.getElementById('mt-ball-type').value;
-      state.myTeam.preferredGround = document.getElementById('mt-ground').value.trim();
       const mapUrl = document.getElementById('mt-map-url').value.trim();
       if (mapUrl && !/^https?:\/\/[^\s]+$/i.test(mapUrl)) {
         showToast('Enter a valid Google Maps link starting with http:// or https://.', 'error');
         return;
       }
+      // Every check has passed, so state.myTeam is only mutated once the form
+      // is valid. A failed validation can no longer leak partial edits that a
+      // later Cancel would persist.
+      const captainRaw = document.getElementById('mt-captain').value.trim();
+      const locationRaw = document.getElementById('mt-location').value.trim();
+      const experienceRaw = document.getElementById('mt-exp').value.trim();
+      const descriptionRaw = document.getElementById('mt-desc').value.trim();
+      const providedRoster = collectMtRosterRows()
+        .filter(player => player.name || player.role);
+      state.myTeam.name = teamName;
+      state.myTeam.short = initialsFromName(teamName);
+      state.myTeam.captain = captainRaw || state.userProfile.name;
+      state.myTeam.contact = contactRaw || state.userProfile.phone;
+      state.myTeam.location = locationRaw;
+      state.myTeam.playersCount = requestedPlayerCount;
+      state.myTeam.format = document.getElementById('mt-format').value;
+      state.myTeam.ballType = document.getElementById('mt-ball-type').value;
+      state.myTeam.preferredGround = document.getElementById('mt-ground').value.trim();
       state.myTeam.groundMapUrl = mapUrl;
-      state.myTeam.experience = document.getElementById('mt-exp').value.trim();
+      state.myTeam.experience = experienceRaw;
       state.myTeam.availableDates = Array.from(new Set([
         ...(state.myTeam.availableDates || []),
         ...(slotDraft.date ? [slotDraft.date] : [])
       ])).sort();
-      state.myTeam.description = document.getElementById('mt-desc').value.trim();
-      const providedRoster = collectMtRosterRows()
-        .filter(player => player.name || player.role);
+      state.myTeam.description = descriptionRaw;
       state.myTeam.roster = providedRoster.map(player => ({
         name: player.name || '',
         role: CTC_PLAYER_ROLES.includes(player.role) ? player.role : ''
@@ -8742,7 +9161,8 @@ function renderOwnedTeamsPanel() {
 
       setMyTeamSaveBusy(true);
       try {
-        const saved = await saveState();
+        // Explicit Save is the only path allowed to write draft profile fields.
+        const saved = await saveState({ persistLiveTeam: true });
         if (!saved) return;
 
         if (slotDraft.date && slotDraft.startTime && !slotUnchanged) {
@@ -8779,6 +9199,7 @@ function renderOwnedTeamsPanel() {
         }
 
         state.editingMyTeam = false;
+        myTeamEditSnapshot = null;
         state.teamBeforeEditId = null;
         state.activeTeamId = state.myTeam.id;
         teamBookingCalendar.teamId = state.myTeam.id;
@@ -8789,7 +9210,8 @@ function renderOwnedTeamsPanel() {
             : 'Team profile saved to your account.',
           'check_circle'
         );
-        renderCurrentView();
+        renderCurrentView({ preserveForms: false });
+        try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (error) { window.scrollTo(0, 0); }
         saveState();
       } finally {
         setMyTeamSaveBusy(false);
@@ -8802,11 +9224,29 @@ function renderOwnedTeamsPanel() {
       renderCurrentView();
     }
 
+    function slotCardDateLabel(date) {
+      if (!date) return '';
+      const parsed = new Date(`${date}T12:00:00+05:30`);
+      if (Number.isNaN(parsed.getTime())) return date;
+      return new Intl.DateTimeFormat('en-IN', {
+        day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata'
+      }).format(parsed);
+    }
+
+    function slotCardTimeLabel(slot) {
+      if (!slot || !slot.startTime) return '';
+      const duration = Number(slot.durationMinutes) || 60;
+      const end = slot.endTime || addMinutesToTime(slot.startTime, duration);
+      return `${formatTime12h(slot.startTime)} – ${formatTime12h(end)}`;
+    }
+
+    // My Team Details: reference-led card with switcher pills, availability
+    // switch, overview/squad/schedule tabs and the published match slot card.
+    // The existing Available Matches booking calendar stays below the card.
     function renderMyTeamView() {
       const t = state.myTeam;
       ensureMyTeamSlotDraft(t);
       const teamsPanel = renderOwnedTeamsPanel();
-      const ballTypeOptions = ['Leather Ball', 'Stitched Ball'];
       if (!t.name && !state.editingMyTeam) {
         return `
           <div class="flex flex-col gap-gutter-lg ctc-page-enter">
@@ -8820,234 +9260,304 @@ function renderOwnedTeamsPanel() {
             </section>
           </div>`;
       }
+      const tab = myTeamDetailsTab;
+      const tabButton = (key, label) => `<button type="button" role="tab" id="mt-tab-${key}" aria-selected="${tab === key}" aria-controls="mt-tabpanel" onclick="setMyTeamDetailsTab('${key}')" class="-mb-px min-h-10 flex-1 px-1 pb-2 pt-2.5 text-center ctc-segment-tab font-label text-[12.5px] font-semibold ${tab === key ? 'is-active' : ''}">${label}</button>`;
+      const metaRow = (icon, label, value) => `
+        <div class="flex items-center gap-2.5 py-1.5 font-body text-[13px]">
+          <span class="material-symbols-outlined shrink-0 text-[18px] text-on-surface-variant" aria-hidden="true">${icon}</span>
+          <span class="min-w-0 leading-snug"><span class="text-on-surface-variant">${label}:</span> <span class="font-semibold text-on-surface break-words">${value}</span></span>
+        </div>`;
+      const slot = t.matchSlot || null;
+      const slotActive = Boolean(slot && slot.matchDate && slot.matchDate >= indiaToday());
+      const slotCard = `
+        <div class="ctc-slot-card mt-1.5 rounded-xl p-3">
+          <div class="flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[17px] text-primary" aria-hidden="true">sports_cricket</span>
+            <p class="font-title text-[13px] font-bold text-on-surface">Published Match Slot</p>
+          </div>
+          ${slot ? `
+            <p class="mt-1 font-body text-[12px] leading-snug text-on-surface-variant">Match Slot: <span class="font-semibold text-on-surface">${escapeHtml(slotCardDateLabel(slot.matchDate))}, ${escapeHtml(slotCardTimeLabel(slot))}</span></p>
+            <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+              ${slotActive
+                ? `<span class="inline-flex items-center gap-1.5 font-label text-[11.5px] font-semibold text-on-surface-variant"><span class="ctc-active-dot h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true"></span>Active</span>
+                   <span class="text-on-surface-variant/60" aria-hidden="true">•</span>
+                   <button type="button" onclick="navigateTo('upcoming')" class="inline-flex items-center gap-0.5 rounded font-label text-[11.5px] font-semibold text-primary hover:underline">View Matches<span class="material-symbols-outlined text-[14px]" aria-hidden="true">chevron_right</span></button>`
+                : `<span class="inline-flex items-center gap-1.5 font-label text-[11.5px] font-semibold text-on-surface-variant"><span class="h-1.5 w-1.5 rounded-full bg-outline-variant" aria-hidden="true"></span>Expired</span>
+                   <span class="text-on-surface-variant/60" aria-hidden="true">•</span>
+                   <button type="button" onclick="toggleEditMyTeam(true)" class="rounded font-label text-[11.5px] font-semibold text-primary hover:underline">Update Slot</button>`}
+              <button type="button" onclick="clearPublishedMatchSlot()" aria-label="Remove published match slot" class="ml-auto inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-label text-[10.5px] font-semibold text-on-surface-variant transition-colors hover:bg-error/10 hover:text-error"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">delete</span>Remove</button>
+            </div>`
+            : `<p class="mt-1 font-body text-[12px] leading-snug text-on-surface-variant">No match slot published yet. Add a date, duration and start time so other teams can book you.</p>
+               <button type="button" onclick="toggleEditMyTeam(true)" class="mt-1.5 inline-flex items-center gap-1 rounded-full border border-primary/40 bg-surface px-2.5 py-1 font-label text-[11px] font-semibold text-primary transition-colors hover:bg-primary-container/40"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>Publish Match Slot</button>`}
+        </div>`;
+      const overview = `
+        ${metaRow('badge', 'Captain', escapeHtml(t.captain || 'Not listed'))}
+        ${metaRow('sports_cricket', 'Format', `${escapeHtml(t.format || 'Not set')}${t.ballType ? ` ${escapeHtml(t.ballType)}` : ''}`)}
+        ${metaRow('location_on', 'Preferred Ground', escapeHtml(t.preferredGround || 'Not set'))}
+        ${slotCard}`;
+      const rosterPlayers = (Array.isArray(t.roster) ? t.roster : []).filter(player => player && (player.name || player.role));
+      const squad = `
+        ${metaRow('groups', 'Squad Size', `${escapeHtml(String(t.playersCount || rosterPlayers.length || 0))} Players`)}
+        <div class="mt-1 flex flex-col gap-1.5">
+          ${rosterPlayers.length ? rosterPlayers.map(player => `
+            <div class="flex items-center justify-between gap-2 rounded-lg border border-outline-variant/60 bg-surface-container-low px-2.5 py-1.5">
+              <span class="flex min-w-0 items-center gap-2">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-container font-title text-[10px] font-bold text-on-primary-container">${escapeHtml(initialsFromName(player.name || '') || '?')}</span>
+                <span class="truncate font-body text-[12.5px] font-medium text-on-surface">${escapeHtml(player.name || 'Unnamed player')}</span>
+              </span>
+              <span class="shrink-0 rounded-full border border-outline-variant/60 bg-surface px-2 py-0.5 font-label text-[9.5px] font-semibold text-primary">${escapeHtml(player.role || 'Player')}</span>
+            </div>`).join('') : '<p class="font-body text-[12px] text-on-surface-variant">No players registered yet. Use Edit Team Details to build your roster.</p>'}
+        </div>`;
+      const schedule = `
+        ${metaRow('call', 'Contact', `<span class="font-mono">${escapeHtml(t.contact || 'Not shared')}</span>`)}
+        ${metaRow('event', 'Available Dates', (t.availableDates || []).length ? escapeHtml((t.availableDates || []).join(', ')) : 'No dates saved yet')}
+        ${metaRow('schedule', 'Saved Windows', (t.availabilityWindows || []).length ? escapeHtml((t.availabilityWindows || []).map(w => `${w.matchDate} ${formatTime12h(w.startTime)}–${formatTime12h(w.endTime)}`).join(' · ')) : 'No saved windows yet')}
+        ${metaRow('map', 'Ground Map', t.groundMapUrl ? `<a href="${escapeHtml(t.groundMapUrl)}" target="_blank" rel="noopener noreferrer" class="text-primary underline">Open map</a>` : 'Not provided')}`;
       return `
-        <div class="flex flex-col gap-gutter-lg ctc-page-enter">
+        <div class="flex flex-col gap-3 ctc-page-enter sm:gap-4">
+          <h1 class="sr-only">My Team Details</h1>
           ${renderCooldownBanner()}
           ${teamsPanel}
-          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
-            <div>
-              <h1 class="font-display text-headline-lg text-on-surface">${t.teamSlot ? `Team ${String.fromCharCode(64 + Number(t.teamSlot))}` : 'My Team'} Details</h1>
-              <p class="font-body text-body-md text-on-surface-variant">Manage your squad profile, preferred grounds, and match availability.</p>
-            </div>
-            <div class="flex items-center gap-gutter-sm">
-              <button type="button" onclick="toggleMyTeamAvailability()" class="px-4 py-2 rounded-full border ${t.available ? 'bg-primary-container border-primary/30 text-on-primary-container' : 'bg-warning-container border-warning/30 text-on-warning-container'} text-label-lg">
-                ${t.available ? 'Status: Available to Play' : 'Status: Unavailable'}
-              </button>
-              <button type="button" onclick="toggleEditMyTeam(${!state.editingMyTeam})" class="px-4 py-2 rounded-full bg-primary text-on-primary text-label-lg hover:bg-secondary">
-                ${state.editingMyTeam ? 'Cancel Edit' : (t.name ? 'Edit Team Details' : 'Create Team Profile')}
-              </button>
-            </div>
-          </div>
-
-          ${state.editingMyTeam ? `
-            <form onsubmit="saveMyTeamDetails(event)" class="relative rounded-xl bg-surface/95 border border-primary/25 p-3 grid grid-cols-1 md:grid-cols-2 gap-2.5">
-              <div class="md:col-span-2 flex items-center justify-between border-b border-outline-variant/50 pb-1">
-                <h3 class="font-title text-title-md font-bold text-on-surface">Basic Info</h3>
-                <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">expand_less</span>
-              </div>
-              <label class="flex flex-col gap-0.5"><span class="font-label text-[11px] font-semibold text-on-surface-variant">Team Name</span>
-                <span class="flex items-center gap-1.5 rounded-lg border border-outline-variant bg-surface px-2.5">
-                  <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">person</span>
-                  <input id="mt-name" type="text" value="${escapeHtml(t.name)}" class="min-w-0 flex-1 border-0 bg-transparent px-0 py-1.5 text-[13px] focus:ring-0" required />
-                </span>
-              </label>
-              <section class="md:col-span-2 flex flex-col gap-2 rounded-xl border border-primary/20 bg-surface-container-low/70 p-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/50">
-                  <div class="flex items-center gap-1" role="tablist" aria-label="Team media">
-                    <button type="button" role="tab" data-edit-media-tab="avatar" aria-selected="true" onclick="setEditMediaTab('avatar')" class="ctc-media-tab is-active px-3 py-1.5 font-label text-label-md font-semibold">Choose Avatar</button>
-                    <button type="button" role="tab" data-edit-media-tab="logo" aria-selected="false" onclick="setEditMediaTab('logo')" class="ctc-media-tab px-3 py-1.5 font-label text-label-md font-semibold">Upload Logo</button>
-                  </div>
-                  <span id="mt-avatar-summary" class="mb-1 rounded-full bg-surface px-2.5 py-0.5 font-label text-[10px] text-on-surface-variant">${t.avatar ? 'Selected: ' + escapeHtml((TEAM_AVATARS.find(a => a.id === t.avatar) || {}).name || t.avatar) : 'Using initials'}</span>
-                </div>
-                <div id="mt-avatar-panel" role="tabpanel" class="flex flex-col gap-1.5">
-                  <div class="grid grid-cols-5 gap-1.5">
-                    ${TEAM_AVATARS.map((avatar, index) => {
-                      const selected = t.avatar === avatar.id;
-                      return `<button type="button" data-team-avatar-choice="${avatar.id}" aria-pressed="${selected}" onclick="selectTeamAvatar('${avatar.id}')" class="relative flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-1.5 text-center transition-all active:scale-95 ${selected ? 'border-primary bg-primary-container/50 ring-2 ring-primary/30' : 'border-outline-variant/60 bg-surface hover:border-primary/40 hover:bg-primary-container/30'}">
-                        ${selected ? '<span class="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-on-primary ring-2 ring-surface" aria-hidden="true"><span class="material-symbols-outlined text-[11px]">check</span></span>' : ''}
-                        <span class="ctc-avatar-bob h-11 w-11 shrink-0" style="animation-delay:${(index * 0.22).toFixed(2)}s">${profileAvatarMarkup(avatar.id)}</span><span class="w-full truncate font-label text-[9px] leading-tight text-on-surface">${escapeHtml(avatar.name)}</span></button>`;
-                    }).join('')}
-                    <button type="button" onclick="setEditMediaTab('logo')" class="flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border border-dashed border-outline-variant bg-surface px-1 py-1.5 text-center transition-colors hover:border-primary/50 hover:bg-primary-container/20">
-                      <span class="flex h-11 w-11 items-center justify-center rounded-full border border-dashed border-primary/50 text-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">add_photo_alternate</span></span>
-                      <span class="font-label text-[9px] leading-tight text-on-surface">Upload Logo</span>
-                    </button>
-                  </div>
-                  <p class="text-center font-body text-[11px] text-on-surface-variant">Tap to select an avatar or upload your custom team logo</p>
-                </div>
-                <div id="mt-logo-panel" role="tabpanel" class="hidden flex-col gap-2">
-                  <input id="mt-logo-file" type="file" accept="image/jpeg,image/png,image/webp" onchange="handleTeamLogoSelect(this)" class="sr-only" />
-                  <label for="mt-logo-file" class="flex min-h-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-outline-variant bg-surface text-center transition-colors hover:border-primary/50 hover:bg-primary-container/20">
-                    <span class="material-symbols-outlined text-[26px] text-primary" aria-hidden="true">add_photo_alternate</span>
-                    <span class="font-label text-label-md font-semibold text-on-surface">Upload Logo</span>
-                    <span class="font-body text-[11px] text-on-surface-variant">JPG, PNG or WebP up to 2 MB</span>
-                  </label>
-                  <div id="mt-logo-preview-wrap" class="hidden items-center gap-2 rounded-lg border border-outline-variant/60 bg-surface p-2">
-                    <img id="mt-logo-preview" alt="Selected team logo preview" class="h-10 w-10 rounded-full border border-outline-variant/60 object-cover" />
-                    <p class="min-w-0 flex-1 font-body text-label-sm text-on-surface-variant">New logo selected. It uploads when you save the team.</p>
-                    <button type="button" onclick="clearPendingTeamLogo()" aria-label="Remove selected logo" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-error/40 text-error hover:bg-error/10"><span class="material-symbols-outlined text-[16px]">delete</span></button>
-                  </div>
-                  <p class="font-body text-[11px] text-on-surface-variant">The logo uploads when you save the team.${t.logoPath ? ' A logo is already saved; choosing a new file replaces it on save.' : ''}</p>
-                </div>
-              </section>
-
-              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Team Captain</span><input id="mt-captain" type="text" value="${escapeHtml(t.captain)}" class="rounded-lg border-outline-variant" required /></label>
-              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Private Contact Information (optional)</span><input id="mt-contact" type="tel" value="${escapeHtml(t.contact)}" class="rounded-lg border-outline-variant" /></label>
-              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Team Location</span><input id="mt-location" type="text" value="${escapeHtml(t.location)}" class="rounded-lg border-outline-variant" required /></label>
-              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Number of Players (optional)</span>
-                <select id="mt-players" onchange="renderMtRosterEntries()" class="rounded-lg border-outline-variant">
-                  <option value="" ${!t.playersCount ? 'selected' : ''}>Leave blank if not decided</option>
-                  ${[4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20].map(count => `<option value="${count}" ${Number(t.playersCount) === count ? 'selected' : ''}>${count}</option>`).join('')}
-                </select>
-              </label>
-              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Preferred Format</span>
-                <select id="mt-format" class="rounded-lg border-outline-variant">
-                  ${['T20', 'ODI', 'Test Cricket', 'Tennis Ball', 'Leather Ball'].map(fmt => `<option value="${fmt}" ${t.format === fmt ? 'selected' : ''}>${fmt}</option>`).join('')}
-                </select>
-              </label>
-              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Preferred Ball Type</span>
-                <select id="mt-ball-type" class="rounded-lg border-outline-variant">
-                  ${ballTypeOptions.map(ballType => `<option value="${escapeHtml(ballType)}" ${t.ballType === ballType ? 'selected' : ''}>${escapeHtml(ballType)}</option>`).join('')}
-                </select>
-              </label>
-              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Preferred Ground</span><input id="mt-ground" type="text" value="${escapeHtml(t.preferredGround)}" class="rounded-lg border-outline-variant" /></label>
-              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Ground Location Map Link (optional)</span><input id="mt-map-url" type="url" value="${escapeHtml(t.groundMapUrl || '')}" placeholder="https://maps.google.com/..." class="rounded-lg border-outline-variant" /><span class="font-body text-body-sm text-on-surface-variant">Paste a Google Maps link for your home ground.</span></label>
-              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Playing Experience</span>
-<select id="mt-exp" class="rounded-lg border-outline-variant">
-<option value="" ${!t.experience ? 'selected' : ''}>Select experience</option>
-<option value="Beginner" ${t.experience === 'Beginner' ? 'selected' : ''}>Beginner</option>
-<option value="Less than 1 Year" ${t.experience === 'Less than 1 Year' ? 'selected' : ''}>Less than 1 Year</option>
-<option value="1-2 Years" ${t.experience === '1-2 Years' ? 'selected' : ''}>1-2 Years</option>
-<option value="3-5 Years" ${t.experience === '3-5 Years' ? 'selected' : ''}>3-5 Years</option>
-<option value="6-10 Years" ${t.experience === '6-10 Years' ? 'selected' : ''}>6-10 Years</option>
-<option value="More than 10 Years" ${t.experience === 'More than 10 Years' ? 'selected' : ''}>More than 10 Years</option>
-</select>
-</label>
-              <section class="md:col-span-2 rounded-xl border border-primary/20 bg-surface-container-low/70 p-2.5">
-                <div class="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
-                  <div>
-                    <h3 class="font-title text-title-md font-bold text-on-surface">Match Preferences &amp; Schedule</h3>
-                    <p class="font-body text-[11px] text-on-surface-variant">Optional · India time · 3 duration options. Choose a date and a start slot to publish it, or leave the date empty and save without a match slot.</p>
-                  </div>
-                  ${t.matchSlot ? `<button type="button" onclick="clearPublishedMatchSlot()" class="shrink-0 rounded-full border border-error/40 px-3 py-1.5 text-label-sm text-error hover:bg-error/10">Remove published slot</button>` : ''}
-                </div>
-                <div class="mt-3 grid grid-cols-1 gap-gutter-sm sm:grid-cols-2">
-                  <label class="flex flex-col gap-1">
-                    <span class="font-label text-label-sm">Match Date</span>
-                    <input id="mt-slot-date" type="date" min="${indiaToday()}" value="${escapeHtml(myTeamSlotDraft.date)}" onchange="handleMyTeamSlotDateChange(this.value)" class="rounded-lg border-outline-variant bg-surface">
-                  </label>
-                  <div class="flex flex-col gap-1">
-                    <span class="font-label text-label-sm">Match Duration <span class="text-on-surface-variant">(optional)</span></span>
-                    <select id="mt-slot-duration" onchange="handleMyTeamSlotDurationChange(this.value)" class="hidden" aria-hidden="true" tabindex="-1">
-                      ${MATCH_SLOT_DURATIONS.map(duration => `<option value="${duration}" ${duration === myTeamSlotDraft.durationMinutes ? 'selected' : ''}>${duration / 60} hour${duration === 60 ? '' : 's'} (${duration} minutes)</option>`).join('')}
-                    </select>
-                    <div class="flex flex-wrap gap-1.5" role="group" aria-label="Match duration options">
-                      ${MATCH_SLOT_DURATIONS.map(duration => `<button type="button" data-mt-duration="${duration}" aria-pressed="${duration === myTeamSlotDraft.durationMinutes}" onclick="chooseMyTeamDuration(${duration})" class="ctc-duration-pill min-h-9 px-3 py-1.5 font-label text-label-sm font-semibold ${duration === myTeamSlotDraft.durationMinutes ? 'is-active' : ''}">${duration / 60} Hour</button>`).join('')}
-                    </div>
-                    <p class="font-body text-[11px] leading-snug text-on-surface-variant">Tap the selected option again to clear it. Timing is optional: leave the date empty and save without a match slot.</p>
-                  </div>
-                </div>
-                <div class="mt-3">
-                  <span class="font-label text-label-sm text-on-surface">Match Start Time</span>
-                  <div id="mt-slot-grid" role="group" aria-label="One-hour match start times" class="ctc-slot-grid mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4"></div>
-                  <p id="mt-slot-summary" aria-live="polite" class="mt-2 rounded-lg bg-surface-container-low px-3 py-2 font-body text-body-sm text-on-surface-variant">Choose a match date to see all 16 one-hour slots.</p>
-                </div>
-              </section>
-              <label class="flex flex-col gap-1 md:col-span-2"><span class="font-label text-label-md">Team Description</span><textarea id="mt-desc" rows="3" class="rounded-lg border-outline-variant">${escapeHtml(t.description)}</textarea></label>
-              <div id="mt-roster-section" class="flex flex-col gap-2 md:col-span-2 rounded-xl border border-outline-variant/60 bg-surface-container-low p-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <span class="font-title text-title-md font-bold text-on-surface">Player Roster</span>
-                    <p class="font-body text-[11px] text-on-surface-variant"><span id="mt-roster-count" class="tabular-nums">${t.playersCount || 0}</span> Players Registered · every player field is optional</p>
-                  </div>
-                  <button type="button" onclick="addMtRosterPlayer()" class="inline-flex min-h-8 items-center gap-1 rounded-full border border-primary/40 px-3 py-1 font-label text-[11px] font-semibold text-primary hover:bg-primary-container/40"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">person_add</span>Add Player</button>
-                </div>
-                <div id="mt-roster-entries" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-              </div>
-              <div class="sticky bottom-0 z-10 -mx-3 -mb-3 mt-1 flex gap-2 border-t border-outline-variant/60 bg-surface/95 px-3 py-2 backdrop-blur md:col-span-2">
-                <button type="button" onclick="toggleEditMyTeam(false)" class="min-h-10 flex-1 rounded-lg border border-outline-variant font-label text-label-lg font-semibold text-on-surface">Cancel</button>
-                <button id="mt-save-btn" type="submit" class="min-h-10 flex-1 rounded-lg bg-primary font-label text-label-lg font-semibold text-on-primary shadow-sm transition-all hover:brightness-105 active:scale-[0.99] disabled:cursor-wait disabled:opacity-60"><span id="mt-save-label">Save Team Profile</span></button>
-              </div>
-            </form>
-          ` : (() => {
-            const slot = t.matchSlot || null;
-            const slotActive = Boolean(slot && slot.matchDate && slot.matchDate >= indiaToday());
-            const tab = myTeamDetailsTab;
-            const tabButton = (key, label) => `<button type="button" role="tab" aria-selected="${tab === key}" onclick="setMyTeamDetailsTab('${key}')" class="ctc-media-tab px-1 py-1.5 font-label text-[12px] font-semibold ${tab === key ? 'is-active' : ''}">${label}</button>`;
-            const metaRow = (icon, label, value) => `
-              <div class="flex items-center gap-2 py-1 font-body text-[13px]">
-                <span class="material-symbols-outlined text-[17px] text-primary/80" aria-hidden="true">${icon}</span>
-                <span class="min-w-0"><span class="text-on-surface-variant">${label}:</span> <span class="font-semibold text-on-surface break-words">${value}</span></span>
-              </div>`;
-            const slotCard = `
-              <div class="mt-1.5 rounded-lg border ${slotActive ? 'border-emerald-200 bg-emerald-50/60' : 'border-outline-variant/60 bg-surface-container-low'} p-2.5">
-                <div class="flex items-center justify-between gap-2">
-                  <p class="flex items-center gap-1.5 font-title text-[13px] font-bold text-on-surface"><span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">sports_cricket</span>Published Match Slot</p>
-                  ${slot ? (slotActive ? `
-                    <span class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-white px-2 py-0.5">
-                      <span class="ctc-active-dot h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
-                      <span class="font-label text-[9px] font-extrabold uppercase tracking-wide text-emerald-700">Active</span>
-                    </span>` : `
-                    <span class="rounded-full border border-outline-variant bg-surface px-2 py-0.5 font-label text-[9px] font-bold uppercase text-on-surface-variant">Expired</span>`) : ''}
-                </div>
-                ${slot
-                  ? `<p class="mt-0.5 font-body text-[12px] text-on-surface-variant">Match Slot: <span class="font-semibold text-on-surface">${escapeHtml(describeMatchSlot(slot))}</span></p>
-                     <div class="mt-1 flex flex-wrap items-center gap-2">
-                       <button type="button" onclick="navigateTo('upcoming')" class="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-white px-2.5 py-1 font-label text-[10px] font-bold text-primary hover:bg-primary-container/40">View Matches <span class="material-symbols-outlined text-[13px]" aria-hidden="true">arrow_forward</span></button>
-                       <button type="button" onclick="clearPublishedMatchSlot()" class="inline-flex items-center gap-1 rounded-full border border-error/40 px-2.5 py-1 font-label text-[10px] font-semibold text-error hover:bg-error/10"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">delete</span>Remove</button>
-                     </div>`
-                  : '<p class="mt-0.5 font-body text-[12px] text-on-surface-variant">No match slot saved yet. Use Edit Team Details to choose a date, start time and duration.</p>'}
-              </div>`;
-            const overview = `
-              ${metaRow('badge', 'Captain', escapeHtml(t.captain || 'Not listed'))}
-              ${metaRow('sports_cricket', 'Format', `${escapeHtml(t.format || 'Not set')}${t.ballType ? ` ${escapeHtml(t.ballType)}` : ''}`)}
-              ${metaRow('location_on', 'Preferred Ground', escapeHtml(t.preferredGround || 'Not set'))}
-              ${slotCard}`;
-            const squad = `
-              ${metaRow('groups', 'Squad Size', `${escapeHtml(String(t.playersCount || 0))} Players`)}
-              <div class="mt-1 flex flex-col gap-1">
-                ${t.roster.length ? t.roster.map(p => `
-                  <div class="flex items-center justify-between gap-2 rounded-md border border-outline-variant/50 bg-surface-container px-2 py-1">
-                    <span class="truncate font-body text-[12px] text-on-surface">${escapeHtml(p.name)}</span>
-                    <span class="shrink-0 rounded-full bg-surface px-2 py-0.5 font-label text-[9px] font-semibold text-primary ring-1 ring-outline-variant/60">${escapeHtml(p.role || 'Player')}</span>
-                  </div>`).join('') : '<p class="font-body text-[12px] text-on-surface-variant">No players registered yet.</p>'}
-              </div>`;
-            const schedule = `
-              ${metaRow('call', 'Contact', `<span class="font-mono">${escapeHtml(t.contact || 'Not shared')}</span>`)}
-              ${metaRow('event', 'Available Dates', (t.availableDates || []).length ? escapeHtml((t.availableDates || []).join(', ')) : 'No dates saved yet')}
-              ${metaRow('schedule', 'Saved Windows', (t.availabilityWindows || []).length ? escapeHtml((t.availabilityWindows || []).map(w => `${w.matchDate} ${w.startTime}–${w.endTime}`).join(' · ')) : 'No saved windows yet')}
-              ${metaRow('map', 'Ground Map', t.groundMapUrl ? `<a href="${escapeHtml(t.groundMapUrl)}" target="_blank" rel="noopener noreferrer" class="text-primary underline">Open map</a>` : 'Not provided')}`;
-            return `
-            <div class="rounded-xl bg-surface/90 border border-outline-variant/60 p-3 flex flex-col gap-2">
-              <div class="flex items-start gap-2.5">
-                <div class="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary font-display text-title-lg text-on-primary">
-                  ${teamAvatarMarkup(t) || escapeHtml(t.short)}
+          <section class="overflow-hidden rounded-2xl border border-outline-variant/60 bg-surface shadow-sm" aria-label="Team profile">
+            <div class="p-4">
+              <div class="flex items-center gap-3">
+                <div class="relative flex h-[52px] w-[52px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary font-display text-[20px] font-bold leading-none text-on-primary">
+                  ${teamAvatarMarkup(t) || escapeHtml(t.short || initialsFromName(t.name || ''))}
                 </div>
                 <div class="min-w-0 flex-1">
-                  <div class="flex min-w-0 flex-wrap items-center gap-1.5">
-                    <h2 class="min-w-0 max-w-full truncate font-display text-title-lg font-extrabold text-on-surface">${escapeHtml(t.name)}</h2>
-                    <span class="shrink-0 rounded-full px-2 py-0.5 font-label text-[9px] font-bold uppercase ${t.available ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-surface-container text-on-surface-variant ring-1 ring-outline-variant'}">${t.available ? 'Available' : 'Unavailable'}</span>
-                  </div>
-                  <p class="truncate font-body text-label-sm text-on-surface-variant">${escapeHtml(t.location || 'Location not set')} • ${escapeHtml(t.experience || 'Experience not set')}</p>
+                  <h2 class="truncate font-display text-[19px] font-extrabold leading-tight text-on-surface" title="${escapeHtml(t.name)}">${escapeHtml(t.name)}</h2>
+                  <p class="mt-0.5 truncate font-body text-[12.5px] text-on-surface-variant">${escapeHtml(t.location || 'Location not set')} • ${escapeHtml(t.experience || 'Experience not set')}</p>
                 </div>
-                <details class="relative shrink-0">
-                  <summary aria-label="Team actions menu" class="flex h-8 w-8 cursor-pointer list-none items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container">
-                    <span class="material-symbols-outlined text-[19px]" aria-hidden="true">more_vert</span>
+              </div>
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-outline-variant/60 pt-3">
+                <div class="min-w-0 flex-1">
+                  <p class="font-label text-[12.5px] font-bold text-on-surface">Availability Status</p>
+                  <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                    <span class="h-1.5 w-1.5 shrink-0 rounded-full ${t.available ? 'bg-success' : 'bg-outline-variant'}" aria-hidden="true"></span>
+                    <span class="font-body text-[11.5px] text-on-surface-variant">Status: ${t.available ? 'Available' : 'Unavailable'}</span>
+                    <button type="button" role="switch" aria-checked="${t.available ? 'true' : 'false'}" aria-label="Toggle team availability" onclick="toggleMyTeamAvailability()" class="ctc-switch ml-0.5 ${t.available ? 'is-on' : ''}"><span class="ctc-switch-thumb"></span></button>
+                  </div>
+                </div>
+                <button type="button" onclick="toggleEditMyTeam(true)" class="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 font-label text-[12px] font-semibold text-on-primary shadow-sm transition-all hover:brightness-105 active:scale-[0.98]"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit_square</span>Edit Team Details</button>
+              </div>
+              <div class="mt-3 border-t border-outline-variant/60 pt-2.5">
+                <button type="button" onclick="deleteOwnedTeam('${escapeHtml(t.id || '')}')" class="inline-flex items-center gap-1.5 rounded-lg px-1 py-1 font-body text-[12px] font-medium text-on-surface-variant transition-colors hover:text-error"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>Delete/Manage</button>
+              </div>
+            </div>
+            <div class="border-t border-outline-variant/60 px-4">
+              <div class="flex items-stretch" role="tablist" aria-label="Team details sections">
+                ${tabButton('overview', 'Overview')}${tabButton('squad', 'Squad')}${tabButton('schedule', 'Schedule')}
+              </div>
+            </div>
+            <div id="mt-tabpanel" role="tabpanel" aria-labelledby="mt-tab-${tab}" class="px-4 pb-4 pt-2">
+              ${tab === 'squad' ? squad : tab === 'schedule' ? schedule : overview}
+            </div>
+          </section>
+          ${renderTeamBookingCalendar()}
+        </div>
+      `;
+    }
+
+    // Edit Team Details: dedicated page (not an inline panel) matching the
+    // reference sections while keeping every existing field id and handler.
+    function renderEditMyTeamView() {
+      const t = state.myTeam;
+      ensureMyTeamSlotDraft(t);
+      const isNewDraft = !t.id;
+      const ballTypeOptions = ['Leather Ball', 'Stitched Ball'];
+      const existingLogoUrl = teamLogoUrl(t);
+      const registeredCount = Number(t.playersCount) || (Array.isArray(t.roster) ? t.roster.filter(player => player && (player.name || player.role)).length : 0);
+      const selectedDuration = Number(myTeamSlotDraft.durationMinutes);
+      const playerCountOptions = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+      const selectCaret = '<span class="material-symbols-outlined pointer-events-none absolute bottom-2 right-2 text-[16px] text-on-surface-variant" aria-hidden="true">expand_more</span>';
+      return `
+        <div class="flex flex-col gap-3 ctc-edit-page-enter sm:gap-4">
+          ${renderCooldownBanner()}
+          <div class="flex items-center justify-between gap-2">
+            <h1 class="flex min-w-0 items-center gap-2 font-title text-[19px] font-bold leading-tight text-on-surface">
+              <span class="material-symbols-outlined shrink-0 text-[21px] text-primary" aria-hidden="true">edit_square</span>
+              <span class="truncate">${isNewDraft ? 'Create Team Profile' : 'Edit Team Details'}</span>
+            </h1>
+            ${!isNewDraft && t.teamSlot ? `<span class="shrink-0 rounded-full border border-outline-variant/60 bg-surface px-2.5 py-1 font-label text-[10.5px] font-semibold text-on-surface-variant">Team ${String.fromCharCode(64 + Number(t.teamSlot))}</span>` : ''}
+          </div>
+          <form onsubmit="saveMyTeamDetails(event)" class="flex flex-col gap-3 sm:gap-4">
+            <section class="rounded-2xl border border-outline-variant/60 bg-surface p-3 shadow-sm sm:p-4" aria-label="Team avatar and logo">
+              <div class="grid grid-cols-2 gap-1 rounded-xl border border-outline-variant/60 bg-surface-container-low p-1" role="tablist" aria-label="Team media">
+                <button type="button" role="tab" id="mt-media-tab-avatar" data-edit-media-tab="avatar" aria-selected="true" aria-controls="mt-avatar-panel" onclick="setEditMediaTab('avatar')" class="ctc-media-tab is-active rounded-lg px-3 py-2 font-label text-[12.5px] font-semibold">Choose Avatar</button>
+                <button type="button" role="tab" id="mt-media-tab-logo" data-edit-media-tab="logo" aria-selected="false" aria-controls="mt-logo-panel" onclick="setEditMediaTab('logo')" class="ctc-media-tab rounded-lg px-3 py-2 font-label text-[12.5px] font-semibold">Upload Logo</button>
+              </div>
+              <span id="mt-avatar-summary" class="sr-only" aria-live="polite">${escapeHtml(teamAvatarSummaryText(t.avatar))}</span>
+              <div id="mt-avatar-panel" role="tabpanel" aria-labelledby="mt-media-tab-avatar" class="mt-3 flex flex-col gap-2">
+                <div id="mt-avatar-choices" class="grid grid-cols-5 gap-x-1.5 gap-y-2.5">
+                  ${renderTeamAvatarChoices(t.avatar)}
+                </div>
+                <p class="text-center font-body text-[11px] text-on-surface-variant">Tap a character to use it as your team avatar, or switch to Upload Logo for a custom badge.</p>
+              </div>
+              <div id="mt-logo-panel" role="tabpanel" aria-labelledby="mt-media-tab-logo" class="mt-3 hidden flex-col gap-2">
+                <input id="mt-logo-file" type="file" accept="image/jpeg,image/png,image/webp" onchange="handleTeamLogoSelect(this)" class="sr-only" />
+                <label for="mt-logo-file" class="flex min-h-[104px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-outline-variant bg-surface-container-low px-3 py-3 text-center transition-colors hover:border-primary/50 hover:bg-primary-container/40">
+                  <span class="material-symbols-outlined text-[28px] text-primary" aria-hidden="true">add_photo_alternate</span>
+                  <span class="font-label text-[13px] font-semibold text-on-surface">Upload Logo</span>
+                  <span class="font-body text-[11px] text-on-surface-variant">JPG, PNG or WebP up to 2 MB</span>
+                </label>
+                ${existingLogoUrl ? `<div class="flex items-center gap-2 rounded-xl border border-outline-variant/60 bg-surface-container-low p-2">
+                  <img src="${escapeHtml(existingLogoUrl)}" alt="Current team logo" class="h-10 w-10 shrink-0 rounded-full border border-outline-variant/60 object-cover" />
+                  <p class="min-w-0 flex-1 font-body text-[11.5px] leading-snug text-on-surface-variant">Current team logo. Choosing a new file replaces it when you save.</p>
+                </div>` : ''}
+                <div id="mt-logo-preview-wrap" class="hidden items-center gap-2 rounded-xl border border-primary/30 bg-primary-container/40 p-2">
+                  <img id="mt-logo-preview" alt="Selected team logo preview" class="h-10 w-10 shrink-0 rounded-full border border-outline-variant/60 object-cover" />
+                  <p class="min-w-0 flex-1 font-body text-[11.5px] leading-snug text-on-surface-variant">New logo selected. It uploads when you save the team.</p>
+                  <button type="button" onclick="clearPendingTeamLogo()" aria-label="Remove selected logo" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-error/40 text-error hover:bg-error/10"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span></button>
+                </div>
+                <p class="font-body text-[11px] leading-snug text-on-surface-variant">Square images look best.${t.logoPath ? ' A logo is already saved; choosing a new file replaces it when you save.' : ''}</p>
+              </div>
+            </section>
+
+            <section class="rounded-2xl border border-outline-variant/60 bg-surface p-3 shadow-sm sm:p-4" aria-labelledby="mt-basic-heading">
+              <div class="mb-2.5 flex items-center justify-between gap-2">
+                <h2 id="mt-basic-heading" class="font-title text-[14px] font-bold text-on-surface">Basic Info</h2>
+                <span class="material-symbols-outlined text-[17px] text-on-surface-variant" aria-hidden="true">edit</span>
+              </div>
+              <div class="flex flex-col gap-2">
+                <label class="ctc-field-box flex items-center gap-2">
+                  <span class="material-symbols-outlined shrink-0 text-[17px] text-on-surface-variant" aria-hidden="true">person</span>
+                  <span class="min-w-0 flex-1">
+                    <span class="ctc-field-label">Team Name</span>
+                    <input id="mt-name" type="text" value="${escapeHtml(t.name)}" placeholder="Enter team name" autocomplete="off" required />
+                  </span>
+                </label>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="ctc-field-box block">
+                    <span class="ctc-field-label">Team Captain</span>
+                    <input id="mt-captain" type="text" value="${escapeHtml(t.captain)}" placeholder="Captain name" autocomplete="off" required />
+                  </label>
+                  <label class="ctc-field-box block">
+                    <span class="ctc-field-label">Private Contact Info (optional)</span>
+                    <input id="mt-contact" type="tel" value="${escapeHtml(t.contact)}" placeholder="+91 98765 43210" maxlength="20" autocomplete="off" />
+                  </label>
+                  <label class="ctc-field-box flex items-center gap-1.5">
+                    <span class="material-symbols-outlined shrink-0 text-[16px] text-on-surface-variant" aria-hidden="true">location_on</span>
+                    <span class="min-w-0 flex-1">
+                      <span class="ctc-field-label">Team Location</span>
+                      <input id="mt-location" type="text" value="${escapeHtml(t.location)}" placeholder="City or area" autocomplete="off" required />
+                    </span>
+                  </label>
+                  <label class="ctc-field-box relative block">
+                    <span class="ctc-field-label">Number of Players</span>
+                    <select id="mt-players" onchange="renderMtRosterEntries()" aria-label="Number of Players">
+                      <option value="" ${!t.playersCount ? 'selected' : ''}>Select players</option>
+                      ${playerCountOptions.map(count => `<option value="${count}" ${Number(t.playersCount) === count ? 'selected' : ''}>${count}</option>`).join('')}
+                    </select>
+                    ${selectCaret}
+                  </label>
+                  <label class="ctc-field-box relative block">
+                    <span class="ctc-field-label">Preferred Format</span>
+                    <select id="mt-format" aria-label="Preferred Format">
+                      ${['T20', 'ODI', 'Test Cricket', 'Tennis Ball', 'Leather Ball'].map(fmt => `<option value="${fmt}" ${t.format === fmt ? 'selected' : ''}>${fmt}</option>`).join('')}
+                    </select>
+                    ${selectCaret}
+                  </label>
+                  <label class="ctc-field-box relative block">
+                    <span class="ctc-field-label">Preferred Ball Type</span>
+                    <select id="mt-ball-type" aria-label="Preferred Ball Type">
+                      ${ballTypeOptions.map(ballType => `<option value="${escapeHtml(ballType)}" ${t.ballType === ballType ? 'selected' : ''}>${escapeHtml(ballType)}</option>`).join('')}
+                    </select>
+                    ${selectCaret}
+                  </label>
+                </div>
+                <details class="ctc-more-details rounded-xl border border-outline-variant/60 bg-surface-container-low">
+                  <summary class="flex cursor-pointer items-center justify-between gap-2 px-3 py-2.5">
+                    <span class="flex min-w-0 items-center gap-1.5 font-label text-[12px] font-semibold text-on-surface-variant">
+                      <span class="material-symbols-outlined shrink-0 text-[16px]" aria-hidden="true">tune</span>
+                      <span class="truncate">Additional Details</span>
+                      <span class="hidden truncate font-normal min-[420px]:inline">· Ground, map, experience, description</span>
+                    </span>
+                    <span class="ctc-details-caret material-symbols-outlined shrink-0 text-[18px] text-on-surface-variant transition-transform" aria-hidden="true">expand_more</span>
                   </summary>
-                  <div class="absolute right-0 z-20 mt-1 w-44 rounded-lg border border-outline-variant bg-surface p-1 shadow-lg">
-                    <button type="button" onclick="toggleEditMyTeam(true)" class="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left font-label text-[12px] text-on-surface hover:bg-surface-container-low"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>Edit Team Details</button>
-                    <button type="button" onclick="deleteOwnedTeam('${t.id}')" class="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left font-label text-[12px] text-error hover:bg-error/10"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">delete</span>Delete Team</button>
+                  <div class="grid grid-cols-1 gap-2 border-t border-outline-variant/60 p-3 sm:grid-cols-2">
+                    <label class="ctc-field-box flex items-center gap-1.5 sm:col-span-2">
+                      <span class="material-symbols-outlined shrink-0 text-[16px] text-on-surface-variant" aria-hidden="true">stadium</span>
+                      <span class="min-w-0 flex-1">
+                        <span class="ctc-field-label">Preferred Ground</span>
+                        <input id="mt-ground" type="text" value="${escapeHtml(t.preferredGround)}" placeholder="Ground name" autocomplete="off" />
+                      </span>
+                    </label>
+                    <label class="ctc-field-box block">
+                      <span class="ctc-field-label">Ground Location Map Link (optional)</span>
+                      <input id="mt-map-url" type="url" value="${escapeHtml(t.groundMapUrl || '')}" placeholder="https://maps.google.com/..." autocomplete="off" />
+                      <span class="mt-0.5 block font-body text-[10.5px] leading-snug text-on-surface-variant">Paste a Google Maps link for your home ground.</span>
+                    </label>
+                    <label class="ctc-field-box relative block">
+                      <span class="ctc-field-label">Playing Experience</span>
+                      <select id="mt-exp" aria-label="Playing Experience">
+                        <option value="" ${!t.experience ? 'selected' : ''}>Select experience</option>
+                        <option value="Beginner" ${t.experience === 'Beginner' ? 'selected' : ''}>Beginner</option>
+                        <option value="Less than 1 Year" ${t.experience === 'Less than 1 Year' ? 'selected' : ''}>Less than 1 Year</option>
+                        <option value="1-2 Years" ${t.experience === '1-2 Years' ? 'selected' : ''}>1-2 Years</option>
+                        <option value="3-5 Years" ${t.experience === '3-5 Years' ? 'selected' : ''}>3-5 Years</option>
+                        <option value="6-10 Years" ${t.experience === '6-10 Years' ? 'selected' : ''}>6-10 Years</option>
+                        <option value="More than 10 Years" ${t.experience === 'More than 10 Years' ? 'selected' : ''}>More than 10 Years</option>
+                      </select>
+                      ${selectCaret}
+                    </label>
+                    <label class="ctc-field-box block sm:col-span-2">
+                      <span class="ctc-field-label">Team Description</span>
+                      <textarea id="mt-desc" rows="3" placeholder="Tell other teams about your squad…">${escapeHtml(t.description)}</textarea>
+                    </label>
                   </div>
                 </details>
               </div>
-              <div class="flex items-center gap-4 border-b border-outline-variant/50" role="tablist" aria-label="Team details sections">
-                ${tabButton('overview', 'Overview')}${tabButton('squad', 'Squad')}${tabButton('schedule', 'Schedule')}
+            </section>
+
+            <section class="rounded-2xl border border-outline-variant/60 bg-surface p-3 shadow-sm sm:p-4" aria-labelledby="mt-schedule-heading">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h2 id="mt-schedule-heading" class="font-title text-[14px] font-bold text-on-surface">Match Preferences &amp; Schedule</h2>
+                  <p class="mt-0.5 font-body text-[11.5px] leading-snug text-on-surface-variant">Optional · India time · 1 to 3 hour slots starting between 4:00 AM and 7:00 PM.</p>
+                </div>
+                ${t.matchSlot ? `<button type="button" onclick="clearPublishedMatchSlot()" class="inline-flex shrink-0 items-center gap-1 rounded-full border border-error/40 px-2.5 py-1 font-label text-[10.5px] font-semibold text-error transition-colors hover:bg-error/10"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">delete</span>Remove Slot</button>` : ''}
               </div>
-              <div class="pt-0.5">
-                ${tab === 'squad' ? squad : tab === 'schedule' ? schedule : overview}
+              <div class="mt-3 flex flex-col gap-2.5">
+                <label class="ctc-field-box relative block">
+                  <span class="ctc-field-label">Match Date</span>
+                  <input id="mt-slot-date" type="date" min="${indiaToday()}" value="${escapeHtml(myTeamSlotDraft.date)}" onchange="handleMyTeamSlotDateChange(this.value)" aria-label="Match date" />
+                </label>
+                <div>
+                  <span class="font-label text-[10.5px] font-medium text-on-surface-variant">Match Duration <span class="font-normal">(optional)</span></span>
+                  <select id="mt-slot-duration" onchange="handleMyTeamSlotDurationChange(this.value)" class="hidden" aria-hidden="true" tabindex="-1">
+                    ${MATCH_SLOT_DURATIONS.map(duration => `<option value="${duration}" ${duration === myTeamSlotDraft.durationMinutes ? 'selected' : ''}>${duration / 60} hour${duration === 60 ? '' : 's'} (${duration} minutes)</option>`).join('')}
+                  </select>
+                  <div class="mt-1.5 grid grid-cols-3 gap-1.5" role="group" aria-label="Match duration options">
+                    ${MATCH_SLOT_DURATIONS.map(duration => `<button type="button" data-mt-duration="${duration}" aria-pressed="${duration === selectedDuration}" onclick="chooseMyTeamDuration(${duration})" class="ctc-duration-pill min-h-9 px-2 py-1.5 font-label text-[11.5px] font-semibold ${duration === selectedDuration ? 'is-active' : ''}">${duration / 60} Hour${duration === 60 ? '' : 's'}</button>`).join('')}
+                  </div>
+                  <p class="mt-1 font-body text-[10.5px] leading-snug text-on-surface-variant">Tap the selected duration again to clear it. You can save without a match slot.</p>
+                </div>
+                <div>
+                  <span class="font-label text-[10.5px] font-medium text-on-surface-variant">Match Start Time</span>
+                  <div id="mt-slot-grid" role="group" aria-label="One-hour match start times" class="ctc-slot-grid mt-1.5 grid grid-cols-3 gap-1.5 min-[400px]:grid-cols-4 sm:gap-2"></div>
+                  <p id="mt-slot-summary" aria-live="polite" class="mt-2 rounded-lg bg-surface-container-low px-3 py-2 font-body text-body-sm text-on-surface-variant">Choose a match date to see all 16 one-hour slots.</p>
+                </div>
               </div>
-            </div>`;
-          })()}
-          ${state.editingMyTeam ? '' : renderTeamBookingCalendar()}
+            </section>
+
+            <section id="mt-roster-section" class="rounded-2xl border border-outline-variant/60 bg-surface p-3 shadow-sm sm:p-4" aria-labelledby="mt-roster-heading">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <h2 id="mt-roster-heading" class="font-title text-[14px] font-bold text-on-surface">Player Roster</h2>
+                  <p class="mt-0.5 font-body text-[11.5px] text-on-surface-variant"><span id="mt-roster-count" class="tabular-nums">${registeredCount}</span> Players Registered</p>
+                </div>
+                <button type="button" onclick="addMtRosterPlayer()" class="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full border border-primary/40 bg-surface px-3 py-1 font-label text-[11.5px] font-semibold text-primary transition-colors hover:bg-primary-container/40"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">add</span>Add Player</button>
+              </div>
+              <div id="mt-roster-entries" class="mt-2.5 grid grid-cols-1 gap-1.5 lg:grid-cols-2"></div>
+            </section>
+
+            <div class="ctc-edit-save-bar rounded-2xl border border-outline-variant/60 bg-surface/95 px-2.5 py-2 shadow-[0_10px_28px_-14px_rgba(33,24,50,0.4)] backdrop-blur-md">
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="toggleEditMyTeam(false)" class="inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-xl border border-outline-variant bg-surface px-3 font-label text-[13px] font-semibold text-on-surface transition-colors hover:bg-surface-container-low">Cancel</button>
+                <button id="mt-save-btn" type="submit" class="inline-flex min-h-11 flex-[1.45] items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-primary px-2 font-label text-[13px] font-semibold text-on-primary shadow-sm transition-all hover:brightness-105 active:scale-[0.99] disabled:cursor-wait disabled:opacity-60"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">save</span><span id="mt-save-label">Save Team Profile</span><span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span></button>
+              </div>
+            </div>
+          </form>
         </div>
       `;
     }
@@ -12472,6 +12982,12 @@ function renderOwnedTeamsPanel() {
     function navigateBack() {
       if (suspensionActive()) return;
       closeCtcOverlays();
+      // The global back arrow cancels the dedicated Edit Team Details page
+      // without touching saved data, returning to My Team Details first.
+      if (state.currentView === 'my-team' && state.editingMyTeam) {
+        toggleEditMyTeam(false);
+        return;
+      }
       if (window.history.state && window.history.state.ctcView) window.history.back();
       else navigateTo('home');
     }
