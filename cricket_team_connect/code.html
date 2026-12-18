@@ -628,6 +628,26 @@
       #ctc-request-form { scroll-behavior: auto; }
     }
 
+    /* Edit Team Details duration pills and the single ACTIVE pulse. */
+    .ctc-duration-pill {
+      border-radius: 999px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #334155;
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+    }
+    .ctc-duration-pill:hover { border-color: #D96846; color: #D96846; }
+    .ctc-duration-pill.is-active { background: #D96846; border-color: #D96846; color: #FFFFFF; box-shadow: 0 4px 12px rgba(217, 104, 70, 0.28); }
+    body.ctc-night .ctc-duration-pill { background: #1B2B45; border-color: #33475F; color: #D5D2DC; }
+    body.ctc-night .ctc-duration-pill.is-active { background: #D96846; border-color: #D96846; color: #FFFFFF; }
+
+    .ctc-active-dot { animation: ctcActivePulse 2.2s ease-in-out infinite; }
+    @keyframes ctcActivePulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      50% { opacity: 0.6; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) { .ctc-active-dot { animation: none; } }
+
     /* Team details popup (View Team) — metallic gold actions, green status kept. */
     .ctc-team-gold-btn {
       background: linear-gradient(100deg, #9A6E0C 0%, #D8B35F 45%, #F0DCA8 70%, #A87A16 100%);
@@ -2078,8 +2098,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     let avatarSheetPendingId = null;
     let avatarSheetPreviousPhoto = null;
 
-    // Team avatars reuse the five animated female characters.
-    const TEAM_AVATARS = PROFILE_AVATARS.filter(avatar => avatar.group === 'Female');
+    // Team avatars reuse the app's ten animated cricket characters.
+    const TEAM_AVATARS = PROFILE_AVATARS.filter(avatar =>
+      AVATAR_SHEET_CHARACTERS.some(character => character.id === avatar.id));
 
     function profileAvatarMarkup(id) {
       if (id === 'photo') {
@@ -2378,7 +2399,24 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         return;
       }
       pendingTeamLogoFile = file;
+      const wrap = document.getElementById('mt-logo-preview-wrap');
+      const preview = document.getElementById('mt-logo-preview');
+      if (preview) {
+        try { preview.src = URL.createObjectURL(file); } catch (error) { preview.src = ''; }
+      }
+      if (wrap) { wrap.classList.remove('hidden'); wrap.classList.add('flex'); }
       showToast('Logo selected. It will upload when you save the team.', 'verified');
+    }
+
+    function clearPendingTeamLogo() {
+      pendingTeamLogoFile = null;
+      const input = document.getElementById('mt-logo-file');
+      if (input) input.value = '';
+      const wrap = document.getElementById('mt-logo-preview-wrap');
+      if (wrap) { wrap.classList.add('hidden'); wrap.classList.remove('flex'); }
+      const preview = document.getElementById('mt-logo-preview');
+      if (preview) preview.removeAttribute('src');
+      showToast('Selected logo removed. The saved team logo is unchanged.', 'info');
     }
 
     async function syncOwnedTeam(ownerId) {
@@ -7327,7 +7365,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         return true;
       });
       const cards = filtered.map(team => {
-        const logo = teamAvatarMarkup(team) || `<span class="font-display text-title-lg">${escapeHtml(team.short || initialsFromName(team.name) || 'CT')}</span>`;
+        const logo = teamAvatarMarkup(team) || `<span class="font-display text-title-md">${escapeHtml(team.short || initialsFromName(team.name) || 'CT')}</span>`;
         const totalPlayers = Number(team.playersCount) > 0 ? Number(team.playersCount) : 'Not recorded';
         const availability = team.available ? 'Available' : 'Busy';
         const availableDates = (team.availableDates || []).slice(0, 3).map(formatIndiaDateLong).join(', ');
@@ -7337,45 +7375,76 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           : 'No upcoming matches in loaded records';
         const id = escapeHtml(team.id || '');
         return `
-          <article class="rounded-xl border border-outline-variant/60 bg-surface/95 p-gutter-md shadow-sm flex flex-col gap-4 min-w-0">
-            <div class="flex items-start gap-3 min-w-0">
-              <div class="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-primary/20 bg-primary-container text-on-primary-container flex items-center justify-center">${logo}</div>
+          <article class="flex min-w-0 flex-col gap-2 rounded-xl border border-outline-variant/60 bg-surface/95 p-2.5 shadow-sm">
+            <div class="flex items-start gap-2.5">
+              <div class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 ${team.available ? 'border-emerald-400' : 'border-slate-300'} bg-primary-container text-on-primary-container">${logo}</div>
               <div class="min-w-0 flex-1">
-                <h3 class="font-title text-title-md text-on-surface break-words">${escapeHtml(team.name || 'Unnamed team')}</h3>
-                <p class="mt-1 text-label-md text-on-surface-variant break-words">${escapeHtml(team.location || 'Location not recorded')}</p>
+                <h3 class="truncate font-title text-[15px] font-extrabold text-on-surface">${escapeHtml(team.name || 'Unnamed team')}</h3>
+                <p class="flex items-center gap-0.5 truncate font-body text-[11px] text-on-surface-variant"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">location_on</span>${escapeHtml(team.location || 'Location not recorded')}</p>
               </div>
-              <span class="rounded-full px-2.5 py-1 text-label-sm shrink-0 ${team.available ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-on-warning-container'}">${availability}</span>
+              <span class="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 font-label text-[9px] font-bold ${team.available ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-surface-container text-on-surface-variant ring-1 ring-outline-variant'}"><span class="h-1.5 w-1.5 rounded-full ${team.available ? 'bg-emerald-500' : 'bg-slate-400'}"></span>${availability}</span>
             </div>
-            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-label-md text-on-surface-variant">
-              <div><dt class="text-on-surface">Captain</dt><dd class="break-words">${escapeHtml(team.captain || 'Not recorded')}</dd></div>
-              <div><dt class="text-on-surface">Total players</dt><dd>${escapeHtml(totalPlayers)}</dd></div>
-              <div><dt class="text-on-surface">Playing format</dt><dd class="break-words">${escapeHtml(team.format || 'Not recorded')}</dd></div>
-              <div><dt class="text-on-surface">Team experience</dt><dd class="break-words">${escapeHtml(team.experience || 'Not recorded')}</dd></div>
-              <div><dt class="text-on-surface">Match availability</dt><dd class="break-words">${availability}${availableDates ? ` · ${escapeHtml(availableDates)}` : ''}</dd></div>
-              <div><dt class="text-on-surface">Upcoming matches</dt><dd class="break-words">${escapeHtml(upcomingLabel)}</dd></div>
-              <div><dt class="text-on-surface">Verification status</dt><dd>${escapeHtml(opponentVerificationStatus(team))}</dd></div>
+            <dl class="grid grid-cols-3 gap-1 rounded-lg border-y border-outline-variant/40 py-1.5 text-center">
+              <div class="min-w-0"><dt class="font-label text-[9px] uppercase tracking-wide text-on-surface-variant">Captain</dt><dd class="truncate font-title text-[12px] font-bold text-on-surface">${escapeHtml(team.captain || 'Not recorded')}</dd></div>
+              <div class="min-w-0 border-x border-outline-variant/40"><dt class="font-label text-[9px] uppercase tracking-wide text-on-surface-variant">Format</dt><dd class="truncate font-title text-[12px] font-bold text-on-surface">${escapeHtml(team.format || 'Not recorded')}</dd></div>
+              <div class="min-w-0"><dt class="font-label text-[9px] uppercase tracking-wide text-on-surface-variant">Next Slot</dt><dd class="truncate font-title text-[12px] font-bold text-on-surface">${upcoming.length ? escapeHtml(formatIndiaDateLong(upcoming[0].date)) : 'None'}</dd></div>
             </dl>
-            ${upcoming.length ? `<div class="rounded-lg bg-surface-container-low p-3"><p class="text-label-sm text-on-surface-variant">Next scheduled</p><p class="mt-1 text-label-md text-on-surface">${escapeHtml(formatIndiaDateLong(upcoming[0].date))}${upcoming[0].time ? ` · ${escapeHtml(upcoming[0].time)}` : ''}</p></div>` : ''}
-            <div class="mt-auto flex flex-wrap items-center gap-2 pt-2 border-t border-outline-variant/40">
-              <button type="button" onclick="openTeamProfileModal('${id}')" class="min-h-12 flex-1 rounded-full border border-outline-variant px-3 py-2 text-label-md text-on-surface hover:bg-surface-container">View Team</button>
-              <button type="button" onclick="openSendRequestModal('${id}')" class="min-h-12 flex-1 rounded-full bg-primary px-3 py-2 text-label-md text-on-primary hover:bg-secondary">Send Match Request</button>
-              <button type="button" onclick="openTeamReportModal('${id}')" class="min-h-12 rounded-full border border-error/40 px-3 py-2 text-label-md text-error hover:bg-error/10">Report Team</button>
+            <dl class="grid grid-cols-2 gap-x-2 gap-y-0.5 font-body text-[10px] text-on-surface-variant">
+              <div class="truncate">Players: <span class="font-semibold text-on-surface">${escapeHtml(String(totalPlayers))}</span></div>
+              <div class="truncate">Experience: <span class="font-semibold text-on-surface">${escapeHtml(team.experience || 'Not recorded')}</span></div>
+              <div class="truncate">Ball: <span class="font-semibold text-on-surface">${escapeHtml(team.ballType || 'Not recorded')}</span></div>
+              <div class="truncate">Verified: <span class="font-semibold text-on-surface">${escapeHtml(opponentVerificationStatus(team))}</span></div>
+              <div class="col-span-2 truncate">Matches: <span class="font-semibold text-on-surface">${escapeHtml(upcomingLabel)}</span></div>
+              <div class="col-span-2 truncate">Available: <span class="font-semibold text-on-surface">${escapeHtml(availableDates || 'Not recorded')}</span></div>
+            </dl>
+            <div class="mt-auto flex items-center gap-1.5">
+              <button type="button" onclick="openTeamProfileModal('${id}')" class="min-h-9 flex-1 rounded-full border border-outline-variant px-2 py-1.5 font-label text-[11px] font-semibold text-on-surface hover:bg-surface-container">View Team</button>
+              <button type="button" onclick="openSendRequestModal('${id}')" class="min-h-9 flex-1 rounded-full bg-primary px-2 py-1.5 font-label text-[11px] font-semibold text-on-primary hover:bg-secondary">Send Match Request</button>
+              <button type="button" onclick="openTeamReportModal('${id}')" aria-label="Report team" title="Report team" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-error/40 text-error hover:bg-error/10"><span class="material-symbols-outlined text-[16px]">flag</span></button>
             </div>
           </article>`;
       }).join('');
 
+      const pillSelect = (id, icon, label, value, options, handler) => `
+        <label class="inline-flex min-w-0 items-center gap-1 rounded-full border border-outline-variant bg-surface px-2.5 py-1">
+          <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">${icon}</span>
+          <span class="sr-only">${label}</span>
+          <select id="${id}" onchange="${handler}" class="min-w-0 border-0 bg-transparent p-0 pr-5 font-label text-[11px] font-semibold text-on-surface focus:ring-0">
+            ${options.map(([optionValue, optionLabel]) => `<option value="${escapeHtml(optionValue)}" ${value === optionValue ? 'selected' : ''}>${escapeHtml(optionLabel)}</option>`).join('')}
+          </select>
+        </label>`;
+
       return `
-        <div class="flex flex-col gap-gutter-lg ctc-page-enter max-w-7xl min-w-0">
-          <div><p class="font-label text-label-sm uppercase tracking-[0.16em] text-primary">Team discovery</p><h1 class="font-display text-headline-lg text-on-surface">Opponent Teams</h1><p class="font-body text-body-md text-on-surface-variant">Find real Supabase teams, check public match readiness, then request a match or report a team.</p></div>
-          <section class="rounded-xl border border-outline-variant/60 bg-surface/90 p-gutter-md grid grid-cols-1 md:grid-cols-3 gap-gutter-md" aria-label="Opponent team filters">
-            <label class="flex flex-col gap-1 min-w-0"><span class="font-label text-label-md">Search opponents</span><input id="opponent-teams-search" type="search" value="${escapeHtml(state.opponentSearch || '')}" placeholder="Team, captain, location..." oninput="state.opponentSearch=this.value; renderCurrentViewPreserveSearch(this);" class="rounded-lg border-outline-variant bg-surface" /></label>
-            <label class="flex flex-col gap-1 min-w-0"><span class="font-label text-label-md">Location</span><select id="opponent-teams-location" onchange="state.opponentLocation=this.value; renderCurrentView();" class="rounded-lg border-outline-variant bg-surface"><option value="all" ${locationFilter === 'all' ? 'selected' : ''}>All locations</option>${locations.map(location => `<option value="${escapeHtml(location)}" ${locationFilter === location ? 'selected' : ''}>${escapeHtml(location)}</option>`).join('')}</select></label>
-            <label class="flex flex-col gap-1 min-w-0"><span class="font-label text-label-md">Match availability</span><select id="opponent-teams-availability" onchange="state.opponentAvailability=this.value; renderCurrentView();" class="rounded-lg border-outline-variant bg-surface"><option value="all" ${availabilityFilter === 'all' ? 'selected' : ''}>All teams</option><option value="available" ${availabilityFilter === 'available' ? 'selected' : ''}>Available</option><option value="busy" ${availabilityFilter === 'busy' ? 'selected' : ''}>Busy</option></select></label>
-          </section>
-          <p class="font-label text-label-md text-primary" aria-live="polite">${filtered.length} opponent team${filtered.length === 1 ? '' : 's'} found</p>
-          ${cards ? `<div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-gutter-md items-stretch">${cards}</div>` : `<section class="rounded-xl border border-outline-variant/60 bg-surface p-gutter-xl text-center"><h2 class="font-title text-title-md">No opponent teams match</h2><p class="mt-2 text-body-md text-on-surface-variant">Clear filters or check back when verified teams publish availability.</p><button type="button" onclick="state.opponentSearch=''; state.opponentLocation='all'; state.opponentAvailability='all'; renderCurrentView();" class="mt-4 min-h-12 rounded-full bg-primary px-5 py-2 text-on-primary">Clear Filters</button></section>`}
+        <div class="flex flex-col gap-3 ctc-page-enter max-w-7xl min-w-0">
+          <div>
+            <p class="font-label text-[10px] font-bold uppercase tracking-[0.16em] text-primary">Team Discovery</p>
+            <h1 class="font-display text-headline-md font-extrabold text-on-surface">Opponent Teams</h1>
+            <p class="font-body text-[12px] leading-snug text-on-surface-variant">Challenge local teams ready for a match.</p>
+          </div>
+
+          <div class="flex flex-col gap-2" aria-label="Opponent team filters">
+            <label class="relative flex min-w-0 items-center">
+              <span class="sr-only">Search opponents</span>
+              <span class="material-symbols-outlined pointer-events-none absolute left-3 text-[18px] text-on-surface-variant" aria-hidden="true">search</span>
+              <input id="opponent-teams-search" type="search" value="${escapeHtml(state.opponentSearch || '')}" placeholder="Search team, captain, location..." oninput="state.opponentSearch=this.value; renderCurrentViewPreserveSearch(this);" class="w-full rounded-full border-outline-variant bg-surface py-1.5 pl-9 pr-3 font-body text-[13px] text-on-surface" />
+            </label>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${pillSelect('opponent-teams-location', 'location_on', 'Location', locationFilter, [['all', 'Location: All'], ...locations.map(location => [location, location])], "state.opponentLocation=this.value; renderCurrentView();")}
+              ${pillSelect('opponent-teams-availability', 'check_circle', 'Match availability', availabilityFilter, [['all', 'Availability: All'], ['available', 'Availability: Available'], ['busy', 'Availability: Busy']], "state.opponentAvailability=this.value; renderCurrentView();")}
+            </div>
+          </div>
+
+          <p class="font-label text-[11px] font-semibold text-on-surface-variant" aria-live="polite">${filtered.length} opponent team${filtered.length === 1 ? '' : 's'} found</p>
+
+          ${cards ? `<div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 items-stretch">${cards}</div>` : `
+            <section class="rounded-xl border border-outline-variant/60 bg-surface p-5 text-center">
+              <h2 class="font-title text-title-md font-bold">No opponent teams match</h2>
+              <p class="mt-1 font-body text-[12px] text-on-surface-variant">Clear filters or check back when verified teams publish availability.</p>
+              <button type="button" onclick="state.opponentSearch=''; state.opponentLocation='all'; state.opponentAvailability='all'; renderCurrentView();" class="mt-3 min-h-9 rounded-full bg-primary px-4 py-1.5 font-label text-[12px] font-semibold text-on-primary">Clear Filters</button>
+            </section>`}
         </div>`;
     }
+
     function setFilter(filterKey) {
       state.activeFilter = filterKey;
       saveState();
@@ -8365,6 +8434,34 @@ function renderOwnedTeamsPanel() {
       renderMyTeamSlotPicker();
     }
 
+    // Three optional timing pills. Tapping the active pill clears it; saving is
+    // still allowed because the match slot is optional.
+    function chooseMyTeamDuration(value) {
+      const duration = Number(value);
+      if (!MATCH_SLOT_DURATIONS.includes(duration)) return;
+      const select = document.getElementById('mt-slot-duration');
+      const isActive = Number(myTeamSlotDraft.durationMinutes) === duration;
+      if (isActive) {
+        if (select) select.value = '';
+        myTeamSlotDraft.durationMinutes = '';
+        myTeamSlotDraft.startTime = '';
+        myTeamSlotDraft.confirmOpen = false;
+        document.querySelectorAll('[data-mt-duration]').forEach(button => {
+          button.classList.remove('is-active');
+          button.setAttribute('aria-pressed', 'false');
+        });
+        renderMyTeamSlotPicker();
+        return;
+      }
+      if (select) select.value = String(duration);
+      handleMyTeamSlotDurationChange(String(duration));
+      document.querySelectorAll('[data-mt-duration]').forEach(button => {
+        const active = Number(button.dataset.mtDuration) === duration;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
     function handleMyTeamSlotDurationChange(value) {
       const duration = Number(value);
       if (!MATCH_SLOT_DURATIONS.includes(duration)) return;
@@ -8661,18 +8758,33 @@ function renderOwnedTeamsPanel() {
           ${state.editingMyTeam ? `
             <form onsubmit="saveMyTeamDetails(event)" class="rounded-xl bg-surface/95 border border-primary/25 p-gutter-lg grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
               <label class="flex flex-col gap-1"><span class="font-label text-label-md">Team Name</span><input id="mt-name" type="text" value="${escapeHtml(t.name)}" class="rounded-lg border-outline-variant" required /></label>
-              <section class="md:col-span-2 flex flex-col gap-2 rounded-xl border border-primary/20 bg-surface-container-low/70 p-gutter-md">
-                <div>
-                  <span class="font-label text-label-md">Team Avatar</span>
-                  <p class="font-body text-body-sm text-on-surface-variant">Choose one of five animated female team avatars. Image uploads are not used.</p>
+              <section class="md:col-span-2 flex flex-col gap-2 rounded-xl border border-primary/20 bg-surface-container-low/70 p-3">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <span class="font-label text-label-md font-semibold">Choose Avatar or Upload Logo</span>
+                    <p class="font-body text-label-sm text-on-surface-variant">Ten animated team characters. Tap one to select it, or upload your own team logo.</p>
+                  </div>
+                  <span id="mt-avatar-summary" class="rounded-full bg-surface px-2.5 py-1 font-label text-label-sm text-on-surface-variant">${t.avatar ? 'Selected: ' + escapeHtml((TEAM_AVATARS.find(a => a.id === t.avatar) || {}).name || t.avatar) : 'Using initials until an avatar is selected.'}</span>
                 </div>
-                <div class="grid grid-cols-2 gap-2 sm:grid-cols-5">
-                  ${TEAM_AVATARS.map(avatar => {
+                <div class="grid grid-cols-5 gap-1.5">
+                  ${TEAM_AVATARS.map((avatar, index) => {
                     const selected = t.avatar === avatar.id;
-                    return `<button type="button" data-team-avatar-choice="${avatar.id}" aria-pressed="${selected}" onclick="selectTeamAvatar('${avatar.id}')" class="flex flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2 text-center transition-colors ${selected ? 'border-primary bg-primary-container/50 ring-2 ring-primary/30' : 'border-outline-variant/60 bg-surface hover:bg-primary-container/30'}"><span class="h-14 w-14">${profileAvatarMarkup(avatar.id)}</span><span class="font-label text-label-sm text-on-surface">${escapeHtml(avatar.name)}</span></button>`;
+                    return `<button type="button" data-team-avatar-choice="${avatar.id}" aria-pressed="${selected}" onclick="selectTeamAvatar('${avatar.id}')" class="flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border px-1 py-1.5 text-center transition-all active:scale-95 ${selected ? 'border-primary bg-primary-container/50 ring-2 ring-primary/30' : 'border-outline-variant/60 bg-surface hover:border-primary/40 hover:bg-primary-container/30'}"><span class="ctc-avatar-bob h-11 w-11 shrink-0" style="animation-delay:${(index * 0.22).toFixed(2)}s">${profileAvatarMarkup(avatar.id)}</span><span class="w-full truncate font-label text-[9px] leading-tight text-on-surface">${escapeHtml(avatar.name)}</span></button>`;
                   }).join('')}
+                  <div class="flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border border-dashed border-outline-variant bg-surface px-1 py-1.5 text-center">
+                    <label for="mt-logo-file" class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-dashed border-primary/50 text-primary transition-colors hover:bg-primary-container/40" title="Upload custom logo">
+                      <span class="material-symbols-outlined text-[22px]">add_photo_alternate</span>
+                    </label>
+                    <span class="font-label text-[9px] leading-tight text-on-surface">Upload Logo</span>
+                  </div>
                 </div>
-                <p id="mt-avatar-summary" class="font-body text-label-sm text-on-surface-variant">${t.avatar ? 'Selected: ' + escapeHtml((TEAM_AVATARS.find(a => a.id === t.avatar) || {}).name || t.avatar) : 'Using initials until an avatar is selected.'}</p>
+                <input id="mt-logo-file" type="file" accept="image/jpeg,image/png,image/webp" onchange="handleTeamLogoSelect(this)" class="sr-only" />
+                <div id="mt-logo-preview-wrap" class="hidden items-center gap-2 rounded-lg border border-outline-variant/60 bg-surface p-2">
+                  <img id="mt-logo-preview" alt="Selected team logo preview" class="h-10 w-10 rounded-full border border-outline-variant/60 object-cover" />
+                  <p class="min-w-0 flex-1 font-body text-label-sm text-on-surface-variant">New logo selected. It uploads when you save the team.</p>
+                  <button type="button" onclick="clearPendingTeamLogo()" aria-label="Remove selected logo" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-error/40 text-error hover:bg-error/10"><span class="material-symbols-outlined text-[16px]">delete</span></button>
+                </div>
+                <p class="font-body text-label-sm text-on-surface-variant">JPG, PNG or WebP up to 2 MB.${t.logoPath ? ' A logo is already saved; choosing a new file replaces it on save.' : ''}</p>
               </section>
               <label class="flex flex-col gap-1"><span class="font-label text-label-md">Team Captain</span><input id="mt-captain" type="text" value="${escapeHtml(t.captain)}" class="rounded-lg border-outline-variant" required /></label>
               <label class="flex flex-col gap-1"><span class="font-label text-label-md">Private Contact Information (optional)</span><input id="mt-contact" type="tel" value="${escapeHtml(t.contact)}" class="rounded-lg border-outline-variant" /></label>
@@ -8694,7 +8806,6 @@ function renderOwnedTeamsPanel() {
                 </select>
               </label>
               <label class="flex flex-col gap-1"><span class="font-label text-label-md">Preferred Ground</span><input id="mt-ground" type="text" value="${escapeHtml(t.preferredGround)}" class="rounded-lg border-outline-variant" /></label>
-              <label class="flex flex-col gap-1"><span class="font-label text-label-md">Team Logo (optional)</span><input id="mt-logo-file" type="file" accept="image/jpeg,image/png,image/webp" onchange="handleTeamLogoSelect(this)" class="rounded-lg border-outline-variant bg-surface text-body-md text-on-surface" /><span class="font-body text-body-sm text-on-surface-variant">JPG, PNG or WebP up to 2 MB. Uploads when you save the team${t.logoPath ? ' (a logo is already saved; choosing a new file replaces it)' : ''}.</span></label>
               <label class="flex flex-col gap-1"><span class="font-label text-label-md">Ground Location Map Link (optional)</span><input id="mt-map-url" type="url" value="${escapeHtml(t.groundMapUrl || '')}" placeholder="https://maps.google.com/..." class="rounded-lg border-outline-variant" /><span class="font-body text-body-sm text-on-surface-variant">Paste a Google Maps link for your home ground.</span></label>
               <label class="flex flex-col gap-1"><span class="font-label text-label-md">Playing Experience</span>
 <select id="mt-exp" class="rounded-lg border-outline-variant">
@@ -8720,12 +8831,16 @@ function renderOwnedTeamsPanel() {
                     <span class="font-label text-label-sm">Match Date</span>
                     <input id="mt-slot-date" type="date" min="${indiaToday()}" value="${escapeHtml(myTeamSlotDraft.date)}" onchange="handleMyTeamSlotDateChange(this.value)" class="rounded-lg border-outline-variant bg-surface">
                   </label>
-                  <label class="flex flex-col gap-1">
-                    <span class="font-label text-label-sm">Match Duration</span>
-                    <select id="mt-slot-duration" onchange="handleMyTeamSlotDurationChange(this.value)" class="rounded-lg border-outline-variant bg-surface">
+                  <div class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm">Match Duration <span class="text-on-surface-variant">(optional)</span></span>
+                    <select id="mt-slot-duration" onchange="handleMyTeamSlotDurationChange(this.value)" class="hidden" aria-hidden="true" tabindex="-1">
                       ${MATCH_SLOT_DURATIONS.map(duration => `<option value="${duration}" ${duration === myTeamSlotDraft.durationMinutes ? 'selected' : ''}>${duration / 60} hour${duration === 60 ? '' : 's'} (${duration} minutes)</option>`).join('')}
                     </select>
-                  </label>
+                    <div class="flex flex-wrap gap-1.5" role="group" aria-label="Match duration options">
+                      ${MATCH_SLOT_DURATIONS.map(duration => `<button type="button" data-mt-duration="${duration}" aria-pressed="${duration === myTeamSlotDraft.durationMinutes}" onclick="chooseMyTeamDuration(${duration})" class="ctc-duration-pill min-h-9 px-3 py-1.5 font-label text-label-sm font-semibold ${duration === myTeamSlotDraft.durationMinutes ? 'is-active' : ''}">${duration / 60} Hour</button>`).join('')}
+                    </div>
+                    <p class="font-body text-[11px] leading-snug text-on-surface-variant">Tap the selected option again to clear it. Timing is optional: leave the date empty and save without a match slot.</p>
+                  </div>
                 </div>
                 <div class="mt-3">
                   <span class="font-label text-label-sm text-on-surface">Match Start Time</span>
@@ -8744,54 +8859,79 @@ function renderOwnedTeamsPanel() {
                 <button id="mt-save-btn" type="submit" class="px-5 py-2 rounded-full bg-primary text-on-primary text-label-lg disabled:cursor-wait disabled:opacity-60"><span id="mt-save-label">Save Team Profile</span></button>
               </div>
             </form>
-          ` : `
-            <div class="rounded-xl bg-surface/90 border border-outline-variant/60 p-gutter-lg flex flex-col gap-gutter-lg">
-              <div class="flex flex-col sm:flex-row sm:items-center gap-gutter-md">
-                <div class="relative w-16 h-16 rounded-2xl bg-primary text-on-primary flex items-center justify-center font-display text-headline-lg shrink-0 overflow-hidden">
+          ` : (() => {
+            const slot = t.matchSlot || null;
+            const slotActive = Boolean(slot && slot.matchDate && slot.matchDate >= indiaToday());
+            const infoRow = (icon, label, value, extra) => `
+              <div class="flex items-center justify-between gap-3 px-2.5 py-1.5">
+                <dt class="flex min-w-0 items-center gap-1.5 font-label text-[11px] text-on-surface-variant"><span class="material-symbols-outlined text-[15px] text-primary/80" aria-hidden="true">${icon}</span>${label}</dt>
+                <dd class="max-w-[60%] truncate text-right font-body text-[12px] font-semibold text-on-surface">${value}${extra || ''}</dd>
+              </div>`;
+            return `
+            <div class="rounded-xl bg-surface/90 border border-outline-variant/60 p-3 flex flex-col gap-2.5">
+              <div class="flex flex-wrap items-start gap-2.5">
+                <div class="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary font-display text-title-lg text-on-primary">
                   ${teamAvatarMarkup(t) || escapeHtml(t.short)}
                 </div>
-                <div>
-                  <h2 class="font-display text-headline-md text-on-surface">${escapeHtml(t.name)}</h2>
-                  <p class="font-body text-body-md text-on-surface-variant">${escapeHtml(t.location)} • ${escapeHtml(t.experience)}</p>
+                <div class="min-w-0 flex-1">
+                  <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+                    <h2 class="min-w-0 max-w-full truncate font-display text-title-lg font-extrabold text-on-surface">${escapeHtml(t.name)}</h2>
+                    <span class="shrink-0 rounded-full px-2 py-0.5 font-label text-[9px] font-bold uppercase ${t.available ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-surface-container text-on-surface-variant ring-1 ring-outline-variant'}">${t.available ? 'Available' : 'Unavailable'}</span>
+                  </div>
+                  <p class="truncate font-body text-label-sm text-on-surface-variant">${escapeHtml(t.location || 'Location not set')} • ${escapeHtml(t.experience || 'Experience not set')}</p>
                 </div>
+                <button type="button" onclick="toggleEditMyTeam(true)" class="w-full shrink-0 rounded-full bg-primary px-3 py-1.5 font-label text-label-sm font-semibold text-on-primary transition-all hover:bg-secondary active:scale-95 sm:w-auto">Edit Team Details</button>
               </div>
-              <p class="font-body text-body-md text-on-surface text-pretty">${escapeHtml(t.description)}</p>
-              ${t.matchSlot ? `
-                <div class="rounded-xl border border-primary/30 bg-primary-container/30 p-4">
-                  <p class="font-label text-label-sm text-on-surface-variant">Published Match Slot</p>
-                  <p class="mt-1 font-title text-title-lg text-on-surface">${escapeHtml(describeMatchSlot(t.matchSlot))}</p>
-                  <p class="mt-1 font-body text-body-sm text-on-surface-variant">This date, start time, and duration are prefilled when you send a match request from Find Teams.</p>
-                  <button type="button" onclick="clearPublishedMatchSlot()" class="mt-3 rounded-full border border-error/40 px-3 py-1.5 text-label-sm text-error hover:bg-error/10">Remove published slot</button>
+
+              ${t.description ? `<p class="font-body text-label-sm leading-snug text-on-surface-variant text-pretty">${escapeHtml(t.description)}</p>` : ''}
+
+              <div class="rounded-lg border ${slotActive ? 'border-emerald-200 bg-emerald-50/60' : 'border-outline-variant/60 bg-surface-container-low'} px-2.5 py-2">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="font-label text-[9px] font-bold uppercase tracking-[0.12em] text-on-surface-variant">Published Match Slot</p>
+                  ${slot ? (slotActive ? `
+                    <span class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-white px-2 py-0.5">
+                      <span class="ctc-active-dot h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                      <span class="font-label text-[9px] font-extrabold uppercase tracking-wide text-emerald-700">Active</span>
+                    </span>` : `
+                    <span class="rounded-full border border-outline-variant bg-surface px-2 py-0.5 font-label text-[9px] font-bold uppercase text-on-surface-variant">Expired</span>`) : ''}
                 </div>
-              ` : `
-                <div class="rounded-xl border border-outline-variant/60 bg-surface-container-low p-4">
-                  <p class="font-label text-label-sm text-on-surface-variant">Published Match Slot</p>
-                  <p class="mt-1 font-body text-body-md text-on-surface-variant">No match slot is saved yet. Click Edit Team Details to choose a date, start time, and duration.</p>
-                </div>
-              `}
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
-                <div class="rounded-lg bg-surface-container-low p-3"><p class="font-label text-label-sm text-on-surface-variant">Team Captain</p><p class="font-title text-title-md text-on-surface">${escapeHtml(t.captain)}</p></div>
-                <div class="rounded-lg bg-surface-container-low p-3"><p class="font-label text-label-sm text-on-surface-variant">Contact Info</p><p class="font-mono text-mono-sm text-on-surface">${escapeHtml(t.contact)}</p></div>
-                <div class="rounded-lg bg-surface-container-low p-3"><p class="font-label text-label-sm text-on-surface-variant">Squad Size</p><p class="font-title text-title-md text-on-surface tabular-nums">${t.playersCount} Players</p></div>
-                <div class="rounded-lg bg-surface-container-low p-3"><p class="font-label text-label-sm text-on-surface-variant">Preferred Format</p><p class="font-title text-title-md text-on-surface">${escapeHtml(t.format)} (${escapeHtml(t.ballType)})</p></div>
-                <div class="rounded-lg bg-surface-container-low p-3"><p class="font-label text-label-sm text-on-surface-variant">Preferred Ground</p><p class="font-title text-title-md text-on-surface">${escapeHtml(t.preferredGround)}</p></div>
-                <div class="rounded-lg bg-surface-container-low p-3"><p class="font-label text-label-sm text-on-surface-variant">Available Dates</p><p class="font-mono text-mono-sm text-primary">${(t.availableDates || []).length ? (t.availableDates || []).map(date => escapeHtml(date)).join(', ') : 'No dates saved yet'}</p></div>
-                <div class="rounded-lg bg-surface-container-low p-3 sm:col-span-2"><p class="font-label text-label-sm text-on-surface-variant">Saved Availability Windows</p><p class="font-mono text-mono-sm text-primary">${(t.availabilityWindows || []).length ? (t.availabilityWindows || []).map(window => `${escapeHtml(window.matchDate)} · ${escapeHtml(window.startTime)}–${escapeHtml(window.endTime)}`).join('<br>') : 'No saved windows yet. Saving a match slot adds its window automatically.'}</p></div>
+                ${slot
+                  ? `<p class="mt-0.5 font-title text-label-lg font-bold text-on-surface">${escapeHtml(describeMatchSlot(slot))}</p>
+                     <div class="mt-1 flex flex-wrap items-center gap-2">
+                       <button type="button" onclick="navigateTo('upcoming')" class="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-white px-2.5 py-1 font-label text-[10px] font-bold text-primary hover:bg-primary-container/40">View Matches <span class="material-symbols-outlined text-[13px]">arrow_forward</span></button>
+                       <button type="button" onclick="clearPublishedMatchSlot()" class="inline-flex items-center gap-1 rounded-full border border-error/40 px-2.5 py-1 font-label text-[10px] font-semibold text-error hover:bg-error/10"><span class="material-symbols-outlined text-[13px]">delete</span>Remove</button>
+                     </div>`
+                  : '<p class="mt-0.5 font-body text-label-sm text-on-surface-variant">No match slot saved yet. Use Edit Team Details to choose a date, start time and duration.</p>'}
               </div>
-              ${t.groundMapUrl ? `<a href="${escapeHtml(t.groundMapUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex w-fit items-center gap-2 rounded-full border border-primary/40 px-4 py-2 text-label-md text-primary hover:bg-primary-container/40"><span class="material-symbols-outlined text-title-md">location_on</span>Open ground location map</a>` : ''}
-              <div class="flex flex-col gap-2">
-                <h3 class="font-title text-title-md text-on-surface">Squad Players &amp; Roles</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+
+              <dl class="divide-y divide-outline-variant/40 overflow-hidden rounded-lg border border-outline-variant/50 bg-surface">
+                ${infoRow('badge', 'Captain', escapeHtml(t.captain || 'Not listed'))}
+                ${infoRow('sports_cricket', 'Format', `${escapeHtml(t.format || 'Not set')} ${t.ballType ? `(${escapeHtml(t.ballType)})` : ''}`)}
+                ${infoRow('location_on', 'Preferred Ground', escapeHtml(t.preferredGround || 'Not set'))}
+                ${infoRow('call', 'Contact', `<span class="font-mono">${escapeHtml(t.contact || 'Not shared')}</span>`)}
+                ${infoRow('groups', 'Squad Size', `${escapeHtml(String(t.playersCount || 0))} Players`)}
+                ${infoRow('event', 'Available Dates', (t.availableDates || []).length ? escapeHtml((t.availableDates || []).join(', ')) : 'No dates saved yet')}
+                ${infoRow('schedule', 'Saved Windows', (t.availabilityWindows || []).length ? escapeHtml((t.availabilityWindows || []).map(w => `${w.matchDate} ${w.startTime}–${w.endTime}`).join(' · ')) : 'No saved windows yet')}
+              </dl>
+
+              ${t.groundMapUrl ? `<a href="${escapeHtml(t.groundMapUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex w-fit items-center gap-1.5 rounded-full border border-primary/40 px-3 py-1 font-label text-[11px] text-primary hover:bg-primary-container/40"><span class="material-symbols-outlined text-[14px]">location_on</span>Open ground map</a>` : ''}
+
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-title text-label-lg font-bold text-on-surface">Squad Players &amp; Roles</h3>
+                  <span class="font-label text-[10px] font-semibold text-on-surface-variant tabular-nums">${t.roster.length} registered</span>
+                </div>
+                ${t.roster.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
                   ${t.roster.map(p => `
-                    <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-surface-container border border-outline-variant/50">
-                      <span class="font-body text-body-md text-on-surface">${escapeHtml(p.name)}</span>
-                      <span class="font-label text-label-sm text-primary">${escapeHtml(p.role)}</span>
+                    <div class="flex items-center justify-between gap-2 rounded-md border border-outline-variant/50 bg-surface-container px-2 py-1">
+                      <span class="truncate font-body text-[12px] text-on-surface">${escapeHtml(p.name)}</span>
+                      <span class="shrink-0 font-label text-[10px] font-semibold text-primary">${escapeHtml(p.role)}</span>
                     </div>
                   `).join('')}
-                </div>
+                </div>` : '<p class="font-body text-label-sm text-on-surface-variant">No players registered yet.</p>'}
               </div>
-            </div>
-          `}
+            </div>`;
+          })()}
           ${state.editingMyTeam ? '' : renderTeamBookingCalendar()}
         </div>
       `;
