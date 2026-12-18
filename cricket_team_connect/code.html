@@ -854,6 +854,28 @@
     }
     @media (prefers-reduced-motion: reduce) { .ctc-live-dot { animation: none; } }
     body.ctc-a11y-reduce-motion .ctc-live-dot { animation: none; }
+
+    /* Match status tones. TIME PASSED is deliberately orange, never green. */
+    .ctc-status-expired { background-color: #FEF0E2; color: #9A4A0B; }
+    body.ctc-night .ctc-status-expired,
+    body.ctc-theme-sunset .ctc-status-expired { background-color: rgba(154, 74, 11, 0.3); color: #FFC48A; }
+    .ctc-renewal-btn { border: 1px solid rgba(154, 74, 11, 0.45); background-color: #FEF0E2; color: #9A4A0B; }
+    .ctc-renewal-btn:hover { background-color: #FCE3CC; }
+    body.ctc-night .ctc-renewal-btn,
+    body.ctc-theme-sunset .ctc-renewal-btn { border-color: rgba(255, 196, 138, 0.4); background-color: rgba(154, 74, 11, 0.26); color: #FFC48A; }
+    .ctc-match-card { transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease; }
+    .ctc-match-card:hover { transform: translateY(-1px); box-shadow: 0 10px 22px -16px rgba(15, 30, 56, 0.5); }
+    .ctc-reminder-pop { animation: ctcReminderIn 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    @keyframes ctcReminderIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ctc-match-card, .ctc-reminder-pop { transition: none; animation: none; }
+      .ctc-match-card:hover { transform: none; }
+    }
+    body.ctc-a11y-reduce-motion .ctc-match-card,
+    body.ctc-a11y-reduce-motion .ctc-reminder-pop { transition: none; animation: none; }
     /* Shared expand/collapse indicator used by the team collapsible sections. */
     .ctc-collapse-caret { transition: transform 160ms ease; }
     button[aria-expanded="true"] > .ctc-collapse-caret,
@@ -2073,9 +2095,11 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
           <p id="ctc-match-expired-summary" class="mt-0.5 truncate font-body text-[10.5px] text-on-surface-variant"></p>
         </div>
       </div>
-      <p class="mt-2 font-body text-[11.5px] leading-snug text-on-surface-variant">Your scheduled match time has passed. You can reschedule this match with the opponent team's approval or create a new team and book another match.</p>
+      <p class="mt-2 font-body text-[11.5px] font-semibold leading-snug text-on-surface">Your match schedule has expired. Please check your renewal date.</p>
+      <p class="mt-1 font-body text-[11px] leading-snug text-on-surface-variant">You can request one schedule renewal from your opponent, or create a new team and book another match.</p>
+      <div id="ctc-match-expired-renewal" class="mt-1.5"></div>
       <div class="mt-3 flex gap-2">
-        <button type="button" id="ctc-match-expired-change" onclick="openReschedulePicker(expiredMatchId, true)" class="inline-flex min-h-9 flex-1 items-center justify-center gap-1 rounded-xl bg-primary px-2 font-label text-[11px] font-semibold text-on-primary"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit_calendar</span>Change Date</button>
+        <button type="button" id="ctc-match-expired-change" onclick="openReschedulePicker(expiredMatchId, true)" class="ctc-renewal-btn inline-flex min-h-9 flex-1 items-center justify-center gap-1 rounded-xl px-2 font-label text-[11px] font-semibold"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">event_repeat</span>Request Renewal</button>
         <button type="button" onclick="closeModal('ctc-match-expired-modal')" class="min-h-9 flex-1 rounded-xl border border-outline-variant bg-surface font-label text-[11px] font-semibold text-on-surface">Close</button>
       </div>
     </section>
@@ -2085,7 +2109,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
   <div id="ctc-reschedule-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-reschedule-title" class="hidden fixed inset-0 z-[83] flex items-center justify-center bg-scrim/50 p-2.5 backdrop-blur-sm sm:p-gutter-md" onclick="if (event.target === this) closeModal('ctc-reschedule-modal')">
     <section class="w-full max-w-md rounded-2xl border border-outline-variant bg-surface p-3 shadow-xl ctc-page-enter sm:p-4">
       <div class="flex items-start justify-between gap-2">
-        <h2 id="ctc-reschedule-title" class="font-display text-[16px] font-extrabold leading-tight text-on-surface">Change Match Date</h2>
+        <h2 id="ctc-reschedule-title" class="font-display text-[16px] font-extrabold leading-tight text-on-surface">Renew Match Schedule</h2>
         <button type="button" onclick="closeModal('ctc-reschedule-modal')" aria-label="Close change date" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-container"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span></button>
       </div>
       <div id="ctc-reschedule-body" class="mt-2"></div>
@@ -3577,9 +3601,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
         client.from('match_cancellation_requests')
           .select('id,match_id,requester_team_id,requested_by,reason,other_reason,status,response_note,created_at,responded_at')
           .order('created_at', { ascending: false }).limit(100),
+        // All renewal statuses: the one-time restriction and history need them.
         client.from('match_reschedule_requests')
-          .select('id,match_id,requested_by,requester_team_id,previous_scheduled_at,proposed_scheduled_at,status,created_at')
-          .eq('status', 'pending').order('created_at', { ascending: false }).limit(50),
+          .select('id,match_id,requested_by,requester_team_id,previous_scheduled_at,proposed_scheduled_at,status,responded_at,created_at')
+          .order('created_at', { ascending: false }).limit(100),
         client.from('team_cooldowns')
           .select('team_id,match_id,reason,started_at,expires_at')
           .eq('owner_id', user.id).gt('expires_at', new Date().toISOString()),
@@ -3831,6 +3856,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
         previousScheduledAt: row.previous_scheduled_at,
         proposedScheduledAt: row.proposed_scheduled_at,
         status: row.status,
+        respondedAt: row.responded_at,
         createdAt: row.created_at
       }));
       next.matchCancellationRequests = (cancellationRequestsResult.data || []).map(row => {
@@ -3999,6 +4025,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
       }
       state = next;
       activeUser = user;
+      if (!reminderSession.checked && state.currentView === 'home') {
+        reminderSession.checked = true;
+        checkApproachingMatchReminder();
+      }
       await loadMatchPassVisibility(true);
       try {
         window.history.replaceState(
@@ -7376,8 +7406,96 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
       return state.dashboardTemplate === 'modern' ? 'modern' : 'classic';
     }
 
+    // Home reminder: persistent per-user state in match_reminders controls the
+    // 3-hour interval and permanent dismissal; the session only shows it once.
+    const reminderSession = { checked: false };
+    let homeReminder = null;
+
+    function approachingMatches() {
+      const now = serverNow();
+      const windowMs = 24 * 60 * 60 * 1000;
+      return (state.matches || [])
+        .filter(match => match.status === 'Match Confirmed' && !match.startedAt && !matchTimePassed(match))
+        .filter(match => {
+          const startsAt = Date.parse(match.scheduledAt);
+          return Number.isFinite(startsAt) && startsAt > now && startsAt - now <= windowMs;
+        })
+        .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
+    }
+
+    async function checkApproachingMatchReminder() {
+      if (!activeUser || homeReminder) return;
+      const candidates = approachingMatches();
+      if (!candidates.length) return;
+      try {
+        const ids = candidates.map(match => match.id);
+        const { data, error } = await window.CRIC_SUPABASE_CLIENT.from('match_reminders')
+          .select('match_id,last_shown_at,dismissed_at')
+          .eq('user_id', activeUser.id)
+          .in('match_id', ids);
+        if (error) throw error;
+        const rows = new Map((data || []).map(row => [row.match_id, row]));
+        const now = serverNow();
+        const intervalMs = 3 * 60 * 60 * 1000;
+        const due = candidates.find(match => {
+          const row = rows.get(match.id);
+          if (!row) return true;
+          if (row.dismissed_at) return false;
+          return !row.last_shown_at || now - Date.parse(row.last_shown_at) >= intervalMs;
+        });
+        if (!due) return;
+        const stamp = new Date().toISOString();
+        const { error: saveError } = await window.CRIC_SUPABASE_CLIENT.from('match_reminders').upsert({
+          match_id: due.id, user_id: activeUser.id, last_shown_at: stamp, updated_at: stamp
+        }, { onConflict: 'match_id,user_id' });
+        if (saveError) throw saveError;
+        homeReminder = {
+          matchId: due.id,
+          home: due.homeTeamName,
+          away: due.awayTeamName,
+          opponent: due.opponentName,
+          date: matchCardDateLabel(due),
+          time: formatTime12h(due.time)
+        };
+        if (state.currentView === 'home') renderCurrentView();
+      } catch (error) {
+        console.warn('Could not prepare the match reminder.', error);
+      }
+    }
+
+    function dismissHomeReminder() {
+      const reminder = homeReminder;
+      homeReminder = null;
+      if (reminder && activeUser) {
+        const stamp = new Date().toISOString();
+        window.CRIC_SUPABASE_CLIENT.from('match_reminders')
+          .upsert({ match_id: reminder.matchId, user_id: activeUser.id, dismissed_at: stamp, updated_at: stamp }, { onConflict: 'match_id,user_id' })
+          .then(({ error }) => { if (error) console.warn('Could not save the reminder dismissal.', error); });
+      }
+      renderCurrentView();
+    }
+
+    function renderHomeMatchReminder() {
+      if (!homeReminder) return '';
+      return `<div class="ctc-reminder-pop mb-2 flex justify-end">
+        <aside role="status" aria-live="polite" class="w-full max-w-sm rounded-xl border border-primary/25 bg-surface/95 p-2.5 shadow-[0_10px_28px_-18px_rgba(15,30,56,0.55)] backdrop-blur">
+          <div class="flex items-start gap-2">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success-container text-on-success-container"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">sports_cricket</span></span>
+            <div class="min-w-0 flex-1">
+              <p class="font-title text-[12px] font-bold leading-snug text-on-surface">Your match is starting soon!</p>
+              <p class="mt-0.5 font-body text-[10.5px] leading-snug text-on-surface-variant">Please make sure your team is ready.</p>
+              <p class="mt-1 truncate font-label text-[10px] font-semibold text-primary">${escapeHtml(homeReminder.home)} vs ${escapeHtml(homeReminder.away)}</p>
+              <p class="font-body text-[10px] text-on-surface-variant">${escapeHtml(homeReminder.date)} • ${escapeHtml(homeReminder.time)}</p>
+            </div>
+            <button type="button" onclick="dismissHomeReminder()" aria-label="Dismiss match reminder" class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span></button>
+          </div>
+        </aside>
+      </div>`;
+    }
+
     function renderDashboardHome() {
-      return dashboardTemplate() === 'modern' ? renderModernHomeView() : renderHomeView();
+      const html = dashboardTemplate() === 'modern' ? renderModernHomeView() : renderHomeView();
+      return `${renderHomeMatchReminder()}${html}`;
     }
 
     function setDashboardTemplate(template) {
@@ -10331,9 +10449,16 @@ function renderOwnedTeamsPanel() {
       expiredMatchId = matchId;
       const summary = document.getElementById('ctc-match-expired-summary');
       if (summary) summary.textContent = `${match.homeTeamName} vs ${match.awayTeamName} · ${formatScheduledDateTime(match.scheduledAt)}`;
+      const renewal = renewalForMatch(matchId);
+      const renewalEl = document.getElementById('ctc-match-expired-renewal');
+      if (renewalEl) {
+        renewalEl.innerHTML = renewal
+          ? `<p class="rounded-lg ${renewal.status === 'declined' ? 'bg-error/10 text-error' : 'bg-surface-container-low text-on-surface-variant'} px-2 py-1 font-label text-[10px] font-semibold">Renewal ${escapeHtml(renewal.status)}${renewal.status === 'pending' ? ' · waiting for opponent' : renewal.status === 'accepted' ? ' · ' + escapeHtml(formatScheduledDateTime(renewal.proposedScheduledAt)) : ''}</p>`
+          : '';
+      }
       const changeButton = document.getElementById('ctc-match-expired-change');
-      // Change Date is an expired-match action only.
-      if (changeButton) changeButton.classList.toggle('hidden', !matchTimePassed(match));
+      // Request Renewal is an expired-match, unused-renewal action only.
+      if (changeButton) changeButton.classList.toggle('hidden', !matchTimePassed(match) || Boolean(renewal));
       openModal('ctc-match-expired-modal');
     }
 
@@ -10361,6 +10486,7 @@ function renderOwnedTeamsPanel() {
         .filter(time => timeToMinutes(time) + duration <= MATCH_SLOT_DAY_END_MINUTES)
         .map(time => `<option value="${time}">${formatTime12h(time)}</option>`).join('');
       body.innerHTML = `
+        <p class="mb-2 font-body text-[11px] leading-snug text-on-surface-variant">Your scheduled match time has passed. You can request one schedule extension from your opponent.</p>
         <div class="rounded-xl border border-outline-variant/60 bg-surface-container-low p-2.5">
           <p class="font-title text-[13px] font-bold text-on-surface">${escapeHtml(match.homeTeamName)} vs ${escapeHtml(match.awayTeamName)}</p>
           <p class="mt-0.5 font-body text-[10.5px] leading-snug text-on-surface-variant">Current: <strong class="text-on-surface">${escapeHtml(formatScheduledDateTime(match.scheduledAt))}</strong></p>
@@ -10376,11 +10502,11 @@ function renderOwnedTeamsPanel() {
             </select>
           </label>
         </div>
-        <p class="mt-1.5 font-body text-[10px] leading-snug text-on-surface-variant">${duration} minute match. The opponent team must approve before the confirmed date changes.</p>
+        <p class="mt-1.5 font-body text-[10px] leading-snug text-on-surface-variant">${duration} minute match · one renewal per match · the new date must be within 1 year of the original schedule. The opponent team must approve before the confirmed date changes.</p>
         <p id="ctc-reschedule-error" class="mt-1.5 hidden rounded-lg bg-error/10 px-2.5 py-1.5 font-body text-[11px] leading-snug text-error" role="alert"></p>
         <div class="mt-2 flex gap-2">
           <button type="button" onclick="closeModal('ctc-reschedule-modal')" class="min-h-9 flex-1 rounded-xl border border-outline-variant bg-surface font-label text-[11px] font-semibold text-on-surface">Cancel</button>
-          <button type="button" id="ctc-reschedule-confirm" onclick="submitRescheduleRequest()" class="min-h-9 flex-[1.4] rounded-xl bg-primary font-label text-[11px] font-semibold text-on-primary transition-all hover:brightness-105 active:scale-[0.99]">Confirm Change Date</button>
+          <button type="button" id="ctc-reschedule-confirm" onclick="submitRescheduleRequest()" class="min-h-9 flex-[1.4] rounded-xl bg-primary font-label text-[11px] font-semibold text-on-primary transition-all hover:brightness-105 active:scale-[0.99]">Send Renewal Request</button>
         </div>`;
       if (fromExpiredModal) closeModal('ctc-match-expired-modal');
       openModal('ctc-reschedule-modal');
@@ -10413,13 +10539,13 @@ function renderOwnedTeamsPanel() {
         });
         if (error) throw error;
         closeModal('ctc-reschedule-modal');
-        showToast('Reschedule Request Sent', 'send');
+        showToast('Renewal Request Sent · status Pending', 'send');
         await loadAccountState(activeUser);
       } catch (error) {
         console.error('Could not request a reschedule.', error);
         fail(rescheduleErrorMessage(error));
       } finally {
-        if (button) { button.disabled = false; button.textContent = 'Confirm Change Date'; }
+        if (button) { button.disabled = false; button.textContent = 'Send Renewal Request'; }
       }
     }
 
@@ -11369,7 +11495,16 @@ function renderOwnedTeamsPanel() {
           const boardSummary = state.scoreboards.find(item => item.matchId === match.id);
           const hasBoard = Boolean(boardSummary);
           const statusInfo = matchStatusInfo(match);
-          const pendingReschedule = reschedulePendingForMatch(match.id);
+          const renewal = renewalForMatch(match.id);
+          const renewalLine = renewal
+            ? renewal.status === 'pending'
+              ? 'Renewal pending approval'
+              : renewal.status === 'accepted'
+                ? `Renewed to ${formatScheduledDateTime(renewal.proposedScheduledAt)}`
+                : renewal.status === 'declined'
+                  ? 'Renewal rejected'
+                  : ''
+            : '';
           const dateLine = `${slotCardDateLabel(match.date)} • ${formatTime12h(match.time).replace(/^0/, '')}`;
           const canStart = statusInfo.tone === 'upcoming' && !hasBoard;
           const startedLine = statusInfo.tone === 'live' && match.startedAt
@@ -11378,37 +11513,42 @@ function renderOwnedTeamsPanel() {
           const badge = statusInfo.tone === 'live'
             ? '<span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-container px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-success-container"><span class="ctc-live-dot" aria-hidden="true"></span>In Progress</span>'
             : statusInfo.tone === 'expired'
-              ? '<span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-container-high px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-surface-variant"><span class="h-1.5 w-1.5 rounded-full bg-outline" aria-hidden="true"></span>Time Passed</span>'
+              ? '<span class="ctc-status-expired inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide"><span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>Time Passed</span>'
               : statusInfo.tone === 'completed'
                 ? '<span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-container-high px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-surface-variant"><span class="material-symbols-outlined text-[11px]" aria-hidden="true">task_alt</span>Match Finished</span>'
                 : statusInfo.tone === 'error'
                   ? '<span class="shrink-0 rounded-full bg-error-container px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-error-container">Cancelled</span>'
                   : '<span class="shrink-0 rounded-full bg-primary-container/60 px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-primary-container">Upcoming</span>';
-          return `<article class="flex flex-col gap-2 rounded-xl border border-outline-variant/60 bg-surface p-3 shadow-sm">
+          return `<article class="ctc-match-card flex flex-col gap-2 rounded-xl border border-outline-variant/60 bg-surface p-3 shadow-sm">
             <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <h2 class="truncate font-title text-[13.5px] font-bold text-on-surface">${escapeHtml(match.homeTeamName)} vs ${escapeHtml(match.awayTeamName)}</h2>
+              <div class="min-w-0 flex-1">
+                <h2 class="flex min-w-0 items-center gap-1">
+                  <span class="min-w-0 truncate font-title text-[13.5px] font-extrabold text-on-surface" title="${escapeHtml(match.homeTeamName)}">${escapeHtml(match.homeTeamName)}</span>
+                  <span class="shrink-0 rounded-full bg-surface-container px-1 py-0.5 font-label text-[7.5px] font-bold uppercase tracking-wide text-on-surface-variant">VS</span>
+                  <span class="min-w-0 truncate font-title text-[13.5px] font-extrabold text-on-surface" title="${escapeHtml(match.awayTeamName)}">${escapeHtml(match.awayTeamName)}</span>
+                </h2>
                 <p class="mt-0.5 flex items-start gap-1 font-body text-[10.5px] leading-snug text-on-surface-variant"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">calendar_month</span><span class="min-w-0">${escapeHtml(dateLine)} • ${match.durationMinutes} min • ${match.overs} overs</span></p>
                 ${match.ground ? `<p class="mt-0.5 flex items-center gap-1 font-body text-[10.5px] leading-snug text-on-surface-variant"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">location_on</span><span class="truncate">${escapeHtml(displayGroundName(match.ground))}</span></p>` : ''}
               </div>
               ${badge}
             </div>
             ${startedLine ? `<p class="font-label text-[9.5px] font-semibold text-primary">${escapeHtml(startedLine)}</p>` : ''}
-            ${pendingReschedule ? '<p class="flex items-center gap-1 font-label text-[9.5px] font-semibold text-primary"><span class="material-symbols-outlined text-[12px]" aria-hidden="true">published_with_changes</span>Reschedule pending approval</p>' : ''}
+            ${renewalLine ? `<p class="flex items-center gap-1 font-label text-[9.5px] font-semibold ${renewal && renewal.status === 'declined' ? 'text-error' : 'text-primary'}"><span class="material-symbols-outlined text-[12px]" aria-hidden="true">published_with_changes</span>${escapeHtml(renewalLine)}</p>` : ''}
             <div class="flex gap-1.5 border-t border-outline-variant/40 pt-2">
-              <button type="button" onclick="openScoreboardForMatch('${match.id}')" class="min-h-8 flex-1 rounded-lg border border-outline-variant bg-surface px-2.5 font-label text-[10.5px] font-semibold text-on-surface transition-colors hover:bg-surface-container">Open Scoreboard</button>
-              ${statusInfo.tone === 'expired'
-                ? `<button type="button" onclick="openReschedulePicker('${match.id}')" class="inline-flex min-h-8 flex-1 items-center justify-center gap-1 rounded-lg bg-primary px-2.5 font-label text-[10.5px] font-semibold text-on-primary transition-all hover:brightness-105 active:scale-[0.99]"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit_calendar</span>Change Date</button>`
+              <button type="button" onclick="openScoreboardForMatch('${match.id}')" class="min-h-8 flex-1 rounded-lg bg-primary px-2.5 font-label text-[10.5px] font-semibold text-on-primary shadow-sm transition-all hover:brightness-105 active:scale-[0.99]">Open Scoreboard</button>
+              ${statusInfo.tone === 'expired' && !renewal
+                ? `<button type="button" onclick="openReschedulePicker('${match.id}')" class="ctc-renewal-btn inline-flex min-h-8 flex-1 items-center justify-center gap-1 rounded-lg px-2.5 font-label text-[10.5px] font-semibold transition-all active:scale-[0.99]"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">event_repeat</span>Request Renewal</button>`
                 : canStart
-                  ? `<button type="button" onclick="openPlayerSetup('${match.id}')" class="inline-flex min-h-8 flex-1 items-center justify-center gap-1 rounded-lg bg-primary px-2.5 font-label text-[10.5px] font-semibold text-on-primary transition-all hover:brightness-105 active:scale-[0.99]"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">sports_cricket</span>Start Match</button>`
+                  ? `<button type="button" onclick="openPlayerSetup('${match.id}')" class="inline-flex min-h-8 flex-1 items-center justify-center gap-1 rounded-lg border border-outline-variant bg-surface px-2.5 font-label text-[10.5px] font-semibold text-on-surface transition-colors hover:bg-surface-container"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">sports_cricket</span>Start Match</button>`
                   : ''}
             </div>
           </article>`;
         }).join('');
-        const rescheduleSection = (state.rescheduleRequests || []).length ? `
+        const pendingRenewals = (state.rescheduleRequests || []).filter(request => request.status === 'pending');
+        const rescheduleSection = pendingRenewals.length ? `
           <section class="flex flex-col gap-1.5" aria-label="Reschedule requests">
-            <h2 class="font-title text-[13px] font-bold text-on-surface">Reschedule Requests</h2>
-            ${state.rescheduleRequests.map(request => {
+            <h2 class="font-title text-[13px] font-bold text-on-surface">Renewal Requests</h2>
+            ${pendingRenewals.map(request => {
               const requestMatch = state.matches.find(item => item.id === request.matchId);
               if (!requestMatch) return '';
               const mine = request.requestedBy === activeUser.id;
@@ -11418,7 +11558,7 @@ function renderOwnedTeamsPanel() {
               return `<div class="rounded-xl border border-primary/25 bg-surface p-2.5">
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
-                    <p class="truncate font-title text-[12.5px] font-bold text-on-surface">${escapeHtml(requesterName)} requested a new date</p>
+                    <p class="truncate font-title text-[12.5px] font-bold text-on-surface">${escapeHtml(requesterName)} requested a renewal</p>
                     <p class="mt-0.5 truncate font-body text-[10.5px] text-on-surface-variant">${escapeHtml(requestMatch.homeTeamName)} vs ${escapeHtml(requestMatch.awayTeamName)}</p>
                   </div>
                   <span class="shrink-0 rounded-full bg-warning-container px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-warning-container">Pending</span>
@@ -11438,7 +11578,7 @@ function renderOwnedTeamsPanel() {
           </section>` : '';
         return `<div class="flex flex-col gap-2.5 ctc-page-enter">
           <div>
-            <h1 class="font-display text-[20px] font-extrabold leading-tight text-on-surface">Live Scoreboard</h1>
+            <h1 class="flex items-center gap-1.5 font-display text-[20px] font-extrabold leading-tight text-on-surface">Live Scoreboard${matches.some(m => matchInProgress(m)) ? '<span class="ctc-live-dot" aria-hidden="true"></span>' : ''}</h1>
             <p class="mt-0.5 font-body text-[11.5px] leading-snug text-on-surface-variant">Open a scoreboard or start a confirmed match.</p>
           </div>
           ${rescheduleSection}
@@ -11831,7 +11971,8 @@ function renderOwnedTeamsPanel() {
     function matchTimePassed(match) {
       if (!match || match.status === 'Completed' || match.status === 'Cancelled' || matchInProgress(match)) return false;
       const startsAt = Date.parse(match.scheduledAt);
-      return Number.isFinite(startsAt) && Date.now() > startsAt;
+      // Server-corrected clock, never a hardcoded date.
+      return Number.isFinite(startsAt) && serverNow() > startsAt;
     }
 
     function matchIsOnScheduledDate(match) {
@@ -11839,7 +11980,13 @@ function renderOwnedTeamsPanel() {
       const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' });
       const scheduled = new Date(match.scheduledAt);
       if (Number.isNaN(scheduled.getTime())) return true;
-      return fmt.format(scheduled) === fmt.format(new Date());
+      return fmt.format(scheduled) === fmt.format(new Date(serverNow()));
+    }
+
+    function renewalForMatch(matchId) {
+      return (state.rescheduleRequests || [])
+        .filter(request => request.matchId === matchId)
+        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))[0] || null;
     }
 
     function matchStatusInfo(match) {
@@ -11866,9 +12013,10 @@ function renderOwnedTeamsPanel() {
 
     function rescheduleErrorMessage(error) {
       const message = String(error && (error.message || error) || '');
-      if (message.includes('MATCH_NOT_EXPIRED')) return 'Only an expired match can be rescheduled.';
-      if (message.includes('RESCHEDULE_ALREADY_PENDING')) return 'A reschedule request is already pending for this match.';
-      if (message.includes('MATCH_NOT_RESCHEDULABLE')) return 'This match can no longer be rescheduled.';
+      if (message.includes('MATCH_NOT_EXPIRED')) return 'Only an expired match can be renewed.';
+      if (message.includes('RESCHEDULE_ALREADY_PENDING') || message.includes('RENEWAL_ALREADY_USED')) return 'A renewal request was already used for this match.';
+      if (message.includes('RENEWAL_BEYOND_ONE_YEAR')) return 'The renewal date must be within 1 year of the original match date.';
+      if (message.includes('MATCH_NOT_RESCHEDULABLE')) return 'This match can no longer be renewed.';
       if (message.includes('MATCH_DATE_NOT_AVAILABLE_FOR_BOTH_TEAMS')) return 'That date is not available for both teams.';
       if (message.includes('MATCH_SLOT_NOT_WITHIN_TEAM_AVAILABILITY')) return 'That time is outside the teams’ saved availability.';
       if (message.includes('TEAM_MATCH_SLOT_OVERLAP')) return 'That time is already booked. Choose another slot.';
@@ -11903,8 +12051,10 @@ function renderOwnedTeamsPanel() {
             ? '<span class="inline-flex items-center gap-1 rounded-full bg-success-container px-2 py-0.5 font-label text-[10px] font-semibold text-on-success-container"><span class="material-symbols-outlined text-[12px]" aria-hidden="true">check</span>Match Confirmed</span>'
             : statusBadgeHtml(match.status);
       const openDetails = `openMatchDetailsModal('${escapeHtml(match.id)}')`;
+      const renewal = options.showRenewal ? renewalForMatch(match.id) : null;
       return `
         <article role="button" tabindex="0" aria-label="Open match details: ${escapeHtml(myTeamName)} vs ${escapeHtml(opponent)}" onclick="${openDetails}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${openDetails}}" class="cursor-pointer rounded-xl border border-outline-variant/60 bg-surface p-2.5 shadow-sm transition-colors hover:bg-surface-container-low/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+          ${renewal && renewal.status === 'accepted' ? `<p class="mb-1 flex items-center gap-1 rounded-md bg-primary-container/30 px-1.5 py-0.5 font-label text-[9px] font-semibold text-primary"><span class="material-symbols-outlined text-[11px]" aria-hidden="true">event_repeat</span>Renewed: ${escapeHtml(formatScheduledDateTime(renewal.proposedScheduledAt))}</p>` : ''}
           <div class="flex items-start gap-2">
             <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-container font-title text-[12px] font-bold text-on-primary-container">${escapeHtml(match.opponentShort || initialsFromName(opponent) || '?')}</div>
             <div class="min-w-0 flex-1">
@@ -11984,7 +12134,7 @@ function renderOwnedTeamsPanel() {
       } else if (tab === 'completed') {
         const list = isHistory ? completedMatches : [...pendingResultMatches, ...completedMatches];
         itemsHtml = list.length
-          ? list.map(m => renderMatchDashboardCard(m, { pendingResult: m.status === 'Match Confirmed' })).join('')
+          ? list.map(m => renderMatchDashboardCard(m, { pendingResult: m.status === 'Match Confirmed', showRenewal: isHistory })).join('')
           : emptyState('No completed matches yet.');
       } else {
         itemsHtml = cancelledMatches.length
