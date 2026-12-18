@@ -9851,6 +9851,89 @@ function renderOwnedTeamsPanel() {
 
     const scorePickerSelections = {};
 
+    // XI chip editor used by the Live Scoreboard setup cards. The hidden inputs
+    // keep the exact ids startLiveScoreboard() reads, so selection behaviour is
+    // unchanged; only the presentation is chip-based.
+    const scoreChipSelections = {};
+
+    function scoreChipKey(matchId, side) { return matchId + ':' + side; }
+
+    function scoreChipTeam(matchId, side) {
+      const match = (state.matches || []).find(item => item.id === matchId);
+      if (!match) return null;
+      const teamId = side === 'home' ? match.homeTeamId : match.awayTeamId;
+      return (state.ownedTeams || []).find(team => team.id === teamId)
+        || (state.teams || []).find(team => team.id === teamId) || null;
+    }
+
+    function scoreChipLimit(matchId, fallback) {
+      const input = document.getElementById('score-xi-size-' + matchId);
+      const value = Number(input && input.value);
+      if (value >= 4 && value <= 20) return value;
+      const fallbackValue = Number(fallback);
+      if (fallbackValue >= 4 && fallbackValue <= 20) return fallbackValue;
+      return 11;
+    }
+
+    function scoreChipSelection(matchId, side, fallbackLimit) {
+      const key = scoreChipKey(matchId, side);
+      if (!Array.isArray(scoreChipSelections[key])) {
+        const roster = playerNames(scoreChipTeam(matchId, side));
+        scoreChipSelections[key] = roster.slice(0, scoreChipLimit(matchId, fallbackLimit));
+      }
+      return scoreChipSelections[key];
+    }
+
+    function scoreChipMarkup(matchId, side) {
+      return scoreChipSelection(matchId, side).map((name, index) => `
+        <span class="inline-flex max-w-full items-center gap-0.5 rounded-md bg-primary-container px-1.5 py-0.5 font-label text-[10.5px] font-semibold text-on-primary-container">
+          <span class="truncate">${escapeHtml(name)}</span>
+          <button type="button" onclick="removeScoreChip('${matchId}','${side}',${index})" aria-label="Remove ${escapeHtml(name)}" class="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full text-primary/70 transition-colors hover:bg-white/40 hover:text-primary">&times;</button>
+        </span>`).join('');
+    }
+
+    function renderScoreChipEditor(matchId, side) {
+      const chips = document.getElementById('score-' + side + '-chips-' + matchId);
+      const hidden = document.getElementById('score-' + side + '-xi-' + matchId);
+      const counter = document.getElementById('score-' + side + '-count-' + matchId);
+      const selection = scoreChipSelection(matchId, side);
+      if (chips) chips.innerHTML = scoreChipMarkup(matchId, side);
+      if (hidden) hidden.value = selection.join(', ');
+      if (counter) counter.textContent = selection.length + ' / ' + scoreChipLimit(matchId);
+    }
+
+    function addScoreChip(matchId, side) {
+      const input = document.getElementById('score-' + side + '-add-' + matchId);
+      const raw = String(input && input.value || '').trim();
+      if (!raw) { showToast('Enter a player name first.', 'info'); return; }
+      const roster = playerNames(scoreChipTeam(matchId, side));
+      const canonical = roster.find(name => name.toLowerCase() === raw.toLowerCase()) || raw.slice(0, 60);
+      const selection = scoreChipSelection(matchId, side);
+      if (selection.some(name => name.toLowerCase() === canonical.toLowerCase())) {
+        showToast(canonical + ' is already in this XI.', 'info');
+        return;
+      }
+      const limit = scoreChipLimit(matchId);
+      if (selection.length >= limit) {
+        showToast('This XI already has ' + limit + ' players. Increase Player count to add more.', 'info');
+        return;
+      }
+      selection.push(canonical);
+      if (input) input.value = '';
+      renderScoreChipEditor(matchId, side);
+    }
+
+    function removeScoreChip(matchId, side, index) {
+      const selection = scoreChipSelection(matchId, side);
+      if (!Number.isInteger(index) || index < 0 || index >= selection.length) return;
+      selection.splice(index, 1);
+      renderScoreChipEditor(matchId, side);
+    }
+
+    function syncScoreXiSize(matchId) {
+      ['home', 'away'].forEach(side => renderScoreChipEditor(matchId, side));
+    }
+
     function syncScoreXiFromPicker(matchId, side) {
       const boxes = Array.from(document.querySelectorAll(`input[data-score-picker="${side}"][data-match-id="${matchId}"]:checked`));
       scorePickerSelections[`${matchId}:${side}`] = boxes.map(box => box.value);
@@ -9890,17 +9973,21 @@ function renderOwnedTeamsPanel() {
       const [scoreboardResult, inningsResult, eventsResult] = await Promise.all([
         client.from('match_scoreboards').select('*').eq('match_id', matchId).maybeSingle(),
         client.from('match_score_innings').select('*').eq('match_id', matchId).order('innings_no', { ascending: true }),
+        // The full delivery history feeds the live analytics; the recent
+        // deliveries list still shows only the last 12 events.
         client.from('match_score_events').select('event_no,innings_id,event_kind,batter_runs,total_runs,wicket_type,created_at')
-          .eq('match_id', matchId).order('event_no', { ascending: false }).limit(12)
+          .eq('match_id', matchId).order('event_no', { ascending: true }).limit(600)
       ]);
       for (const result of [scoreboardResult, inningsResult, eventsResult]) {
         if (result.error) throw result.error;
       }
+      const allEvents = eventsResult.data || [];
       state.activeScoreboardId = matchId;
       state.liveScoreboard = {
         scoreboard: scoreboardResult.data,
         innings: inningsResult.data || [],
-        events: (eventsResult.data || []).reverse()
+        events: allEvents.slice(-12),
+        allEvents
       };
       if (scoreboardResult.data) {
         const scoreboardSummary = {
@@ -10153,6 +10240,504 @@ function renderOwnedTeamsPanel() {
       }
     }
 
+    // =========================================================================
+    // LIVE MATCH ANALYTICS
+    // Everything below is derived from the real scoreboard innings and the
+    // ball-by-ball events the live subscription already refreshes. There are
+    // no hardcoded percentages and no extra Supabase tables or queries.
+    // =========================================================================
+    const CTC_ANALYTICS_PREFS_KEY = 'ctc_live_analytics_prefs';
+    const CTC_ANALYTICS_CARDS = [
+      ['runRate', 'Run rate'],
+      ['batting', 'Batting'],
+      ['bowling', 'Bowling'],
+      ['momentum', 'Momentum'],
+      ['requirements', 'Requirements']
+    ];
+    let analyticsPanelOpen = false;
+
+    function defaultAnalyticsPrefs() {
+      return {
+        style: 'gauges',      // gauges | bars
+        chartStyle: 'area',   // area | line
+        detail: 'compact',    // compact | detailed
+        cards: { runRate: true, batting: true, bowling: true, momentum: true, requirements: true }
+      };
+    }
+
+    function analyticsPrefs() {
+      const defaults = defaultAnalyticsPrefs();
+      try {
+        const stored = JSON.parse(localStorage.getItem(CTC_ANALYTICS_PREFS_KEY) || '{}');
+        return {
+          ...defaults,
+          ...stored,
+          cards: { ...defaults.cards, ...(stored && stored.cards ? stored.cards : {}) }
+        };
+      } catch (error) { return defaults; }
+    }
+
+    function persistAnalyticsPrefs(prefs) {
+      try { localStorage.setItem(CTC_ANALYTICS_PREFS_KEY, JSON.stringify(prefs)); } catch (error) {}
+    }
+
+    function setAnalyticsPref(key, value) {
+      if (!['style', 'chartStyle', 'detail'].includes(key)) return;
+      const prefs = analyticsPrefs();
+      prefs[key] = value;
+      persistAnalyticsPrefs(prefs);
+      renderCurrentView();
+    }
+
+    function toggleAnalyticsCard(key) {
+      if (!CTC_ANALYTICS_CARDS.some(([cardKey]) => cardKey === key)) return;
+      const prefs = analyticsPrefs();
+      prefs.cards[key] = !prefs.cards[key];
+      persistAnalyticsPrefs(prefs);
+      renderCurrentView();
+    }
+
+    function toggleAnalyticsPanel() {
+      analyticsPanelOpen = !analyticsPanelOpen;
+      renderCurrentView();
+    }
+
+    function ctcLogistic(z) {
+      const value = 1 / (1 + Math.exp(-z));
+      return Number.isFinite(value) ? value : 0.5;
+    }
+
+    // Heuristic limited-overs model. It uses only live match data:
+    // - chase: target, runs remaining, balls remaining, wickets in hand,
+    //   required rate versus an achievable rate scaled by wickets;
+    // - first innings: projected total versus a par total for the overs limit.
+    // While live the output is clamped to 2-98% and is always a prediction,
+    // never a result.
+    function computeWinProbabilityModel(input) {
+      const oversLimit = Math.max(1, Number(input.oversLimit) || 20);
+      const xiSize = Math.max(2, Number(input.xiSize) || 11);
+      const runs = Math.max(0, Number(input.runs) || 0);
+      const wickets = Math.max(0, Number(input.wickets) || 0);
+      const legalBalls = Math.max(0, Number(input.legalBalls) || 0);
+      const target = Number(input.target) || 0;
+      const ballsTotal = oversLimit * 6;
+      const ballsLeft = Math.max(0, ballsTotal - legalBalls);
+      const wktsLeft = Math.max(0, (xiSize - 1) - wickets);
+      const oversLeft = ballsLeft / 6;
+      const crr = legalBalls ? (runs * 6 / legalBalls) : 0;
+      const wicketFactor = Math.max(0.45, Math.min(1, 0.55 + wktsLeft * 0.045));
+      const parRate = 7.6 * wicketFactor;
+
+      if (target > 0) {
+        const required = Math.max(0, target - runs);
+        const rrr = ballsLeft > 0 ? required / oversLeft : Infinity;
+        if (required <= 0) return { batting: 1, bowling: 0, decided: true, crr, rrr: 0, required: 0, ballsLeft, wktsLeft };
+        if (!ballsLeft || !wktsLeft) return { batting: 0, bowling: 1, decided: true, crr, rrr, required, ballsLeft, wktsLeft };
+        const z = ((parRate - rrr) * Math.sqrt(oversLeft)) / 2.2 + (wktsLeft - 4.5) * 0.14;
+        const batting = Math.max(0.02, Math.min(0.98, ctcLogistic(z)));
+        return { batting, bowling: 1 - batting, decided: false, crr, rrr, required, ballsLeft, wktsLeft };
+      }
+
+      const projected = runs + parRate * oversLeft;
+      const par = oversLimit * 7.6;
+      const z = (projected - par) / Math.max(12, par * 0.12);
+      const batting = Math.max(0.06, Math.min(0.94, ctcLogistic(z)));
+      return { batting, bowling: 1 - batting, decided: false, crr, projected, par, ballsLeft, wktsLeft };
+    }
+
+    function analyticsTeamName(match, teamId) {
+      if (!match || !teamId) return 'Team';
+      if (teamId === match.homeTeamId) return match.homeTeamName;
+      if (teamId === match.awayTeamId) return match.awayTeamName;
+      const team = (state.ownedTeams || []).find(item => item.id === teamId)
+        || (state.teams || []).find(item => item.id === teamId);
+      return team ? team.name : 'Team';
+    }
+
+    function analyticsIsLegalBall(event) {
+      return Boolean(event) && !['wide', 'no_ball', 'penalty'].includes(event.event_kind);
+    }
+
+    function analyticsLastLegalBalls(events, ballCount) {
+      const picked = [];
+      for (let index = events.length - 1; index >= 0 && picked.length < ballCount; index--) {
+        if (analyticsIsLegalBall(events[index])) picked.push(events[index]);
+      }
+      return picked.reverse();
+    }
+
+    function analyticsRecentSpan(events, ballCount) {
+      const picked = analyticsLastLegalBalls(events, ballCount);
+      if (!picked.length) return { runs: 0, wickets: 0, balls: 0, dots: 0 };
+      const span = events.slice(events.indexOf(picked[0]));
+      return {
+        runs: span.reduce((sum, event) => sum + (Number(event.total_runs) || 0), 0),
+        wickets: span.filter(event => event.event_kind === 'wicket').length,
+        balls: picked.length,
+        dots: picked.filter(event => event.event_kind === 'run' && Number(event.batter_runs) === 0).length
+      };
+    }
+
+    function analyticsPartnership(events) {
+      let lastWicket = -1;
+      events.forEach((event, index) => { if (event.event_kind === 'wicket') lastWicket = index; });
+      const span = events.slice(lastWicket + 1);
+      return {
+        runs: span.reduce((sum, event) => sum + (Number(event.total_runs) || 0), 0),
+        balls: span.filter(analyticsIsLegalBall).length
+      };
+    }
+
+    function buildLiveAnalytics(data, activeMatch) {
+      const board = data && data.scoreboard;
+      const innings = board ? (data.innings || []).find(item => item.innings_no === board.current_innings) : null;
+      if (!board || !innings) return { available: false, reason: 'Scoreboard data is not available yet.' };
+      const events = (data.allEvents || []).filter(event => event.innings_id === innings.id);
+      const oversLimit = Number(board.overs_limit) || 20;
+      const xiSize = Number(board.xi_size) || 11;
+      const battingTeamName = analyticsTeamName(activeMatch, innings.batting_team_id);
+      const bowlingTeamName = analyticsTeamName(activeMatch, innings.bowling_team_id);
+      const oversLabel = `${Math.floor(innings.legal_balls / 6)}.${innings.legal_balls % 6}`;
+      const crr = innings.legal_balls ? (innings.runs * 6 / innings.legal_balls) : 0;
+      const target = Number(board.target) || 0;
+      const required = target ? Math.max(0, target - innings.runs) : 0;
+      const ballsLeft = Math.max(0, oversLimit * 6 - innings.legal_balls);
+      const rrr = target && ballsLeft ? required / (ballsLeft / 6) : 0;
+      const model = computeWinProbabilityModel({
+        runs: innings.runs, wickets: innings.wickets, legalBalls: innings.legal_balls,
+        target, oversLimit, xiSize
+      });
+      if (!model) return { available: false, reason: 'Not enough scoreboard data to estimate win probability.' };
+      const battingPct = Math.round(model.batting * 100);
+      const bowlingPct = 100 - battingPct;
+      const completed = board.status === 'completed' || Boolean(board.result);
+      const favourite = battingPct >= 55 ? battingTeamName : bowlingPct >= 55 ? bowlingTeamName : '';
+      const advantage = Math.abs(battingPct - 50);
+      const confidence = innings.legal_balls >= Math.max(24, oversLimit * 3) || (target && innings.legal_balls >= 12)
+        ? 'High'
+        : innings.legal_balls >= 6 ? 'Medium' : 'Low';
+      const partnership = analyticsPartnership(events);
+      const lastOver = analyticsRecentSpan(events, 6);
+      const recent = analyticsRecentSpan(events, 18);
+      const lastFive = analyticsRecentSpan(events, 30);
+      const bowlerName = innings.current_bowler || '';
+      const bowler = (innings.bowling_stats || {})[bowlerName] || {};
+      const bowlerOvers = `${Math.floor((bowler.legal_balls || 0) / 6)}.${(bowler.legal_balls || 0) % 6}`;
+      const bowlerEconomy = bowler.legal_balls ? (bowler.runs_conceded / (bowler.legal_balls / 6)) : 0;
+      const striker = (innings.batting_stats || {})[innings.striker || ''] || {};
+      const nonStriker = (innings.batting_stats || {})[innings.non_striker || ''] || {};
+      const extrasTotal = Object.values(innings.extras || {}).reduce((sum, value) => sum + (Number(value) || 0), 0);
+      const boundaryCount = Object.values(innings.batting_stats || {})
+        .reduce((sum, stats) => sum + (Number(stats.fours) || 0) + (Number(stats.sixes) || 0), 0);
+      const pressure = lastOver.dots >= 4 ? 'High' : lastOver.dots >= 2 ? 'Medium' : 'Low';
+      const eventRuns = events.reduce((sum, event) => sum + (Number(event.total_runs) || 0), 0);
+      const eventsComplete = events.length > 0 && eventRuns === innings.runs;
+
+      // Over-by-over run progression for this innings.
+      const runProgression = [];
+      let legal = 0; let cumulative = 0;
+      for (const event of events) {
+        cumulative += Number(event.total_runs) || 0;
+        if (analyticsIsLegalBall(event)) legal++;
+        if (legal > 0 && legal % 6 === 0) runProgression.push({ over: legal / 6, runs: cumulative });
+      }
+      if (legal % 6 !== 0) runProgression.push({ over: Math.floor(legal / 6) + 1, runs: cumulative });
+
+      // Win probability trend replayed from the same events.
+      const winTrend = [];
+      if (eventsComplete) {
+        let trendLegal = 0; let trendRuns = 0; let trendWickets = 0;
+        for (const event of events) {
+          trendRuns += Number(event.total_runs) || 0;
+          if (event.event_kind === 'wicket') trendWickets++;
+          if (analyticsIsLegalBall(event)) trendLegal++;
+          if (trendLegal > 0 && trendLegal % 6 === 0) {
+            const point = computeWinProbabilityModel({ runs: trendRuns, wickets: trendWickets, legalBalls: trendLegal, target, oversLimit, xiSize });
+            if (point) winTrend.push({ over: trendLegal / 6, p: Math.round(point.batting * 100) });
+          }
+        }
+        if (trendLegal % 6 !== 0) {
+          const point = computeWinProbabilityModel({ runs: trendRuns, wickets: trendWickets, legalBalls: trendLegal, target, oversLimit, xiSize });
+          if (point) winTrend.push({ over: Math.floor(trendLegal / 6) + 1, p: Math.round(point.batting * 100) });
+        }
+      }
+
+      // Wicket timeline with the over.ball at which each wicket fell.
+      const wicketTimeline = [];
+      let timelineLegal = 0;
+      for (const event of events) {
+        if (event.event_kind === 'wicket') {
+          wicketTimeline.push({
+            overBall: `${Math.floor(timelineLegal / 6)}.${(timelineLegal % 6) + 1}`,
+            type: event.wicket_type || 'wicket'
+          });
+        }
+        if (analyticsIsLegalBall(event)) timelineLegal++;
+      }
+
+      const insights = [];
+      const pushInsight = text => { if (text && !insights.includes(text)) insights.push(text); };
+      if (target) {
+        pushInsight(`${battingTeamName} needs ${required} run${required === 1 ? '' : 's'} from ${ballsLeft} ball${ballsLeft === 1 ? '' : 's'} (${rrr.toFixed(2)} RPO).`);
+        if (rrr > crr) pushInsight(`${bowlingTeamName} is ahead: the required rate is ${(rrr - crr).toFixed(2)} above ${battingTeamName}'s current rate.`);
+        else pushInsight(`${battingTeamName} is ahead of the required rate by ${(crr - rrr).toFixed(2)} RPO.`);
+      } else {
+        pushInsight(`${battingTeamName} is projected to reach ${Math.round(model.projected || 0)} at the current tempo.`);
+        if (crr) pushInsight(`Current scoring rate is ${crr.toFixed(2)} RPO with ${model.wktsLeft} wickets in hand.`);
+      }
+      if (recent.wickets >= 2) pushInsight(`${battingTeamName} has lost ${recent.wickets} wickets in the last ${recent.balls} balls.`);
+      if (partnership.runs >= 15) pushInsight(`The current partnership has added ${partnership.runs} runs from ${partnership.balls} balls.`);
+      if (lastOver.runs >= 10) pushInsight(`${battingTeamName} scored ${lastOver.runs} runs in the last 6 balls.`);
+      if (bowlerName && bowlerEconomy && bowlerEconomy < 6 && bowler.legal_balls >= 6) pushInsight(`${bowlerName} is building pressure with an economy of ${bowlerEconomy.toFixed(2)}.`);
+
+      return {
+        available: true,
+        board, innings, battingTeamName, bowlingTeamName, oversLabel, crr,
+        target, required, ballsLeft, rrr, battingPct, bowlingPct, favourite, advantage,
+        confidence, completed, partnership, lastOver, recent, lastFive,
+        bowlerName, bowler, bowlerOvers, bowlerEconomy, striker, nonStriker,
+        extrasTotal, boundaryCount, pressure, model,
+        runProgression, winTrend, wicketTimeline,
+        insights: insights.slice(0, 4)
+      };
+    }
+
+    function analyticsMetricRow(label, value) {
+      return `<div class="flex items-baseline justify-between gap-2 font-body text-[10.5px] leading-snug"><span class="min-w-0 truncate text-on-surface-variant">${label}</span><span class="shrink-0 font-semibold tabular-nums text-on-surface">${value}</span></div>`;
+    }
+
+    function analyticsMetricCard(title, icon, rows, visual) {
+      return `<section class="flex flex-col rounded-xl border border-outline-variant/50 bg-surface p-2.5">
+        <h3 class="flex items-center gap-1 font-label text-[9.5px] font-bold uppercase tracking-wide text-on-surface-variant"><span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">${icon}</span>${escapeHtml(title)}</h3>
+        <div class="mt-1.5 flex flex-col gap-0.5">${rows.join('')}</div>
+        ${visual || ''}
+      </section>`;
+    }
+
+    function analyticsProgressBar(value, max, tone) {
+      const width = Math.max(0, Math.min(100, Math.round((Number(value) || 0) / (max || 1) * 100)));
+      const color = tone === 'secondary' ? 'bg-secondary' : tone === 'success' ? 'bg-success' : tone === 'error' ? 'bg-error' : 'bg-primary';
+      return `<div class="h-1.5 w-full overflow-hidden rounded-full bg-surface-container-low"><div class="h-full rounded-full ${color}" style="width:${width}%"></div></div>`;
+    }
+
+    function renderAnalyticsGauge(name, pct, isFavourite) {
+      return `<div class="flex flex-col items-center gap-1 rounded-xl border p-2 ${isFavourite ? 'border-primary/40 bg-primary-container/20' : 'border-outline-variant/50 bg-surface-container-low/40'}">
+        <div class="relative h-[74px] w-[74px]">
+          <svg viewBox="0 0 36 36" class="h-full w-full -rotate-90" role="img" aria-label="${escapeHtml(name)} win probability ${pct} percent">
+            <circle cx="18" cy="18" r="15.915" fill="none" stroke="currentColor" class="text-surface-container-high" stroke-width="3.2"></circle>
+            <circle cx="18" cy="18" r="15.915" fill="none" stroke="currentColor" class="${isFavourite ? 'text-primary' : 'text-secondary'}" stroke-width="3.2" pathLength="100" stroke-dasharray="${pct} ${100 - pct}" stroke-linecap="round"></circle>
+          </svg>
+          <span class="absolute inset-0 flex items-center justify-center font-display text-[16px] font-extrabold tabular-nums text-on-surface">${pct}%</span>
+        </div>
+        <p class="w-full truncate text-center font-label text-[10px] font-semibold ${isFavourite ? 'text-primary' : 'text-on-surface-variant'}" title="${escapeHtml(name)}">${escapeHtml(name)}</p>
+      </div>`;
+    }
+
+    function renderAnalyticsProbability(analytics, prefs) {
+      const { battingTeamName, bowlingTeamName, battingPct, bowlingPct } = analytics;
+      const battingFavourite = battingPct >= bowlingPct;
+      const status = analytics.favourite
+        ? `${analytics.favourite.toUpperCase()} FAVOURITE TO WIN`
+        : 'MATCH EVENLY BALANCED';
+      const updated = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date());
+      if (analytics.completed) {
+        return `<div class="rounded-xl border border-outline-variant/50 bg-surface p-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="font-label text-[9.5px] font-bold uppercase tracking-wide text-on-surface-variant">Live Win Probability</p>
+            <span class="rounded-full bg-surface-container-high px-2 py-0.5 font-label text-[9px] font-semibold text-on-surface-variant">Match completed</span>
+          </div>
+          <p class="mt-1.5 rounded-lg bg-success-container/60 px-2 py-2 font-body text-[11.5px] leading-snug text-on-success-container">${escapeHtml(analytics.board.result || 'The match is complete. Final result recorded by the scorer.')}</p>
+        </div>`;
+      }
+      const visuals = prefs.style === 'bars'
+        ? `<div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2 font-label text-[10.5px] font-semibold"><span class="truncate">${escapeHtml(battingTeamName)}</span><span class="tabular-nums">${battingPct}%</span></div>
+            ${analyticsProgressBar(battingPct, 100, 'primary')}
+            <div class="flex items-center justify-between gap-2 font-label text-[10.5px] font-semibold"><span class="truncate">${escapeHtml(bowlingTeamName)}</span><span class="tabular-nums">${bowlingPct}%</span></div>
+            ${analyticsProgressBar(bowlingPct, 100, 'secondary')}
+          </div>`
+        : `<div class="grid grid-cols-2 gap-2">
+            ${renderAnalyticsGauge(battingTeamName, battingPct, battingFavourite)}
+            ${renderAnalyticsGauge(bowlingTeamName, bowlingPct, !battingFavourite)}
+          </div>`;
+      return `<div class="rounded-xl border border-outline-variant/50 bg-surface p-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <p class="font-label text-[9.5px] font-bold uppercase tracking-wide text-on-surface-variant">Live Win Probability</p>
+          <span class="rounded-full bg-surface-container-high px-2 py-0.5 font-label text-[9px] font-semibold text-on-surface-variant">Prediction</span>
+        </div>
+        <div class="mt-1.5">${visuals}</div>
+        <p class="mt-1.5 text-center font-label text-[10px] font-bold uppercase tracking-wide text-primary">${escapeHtml(status)}</p>
+        <div class="mt-1.5 flex flex-wrap items-center justify-center gap-1">
+          <span class="rounded-full bg-primary-container/60 px-2 py-0.5 font-label text-[9px] font-semibold text-on-primary-container">Advantage ${analytics.advantage > 0 ? '+' + analytics.advantage + '%' : 'level'}</span>
+          <span class="rounded-full bg-surface-container px-2 py-0.5 font-label text-[9px] font-semibold text-on-surface-variant">${escapeHtml(analytics.confidence)} confidence</span>
+          <span class="rounded-full bg-surface-container px-2 py-0.5 font-label text-[9px] text-on-surface-variant">Updated ${escapeHtml(updated)} IST</span>
+        </div>
+        <p class="mt-1 text-center font-body text-[9px] leading-snug text-on-surface-variant">Model estimate from the live score, overs, wickets and target. Not a confirmed result.</p>
+      </div>`;
+    }
+
+    function renderAnalyticsSparkline(points, options = {}) {
+      const values = (points || []).map(point => Number(point.value) || 0);
+      if (values.length < 2) return '';
+      const max = Math.max(1, ...values, Number(options.max) || 0);
+      const min = Number(options.min) || 0;
+      const width = 100; const height = 36;
+      const stepX = width / (values.length - 1);
+      const yFor = value => height - ((value - min) / Math.max(1, max - min)) * (height - 5) - 2.5;
+      const coords = values.map((value, index) => `${(index * stepX).toFixed(2)},${yFor(value).toFixed(2)}`).join(' ');
+      const area = `0,${height} ${coords} ${width},${height}`;
+      const labels = options.axisLabels || [];
+      return `<div class="flex flex-col gap-1">
+        <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" class="h-14 w-full text-primary" role="img" aria-label="${escapeHtml(options.label || 'Chart')}">
+          ${options.chartStyle !== 'line' ? `<polygon points="${area}" fill="currentColor" opacity="0.12"></polygon>` : ''}
+          <polyline points="${coords}" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"></polyline>
+        </svg>
+        <div class="flex justify-between gap-2 font-label text-[9px] text-on-surface-variant">
+          <span>${escapeHtml(labels[0] || '')}</span><span>${escapeHtml(labels[1] || '')}</span><span>${escapeHtml(labels[2] || '')}</span>
+        </div>
+      </div>`;
+    }
+
+    function renderAnalyticsChartCard(title, icon, chartHtml, emptyText) {
+      return `<section class="rounded-xl border border-outline-variant/50 bg-surface p-2.5">
+        <h3 class="flex items-center gap-1 font-label text-[9.5px] font-bold uppercase tracking-wide text-on-surface-variant"><span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">${icon}</span>${escapeHtml(title)}</h3>
+        <div class="mt-1.5">${chartHtml || `<p class="rounded-lg bg-surface-container-low px-2 py-2 font-body text-[10.5px] leading-snug text-on-surface-variant">${escapeHtml(emptyText)}</p>`}</div>
+      </section>`;
+    }
+
+    function renderAnalyticsSettingsPanel(prefs) {
+      const select = (label, key, options) => `<label class="flex flex-col gap-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-surface-variant">${label}
+        <select onchange="setAnalyticsPref('${key}', this.value)" class="mt-0.5 w-full rounded-lg border border-outline-variant bg-surface px-2 py-1 font-body text-[11px] font-normal normal-case tracking-normal text-on-surface">
+          ${options.map(([value, text]) => `<option value="${value}" ${prefs[key] === value ? 'selected' : ''}>${text}</option>`).join('')}
+        </select>
+      </label>`;
+      return `<div class="rounded-xl border border-outline-variant/60 bg-surface-container-low p-2.5">
+        <div class="grid grid-cols-1 gap-1.5 min-[420px]:grid-cols-3">
+          ${select('Visuals', 'style', [['gauges', 'Gauges'], ['bars', 'Bars']])}
+          ${select('Charts', 'chartStyle', [['area', 'Area'], ['line', 'Line']])}
+          ${select('View', 'detail', [['compact', 'Compact'], ['detailed', 'Detailed']])}
+        </div>
+        <div class="mt-2 flex flex-wrap gap-1">
+          ${CTC_ANALYTICS_CARDS.map(([key, label]) => `<button type="button" aria-pressed="${prefs.cards[key]}" onclick="toggleAnalyticsCard('${key}')" class="rounded-full border px-2 py-0.5 font-label text-[9.5px] font-semibold transition-colors ${prefs.cards[key] ? 'border-primary bg-primary text-on-primary' : 'border-outline-variant bg-surface text-on-surface-variant'}">${label}</button>`).join('')}
+        </div>
+        <p class="mt-1.5 font-body text-[9.5px] leading-snug text-on-surface-variant">Analytics follow the scoreboard live. Preferences are saved on this device.</p>
+      </div>`;
+    }
+
+    function renderLiveMatchAnalytics(data, activeMatch) {
+      const analytics = buildLiveAnalytics(data, activeMatch);
+      const heading = `<h2 id="live-analytics-heading" class="flex items-center gap-1.5 font-title text-[14px] font-bold text-on-surface"><span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">monitoring</span>Live Match Analytics</h2>`;
+      if (!analytics.available) {
+        return `<section class="rounded-2xl border border-outline-variant/60 bg-surface/90 p-3" aria-labelledby="live-analytics-heading">
+          ${heading}
+          <p class="mt-2 rounded-lg bg-surface-container-low px-2.5 py-2 font-body text-[11.5px] text-on-surface-variant">${escapeHtml(analytics.reason)}</p>
+        </section>`;
+      }
+      const prefs = analyticsPrefs();
+      const detailed = prefs.detail === 'detailed';
+      const cards = [];
+      if (prefs.cards.runRate) {
+        const maxRate = Math.max(12, analytics.crr, analytics.rrr);
+        cards.push(analyticsMetricCard('Run Rate Analysis', 'speed', [
+          analyticsMetricRow('Current RR', analytics.crr.toFixed(2)),
+          analyticsMetricRow(analytics.target ? 'Required RR' : 'Overs left', analytics.target ? analytics.rrr.toFixed(2) : (analytics.ballsLeft / 6).toFixed(1)),
+          analytics.target ? analyticsMetricRow('Difference', `${analytics.crr >= analytics.rrr ? '+' : ''}${(analytics.crr - analytics.rrr).toFixed(2)}`) : '',
+          detailed ? analyticsMetricRow('Balls bowled', analytics.innings.legal_balls) : ''
+        ].filter(Boolean), `<div class="mt-1.5 flex flex-col gap-1">
+          <div class="flex items-center gap-1.5">${analyticsProgressBar(analytics.crr, maxRate, 'primary')}<span class="w-8 shrink-0 text-right font-label text-[9px] tabular-nums text-on-surface-variant">${analytics.crr.toFixed(1)}</span></div>
+          ${analytics.target ? `<div class="flex items-center gap-1.5">${analyticsProgressBar(analytics.rrr, maxRate, 'secondary')}<span class="w-8 shrink-0 text-right font-label text-[9px] tabular-nums text-on-surface-variant">${analytics.rrr.toFixed(1)}</span></div>` : ''}
+        </div>`));
+      }
+      if (prefs.cards.batting) {
+        cards.push(analyticsMetricCard('Batting Performance', 'sports_cricket', [
+          analyticsMetricRow('Total runs', analytics.innings.runs),
+          analyticsMetricRow('Wickets lost', analytics.innings.wickets),
+          analyticsMetricRow('Overs', `${analytics.oversLabel} / ${analytics.board.overs_limit}`),
+          analyticsMetricRow('Last 5 overs', analytics.lastFive.runs),
+          detailed ? analyticsMetricRow('Boundaries', analytics.boundaryCount) : '',
+          detailed ? analyticsMetricRow('Extras', analytics.extrasTotal) : ''
+        ].filter(Boolean)));
+      }
+      if (prefs.cards.bowling) {
+        cards.push(analyticsMetricCard('Bowling Performance', 'sports_baseball', [
+          analyticsMetricRow('Wickets taken', analytics.innings.wickets),
+          analyticsMetricRow('Runs conceded', analytics.innings.runs),
+          analyticsMetricRow(analytics.bowlerName ? `${analytics.bowlerName} figures` : 'Current bowler', analytics.bowlerName ? `${analytics.bowlerOvers}-${analytics.bowler.runs_conceded || 0}-${analytics.bowler.wickets || 0}` : 'Not set'),
+          analyticsMetricRow('Economy', analytics.bowlerEconomy ? analytics.bowlerEconomy.toFixed(2) : '—'),
+          analyticsMetricRow('Pressure', analytics.pressure)
+        ]));
+      }
+      if (prefs.cards.momentum) {
+        const momentumTeam = analytics.target
+          ? (analytics.rrr <= analytics.crr ? analytics.battingTeamName : analytics.bowlingTeamName)
+          : ((analytics.model.projected || 0) >= (analytics.model.par || 0) ? analytics.battingTeamName : analytics.bowlingTeamName);
+        cards.push(analyticsMetricCard('Match Momentum', 'bolt', [
+          analyticsMetricRow('Last 6 balls', `${analytics.lastOver.runs} runs`),
+          analyticsMetricRow('Wickets (18 balls)', analytics.recent.wickets),
+          analyticsMetricRow('Momentum', momentumTeam),
+          analyticsMetricRow('Partnership', `${analytics.partnership.runs} (${analytics.partnership.balls})`),
+          detailed ? analyticsMetricRow('Dot balls (6)', analytics.lastOver.dots) : ''
+        ].filter(Boolean)));
+      }
+      if (prefs.cards.requirements) {
+        cards.push(analyticsMetricCard('Match Requirements', 'flag', analytics.target ? [
+          analyticsMetricRow('Target', analytics.target),
+          analyticsMetricRow('Runs required', analytics.required),
+          analyticsMetricRow('Balls remaining', analytics.ballsLeft),
+          analyticsMetricRow('Required RPO', analytics.rrr.toFixed(2))
+        ] : [
+          analyticsMetricRow('Overs remaining', (analytics.ballsLeft / 6).toFixed(1)),
+          analyticsMetricRow('Projected score', Math.round(analytics.model.projected || 0)),
+          analyticsMetricRow('Par score', Math.round(analytics.model.par || 0)),
+          analyticsMetricRow('Wickets in hand', analytics.model.wktsLeft)
+        ]));
+      }
+
+      const runPoints = analytics.runProgression.map(point => ({ value: point.runs }));
+      const runLabels = analytics.runProgression.length >= 2
+        ? [`Ov ${analytics.runProgression[0].over}`, `Ov ${analytics.runProgression[Math.floor(analytics.runProgression.length / 2)].over}`, `Ov ${analytics.runProgression[analytics.runProgression.length - 1].over}`]
+        : [];
+      const trendPoints = analytics.winTrend.map(point => ({ value: point.p }));
+      const trendLabels = analytics.winTrend.length >= 2
+        ? [`Ov ${analytics.winTrend[0].over}`, `Ov ${analytics.winTrend[Math.floor(analytics.winTrend.length / 2)].over}`, `Ov ${analytics.winTrend[analytics.winTrend.length - 1].over}`]
+        : [];
+      const comparisonBars = [
+        ['Runs', analytics.innings.runs],
+        ['Wickets', analytics.innings.wickets],
+        ['Extras', analytics.extrasTotal],
+        ['Boundaries', analytics.boundaryCount]
+      ];
+      const comparisonMax = Math.max(1, ...comparisonBars.map(([, value]) => value));
+      const comparisonHtml = comparisonBars.some(([, value]) => value > 0)
+        ? `<div class="flex flex-col gap-1">${comparisonBars.map(([label, value]) => `<div class="flex items-center gap-1.5"><span class="w-16 shrink-0 font-label text-[9px] text-on-surface-variant">${label}</span>${analyticsProgressBar(value, comparisonMax, 'primary')}<span class="w-6 shrink-0 text-right font-label text-[9px] tabular-nums text-on-surface">${value}</span></div>`).join('')}</div>`
+        : '';
+      const wicketHtml = analytics.wicketTimeline.length
+        ? `<div class="flex flex-wrap gap-1">${analytics.wicketTimeline.map(wicket => `<span class="inline-flex items-center gap-0.5 rounded-full bg-error-container px-1.5 py-0.5 font-label text-[9px] font-semibold text-on-error-container"><span class="material-symbols-outlined text-[10px]" aria-hidden="true">sports_baseball</span>${escapeHtml(wicket.overBall)} · ${escapeHtml(wicket.type.replace(/_/g, ' '))}</span>`).join('')}</div>`
+        : '';
+
+      return `<section class="flex flex-col gap-2.5 rounded-2xl border border-outline-variant/60 bg-surface/90 p-3" aria-labelledby="live-analytics-heading">
+        <div class="flex items-center justify-between gap-2">
+          ${heading}
+          <button type="button" onclick="toggleAnalyticsPanel()" aria-expanded="${analyticsPanelOpen}" aria-controls="live-analytics-settings" aria-label="Analytics settings" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-outline-variant text-on-surface-variant transition-colors hover:bg-primary-container/40 hover:text-primary"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">tune</span></button>
+        </div>
+        ${analyticsPanelOpen ? `<div id="live-analytics-settings">${renderAnalyticsSettingsPanel(prefs)}</div>` : ''}
+        ${renderAnalyticsProbability(analytics, prefs)}
+        ${cards.length ? `<div class="grid grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-5">${cards.join('')}</div>` : ''}
+        <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
+          ${renderAnalyticsChartCard('Run Progression', 'show_chart', renderAnalyticsSparkline(runPoints, { chartStyle: prefs.chartStyle, label: 'Runs per over', axisLabels: runLabels }), 'The chart appears after the first completed over.')}
+          ${renderAnalyticsChartCard('Team Comparison', 'bar_chart', comparisonHtml, 'No batting figures recorded yet.')}
+          ${renderAnalyticsChartCard('Win Probability Trend', 'timeline', renderAnalyticsSparkline(trendPoints, { chartStyle: prefs.chartStyle, max: 100, min: 0, label: 'Batting team win probability by over', axisLabels: trendLabels }), 'The trend appears after the first completed over with a complete ball-by-ball history.')}
+          ${renderAnalyticsChartCard('Wicket Timeline', 'sports_baseball', wicketHtml, 'No wickets recorded in this innings.')}
+        </div>
+        <div class="rounded-xl border border-outline-variant/50 bg-surface p-2.5">
+          <h3 class="flex items-center gap-1 font-label text-[9.5px] font-bold uppercase tracking-wide text-on-surface-variant"><span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">lightbulb</span>Match Insights</h3>
+          ${analytics.insights.length
+            ? `<ul class="mt-1.5 flex flex-col gap-1">${analytics.insights.map(text => `<li class="flex items-start gap-1 font-body text-[10.5px] leading-snug text-on-surface"><span class="mt-0.5 h-1 w-1 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>${escapeHtml(text)}</li>`).join('')}</ul>`
+            : '<p class="mt-1.5 font-body text-[10.5px] text-on-surface-variant">Insights appear as the match progresses.</p>'}
+        </div>
+      </section>`;
+    }
+
     function renderLiveScoreboardView() {
       const matchId = state.activeScoreboardId;
       const activeMatch = state.matches.find(match => match.id === matchId);
@@ -10163,55 +10748,80 @@ function renderOwnedTeamsPanel() {
           match.status === 'Match Confirmed' || (match.status === 'Completed' && scoreboardIds.has(match.id))
         );
         const cards = matches.map(match => {
-          const homeTeam = state.ownedTeams.find(team => team.id === match.homeTeamId)
-            || state.teams.find(team => team.id === match.homeTeamId);
-          const awayTeam = state.ownedTeams.find(team => team.id === match.awayTeamId)
-            || state.teams.find(team => team.id === match.awayTeamId);
-          const homeXi = playerNames(homeTeam).join(', ');
-          const awayXi = playerNames(awayTeam).join(', ');
-          const homePicker = renderScorePlayerPicker(homeTeam, match, 'home', match.homeTeamName);
-          const awayPicker = renderScorePlayerPicker(awayTeam, match, 'away', match.awayTeamName);
           const existingScoreboard = scoreboardIds.has(match.id);
+          const dateLine = `${slotCardDateLabel(match.date)} • ${formatTime12h(match.time).replace(/^0/, '')}`;
           if (existingScoreboard) {
-            return `<article class="rounded-xl border border-outline-variant/60 bg-surface/90 p-gutter-md flex items-center justify-between gap-3">
-              <div><h2 class="font-title text-title-lg text-on-surface">${escapeHtml(match.homeTeamName)} vs ${escapeHtml(match.awayTeamName)}</h2>
-                <p class="font-body text-body-sm text-on-surface-variant">${escapeHtml(match.date)} • ${escapeHtml(match.time)} • ${match.status}</p>
-                <p class="font-label text-label-sm text-primary">${escapeHtml(state.scoreboards.find(item => item.matchId === match.id)?.result || 'Live score available')}</p></div>
-              <button type="button" onclick="openLiveScoreboard('${match.id}')" class="rounded-full bg-primary px-4 py-2 text-label-md text-on-primary">Open scoreboard</button>
+            return `<article class="flex flex-col gap-2 rounded-xl border border-outline-variant/60 bg-surface p-3 shadow-sm">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h2 class="truncate font-title text-[13.5px] font-bold text-on-surface">${escapeHtml(match.homeTeamName)} vs ${escapeHtml(match.awayTeamName)}</h2>
+                  <p class="mt-0.5 flex items-start gap-1 font-body text-[10.5px] leading-snug text-on-surface-variant"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">calendar_month</span><span class="min-w-0">${escapeHtml(dateLine)} • ${escapeHtml(match.status)}</span></p>
+                </div>
+                <span class="shrink-0 rounded-full bg-success-container px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-success-container">Live Ready</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 border-t border-outline-variant/40 pt-2">
+                <span class="min-w-0 truncate rounded-md bg-success-container/70 px-1.5 py-0.5 font-label text-[9.5px] font-semibold text-on-success-container">${escapeHtml(state.scoreboards.find(item => item.matchId === match.id)?.result || 'Live score available')}</span>
+                <button type="button" onclick="openLiveScoreboard('${match.id}')" class="min-h-8 shrink-0 rounded-full bg-primary px-3 font-label text-[10.5px] font-semibold text-on-primary transition-all hover:brightness-105 active:scale-95">Open scoreboard</button>
+              </div>
             </article>`;
           }
+          const xiSizeValue = match.playingXiSize >= 4 && match.playingXiSize <= 20 ? match.playingXiSize : '';
+          const xiEditor = (side, teamName) => {
+            const team = side === 'home'
+              ? (state.ownedTeams.find(item => item.id === match.homeTeamId) || state.teams.find(item => item.id === match.homeTeamId))
+              : (state.ownedTeams.find(item => item.id === match.awayTeamId) || state.teams.find(item => item.id === match.awayTeamId));
+            const roster = playerNames(team);
+            const selection = scoreChipSelection(match.id, side, xiSizeValue || match.playingXiSize);
+            return `<div class="flex flex-col">
+              <div class="flex items-center justify-between gap-2 font-label text-[10.5px] font-semibold text-on-surface">
+                <span class="truncate">${side === 'home' ? 'Home' : 'Away'} XI (${escapeHtml(teamName)})</span>
+                <span id="score-${side}-count-${match.id}" class="shrink-0 rounded-full bg-surface-container px-1.5 py-0.5 font-label text-[9px] tabular-nums text-on-surface-variant">${selection.length} / ${scoreChipLimit(match.id, match.playingXiSize)}</span>
+              </div>
+              <div class="mt-1 flex flex-wrap items-center gap-1 rounded-lg border border-outline-variant bg-surface p-1.5">
+                <div id="score-${side}-chips-${match.id}" class="contents">${scoreChipMarkup(match.id, side)}</div>
+                <div class="flex min-w-[110px] flex-1 items-center gap-0.5">
+                  <input id="score-${side}-add-${match.id}" list="score-${side}-list-${match.id}" placeholder="Add player..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();addScoreChip('${match.id}','${side}');}" class="min-h-7 min-w-0 flex-1 border-0 bg-transparent px-1 py-0.5 font-body text-[11.5px] text-on-surface placeholder:text-on-surface-variant focus:ring-0" />
+                  <button type="button" onclick="addScoreChip('${match.id}','${side}')" aria-label="Add ${side} XI player" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-primary/40 text-primary transition-colors hover:bg-primary-container/40"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">add</span></button>
+                </div>
+                <datalist id="score-${side}-list-${match.id}">${roster.map(name => `<option value="${escapeHtml(name)}"></option>`).join('')}</datalist>
+                <input id="score-${side}-xi-${match.id}" type="hidden" value="${escapeHtml(selection.join(', '))}" />
+              </div>
+            </div>`;
+          };
           return `
-            <article class="rounded-xl border border-outline-variant/60 bg-surface/90 p-gutter-md flex flex-col gap-3">
-              <div>
-                <h2 class="font-title text-title-lg text-on-surface">${escapeHtml(match.homeTeamName)} vs ${escapeHtml(match.awayTeamName)}</h2>
-                <p class="font-body text-body-sm text-on-surface-variant">${escapeHtml(match.date)} • ${escapeHtml(match.time)} • ${match.overs} overs scheduled</p>
+            <article class="flex flex-col gap-2.5 rounded-xl border border-outline-variant/60 bg-surface p-3 shadow-sm">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h2 class="truncate font-title text-[13.5px] font-bold text-on-surface">${escapeHtml(match.homeTeamName)} vs ${escapeHtml(match.awayTeamName)}</h2>
+                  <p class="mt-0.5 flex items-start gap-1 font-body text-[10.5px] leading-snug text-on-surface-variant"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">calendar_month</span><span class="min-w-0">${escapeHtml(dateLine)} • ${match.overs} overs scheduled</span></p>
+                </div>
+                <span class="shrink-0 rounded-full bg-warning-container px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-warning-container">Setup Required</span>
               </div>
-              <div class="grid md:grid-cols-2 gap-3">
-                <label class="font-label text-label-sm text-on-surface-variant">Overs
-                  <input id="score-overs-${match.id}" type="number" min="1" max="100" value="${match.overs}" class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface" />
+              <div class="grid grid-cols-2 gap-2">
+                <label class="flex flex-col gap-0.5 font-label text-[10px] font-semibold text-on-surface-variant">Overs
+                  <input id="score-overs-${match.id}" type="number" min="1" max="100" value="${match.overs}" class="w-full rounded-lg border border-outline-variant bg-surface px-2.5 py-1.5 font-body text-[12.5px] text-on-surface" />
                 </label>
-                <label class="font-label text-label-sm text-on-surface-variant">Player count (optional, 4–20)
-                  <input id="score-xi-size-${match.id}" type="number" min="4" max="20" value="${match.playingXiSize >= 4 && match.playingXiSize <= 20 ? match.playingXiSize : ''}" placeholder="4-20" class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface" />
-                </label>
-                ${homePicker || `<label class="font-label text-label-sm text-on-surface-variant">Home XI (comma-separated names)
-                  <input id="score-home-xi-${match.id}" value="${escapeHtml(homeXi)}" placeholder="Enter each playing name" class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface" />
-                </label>`}
-                ${awayPicker || `<label class="font-label text-label-sm text-on-surface-variant">Away XI (comma-separated names)
-                  <input id="score-away-xi-${match.id}" value="${escapeHtml(awayXi)}" placeholder="Enter each playing name" class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface" />
-                </label>`}
-                <label class="font-label text-label-sm text-on-surface-variant">First batting team
-                  <select id="score-first-batting-${match.id}" class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface">
-                    <option value="${match.homeTeamId}">${escapeHtml(match.homeTeamName)}</option>
-                    <option value="${match.awayTeamId}">${escapeHtml(match.awayTeamName)}</option>
-                  </select>
+                <label class="flex flex-col gap-0.5 font-label text-[10px] font-semibold text-on-surface-variant">Player count
+                  <input id="score-xi-size-${match.id}" type="number" min="4" max="20" value="${xiSizeValue}" placeholder="4-20" onchange="syncScoreXiSize('${match.id}')" class="w-full rounded-lg border border-outline-variant bg-surface px-2.5 py-1.5 font-body text-[12.5px] text-on-surface" />
                 </label>
               </div>
-              <button type="button" onclick="startLiveScoreboard('${match.id}')" class="self-start rounded-full bg-primary px-5 py-2.5 text-label-lg text-on-primary">Start live scoring</button>
+              ${xiEditor('home', match.homeTeamName)}
+              ${xiEditor('away', match.awayTeamName)}
+              <label class="flex flex-col gap-0.5 font-label text-[10px] font-semibold text-on-surface-variant">First batting team
+                <select id="score-first-batting-${match.id}" class="w-full rounded-lg border border-outline-variant bg-surface px-2.5 py-1.5 font-body text-[12.5px] text-on-surface">
+                  <option value="${match.homeTeamId}">${escapeHtml(match.homeTeamName)}</option>
+                  <option value="${match.awayTeamId}">${escapeHtml(match.awayTeamName)}</option>
+                </select>
+              </label>
+              <button type="button" onclick="startLiveScoreboard('${match.id}')" class="min-h-10 w-full rounded-xl bg-primary px-4 font-label text-[12px] font-semibold text-on-primary transition-all hover:brightness-105 active:scale-[0.99]">Start live scoring</button>
             </article>`;
         }).join('');
-        return `<div class="flex flex-col gap-gutter-lg ctc-page-enter">
-          <div><h1 class="font-display text-headline-lg text-on-surface">Live Scoreboard</h1><p class="font-body text-body-md text-on-surface-variant">Choose an accepted match, confirm both playing XIs and start the live score.</p></div>
-          ${cards || '<p class="rounded-xl bg-surface p-5 text-on-surface-variant">No match selected. Create or select a match to start scoring.</p>'}
+        return `<div class="flex flex-col gap-2.5 ctc-page-enter">
+          <div>
+            <h1 class="font-display text-[20px] font-extrabold leading-tight text-on-surface">Live Scoreboard</h1>
+            <p class="mt-0.5 font-body text-[11.5px] leading-snug text-on-surface-variant">Confirm playing XIs and start live scoring.</p>
+          </div>
+          ${cards || '<p class="rounded-xl bg-surface p-4 font-body text-[12px] text-on-surface-variant">No match selected. Create or select a match to start scoring.</p>'}
         </div>`;
       }
 
@@ -10223,6 +10833,9 @@ function renderOwnedTeamsPanel() {
       const overs = `${Math.floor(innings.legal_balls / 6)}.${innings.legal_balls % 6}`;
       const runRate = innings.legal_balls ? (innings.runs * 6 / innings.legal_balls).toFixed(2) : '0.00';
       const extrasTotal = Object.values(innings.extras || {}).reduce((total, value) => total + Number(value || 0), 0);
+      const strikerStats = (innings.batting_stats || {})[innings.striker || ''] || {};
+      const bowlerFigures = (innings.bowling_stats || {})[innings.current_bowler || ''] || {};
+      const bowlerOversLabel = `${Math.floor((bowlerFigures.legal_balls || 0) / 6)}.${(bowlerFigures.legal_balls || 0) % 6}`;
       const battingRows = (innings.batting_xi || []).map(name => {
         const stats = innings.batting_stats?.[name] || {};
         return `<tr class="border-t border-outline-variant/40"><td class="py-2">${escapeHtml(name)}${name === innings.striker ? ' *' : ''}</td><td class="py-2 text-right">${stats.runs || 0}</td><td class="py-2 text-right">${stats.balls || 0}</td><td class="py-2 text-right">${stats.fours || 0}</td><td class="py-2 text-right">${stats.sixes || 0}</td></tr>`;
@@ -10237,23 +10850,35 @@ function renderOwnedTeamsPanel() {
       const nextBowlerOptions = (innings.bowling_xi || []).filter(name => name !== innings.current_bowler)
         .map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
       const controls = board.status === 'live' ? `
-        <div class="grid md:grid-cols-2 gap-4">
-          <label class="font-label text-label-sm text-on-surface-variant">Next batter (required after a wicket)
-            <select id="score-new-batter" class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface"><option value="">Select batter</option>${nextBatterOptions}</select>
+        <div class="grid gap-2 md:grid-cols-2">
+          <label class="font-label text-[10px] font-semibold text-on-surface-variant">Next batter (required after a wicket)
+            <select id="score-new-batter" class="mt-0.5 w-full rounded-lg border border-outline-variant bg-surface px-2.5 py-1.5 font-body text-[12px] text-on-surface"><option value="">Select batter</option>${nextBatterOptions}</select>
           </label>
-          <label class="font-label text-label-sm text-on-surface-variant">Next bowler (required at the end of an over)
-            <select id="score-next-bowler" class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface"><option value="">Select bowler</option>${nextBowlerOptions}</select>
+          <label class="font-label text-[10px] font-semibold text-on-surface-variant">Next bowler (required at the end of an over)
+            <select id="score-next-bowler" class="mt-0.5 w-full rounded-lg border border-outline-variant bg-surface px-2.5 py-1.5 font-body text-[12px] text-on-surface"><option value="">Select bowler</option>${nextBowlerOptions}</select>
           </label>
         </div>
-        <div class="flex flex-wrap gap-2">${[0,1,2,3,4,5,6].map(runs => `<button type="button" onclick="recordLiveScoreEvent('${activeMatch.id}','run',${runs})" class="min-h-12 min-w-12 rounded-full bg-primary px-4 py-2 text-label-lg text-on-primary active:scale-95 transition-transform">${runs}</button>`).join('')}
-          <button type="button" onclick="recordLiveScoreEvent('${activeMatch.id}','wide',0)" class="min-h-12 rounded-full bg-secondary px-4 py-2 text-label-md text-on-secondary active:scale-95 transition-transform">Wide</button>
-          <button type="button" onclick="recordLiveScoreEvent('${activeMatch.id}','no_ball',0)" class="min-h-12 rounded-full bg-secondary px-4 py-2 text-label-md text-on-secondary active:scale-95 transition-transform">No Ball</button>
-          <button type="button" onclick="recordLiveScoreEvent('${activeMatch.id}','bye',0)" class="min-h-12 rounded-full bg-secondary px-4 py-2 text-label-md text-on-secondary active:scale-95 transition-transform">Bye</button>
-          <button type="button" onclick="recordLiveScoreEvent('${activeMatch.id}','leg_bye',0)" class="min-h-12 rounded-full bg-secondary px-4 py-2 text-label-md text-on-secondary active:scale-95 transition-transform">Leg Bye</button>
-          <button type="button" onclick="recordLiveScoreEvent('${activeMatch.id}','penalty',5)" class="min-h-12 rounded-full bg-secondary px-4 py-2 text-label-md text-on-secondary active:scale-95 transition-transform">Penalty +5</button>
-          <button type="button" onclick="toggleScoreWicketPanel(true)" class="min-h-12 rounded-full bg-error px-4 py-2 text-label-md text-on-error active:scale-95 transition-transform">Wicket</button>
-          <button type="button" onclick="undoLiveScoreEvent('${activeMatch.id}')" class="min-h-12 rounded-full border border-outline-variant px-4 py-2 text-label-md text-on-surface-variant hover:bg-surface-container">Undo</button>
-          <button type="button" onclick="toggleScoreAnimations(this)" class="min-h-12 rounded-full border border-outline-variant px-4 py-2 text-label-md text-on-surface-variant hover:bg-surface-container">${localStorage.getItem('ctc_score_anim') === 'off' ? 'Animations: Off' : 'Animations: On'}</button>
+        <div class="flex flex-col gap-2">
+          <div>
+            <p class="font-label text-[9.5px] font-bold uppercase tracking-[0.12em] text-on-surface-variant">Runs</p>
+            <div class="mt-1 grid grid-cols-7 gap-1.5">
+              ${[0,1,2,3,4,5,6].map(runs => `<button type="button" onclick="recordLiveScoreEvent('${activeMatch.id}','run',${runs})" aria-label="${runs} run${runs === 1 ? '' : 's'}" class="min-h-11 rounded-lg font-title text-[15px] font-bold text-white transition-transform active:scale-95 ${runs === 4 || runs === 6 ? 'bg-secondary' : 'bg-primary'}">${runs}</button>`).join('')}
+            </div>
+          </div>
+          <div>
+            <p class="font-label text-[9.5px] font-bold uppercase tracking-[0.12em] text-on-surface-variant">Extras</p>
+            <div class="mt-1 grid grid-cols-5 gap-1.5">
+              ${[['wide', 'Wide'], ['no_ball', 'No Ball'], ['bye', 'Bye'], ['leg_bye', 'Leg Bye'], ['penalty', 'Pen +5']].map(([kind, label]) => `<button type="button" onclick="recordLiveScoreEvent('${activeMatch.id}','${kind}',${kind === 'penalty' ? 5 : 0})" class="min-h-9 whitespace-nowrap rounded-full bg-secondary px-1 font-label text-[10px] font-semibold text-on-secondary transition-transform active:scale-95">${label}</button>`).join('')}
+            </div>
+          </div>
+          <div>
+            <p class="font-label text-[9.5px] font-bold uppercase tracking-[0.12em] text-on-surface-variant">Actions</p>
+            <div class="mt-1 grid grid-cols-[1.15fr_1fr_1.35fr] gap-1.5">
+              <button type="button" onclick="toggleScoreWicketPanel(true)" class="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg bg-[#B91C1C] px-2 font-label text-[11.5px] font-semibold text-white transition-transform active:scale-95"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">sports_cricket</span>Wicket</button>
+              <button type="button" onclick="undoLiveScoreEvent('${activeMatch.id}')" class="min-h-10 rounded-lg bg-surface-container-high px-2 font-label text-[11.5px] font-semibold text-on-surface transition-colors hover:bg-surface-container">Undo</button>
+              <button type="button" onclick="toggleScoreAnimations(this)" class="min-h-10 whitespace-nowrap rounded-lg border border-outline-variant bg-surface px-1.5 font-label text-[10.5px] font-semibold text-on-surface-variant transition-colors hover:bg-surface-container">${localStorage.getItem('ctc_score_anim') === 'off' ? 'Animations: Off' : 'Animations: On'}</button>
+            </div>
+          </div>
         </div>
         <div id="score-wicket-panel" class="hidden rounded-xl border border-error/40 bg-error/5 p-3">
           <p class="font-title text-title-md text-on-surface">Select dismissal type</p>
@@ -10268,17 +10893,35 @@ function renderOwnedTeamsPanel() {
         </div>` : `<p class="rounded-lg bg-success-container p-3 font-title text-title-md text-on-success-container">${escapeHtml(board.result || 'Match complete')}</p>`;
       const events = data.events.map(event => `<li class="flex justify-between gap-3 border-t border-outline-variant/40 py-2"><span>${escapeHtml(event.event_kind.replace('_',' '))}${event.wicket_type ? ` (${escapeHtml(event.wicket_type)})` : ''}</span><span class="font-mono">${event.total_runs} run${event.total_runs === 1 ? '' : 's'}</span></li>`).join('');
 
-      return `<div class="flex flex-col gap-gutter-lg ctc-page-enter">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div><h1 class="font-display text-headline-lg text-on-surface">Live Scoreboard</h1><p class="font-body text-body-md text-on-surface-variant">${escapeHtml(activeMatch.homeTeamName)} vs ${escapeHtml(activeMatch.awayTeamName)} • Innings ${board.current_innings} • ${escapeHtml(board.status)}</p></div>
-          <button type="button" onclick="state.liveScoreboard=null; state.activeScoreboardId=null; removeRealtimeChannel(activeScoreboardChannel,'live scoreboard'); activeScoreboardChannel=null; renderCurrentView()" class="rounded-full border border-outline-variant px-4 py-2 text-label-md">All matches</button>
+      return `<div class="flex flex-col gap-2.5 ctc-page-enter">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-display text-[20px] font-extrabold leading-tight text-on-surface">Live Scoreboard</h1>
+              ${board.status === 'live' ? '<span class="shrink-0 rounded-full bg-success-container px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-success-container">Live</span>' : ''}
+            </div>
+            <p class="mt-0.5 truncate font-body text-[11.5px] text-on-surface-variant">${escapeHtml(activeMatch.homeTeamName)} vs ${escapeHtml(activeMatch.awayTeamName)} • Innings ${board.current_innings} • ${escapeHtml(board.status)}</p>
+          </div>
+          <button type="button" onclick="state.liveScoreboard=null; state.activeScoreboardId=null; removeRealtimeChannel(activeScoreboardChannel,'live scoreboard'); activeScoreboardChannel=null; renderCurrentView()" class="shrink-0 rounded-full border border-outline-variant bg-surface px-3 py-1.5 font-label text-[11px] font-semibold text-on-surface transition-colors hover:bg-surface-container">All matches</button>
         </div>
-        <section class="rounded-2xl bg-primary-container p-gutter-lg text-on-primary-container">
-          <p class="font-label text-label-md">${escapeHtml(battingTeamName)} batting • ${escapeHtml(bowlingTeamName)} bowling</p>
-          <div class="mt-2 flex flex-wrap items-end gap-x-6 gap-y-2"><p class="font-display text-display-sm">${innings.runs}/${innings.wickets}</p><p class="font-mono text-title-lg">Overs ${overs} / ${board.overs_limit}</p><p class="font-mono text-title-md">RR ${runRate}</p></div>
-          <p class="mt-2 font-body text-body-sm">Extras ${extrasTotal} (Wd ${innings.extras?.wide || 0}, NB ${innings.extras?.no_ball || 0}, B ${innings.extras?.bye || 0}, LB ${innings.extras?.leg_bye || 0}) • Target ${board.target || '—'} • ${innings.striker ? `On strike: ${escapeHtml(innings.striker)}` : 'Innings complete'}</p>
+        <section class="rounded-2xl border border-outline-variant/60 bg-surface p-3 shadow-sm" aria-label="Current score">
+          <p class="font-label text-[10.5px] font-semibold text-on-surface-variant">${escapeHtml(battingTeamName)} batting <span class="text-success" aria-hidden="true">•</span> ${escapeHtml(bowlingTeamName)} bowling</p>
+          <div class="mt-1 flex flex-wrap items-end gap-x-4 gap-y-1">
+            <p class="font-display text-[28px] font-extrabold leading-none text-on-surface">${innings.runs}/${innings.wickets}</p>
+            <p class="font-mono text-[12.5px] text-on-surface-variant">Overs <span class="font-bold text-on-surface">${overs} / ${board.overs_limit}</span></p>
+            <p class="font-mono text-[12.5px] text-on-surface-variant">RR <span class="font-bold text-on-surface">${runRate}</span></p>
+          </div>
+          <p class="mt-1.5 font-body text-[10.5px] leading-snug text-on-surface-variant">Extras ${extrasTotal} (Wd ${innings.extras?.wide || 0}, NB ${innings.extras?.no_ball || 0}, B ${innings.extras?.bye || 0}, LB ${innings.extras?.leg_bye || 0}${Number(innings.extras?.penalty) ? `, P ${innings.extras.penalty}` : ''}) • Target ${board.target || '—'}</p>
+        </section>
+        <section class="flex min-w-0 items-center gap-2 rounded-xl border border-outline-variant/60 bg-surface px-2.5 py-2 shadow-sm" aria-label="Crease summary">
+          <span class="material-symbols-outlined shrink-0 text-[15px] text-primary" aria-hidden="true">sports_cricket</span>
+          <p class="min-w-0 flex-1 truncate font-body text-[11px] text-on-surface-variant">Batter: <span class="font-semibold text-on-surface">${innings.striker ? `${escapeHtml(innings.striker)} ${strikerStats.runs || 0}(${strikerStats.balls || 0})` : 'Not set'}</span></p>
+          <span class="h-4 w-px shrink-0 bg-outline-variant/60" aria-hidden="true"></span>
+          <span class="material-symbols-outlined shrink-0 text-[15px] text-primary" aria-hidden="true">sports_baseball</span>
+          <p class="min-w-0 flex-1 truncate font-body text-[11px] text-on-surface-variant">Bowler: <span class="font-semibold text-on-surface">${innings.current_bowler ? `${escapeHtml(innings.current_bowler)} ${bowlerOversLabel}-${bowlerFigures.runs_conceded || 0}-${bowlerFigures.wickets || 0}` : 'Not set'}</span></p>
         </section>
         ${controls}
+        ${renderLiveMatchAnalytics(data, activeMatch)}
         <div class="grid lg:grid-cols-2 gap-gutter-md">
           <section class="rounded-xl border border-outline-variant/60 bg-surface/90 p-gutter-md"><h2 class="font-title text-title-md text-on-surface">Batting</h2><div class="overflow-x-auto"><table class="mt-2 w-full text-label-md text-on-surface"><thead><tr><th class="text-left">Player</th><th class="text-right">R</th><th class="text-right">B</th><th class="text-right">4s</th><th class="text-right">6s</th></tr></thead><tbody>${battingRows}</tbody></table></div></section>
           <section class="rounded-xl border border-outline-variant/60 bg-surface/90 p-gutter-md"><h2 class="font-title text-title-md text-on-surface">Bowling</h2><div class="overflow-x-auto"><table class="mt-2 w-full text-label-md text-on-surface"><thead><tr><th class="text-left">Player</th><th class="text-right">O</th><th class="text-right">R</th><th class="text-right">W</th></tr></thead><tbody>${bowlingRows}</tbody></table></div></section>
