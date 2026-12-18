@@ -122,6 +122,10 @@
       0%, 100% { box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.28); }
       50% { box-shadow: 0 0 0 5px rgba(74, 111, 165, 0.34); }
     }
+    @keyframes animate-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
 
     @keyframes botFloat {
       0%, 100% { transform: translateY(0px); }
@@ -3111,6 +3115,30 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
     let passCountdownInterval = null;
     function refreshPassCountdowns() {
       const now = Date.now();
+      // Live 72-hour retention countdowns. The deadline comes from the
+      // database scheduled_at, so a refresh can never restart it.
+      document.querySelectorAll('[data-expiry-countdown]').forEach(node => {
+        const deadline = Number(node.dataset.expiryCountdown);
+        if (!Number.isFinite(deadline)) return;
+        const label = node.querySelector('[data-expiry-remaining]');
+        if (!label) return;
+        const diff = deadline - serverNow();
+        if (diff <= 0) {
+          label.textContent = 'Cleanup due';
+          node.classList.add('opacity-70');
+          return;
+        }
+        const totalSeconds = Math.floor(diff / 1000);
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+        label.textContent = days > 0
+          ? `Expires in ${days}d ${hours}h ${minutes}m`
+          : hours > 0
+            ? `Expires in ${hours}h ${minutes}m ${seconds}s`
+            : `Expires in ${minutes}m ${seconds}s`;
+      });
       document.querySelectorAll('[data-pass-countdown]').forEach(node => {
         const start = Number(node.dataset.startAt);
         if (!Number.isFinite(start)) return;
@@ -3589,9 +3617,18 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
         client.from('teams')
           .select('id,name,logo_path,avatar,ground_map_url,captain_name,roster,location,format,ball_type,available,available_dates,preferred_ground,players_count,experience,description')
           .neq('owner_id', user.id).eq('available', true).is('archived_at', null).order('created_at', { ascending: false }).limit(100),
-        client.from('match_requests')
-          .select('id,created_at,created_by,source_team_id,target_team_id,proposed_at,duration_minutes,overs,playing_xi_size,venue,status,message,format,match_type,source_team:teams!match_requests_source_team_id_fkey(id,name,location,format,captain_name),target_team:teams!match_requests_target_team_id_fkey(id,name,location,format,captain_name)')
-          .order('created_at', { ascending: false }).limit(100),
+        // respond_by only exists after the lifecycle migration. Fall back to the
+        // legacy column set so the app keeps working on an un-migrated project.
+        (async () => {
+          const base = 'id,created_at,created_by,source_team_id,target_team_id,proposed_at,duration_minutes,overs,playing_xi_size,venue,status,message,format,match_type,source_team:teams!match_requests_source_team_id_fkey(id,name,location,format,captain_name),target_team:teams!match_requests_target_team_id_fkey(id,name,location,format,captain_name)';
+          const withDeadline = await client.from('match_requests')
+            .select('id,created_at,created_by,source_team_id,target_team_id,proposed_at,duration_minutes,overs,playing_xi_size,venue,status,message,format,match_type,respond_by,source_team:teams!match_requests_source_team_id_fkey(id,name,location,format,captain_name),target_team:teams!match_requests_target_team_id_fkey(id,name,location,format,captain_name)')
+            .order('created_at', { ascending: false }).limit(100);
+          if (!withDeadline.error) return withDeadline;
+          console.warn('match_requests.respond_by is unavailable; run the lifecycle migration. Falling back without it.', withDeadline.error);
+          return client.from('match_requests').select(base)
+            .order('created_at', { ascending: false }).limit(100);
+        })(),
         client.from('matches')
           .select('id,created_by,home_team_id,away_team_id,match_request_id,scheduled_at,duration_minutes,overs,playing_xi_size,cancelled_by_team_id,cancelled_at,venue,status,result,format,match_type,ticket_id,match_display_id,ticket_token,confirmed_at,started_at,home_team:teams!matches_home_team_id_fkey(id,name,captain_name,ball_type,logo_path,avatar,location,preferred_ground),away_team:teams!matches_away_team_id_fkey(id,name,captain_name,ball_type,logo_path,avatar,location,preferred_ground)')
           .order('scheduled_at', { ascending: false }).limit(100),
@@ -3779,6 +3816,8 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
           direction: outgoing ? 'outgoing' : 'incoming',
           teamId: team?.id || (outgoing ? row.target_team_id : row.source_team_id),
           requestDate: row.created_at ? indiaDateTimeParts(row.created_at).date : '',
+          createdAt: row.created_at || null,
+          respondBy: row.respond_by || null,
           sourceTeamId: row.source_team_id,
           targetTeamId: row.target_team_id,
           teamName: team?.name || 'Cricket team',
@@ -4720,7 +4759,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
     }
 
     function getPendingIncomingCount() {
-      return state.matchRequests.filter(r => r.direction === 'incoming' && r.status === 'Pending').length;
+      return state.matchRequests.filter(r => r.direction === 'incoming' && r.status === 'Pending' && !requestDeadlinePassed(r)).length;
     }
 
     function updateBadges() {
@@ -5001,9 +5040,12 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
       if (ballEl) ballEl.textContent = team.ballType || myTeamEl.ballType || 'Not recorded';
       const availEl = document.getElementById('req-opponent-avail');
       availEl.textContent = team.available ? 'Available' : 'Currently Busy';
-      availEl.className = team.available
-        ? 'rounded-full border border-[#93C5FD]/40 bg-[#93C5FD]/10 px-2.5 py-1 font-label text-label-sm font-semibold text-[#BFDBFE]'
-        : 'rounded-full border border-[#7FA3D1]/40 bg-[#7FA3D1]/10 px-2.5 py-1 font-label text-label-sm font-semibold text-[#DCE8F8]';
+      // Add pulse animation class for available status
+      if (team.available) {
+        availEl.className = 'rounded-full border border-[#93C5FD]/40 bg-[#93C5FD]/10 px-2.5 py-1 font-label text-label-sm font-semibold text-[#BFDBFE] animate-pulse';
+      } else {
+        availEl.className = 'rounded-full border border-[#7FA3D1]/40 bg-[#7FA3D1]/10 px-2.5 py-1 font-label text-label-sm font-semibold text-[#DCE8F8]';
+      }
       const dateInput = document.getElementById('req-date');
       dateInput.min = indiaToday();
       const savedSlot = state.myTeam.matchSlot && state.myTeam.matchSlot.matchDate >= indiaToday()
@@ -5175,6 +5217,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
     async function respondToRequest(reqId, accept) {
       const req = state.matchRequests.find(r => r.id === reqId);
       if (!req || req.direction !== 'incoming' || req.status !== 'Pending') return;
+      if (requestDeadlinePassed(req)) {
+        showToast('This match request has expired. The 24-hour acceptance window has closed.', 'error');
+        return;
+      }
       if (accept) {
         const cooldown = activeAccountCooldown();
         if (cooldown) {
@@ -5442,13 +5488,17 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
       const slotActive = Boolean(slot && slot.matchDate && slot.matchDate >= indiaToday());
       const scheduledSlot = slot || (nextUpcoming ? { matchDate: nextUpcoming.date, startTime: nextUpcoming.time, endTime: nextUpcoming.time ? addMinutesToTime(nextUpcoming.time, nextUpcoming.durationMinutes || 90) : '', durationMinutes: nextUpcoming.durationMinutes } : null);
       const scheduledActive = slot ? slotActive : Boolean(nextUpcoming);
-      const rosterHtml = isMine
-        ? ((team.roster || []).map(p => `
+      const rosterEntries = Array.isArray(team.roster) ? team.roster : [];
+      const rosterHtml = rosterEntries.length
+        ? rosterEntries.map(p => `
             <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/40">
-              <span class="min-w-0 truncate font-body text-[13px] text-on-surface">${escapeHtml(p.name || 'Name not provided')}</span>
+              <span class="flex min-w-0 items-center gap-1.5">
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-container font-title text-[9px] font-bold text-on-primary-container">${escapeHtml(initialsFromName(p.name || '?'))}</span>
+                <span class="min-w-0 truncate font-body text-[13px] text-on-surface">${escapeHtml(p.name || 'Name not provided')}</span>
+              </span>
               <span class="shrink-0 font-label text-[10px] font-semibold text-[#24466F]">${escapeHtml(p.role || 'Role not provided')}</span>
-            </div>`).join('') || '<p class="font-body text-[12px] text-on-surface-variant">No roster provided.</p>')
-        : `<p class="rounded-lg bg-surface-container-low px-3 py-2 font-body text-[12px] text-on-surface-variant">Player roster is private in team previews. Confirmed participants can view recorded match rosters in Match Details.</p>`;
+            </div>`).join('')
+        : `<p class="font-body text-[12px] text-on-surface-variant">${isMine ? 'No roster provided.' : 'This team has not shared its player roster.'}</p>`;
 
       const detailRow = (icon, label, value) => `
         <div class="flex items-start gap-2 px-1 py-1">
@@ -5536,7 +5586,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
         <div class="flex flex-wrap items-center justify-end gap-2 border-t border-outline-variant/50 pt-2">
           <button type="button" onclick="closeModal('ctc-team-modal')" class="px-4 py-2 rounded-full border border-outline-variant text-label-lg text-on-surface-variant hover:bg-surface-container">Close</button>
           ${isMine ? '' : `
-            ${canChat ? `<button type="button" onclick="closeModal('ctc-team-modal'); openChatWithTeam('${team.id}');" class="px-4 py-2 rounded-full border border-[#7FA3D1]/50 text-label-lg text-[#24466F] hover:bg-[#7FA3D1]/10">Message</button>` : ''}
+            <button type="button" onclick="closeModal('ctc-team-modal'); openChatWithTeam('${team.id}');" class="inline-flex items-center gap-1 px-4 py-2 rounded-full border border-[#7FA3D1]/50 text-label-lg text-[#24466F] hover:bg-[#7FA3D1]/10"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">chat_bubble</span>Open Chat</button>
             <button type="button" onclick="closeModal('ctc-team-modal'); openTeamReportModal('${team.id}');" class="px-4 py-2 rounded-full border border-error/40 text-label-lg text-error hover:bg-error/10">Report Team</button>
             <button type="button" onclick="closeModal('ctc-team-modal'); openSendRequestModal('${team.id}');" class="ctc-team-gold-btn px-5 py-2 rounded-full text-label-lg font-semibold">Send Match Request</button>
           `}
@@ -6931,6 +6981,26 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
 
     function renderMatchPassTicket(match, options = {}) {
       if (!match || match.status !== 'Match Confirmed' || !match.ticketToken) return '';
+      // The official schedule is the source of truth: once it has passed the
+      // pass is expired and is rendered in a strong red design. An accepted
+      // renewal updates scheduled_at in the database, so the pass returns to
+      // the normal theme automatically.
+      if (matchTimePassed(match)) {
+        return `
+          <section ${options.id ? `id="${options.id}"` : ''} data-ticket-id="${escapeHtml(match.ticketId || 'Expired')}" class="ctc-match-pass relative mx-auto w-full max-w-4xl overflow-hidden rounded-[22px] border-2 border-red-400/70 bg-gradient-to-b from-[#7F1D1D] via-[#5A0F0F] to-[#3A0606] text-white shadow-[0_18px_52px_rgba(127,29,29,0.5)]">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-8%,rgba(255,120,120,.28),transparent_52%)]" aria-hidden="true"></div>
+            <div class="relative z-10 flex flex-col items-center gap-2 p-4 text-center sm:p-5">
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-red-300/60 bg-red-950/60 px-3 py-1 font-label text-[10px] font-black uppercase tracking-[0.2em] text-red-100">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">timer_off</span> MATCH PASS EXPIRED
+              </span>
+              <h2 class="mt-1 font-display text-[20px] font-black uppercase tracking-wide text-red-50 sm:text-2xl">${escapeHtml(match.homeTeamName)} <span class="text-red-300">vs</span> ${escapeHtml(match.awayTeamName)}</h2>
+              <p class="rounded-lg border border-red-300/40 bg-red-950/40 px-3 py-1.5 font-mono text-[11px] font-semibold text-red-100">Expired: ${escapeHtml(formatScheduledDateTime(match.scheduledAt))}</p>
+              <p class="max-w-md font-body text-[12px] leading-snug text-red-100/90">Your match time has expired. Please request a new match schedule to play again.</p>
+              <p class="max-w-md font-body text-[10px] leading-snug text-red-200/70">This pass can no longer be used for entry. Completed results remain in Match History.</p>
+              <button type="button" onclick="navigateTo('upcoming')" class="mt-1 min-h-9 rounded-full border border-red-200/60 bg-red-50 px-4 font-label text-[11px] font-bold text-red-800 transition-colors hover:bg-white">View Matches</button>
+            </div>
+          </section>`;
+      }
       const compact = options.variant === 'confirm';
       const verificationUrl = matchVerificationUrl(match);
       const qr = makeQrDataUrl(verificationUrl, compact ? 3 : 4);
@@ -7495,6 +7565,8 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
 
     function renderDashboardHome() {
       const html = dashboardTemplate() === 'modern' ? renderModernHomeView() : renderHomeView();
+      // Show the home page "Ready for Next Match?" notification if eligible
+      showHomeNotification();
       return `${renderHomeMatchReminder()}${html}`;
     }
 
@@ -7583,10 +7655,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
     }
 
     function renderModernHomeView() {
-      const availableTeamsCount = state.teams.filter(t => t.available).length;
+      const availableTeamsCount = state.teams.filter(t => teamHasUpcomingAvailability(t)).length;
       const unreadChats = getUnreadChatCount();
       const incomingPending = state.matchRequests.filter(r => r.direction === 'incoming' && r.status === 'Pending');
-      const featuredTeams = state.teams.filter(t => t.available).slice(0, 8);
+      const featuredTeams = state.teams.filter(t => teamHasUpcomingAvailability(t)).slice(0, 8);
       const upcomingPasses = upcomingConfirmedMatches();
       const dismissedPassIds = new Set(matchPassDismissedIds());
       const visiblePasses = upcomingPasses.filter(match => !dismissedPassIds.has(match.id));
@@ -7678,24 +7750,212 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
         </div>`;
     }
 
-    function renderHomeView() {
-      const availableTeamsCount = state.teams.filter(t => t.available).length;
-      const pendingCount = state.matchRequests.filter(r => r.status === 'Pending').length;
-      const confirmedCount = state.matches.filter(m => m.status === 'Match Confirmed').length;
-      const unreadChats = getUnreadChatCount();
-      const incomingPending = state.matchRequests.filter(r => r.direction === 'incoming' && r.status === 'Pending');
-      const featuredTeams = state.teams.filter(t => t.available).slice(0, 6);
-      const nextMatch = upcomingConfirmedMatch();
-      const upcoming = state.matches
-        .filter(m => m.status === 'Match Confirmed' && m.scheduledAt)
-        .filter(m => Date.parse(m.scheduledAt) + (Number(m.durationMinutes) || 90) * 60000 >= Date.now())
-        .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
+    // Notification frequency: 3 hours max, 3 times per calendar day (Asia/Kolkata).
+// State is stored persistently in backend (user_notification_state table).
+// Distinguish: displayed, dismissed, eligible for another display.
+    const NOTIFICATION_ID = 'ready_for_next_match';
 
-      // Confirmed upcoming Match Passes, directly below the Team Match Dashboard.
+    function getKolkataMidnightTimestamp() {
+      // Return a Date object representing midnight start of today in Asia/Kolkata (UTC+5:30)
+      const now = new Date();
+      const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+      const ist = utc + 5.5 * 60 * 60 * 1000;
+      const date = new Date(ist);
+      date.setHours(0, 0, 0, 0);
+      return date;
+    }
+
+    function getIstMidnightDateString() {
+      // Get today's date at IST midnight as YYYY-MM-DD
+      const now = new Date();
+      const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+      const ist = utc + 5.5 * 60 * 60 * 1000;
+      const date = new Date(ist);
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    function getIstMidresetDateString(lastResetIso) {
+      // Convert the last_reset ISO date to IST date string for comparison
+      if (!lastResetIso) return null;
+      const dt = new Date(lastResetIso);
+      const utc = dt.getTime() + dt.getTimezoneOffset() * 60000;
+      const ist = utc + 5.5 * 60 * 60 * 1000;
+      const date = new Date(ist);
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    async function getNotificationState() {
+      if (!activeUser) return null;
+      const c = window.CRIC_SUPABASE_CLIENT;
+      if (!c) return null;
+      const { data, error } = await c.from('user_notification_state')
+        .select('last_shown_at, dismissed_at, daily_display_count, last_daily_reset')
+        .eq('user_id', activeUser.id)
+        .eq('notification_id', NOTIFICATION_ID)
+        .maybeSingle();
+      if (error) { console.warn('Could not load notification state.', error); return null; }
+      return data;
+    }
+
+    function canDisplayNotification(notifState) {
+      if (!notifState) return true; // No prior state, can display
+
+      // Rule 6a: A dismissed notification should remain dismissed permanently for that notification ID
+      if (notifState.dismissed_at) return false;
+
+      // Rule 6e: Check if daily counter needs reset for new IST calendar day
+      const storedResetDate = notifState.last_daily_reset ? getIstMidresetDateString(notifState.last_daily_reset) : null;
+      const todayDate = getIstMidnightDateString();
+      // If the stored reset date is not today, reset the counter to 0 for this check
+      const effectiveDailyCount = (storedResetDate !== todayDate) ? 0 : (notifState.daily_display_count || 0);
+
+      // Rule 6b: Maximum 3 displays per user per calendar day (IST)
+      if (effectiveDailyCount >= 3) return false;
+
+      // Rule 6c: Minimum 3 hours between consecutive displays
+      if (notifState.last_shown_at) {
+        const lastShown = new Date(notifState.last_shown_at);
+        const now = Date.now();
+        const hoursSinceLast = (now - lastShown.getTime()) / (1000 * 60 * 60);
+        if (hoursSinceLast < 3) return false;
+      }
+
+      return true;
+    }
+
+    function getIstMidnightDateString() {
+      // Get today's date at IST midnight as YYYY-MM-DD
+      const now = new Date();
+      const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+      const ist = utc + 5.5 * 60 * 60 * 1000;
+      const date = new Date(ist);
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    function getIstMidresetDateString(lastResetIso) {
+      // Convert the last_reset ISO date to IST date string for comparison
+      if (!lastResetIso) return null;
+      const dt = new Date(lastResetIso);
+      const utc = dt.getTime() + dt.getTimezoneOffset() * 60000;
+      const ist = utc + 5.5 * 60 * 60 * 1000;
+      const date = new Date(ist);
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    function updateNotificationState(shown, prevState) {
+      if (!activeUser) return;
+      const c = window.CRIC_SUPABASE_CLIENT;
+      if (!c) return;
+      const stamp = new Date().toISOString();
+      const todayIST = getIstMidnightDateString();
+      const todayReset = prevState?.last_daily_reset ? getIstMidresetDateString(prevState.last_daily_reset) : null;
+
+      if (shown) {
+        // Increment daily display count and update state
+        const newDailyCount = (todayReset === todayIST)
+          ? (prevState.daily_display_count || 0) + 1
+          : 1; // First display today
+        c.from('user_notification_state').upsert({
+          user_id: activeUser.id, notification_id: NOTIFICATION_ID,
+          last_shown_at: stamp, daily_display_count: newDailyCount,
+          last_daily_reset: todayReset === todayIST ? prevState.last_daily_reset : stamp,
+          updated_at: stamp
+        }, { onConflict: 'user_id,notification_id' }).then(() => {}).catch(() => {});
+      } else {
+        // User dismissed - mark as dismissed permanently
+        c.from('user_notification_state').upsert({
+          user_id: activeUser.id, notification_id: NOTIFICATION_ID,
+          dismissed_at: stamp, updated_at: stamp
+        }, { onConflict: 'user_id,notification_id' }).then(() => {}).catch(() => {});
+      }
+    }
+
+    async function showHomeNotification() {
+      const notifState = await getNotificationState();
+      if (!canDisplayNotification(notifState)) return;
+
+      // Fetch the match reminder data to personalize the notification
+      const now = Date.now();
+      const windowMs = 24 * 60 * 60 * 1000;
+      const candidates = (state.matches || [])
+        .filter(match => match.status === 'Match Confirmed' && !match.startedAt && !matchTimePassed(match))
+        .filter(match => {
+          const startsAt = Date.parse(match.scheduledAt);
+          return Number.isFinite(startsAt) && startsAt > now && startsAt - now <= windowMs;
+        });
+
+      // Get the closest upcoming match for context
+      const due = candidates.length > 0
+        ? candidates.sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt))[0]
+        : null;
+
+      // Build the notification HTML
+      const matchInfo = due
+        ? `<p class="mt-1 font-body text-[10px] text-on-surface-variant">Your match ${due.homeTeamName} vs ${due.awayTeamName} is starting soon!</p>`
+        : '';
+
+      const notificationHTML = `
+        <div id="ctc-home-notification" class="ctc-home-notif-pop mb-2 flex justify-end opacity-0 transition-opacity duration-300 ease-out">
+          <aside role="status" aria-live="polite" class="w-full max-w-sm rounded-xl border border-primary/30 bg-primary/10 shadow-lg shadow-primary/20 backdrop-blur">
+            <div class="flex items-start gap-2">
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center overflow-hidden shrink-0">
+                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">sports_cricket</span>
+              </span>
+              <div class="min-w-0 flex-1">
+                <p class="font-title text-[12px] font-bold leading-snug text-on-primary">Ready for Your Next Match?</p>
+                <p class="mt-0.5 font-body text-[10.5px] leading-snug text-primary/90">Create your team, find an opponent, send a match request, and get ready to play! Stay connected and manage your cricket matches easily with Cricket Team Connect.</p>
+                ${matchInfo}
+              </div>
+              <button type="button" onclick="dismissHomeNotification()" aria-label="Dismiss notification" class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-on-primary/60 transition-colors hover:bg-primary/10">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+              </button>
+            </div>
+          </aside>
+        </div>`;
+
+      // Insert into DOM and trigger slide-in (fade-in)
+      const container = document.getElementById('ctc-main-view');
+      if (container) {
+        container.insertAdjacentHTML('afterbegin', notificationHTML);
+        // Trigger fade-in
+        setTimeout(() => {
+          const notif = document.getElementById('ctc-home-notification');
+          if (notif) notif.style.opacity = '1';
+        }, 100);
+      }
+
+      // Update backend state: mark as shown (this also handles daily count increment)
+      updateNotificationState(true, notifState);
+    }
+
+    function dismissHomeNotification() {
+      const notifEl = document.getElementById('ctc-home-notification');
+      if (notifEl) {
+        notifEl.style.opacity = '0';
+        // Remove from DOM after fade-out animation
+        setTimeout(() => {
+          notifEl.remove();
+        }, 300);
+      }
+      // Update backend state: mark as dismissed permanently
+      updateNotificationState(false, null);
+    }
+    function renderHomeView() {
       // Each pass is rendered from its own match row, so multiple bookings never
       // mix information. Both the supervisor master flag and the user's own
       // Show On/Off preference must allow it.
+      const availableTeamsCount = state.teams.filter(t => teamHasUpcomingAvailability(t)).length;
+      const confirmedCount = state.matches.filter(match => match.status === 'Match Confirmed' && !matchPastRetention(match)).length;
+      const unreadChats = getUnreadChatCount();
       const upcomingPasses = upcomingConfirmedMatches();
+      const nextMatch = upcomingPasses[0] || null;
+      const featuredTeams = state.teams.filter(t => teamHasUpcomingAvailability(t)).slice(0, 6);
+      const pendingCount = state.matchRequests.filter(r => r.direction === 'incoming' && r.status === 'Pending' && !requestDeadlinePassed(r)).length;
+      const incomingPending = state.matchRequests.filter(r => r.direction === 'incoming' && r.status === 'Pending' && !requestDeadlinePassed(r));
+      // Strictly upcoming confirmed matches (never past or expired ones).
+      const upcoming = state.matches
+        .filter(m => m.status === 'Match Confirmed' && !matchTimePassed(m) && !matchPastRetention(m))
+        .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
       const dismissedPassIds = new Set(matchPassDismissedIds());
       const homeVisiblePasses = upcomingPasses.filter(match => !dismissedPassIds.has(match.id));
       const homePassBlock = (matchPassEnabled() && state.matchPassHomeVisible !== false && homeVisiblePasses.length)
@@ -7963,6 +8223,22 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
       return team.verificationStatus || team.verification_status || 'Not recorded';
     }
 
+    // Centralized "has valid upcoming availability" rule shared by Find Team,
+    // Find Cricket Teams and the Home page Teams Available section.
+    // A team with only past availability dates is hidden (the permanent team
+    // profile is never deleted); a team can reappear once it publishes a new
+    // upcoming availability.
+    function teamHasUpcomingAvailability(team) {
+      if (!team) return false;
+      const today = indiaToday();
+      const futureDates = (team.availableDates || [])
+        .map(date => String(date || '').slice(0, 10))
+        .filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= today);
+      if ((team.availableDates || []).length) return futureDates.length > 0;
+      // No published dates: use the backend availability flag.
+      return Boolean(team.available);
+    }
+
     function opponentUpcomingMatches(team) {
       if (!team || !team.id) return [];
       const now = Date.now();
@@ -7978,46 +8254,134 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
       const query = String(state.opponentSearch || '').trim().toLowerCase();
       const locationFilter = String(state.opponentLocation || 'all');
       const availabilityFilter = String(state.opponentAvailability || 'all');
-      const teams = state.teams || [];
-      const locations = Array.from(new Set(teams.map(team => String(team.location || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
-      const filtered = teams.filter(team => {
+      // Only teams genuinely associated with this user's match requests or
+      // confirmed matches appear here - never every available team.
+      const relatedIds = new Set();
+      (state.matchRequests || []).forEach(request => { if (request.teamId) relatedIds.add(request.teamId); });
+      (state.matches || []).forEach(match => { if (match.opponentId) relatedIds.add(match.opponentId); });
+      const related = Array.from(relatedIds).map(id => {
+        const team = (state.teams || []).find(item => item.id === id) || null;
+        const requests = (state.matchRequests || []).filter(request => request.teamId === id);
+        // Matches in this view must still be relevant: upcoming/active, completed,
+        // or past-due but inside the 72-hour retention window.
+        const matches = (state.matches || []).filter(match =>
+          match.opponentId === id
+          && (match.status === 'Completed' || matchInProgress(match) || !matchPastRetention(match))
+        );
+        if (!team && !requests.length && !matches.length) return null;
+        const latestRequest = requests[0] || null;
+        const requestTeam = latestRequest || {};
+        return {
+          id,
+          team: team || {
+            id,
+            name: requestTeam.teamName || matches[0]?.opponentName || 'Opponent team',
+            captain: requestTeam.captain || '',
+            location: '',
+            available: false,
+            playersCount: 0
+          },
+          requests,
+          matches
+        };
+      }).filter(Boolean);
+      const locations = Array.from(new Set(related.map(entry => String(entry.team.location || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+      const filtered = related.filter(({ team, requests, matches }) => {
         if (locationFilter !== 'all' && String(team.location || '') !== locationFilter) return false;
         if (availabilityFilter === 'available' && !team.available) return false;
         if (availabilityFilter === 'busy' && team.available) return false;
         if (query) {
-          const haystack = [team.name, team.captain, team.location, team.preferredGround, team.format, team.ballType, team.experience].join(' ').toLowerCase();
+          const haystack = [
+            team.name, team.captain, team.location,
+            ...requests.map(request => request.teamName),
+            ...matches.map(match => match.opponentName)
+          ].join(' ').toLowerCase();
           if (!haystack.includes(query)) return false;
         }
         return true;
       });
-      const cards = filtered.map(team => {
+      const cards = filtered.map(({ id: rawId, team, requests, matches }) => {
+        const id = escapeHtml(rawId);
         const logo = teamAvatarMarkup(team) || `<span class="font-display text-title-md">${escapeHtml(team.short || initialsFromName(team.name) || 'CT')}</span>`;
-        const availability = team.available ? 'Available' : 'Busy';
-        const upcoming = opponentUpcomingMatches(team);
-        const nextMatch = upcoming[0] || null;
-        const nextMatchLabel = nextMatch ? formatIndiaDateLong(nextMatch.date) : (team.available ? 'Available now' : 'No upcoming match');
-        const startTimeLabel = nextMatch && nextMatch.time ? formatTime12h(nextMatch.time) : 'Not scheduled';
-        const id = escapeHtml(team.id || '');
+        const availability = team.available ? 'Available' : 'Unavailable';
+        const latestRequest = requests[0] || null;
+        const requestStatus = latestRequest ? String(latestRequest.status || '') : '';
+        const incomingPending = latestRequest && latestRequest.direction === 'incoming' && requestStatus === 'Pending';
+        // 24-hour acceptance deadline display (backend timestamp).
+        let requestDeadline = '';
+        if (latestRequest && requestStatus === 'Pending') {
+          const deadline = Date.parse(latestRequest.respondBy || '');
+          if (Number.isFinite(deadline)) {
+            const diff = deadline - serverNow();
+            if (diff <= 0) requestDeadline = 'Acceptance window closed';
+            else {
+              const hours = Math.floor(diff / 3600000);
+              const minutes = Math.floor((diff % 3600000) / 60000);
+              requestDeadline = hours > 0 ? `${hours}h ${minutes}m left to respond` : `${minutes}m left to respond`;
+            }
+          }
+        }
+        // Match sections: next upcoming, active, or past-due within retention.
+        const liveMatch = matches.find(match => matchInProgress(match));
+        const expiredMatch = matches.find(match => matchTimePassed(match));
+        const upcomingMatch = matches
+          .filter(match => !matchTimePassed(match) && !matchInProgress(match) && match.status !== 'Completed')
+          .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt))[0] || null;
+        const completedMatch = matches.find(match => match.status === 'Completed');
+        const expiredRenewal = expiredMatch ? renewalForMatch(expiredMatch.id) : null;
+        const myRenewal = expiredMatch ? myRenewalForMatch(expiredMatch.id) : null;
+        const canRenew = expiredMatch ? canRenewMatch(expiredMatch) : false;
+        const expiry = expiredMatch ? calculateExpiryCountdown(expiredMatch) : null;
         return `
-          <article class="flex min-w-0 flex-col gap-1.5 rounded-xl border border-outline-variant/60 bg-surface/95 p-2 shadow-sm">
-            <div class="flex items-center gap-2">
-              <div class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 ${team.available ? 'border-emerald-400' : 'border-slate-300'} bg-primary-container text-on-primary-container">${logo}</div>
+          <article class="rounded-xl border border-outline-variant/60 bg-surface p-3 shadow-sm transition-shadow hover:shadow-md">
+            <div class="flex items-start gap-2.5">
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 ${team.available ? 'border-emerald-400' : 'border-slate-300'} bg-primary-container text-on-primary-container">
+                ${logo}
+              </div>
               <div class="min-w-0 flex-1">
                 <h3 class="truncate font-title text-[14px] font-extrabold leading-tight text-on-surface">${escapeHtml(team.name || 'Unnamed team')}</h3>
-                <p class="flex items-center gap-0.5 truncate font-body text-[10px] text-on-surface-variant"><span class="material-symbols-outlined text-[12px]" aria-hidden="true">location_on</span>${escapeHtml(team.location || 'Location not recorded')}</p>
+                <p class="flex items-center gap-0.5 truncate font-body text-[10px] leading-snug text-on-surface-variant"><span class="material-symbols-outlined text-[11px]" aria-hidden="true">location_on</span>${escapeHtml(team.location || 'Location not recorded')}</p>
+                <p class="truncate font-body text-[9.5px] font-medium text-on-surface-variant">Captain: ${escapeHtml(team.captain || 'Not recorded')}</p>
               </div>
-              <span class="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 font-label text-[9px] font-bold ${team.available ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-surface-container text-on-surface-variant ring-1 ring-outline-variant'}"><span class="h-1.5 w-1.5 rounded-full ${team.available ? 'bg-emerald-500' : 'bg-slate-400'}"></span>${availability}</span>
+              <span class="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 font-label text-[8.5px] font-bold ${team.available ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-surface-container text-on-surface-variant ring-1 ring-outline-variant'}">
+                <span class="h-1.5 w-1.5 rounded-full ${team.available ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}"></span>
+                ${availability}
+              </span>
             </div>
-            <dl class="grid grid-cols-2 gap-x-2 gap-y-1 rounded-lg border-y border-outline-variant/40 py-1.5 sm:grid-cols-4">
-              <div class="min-w-0"><dt class="font-label text-[8px] font-semibold uppercase tracking-wide text-on-surface-variant">Captain</dt><dd class="truncate font-title text-[11px] font-bold text-on-surface">${escapeHtml(team.captain || 'Not recorded')}</dd></div>
-              <div class="min-w-0"><dt class="font-label text-[8px] font-semibold uppercase tracking-wide text-on-surface-variant">Next Match</dt><dd class="truncate font-title text-[11px] font-bold text-on-surface">${escapeHtml(nextMatchLabel)}</dd></div>
-              <div class="min-w-0"><dt class="font-label text-[8px] font-semibold uppercase tracking-wide text-on-surface-variant">Start Time</dt><dd class="truncate font-title text-[11px] font-bold text-on-surface">${escapeHtml(startTimeLabel)}</dd></div>
-              <div class="min-w-0"><dt class="font-label text-[8px] font-semibold uppercase tracking-wide text-on-surface-variant">Format</dt><dd class="truncate font-title text-[11px] font-bold text-on-surface">${escapeHtml(team.format || 'Not recorded')}</dd></div>
-            </dl>
-            <div class="mt-auto flex items-center gap-1.5">
-              <button type="button" onclick="openTeamProfileModal('${id}')" class="min-h-9 flex-1 rounded-full border border-outline-variant px-2 py-1.5 font-label text-[11px] font-semibold text-on-surface hover:bg-surface-container">View Team</button>
-              <button type="button" onclick="openSendRequestModal('${id}')" class="min-h-9 flex-1 rounded-full bg-primary px-2 py-1.5 font-label text-[11px] font-semibold text-on-primary hover:bg-secondary">Send Match Request</button>
-              <button type="button" onclick="openTeamReportModal('${id}')" aria-label="Report team" title="Report team" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-error/40 text-error hover:bg-error/10"><span class="material-symbols-outlined text-[16px]">flag</span></button>
+            <div class="mt-2 grid grid-cols-2 gap-1.5 border-t border-outline-variant/25 pt-2 font-body text-[9.5px] text-on-surface-variant">
+              <p>Players: <span class="font-semibold text-on-surface">${escapeHtml(String(team.playersCount || team.players_count || 0))}</span></p>
+              <p>Format: <span class="font-semibold text-on-surface">${escapeHtml(team.format || 'Not recorded')}</span></p>
+              ${latestRequest ? `<p>Request: <span class="font-semibold ${requestStatus === 'Pending' ? 'text-primary' : requestStatus === 'Accepted' ? 'text-emerald-700' : 'text-error'}">${escapeHtml(requestStatus)}</span></p>` : ''}
+              ${latestRequest && latestRequest.requestDate ? `<p>Requested: <span class="font-semibold text-on-surface">${escapeHtml(latestRequest.requestDate)}</span></p>` : ''}
+            </div>
+            ${requestDeadline ? `<p class="mt-1.5 rounded-md bg-warning-container/30 px-2 py-1 font-label text-[9px] font-semibold text-on-warning-container">Acceptance deadline: ${escapeHtml(requestDeadline)}</p>` : ''}
+            ${liveMatch ? `<p class="mt-1.5 flex items-center gap-1 rounded-md bg-success-container/40 px-2 py-1 font-label text-[9px] font-semibold text-on-success-container"><span class="ctc-live-dot" aria-hidden="true"></span>Match in progress • ${escapeHtml(slotCardDateLabel(liveMatch.date))} ${escapeHtml(formatTime12h(liveMatch.time))}</p>` : ''}
+            ${upcomingMatch ? `<div class="mt-1.5 rounded-md bg-primary-container/25 px-2 py-1">
+              <p class="font-label text-[8px] font-bold uppercase tracking-wide text-primary">Upcoming Match</p>
+              <p class="truncate font-body text-[10px] font-semibold text-on-surface">${escapeHtml(slotCardDateLabel(upcomingMatch.date))} • ${escapeHtml(formatTime12h(upcomingMatch.time))}</p>
+            </div>` : ''}
+            ${completedMatch ? `<p class="mt-1.5 rounded-md bg-surface-container px-2 py-1 font-label text-[9px] font-semibold text-on-surface-variant">Completed • ${escapeHtml(slotCardDateLabel(completedMatch.date))}</p>` : ''}
+            ${expiredMatch ? `<div class="mt-1.5 rounded-md border border-warning/30 bg-warning-container/20 px-2 py-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="inline-flex items-center gap-1 font-label text-[8.5px] font-bold uppercase tracking-wide text-on-warning-container"><span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>Time Passed</span>
+                <span data-expiry-countdown="${escapeHtml(String(matchExpiryDeadline(expiredMatch)))}" class="font-label text-[8px] font-semibold text-on-warning-container"><span data-expiry-remaining>${expiry.passed ? 'Cleanup due' : `Expires in ${expiry.remaining}`}</span></span>
+              </div>
+              <p class="mt-0.5 truncate font-body text-[9px] text-on-surface-variant">Original: ${escapeHtml(slotCardDateLabel(expiredMatch.date))} • ${escapeHtml(formatTime12h(expiredMatch.time))}</p>
+              ${myRenewal
+                ? `<p class="mt-1 font-label text-[8.5px] font-semibold ${myRenewal.status === 'declined' ? 'text-error' : 'text-primary'}">${myRenewal.status === 'pending' ? 'Renewal pending approval' : myRenewal.status === 'accepted' ? 'Renewed' : 'Renewal rejected - opportunity used'}</p>`
+                : expiredRenewal && expiredRenewal.status === 'pending'
+                  ? `<p class="mt-1 font-label text-[8.5px] font-semibold text-primary">Opponent renewal pending</p>`
+                  : canRenew
+                    ? `<button type="button" onclick="openExpiredMatchModal('${escapeHtml(expiredMatch.id)}')" class="mt-1 inline-flex min-h-7 w-full items-center justify-center gap-1 rounded-full bg-primary px-2 font-label text-[9px] font-semibold text-on-primary"><span class="material-symbols-outlined text-[12px]" aria-hidden="true">event_repeat</span>Renewal Time</button>`
+                    : ''}
+            </div>` : ''}
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              <button type="button" onclick="openTeamProfileModal('${id}')" class="min-h-8 flex-1 rounded-full border border-outline-variant px-2 font-label text-[10px] font-semibold text-on-surface transition-colors hover:bg-surface-container">View Team Details</button>
+              ${(requestStatus === 'Accepted' || matches.length) ? `<button type="button" onclick="openChatWithTeam('${id}')" class="min-h-8 flex-1 rounded-full border border-primary/50 px-2 font-label text-[10px] font-semibold text-primary transition-colors hover:bg-primary/10">Open Chat</button>` : ''}
+              ${incomingPending ? `
+                <button type="button" onclick="respondToRequest('${escapeHtml(latestRequest.id)}', true)" class="min-h-8 flex-1 rounded-full bg-primary px-2 font-label text-[10px] font-semibold text-on-primary">Accept</button>
+                <button type="button" onclick="respondToRequest('${escapeHtml(latestRequest.id)}', false)" class="min-h-8 flex-1 rounded-full border border-error/40 bg-error/5 px-2 font-label text-[10px] font-semibold text-error">Reject</button>
+              ` : ''}
             </div>
           </article>`;
       }).join('');
@@ -8034,9 +8398,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
       return `
         <div class="flex flex-col gap-3 ctc-page-enter max-w-7xl min-w-0">
           <div>
-            <p class="font-label text-[10px] font-bold uppercase tracking-[0.16em] text-primary">Team Discovery</p>
+            <p class="font-label text-[10px] font-bold uppercase tracking-[0.16em] text-primary">Match Connections</p>
             <h1 class="font-display text-headline-md font-extrabold text-on-surface">Opponent Teams</h1>
-            <p class="font-body text-[12px] leading-snug text-on-surface-variant">Challenge local teams ready for a match.</p>
+            <p class="font-body text-[12px] leading-snug text-on-surface-variant">Teams connected to your match requests and confirmed matches.</p>
           </div>
 
           <div class="flex flex-col gap-2" aria-label="Opponent team filters">
@@ -8055,9 +8419,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
 
           ${cards ? `<div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 items-stretch">${cards}</div>` : `
             <section class="rounded-xl border border-outline-variant/60 bg-surface p-5 text-center">
-              <h2 class="font-title text-title-md font-bold">No opponent teams match</h2>
-              <p class="mt-1 font-body text-[12px] text-on-surface-variant">Clear filters or check back when verified teams publish availability.</p>
-              <button type="button" onclick="state.opponentSearch=''; state.opponentLocation='all'; state.opponentAvailability='all'; renderCurrentView();" class="mt-3 min-h-9 rounded-full bg-primary px-4 py-1.5 font-label text-[12px] font-semibold text-on-primary">Clear Filters</button>
+              <h2 class="font-title text-title-md font-bold">No opponent teams yet</h2>
+              <p class="mt-1 font-body text-[12px] text-on-surface-variant">Send a match request from Find Team and the team will appear here.</p>
+              <button type="button" onclick="navigateTo('find-teams')" class="mt-3 min-h-9 rounded-full bg-primary px-4 py-1.5 font-label text-[12px] font-semibold text-on-primary">Find a Team</button>
             </section>`}
         </div>`;
     }
@@ -8082,6 +8446,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
       ];
 
       const filtered = state.teams.filter(t => {
+        // Centralized availability rule: only teams with valid upcoming
+        // availability are discoverable. Expired availability is hidden
+        // without deleting the permanent team profile.
+        if (!teamHasUpcomingAvailability(t)) return false;
         if (state.activeFilter === 'nearby') {
           const myArea = (state.myTeam.location || '').split(',').pop().trim().toLowerCase();
           const teamArea = (t.location || '').split(',').pop().trim().toLowerCase();
@@ -10100,8 +10468,24 @@ function renderOwnedTeamsPanel() {
       };
 
       const renderRequestCard = (req, direction) => {
-        const canRespond = direction === 'incoming' && req.status === 'Pending';
+        // 24-hour acceptance deadline comes from the backend (respond_by).
+        const deadlineMs = req.respondBy
+          ? Date.parse(req.respondBy)
+          : req.createdAt ? Date.parse(req.createdAt) + 24 * 60 * 60 * 1000 : NaN;
+        const deadlinePassed = Number.isFinite(deadlineMs) && serverNow() > deadlineMs;
+        const effectiveStatus = req.status === 'Pending' && deadlinePassed ? 'Expired' : req.status;
+        const canRespond = direction === 'incoming' && req.status === 'Pending' && !deadlinePassed;
         const canChat = req.status === 'Accepted' && req.teamId;
+        let deadlineLabel = '';
+        if (req.status === 'Pending' && Number.isFinite(deadlineMs)) {
+          const diff = deadlineMs - serverNow();
+          if (diff <= 0) deadlineLabel = 'Acceptance window closed';
+          else {
+            const hours = Math.floor(diff / 3600000);
+            const minutes = Math.floor((diff % 3600000) / 60000);
+            deadlineLabel = hours > 0 ? `${hours}h ${minutes}m left to respond` : `${minutes}m left to respond`;
+          }
+        }
         return `
           <article class="flex flex-col gap-1.5 rounded-xl border border-outline-variant/60 bg-surface/90 p-2.5">
             <div class="flex items-start justify-between gap-2">
@@ -10112,9 +10496,10 @@ function renderOwnedTeamsPanel() {
                   <p class="truncate font-body text-[10.5px] leading-snug text-on-surface-variant">${direction === 'incoming' && req.captain ? `Capt: ${escapeHtml(req.captain)} · ` : ''}${escapeHtml(req.format || 'Format not set')}${req.matchType ? ` · ${escapeHtml(req.matchType)}` : ''}</p>
                 </div>
               </div>
-              ${statusBadgeHtml(req.status)}
+              ${statusBadgeHtml(effectiveStatus)}
             </div>
             ${req.message ? `<p class="font-body text-[11.5px] leading-snug text-on-surface">${escapeHtml(req.message)}</p>` : ''}
+            ${deadlineLabel ? `<p class="rounded-md ${deadlinePassed ? 'bg-error/10 text-error' : 'bg-warning-container/30 text-on-warning-container'} px-2 py-1 font-label text-[9.5px] font-semibold">${escapeHtml(deadlineLabel)}</p>` : ''}
             <div class="flex flex-wrap gap-1">
               ${metaChip('calendar_month', dateLabel(req))}
               ${metaChip('schedule', timeLabel(req))}
@@ -10451,14 +10836,51 @@ function renderOwnedTeamsPanel() {
       if (summary) summary.textContent = `${match.homeTeamName} vs ${match.awayTeamName} · ${formatScheduledDateTime(match.scheduledAt)}`;
       const renewal = renewalForMatch(matchId);
       const renewalEl = document.getElementById('ctc-match-expired-renewal');
-      if (renewalEl) {
-        renewalEl.innerHTML = renewal
-          ? `<p class="rounded-lg ${renewal.status === 'declined' ? 'bg-error/10 text-error' : 'bg-surface-container-low text-on-surface-variant'} px-2 py-1 font-label text-[10px] font-semibold">Renewal ${escapeHtml(renewal.status)}${renewal.status === 'pending' ? ' · waiting for opponent' : renewal.status === 'accepted' ? ' · ' + escapeHtml(formatScheduledDateTime(renewal.proposedScheduledAt)) : ''}</p>`
-          : '';
-      }
       const changeButton = document.getElementById('ctc-match-expired-change');
-      // Request Renewal is an expired-match, unused-renewal action only.
-      if (changeButton) changeButton.classList.toggle('hidden', !matchTimePassed(match) || Boolean(renewal));
+      const requestRenewalBtn = document.getElementById('ctc-request-renewal-btn');
+
+      // Determine current team's side (home or away)
+      const homeOwner = (state.ownedTeams || []).find(t => t.id === match.home_team_id)?.owner_id;
+      const awayOwner = (state.ownedTeams || []).find(t => t.id === match.away_team_id)?.owner_id;
+      const currentTeamSide = homeOwner && activeUser?.id === homeOwner ? 'home' : awayOwner && activeUser?.id === awayOwner ? 'away' : null;
+
+      // Build renewal status display and button visibility
+      if (renewal) {
+        const renewalTeamSide = renewal.teamSide;
+        const renewalStatusMap = {
+          declined: 'Your renewal request was declined. You cannot request another for this match.',
+          accepted: `Renewal accepted! New schedule: ${escapeHtml(formatScheduledDateTime(renewal.proposedScheduledAt))}`,
+          pending: `Waiting for ${renewalTeamSide === 'home' ? 'away' : 'home'} team to respond.`,
+          null: ''
+        };
+        const renewalStatusText = renewalStatusMap[renewal.status] || '';
+        renewalEl.innerHTML = `<p class="rounded-lg bg-surface-container-low text-on-surface-variant px-2 py-1 font-label text-[10px] font-semibold">Renewal: ${escapeHtml(renewalStatusText)}</p>`;
+
+        // Hide "Request Renewal" button if renewal already exists for THIS team
+        if (changeButton) {
+          if (renewalTeamSide === currentTeamSide) {
+            // Current team already sent a request (accepted or declined) - hide button
+            changeButton.classList.add('hidden');
+            if (requestRenewalBtn) requestRenewalBtn.classList.add('hidden');
+          } else {
+            // Other team sent a request - show status, current team can still send theirs
+            changeButton.classList.remove('hidden');
+            if (requestRenewalBtn) requestRenewalBtn.classList.remove('hidden');
+            renewalEl.innerHTML += `<p class="mt-1 font-label text-[9px] text-on-surface-variant small">· ${renewalStatusText}</p>`;
+          }
+        }
+        // If current team's request is not pending (accepted/declined), definitely hide button
+        if (renewal.status !== 'pending' && renewalTeamSide === currentTeamSide) {
+          if (changeButton) changeButton.classList.add('hidden');
+          if (requestRenewalBtn) requestRenewalBtn.classList.add('hidden');
+        }
+      } else {
+        // No renewal request yet for either team - show "Request Renewal" button
+        if (changeButton) changeButton.classList.remove('hidden');
+        if (requestRenewalBtn) requestRenewalBtn.classList.remove('hidden');
+        renewalEl.innerHTML = '';
+      }
+
       openModal('ctc-match-expired-modal');
     }
 
@@ -10697,7 +11119,13 @@ function renderOwnedTeamsPanel() {
           p_away_xi: awayXi
         });
         if (error) throw error;
-        match.startedAt = (data && data.started_at) || new Date().toISOString();
+        // Only set started_at if the RPC returned it; never fall back to current time
+        // as that would make an unfinished match appear "In Progress" incorrectly.
+        if (data && data.started_at) {
+          match.startedAt = data.started_at;
+        } else {
+          match.startedAt = null;
+        }
         notStartedMatchId = null;
         compactLiveBoard.key = '';
         closeModal('ctc-player-setup-modal');
@@ -11478,7 +11906,11 @@ function renderOwnedTeamsPanel() {
       if (!activeMatch || !data?.scoreboard) {
         const scoreboardIds = new Set(state.scoreboards.map(scoreboard => scoreboard.matchId));
         const matches = state.matches.filter(match =>
-          match.status === 'Match Confirmed' || (match.status === 'Completed' && scoreboardIds.has(match.id))
+          (match.status === 'Match Confirmed' || (match.status === 'Completed' && scoreboardIds.has(match.id)))
+          // A past-due incomplete match disappears from active sections once
+          // its 72-hour retention deadline has passed. The backend cleanup
+          // removes the row; this keeps the UI consistent in between runs.
+          && (match.status === 'Completed' || matchInProgress(match) || !matchPastRetention(match))
         );
         const notStartedMatch = notStartedMatchId ? state.matches.find(item => item.id === notStartedMatchId) : null;
         const notStartedPanel = notStartedMatch ? `
@@ -11513,7 +11945,13 @@ function renderOwnedTeamsPanel() {
           const badge = statusInfo.tone === 'live'
             ? '<span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-container px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-success-container"><span class="ctc-live-dot" aria-hidden="true"></span>In Progress</span>'
             : statusInfo.tone === 'expired'
-              ? '<span class="ctc-status-expired inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide"><span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>Time Passed</span>'
+              ? (() => {
+                  const expiry = calculateExpiryCountdown(match);
+                  return `<div class="flex shrink-0 flex-col items-end gap-0.5">
+                    <span class="ctc-status-expired inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide"><span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>Time Passed</span>
+                    <span data-expiry-countdown="${escapeHtml(String(matchExpiryDeadline(match)))}" class="rounded-md bg-warning-container/25 px-1.5 py-0.5 font-label text-[8.5px] font-semibold text-on-warning-container"><span data-expiry-remaining>${expiry.passed ? 'Cleanup due' : `Expires in ${expiry.remaining}`}</span> • Ends ${escapeHtml(formatExpiryDeadline(match))}</span>
+                  </div>`;
+                })()
               : statusInfo.tone === 'completed'
                 ? '<span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-container-high px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-surface-variant"><span class="material-symbols-outlined text-[11px]" aria-hidden="true">task_alt</span>Match Finished</span>'
                 : statusInfo.tone === 'error'
@@ -11536,11 +11974,9 @@ function renderOwnedTeamsPanel() {
             ${renewalLine ? `<p class="flex items-center gap-1 font-label text-[9.5px] font-semibold ${renewal && renewal.status === 'declined' ? 'text-error' : 'text-primary'}"><span class="material-symbols-outlined text-[12px]" aria-hidden="true">published_with_changes</span>${escapeHtml(renewalLine)}</p>` : ''}
             <div class="flex gap-1.5 border-t border-outline-variant/40 pt-2">
               <button type="button" onclick="openScoreboardForMatch('${match.id}')" class="min-h-8 flex-1 rounded-lg bg-primary px-2.5 font-label text-[10.5px] font-semibold text-on-primary shadow-sm transition-all hover:brightness-105 active:scale-[0.99]">Open Scoreboard</button>
-              ${statusInfo.tone === 'expired' && !renewal
-                ? `<button type="button" onclick="openReschedulePicker('${match.id}')" class="ctc-renewal-btn inline-flex min-h-8 flex-1 items-center justify-center gap-1 rounded-lg px-2.5 font-label text-[10.5px] font-semibold transition-all active:scale-[0.99]"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">event_repeat</span>Request Renewal</button>`
-                : canStart
-                  ? `<button type="button" onclick="openPlayerSetup('${match.id}')" class="inline-flex min-h-8 flex-1 items-center justify-center gap-1 rounded-lg border border-outline-variant bg-surface px-2.5 font-label text-[10.5px] font-semibold text-on-surface transition-colors hover:bg-surface-container"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">sports_cricket</span>Start Match</button>`
-                  : ''}
+              ${statusInfo.tone === 'expired' ? renewalActionMarkup(match) : canStart
+                ? `<button type="button" onclick="openPlayerSetup('${match.id}')" class="inline-flex min-h-8 flex-1 items-center justify-center gap-1 rounded-lg border border-outline-variant bg-surface px-2.5 font-label text-[10.5px] font-semibold text-on-surface transition-colors hover:bg-surface-container"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">sports_cricket</span>Start Match</button>`
+                : ''}
             </div>
           </article>`;
         }).join('');
@@ -11950,8 +12386,81 @@ function renderOwnedTeamsPanel() {
     // -> COMPLETED. Cancelled stays separate. started_at is the persisted
     // marker; matches.status keeps its existing 'scheduled' value so ticket,
     // cancellation and availability logic keep working.
+    // Authoritative 72-hour retention deadline. Derived from the database's
+    // scheduled_at (never from the current browser time), so refreshing,
+    // logging out or reopening the app can never restart the countdown.
+    function matchExpiryDeadline(match) {
+      const startsAt = Date.parse(match && match.scheduledAt);
+      if (!Number.isFinite(startsAt)) return NaN;
+      return startsAt
+        + (Number(match.durationMinutes) || 90) * 60000
+        + 72 * 60 * 60 * 1000;
+    }
+
+    function matchPastRetention(match) {
+      const deadline = matchExpiryDeadline(match);
+      return Number.isFinite(deadline) && serverNow() > deadline;
+    }
+
+    // Calculate time remaining until the expiry deadline (72 hours after match expiry).
+    // Returns an object with days, hours, minutes, and a human-readable string.
+    // If the deadline has already passed, returns { passed: true }.
+    function calculateExpiryCountdown(match) {
+      const deadline = matchExpiryDeadline(match);
+      if (!Number.isFinite(deadline)) return { remaining: 'N/A', passed: false };
+      const diff = deadline - serverNow();
+
+      if (diff <= 0) {
+        return { passed: true, remaining: 'Expired' };
+      }
+
+      const totalSeconds = Math.floor(diff / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+
+      const remaining = days > 0
+        ? `${days}d ${hours}h ${minutes}m`
+        : hours > 0
+          ? `${hours}h ${minutes}m`
+          : `${minutes}m`;
+
+      return { passed: false, remaining };
+    }
+
+    // Format expiry deadline date for display
+    function formatExpiryDeadline(match) {
+      const deadline = matchExpiryDeadline(match);
+      if (!Number.isFinite(deadline)) return '';
+      const d = new Date(deadline);
+      const options = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true };
+      const fmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', ...options });
+      return fmt.format(d);
+    }
+
+    // 24-hour acceptance deadline for match requests (backend respond_by).
+    function requestDeadlinePassed(request) {
+      if (!request) return false;
+      const deadline = request.respondBy
+        ? Date.parse(request.respondBy)
+        : request.createdAt ? Date.parse(request.createdAt) + 24 * 60 * 60 * 1000 : NaN;
+      return Number.isFinite(deadline) && serverNow() > deadline;
+    }
+
     function matchInProgress(match) {
-      return Boolean(match && match.startedAt && match.status !== 'Completed' && match.status !== 'Cancelled');
+      if (!match || match.status === 'Completed' || match.status === 'Cancelled') return false;
+      const startsAt = Date.parse(match.scheduledAt);
+      if (!Number.isFinite(startsAt)) return false;
+      // Genuinely active only inside the real match window: from 2 hours
+      // before the scheduled start until 2 hours after the scheduled end.
+      // Older matches can never be In Progress, even if started_at was set.
+      const now = serverNow();
+      const endsAt = startsAt + (Number(match.durationMinutes) || 90) * 60000;
+      if (now < startsAt - 2 * 60 * 60000) return false;
+      if (now > endsAt + 2 * 60 * 60000) return false;
+      if (match.startedAt) return true;
+      // Boards started before started_at existed still count while active.
+      return (state.scoreboards || []).some(board => board.matchId === match.id && board.status === 'live');
     }
 
     function matchLifecycleStatus(match) {
@@ -11983,18 +12492,71 @@ function renderOwnedTeamsPanel() {
       return fmt.format(scheduled) === fmt.format(new Date(serverNow()));
     }
 
+    // Return the most recent renewal request for a match, with team info.
+    // Returns { request, status, teamSide: 'home'|'away'|null, requesterTeamId } or null.
     function renewalForMatch(matchId) {
-      return (state.rescheduleRequests || [])
-        .filter(request => request.matchId === matchId)
-        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))[0] || null;
+      const requests = (state.rescheduleRequests || [])
+        .filter(request => request.matchId === matchId);
+      if (!requests.length) return null;
+      const sorted = [...requests].sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      const request = sorted[0];
+      const match = (state.matches || []).find(item => item.id === matchId);
+      const requesterTeamId = request.requesterTeamId;
+      let teamSide = null;
+      if (match) {
+        if (requesterTeamId === match.homeTeamId) teamSide = 'home';
+        else if (requesterTeamId === match.awayTeamId) teamSide = 'away';
+      }
+      return { request, status: request.status, teamSide, requesterTeamId, proposedScheduledAt: request.proposedScheduledAt };
+    }
+
+    // The renewal request sent by any of the signed-in user's teams, if any.
+    function myRenewalForMatch(matchId) {
+      const ownedIds = new Set([state.myTeam?.id, ...(state.ownedTeams || []).map(team => team.id)].filter(Boolean));
+      return (state.rescheduleRequests || []).find(request =>
+        request.matchId === matchId && ownedIds.has(request.requesterTeamId)
+      ) || null;
+    }
+
+    // True when this match can still be renewed by the signed-in user:
+    // expired, inside the 72-hour window, no renewal used by this team and no
+    // pending renewal from either team.
+    function canRenewMatch(match) {
+      if (!match || !matchTimePassed(match) || matchPastRetention(match)) return false;
+      if (myRenewalForMatch(match.id)) return false;
+      return !(state.rescheduleRequests || []).some(request => request.matchId === match.id && request.status === 'pending');
+    }
+
+    // Shared renewal action for Live Scoreboard / Match Dashboard / Opponent Team.
+    // One independent opportunity per team; never a second request for the same team.
+    function renewalActionMarkup(match) {
+      if (!match || !matchTimePassed(match)) return '';
+      if (matchPastRetention(match)) {
+        return '<p class="font-label text-[9px] text-on-surface-variant">Retention window ended</p>';
+      }
+      if (canRenewMatch(match)) {
+        return `<button type="button" onclick="openExpiredMatchModal('${escapeHtml(match.id)}')" class="ctc-renewal-btn inline-flex min-h-8 flex-1 items-center justify-center gap-1 rounded-lg px-2.5 font-label text-[10.5px] font-semibold transition-all active:scale-[0.99]"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">event_repeat</span>Renewal Time</button>`;
+      }
+      const mine = myRenewalForMatch(match.id);
+      if (mine) {
+        const labels = { pending: 'Renewal pending approval', accepted: 'Renewal accepted', declined: 'Renewal rejected · opportunity used' };
+        return `<p class="font-label text-[9px] font-semibold ${mine.status === 'declined' ? 'text-error' : 'text-primary'}">${escapeHtml(labels[mine.status] || 'Renewal used')}</p>`;
+      }
+      const other = renewalForMatch(match.id);
+      if (other && other.status === 'pending') {
+        return `<p class="font-label text-[9px] font-semibold text-primary">Opponent renewal pending</p>`;
+      }
+      return '<p class="font-label text-[9px] text-on-surface-variant">No renewal available</p>';
     }
 
     function matchStatusInfo(match) {
       if (!match) return { label: 'Unknown', tone: 'neutral' };
       if (match.status === 'Cancelled') return { label: 'Cancelled', tone: 'error' };
       if (match.status === 'Completed') return { label: 'Match Finished', tone: 'completed' };
-      if (matchInProgress(match)) return { label: 'In Progress', tone: 'live' };
+      // FIX: Check matchTimePassed BEFORE matchInProgress so expired matches
+      // never show as In Progress, even if startedAt was set erroneously.
       if (matchTimePassed(match)) return { label: 'Time Passed', tone: 'expired' };
+      if (matchInProgress(match)) return { label: 'In Progress', tone: 'live' };
       return { label: 'Upcoming', tone: 'upcoming' };
     }
 
@@ -12043,15 +12605,23 @@ function renderOwnedTeamsPanel() {
         match.overs ? `${match.overs} overs` : ''
       ].filter(Boolean).join(' • ');
       const pendingResult = Boolean(options.pendingResult);
+      // Determine the badge status using the fixed matchStatusInfo logic
+      const statusInfo = matchStatusInfo(match);
       const badge = pendingResult
         ? '<span class="inline-flex items-center gap-1 rounded-full bg-warning-container px-2 py-0.5 font-label text-[10px] font-semibold text-on-warning-container"><span class="material-symbols-outlined text-[12px]" aria-hidden="true">hourglass_top</span>Pending Result</span>'
-        : matchInProgress(match)
+        : statusInfo.tone === 'live'
           ? '<span class="inline-flex items-center gap-1 rounded-full bg-success-container px-2 py-0.5 font-label text-[10px] font-semibold text-on-success-container"><span class="ctc-live-dot" aria-hidden="true"></span>In Progress</span>'
-          : match.status === 'Match Confirmed'
-            ? '<span class="inline-flex items-center gap-1 rounded-full bg-success-container px-2 py-0.5 font-label text-[10px] font-semibold text-on-success-container"><span class="material-symbols-outlined text-[12px]" aria-hidden="true">check</span>Match Confirmed</span>'
-            : statusBadgeHtml(match.status);
+          : statusInfo.tone === 'expired'
+            ? '<span class="inline-flex items-center gap-1 rounded-full bg-surface-container px-2 py-0.5 font-label text-[10px] font-semibold text-on-surface-variant"><span class="material-symbols-outlined text-[12px]" aria-hidden="true">timer</span>Time Passed</span>'
+            : statusInfo.tone === 'completed'
+              ? '<span class="inline-flex items-center gap-1 rounded-full bg-surface-container-high px-2 py-0.5 font-label text-[10px] font-semibold text-on-surface-variant"><span class="material-symbols-outlined text-[11px]" aria-hidden="true">task_alt</span>Match Finished</span>'
+              : '<span class="inline-flex items-center gap-1 rounded-full bg-primary-container/60 px-2 py-0.5 font-label text-[10px] font-semibold text-on-primary-container">Upcoming</span>';
       const openDetails = `openMatchDetailsModal('${escapeHtml(match.id)}')`;
       const renewal = options.showRenewal ? renewalForMatch(match.id) : null;
+      // Calculate expiry countdown for expired incomplete matches
+      const expiryInfo = match.status !== 'Completed' && match.status !== 'Cancelled'
+        ? calculateExpiryCountdown(match)
+        : { passed: false, remaining: '' };
       return `
         <article role="button" tabindex="0" aria-label="Open match details: ${escapeHtml(myTeamName)} vs ${escapeHtml(opponent)}" onclick="${openDetails}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${openDetails}}" class="cursor-pointer rounded-xl border border-outline-variant/60 bg-surface p-2.5 shadow-sm transition-colors hover:bg-surface-container-low/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
           ${renewal && renewal.status === 'accepted' ? `<p class="mb-1 flex items-center gap-1 rounded-md bg-primary-container/30 px-1.5 py-0.5 font-label text-[9px] font-semibold text-primary"><span class="material-symbols-outlined text-[11px]" aria-hidden="true">event_repeat</span>Renewed: ${escapeHtml(formatScheduledDateTime(renewal.proposedScheduledAt))}</p>` : ''}
@@ -12062,11 +12632,13 @@ function renderOwnedTeamsPanel() {
               <p class="mt-0.5 flex items-center gap-1 font-body text-[10.5px] leading-snug text-on-surface-variant"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">calendar_month</span><span class="truncate">${escapeHtml(metaLine)}</span></p>
               <p class="mt-0.5 flex items-center gap-1 font-body text-[10.5px] leading-snug text-on-surface-variant"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">location_on</span><span class="truncate">${escapeHtml(ground)}</span></p>
               ${match.result ? `<p class="mt-0.5 truncate font-body text-[10.5px] leading-snug text-on-surface-variant">${escapeHtml(match.result)}</p>` : ''}
+              ${expiryInfo.passed ? '' : expiryInfo.remaining !== 'N/A' && expiryInfo.remaining !== 'Expired' ? `\n                <p class="mt-1 flex items-center gap-2 font-body text-[9px] text-on-surface-variant"><span class="material-symbols-outlined text-[11px]" aria-hidden="true">timer</span><span data-expiry-countdown="${escapeHtml(String(matchExpiryDeadline(match)))}" class="font-label text-[9px]"><span data-expiry-remaining>Expires in ${expiryInfo.remaining}</span> • Ends ${escapeHtml(formatExpiryDeadline(match))}</span></p>` : ''}
             </div>
           </div>
           <div class="mt-1.5 flex items-center justify-between gap-1.5 border-t border-outline-variant/40 pt-1.5">
             ${badge}
             <div class="flex shrink-0 items-center gap-1.5">
+              ${matchTimePassed(match) && canRenewMatch(match) ? `<button type="button" onclick="event.stopPropagation(); openExpiredMatchModal('${escapeHtml(match.id)}')" class="inline-flex min-h-8 items-center gap-1 rounded-full bg-primary px-2.5 font-label text-[10px] font-semibold text-on-primary"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">event_repeat</span>Renewal Time</button>` : ''}
               <button type="button" onclick="event.stopPropagation(); ${openDetails}" class="inline-flex min-h-8 items-center rounded-full border border-outline-variant px-2.5 font-label text-[10.5px] font-semibold text-on-surface transition-colors hover:bg-surface-container">View Details</button>
               ${match.opponentId ? `<button type="button" onclick="event.stopPropagation(); openChatWithTeam('${escapeHtml(match.opponentId)}')" aria-label="Message ${escapeHtml(opponent)} captain" class="flex h-8 w-8 items-center justify-center rounded-full bg-surface-container text-on-surface-variant transition-colors hover:bg-primary-container hover:text-primary"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">chat_bubble</span></button>` : ''}
             </div>
@@ -12078,13 +12650,17 @@ function renderOwnedTeamsPanel() {
       const isHistory = mode === 'history';
       const tab = isHistory ? 'completed' : state.matchDashboardTab;
       const now = Date.now();
-      // Future fixtures only, nearest first; anything already finished moves to
-      // Completed as a Pending Result while its real status is untouched.
+      // Strictly upcoming: future start, not live, not past-due, not completed.
       const upcomingMatches = state.matches
-        .filter(m => m.status === 'Match Confirmed' && !matchIsPast(m, now))
+        .filter(m => m.status === 'Match Confirmed' && !matchIsPast(m, now) && !matchInProgress(m) && !matchTimePassed(m))
         .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
-      const pendingResultMatches = state.matches
-        .filter(m => m.status === 'Match Confirmed' && matchIsPast(m, now))
+      const activeMatches = state.matches
+        .filter(m => m.status === 'Match Confirmed' && matchInProgress(m))
+        .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
+      // Past / expired incomplete matches: TIME PASSED, kept for exactly 72
+      // hours from the scheduled expiry, then hidden from active sections.
+      const pastMatches = state.matches
+        .filter(m => m.status === 'Match Confirmed' && matchTimePassed(m) && !matchPastRetention(m))
         .sort((a, b) => Date.parse(b.scheduledAt) - Date.parse(a.scheduledAt));
       const completedMatches = state.matches
         .filter(m => m.status === 'Completed')
@@ -12092,12 +12668,14 @@ function renderOwnedTeamsPanel() {
       const cancelledMatches = state.matches
         .filter(m => m.status === 'Cancelled')
         .sort((a, b) => Date.parse(b.scheduledAt) - Date.parse(a.scheduledAt));
-      const pendingRequests = state.matchRequests.filter(r => r.status === 'Pending');
+      const pendingRequests = state.matchRequests.filter(r => r.status === 'Pending' && !requestDeadlinePassed(r));
       const tabs = [
-        { key: 'upcoming', label: 'Upcoming / Confirmed', count: upcomingMatches.length },
+        { key: 'upcoming', label: 'Upcoming', count: upcomingMatches.length },
+        { key: 'active', label: 'Active', count: activeMatches.length },
+        { key: 'past', label: 'Past Matches', count: pastMatches.length },
         { key: 'pending', label: 'Pending Requests', count: pendingRequests.length },
-        { key: 'completed', label: 'Completed Matches', count: completedMatches.length + pendingResultMatches.length },
-        { key: 'cancelled', label: 'Cancelled Matches', count: cancelledMatches.length }
+        { key: 'completed', label: 'Completed', count: completedMatches.length },
+        { key: 'cancelled', label: 'Cancelled', count: cancelledMatches.length }
       ];
       const emptyState = message => `<p class="rounded-xl border border-dashed border-outline-variant/70 bg-surface-container-low/60 px-3 py-3 text-center font-body text-[11.5px] text-on-surface-variant">${message}</p>`;
 
@@ -12131,10 +12709,17 @@ function renderOwnedTeamsPanel() {
         itemsHtml = upcomingMatches.length
           ? upcomingMatches.map(m => renderMatchDashboardCard(m)).join('')
           : emptyState('No upcoming confirmed matches.');
+      } else if (tab === 'active') {
+        itemsHtml = activeMatches.length
+          ? activeMatches.map(m => renderMatchDashboardCard(m)).join('')
+          : emptyState('No matches are live right now.');
+      } else if (tab === 'past') {
+        itemsHtml = pastMatches.length
+          ? pastMatches.map(m => renderMatchDashboardCard(m, { showRenewal: true })).join('')
+          : emptyState('No past matches inside the 72-hour retention window.');
       } else if (tab === 'completed') {
-        const list = isHistory ? completedMatches : [...pendingResultMatches, ...completedMatches];
-        itemsHtml = list.length
-          ? list.map(m => renderMatchDashboardCard(m, { pendingResult: m.status === 'Match Confirmed', showRenewal: isHistory })).join('')
+        itemsHtml = completedMatches.length
+          ? completedMatches.map(m => renderMatchDashboardCard(m, { showRenewal: isHistory })).join('')
           : emptyState('No completed matches yet.');
       } else {
         itemsHtml = cancelledMatches.length
@@ -12199,6 +12784,12 @@ function renderOwnedTeamsPanel() {
       const contactAuthorized = Boolean(conv.contactAuthorized);
       const relatedReq = state.matchRequests.find(r => r.teamId === activeTeam.id);
       const relatedMatch = state.matches.find(m => m.opponentId === activeTeam.id && m.status === 'Match Confirmed');
+      // Past-due match inside its 72-hour window: show the same countdown and
+      // one-time renewal control as the other pages, so both teams stay in sync.
+      const chatPastMatch = state.matches
+        .filter(m => m.opponentId === activeTeam.id && m.status === 'Match Confirmed' && matchTimePassed(m) && !matchPastRetention(m))
+        .sort((a, b) => Date.parse(b.scheduledAt) - Date.parse(a.scheduledAt))[0] || null;
+      const chatExpiry = chatPastMatch ? calculateExpiryCountdown(chatPastMatch) : null;
       const matchStatus = relatedMatch ? 'Match Confirmed' : (relatedReq ? relatedReq.status : 'Open Discussion');
       const matchDateStr = relatedMatch ? `${relatedMatch.date} • ${relatedMatch.time}` : (relatedReq ? `${relatedReq.date} • ${relatedReq.time}` : 'Flexible Weekend');
 
@@ -12282,6 +12873,16 @@ function renderOwnedTeamsPanel() {
                     <button type="button" onclick="setMobileChatPane('info')" class="lg:hidden px-3 py-1 rounded-full bg-primary-container text-on-primary-container text-label-sm">Team Info</button>
                   </div>
               </div>
+
+              ${chatPastMatch ? `
+                <div class="mx-3 mt-2 rounded-lg border border-warning/30 bg-warning-container/20 px-2.5 py-1.5" aria-label="Match expiry notice">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-label text-[9px] font-bold uppercase tracking-wide text-on-warning-container">Time Passed</span>
+                    <span data-expiry-countdown="${escapeHtml(String(matchExpiryDeadline(chatPastMatch)))}" class="font-label text-[8.5px] font-semibold text-on-warning-container"><span data-expiry-remaining>${chatExpiry.passed ? 'Cleanup due' : `Expires in ${chatExpiry.remaining}`}</span></span>
+                  </div>
+                  <p class="mt-0.5 font-body text-[9px] leading-snug text-on-surface-variant">${escapeHtml(slotCardDateLabel(chatPastMatch.date))} • ${escapeHtml(formatTime12h(chatPastMatch.time))} · ${escapeHtml(chatPastMatch.homeTeamName)} vs ${escapeHtml(chatPastMatch.awayTeamName)}</p>
+                  <div class="mt-1 flex items-center gap-1.5">${renewalActionMarkup(chatPastMatch)}</div>
+                </div>` : ''}
 
               <!-- Messages Feed -->
               <div id="ctc-chat-scroll" class="flex-1 p-gutter-md overflow-y-auto flex flex-col gap-gutter-md max-h-[430px]">
@@ -13337,14 +13938,10 @@ function renderOwnedTeamsPanel() {
     // Every upcoming confirmed booking, each pass rendered from its own match row
     // so information from different bookings can never be mixed.
     function upcomingConfirmedMatches() {
-      const now = Date.now();
       return state.matches
         .filter(match => match.status === 'Match Confirmed' && match.ticketToken && match.scheduledAt)
-        .filter(match => {
-          const startsAt = Date.parse(match.scheduledAt);
-          const endsAt = startsAt + (Number(match.durationMinutes) || 90) * 60000;
-          return Number.isFinite(startsAt) && endsAt >= now;
-        })
+        // Only genuinely upcoming/active matches, never past-due ones.
+        .filter(match => !matchTimePassed(match) && !matchPastRetention(match))
         .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
     }
 
