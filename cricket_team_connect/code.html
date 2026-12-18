@@ -2063,6 +2063,55 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
     </section>
   </div>
 
+  <!-- MODAL: MATCH TIME EXPIRED -->
+  <div id="ctc-match-expired-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-match-expired-title" class="hidden fixed inset-0 z-[82] flex items-center justify-center bg-scrim/50 p-2.5 backdrop-blur-sm sm:p-gutter-md" onclick="if (event.target === this) closeModal('ctc-match-expired-modal')">
+    <section class="w-full max-w-md rounded-2xl border border-outline-variant bg-surface p-3 shadow-xl ctc-page-enter sm:p-4">
+      <div class="flex items-start gap-2">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-container-high text-on-surface-variant"><span class="material-symbols-outlined text-[19px]" aria-hidden="true">event_busy</span></span>
+        <div class="min-w-0">
+          <h2 id="ctc-match-expired-title" class="font-display text-[16px] font-extrabold leading-tight text-on-surface">Match Time Expired</h2>
+          <p id="ctc-match-expired-summary" class="mt-0.5 truncate font-body text-[10.5px] text-on-surface-variant"></p>
+        </div>
+      </div>
+      <p class="mt-2 font-body text-[11.5px] leading-snug text-on-surface-variant">Your scheduled match time has passed. You can reschedule this match with the opponent team's approval or create a new team and book another match.</p>
+      <div class="mt-3 flex gap-2">
+        <button type="button" id="ctc-match-expired-change" onclick="openReschedulePicker(expiredMatchId, true)" class="inline-flex min-h-9 flex-1 items-center justify-center gap-1 rounded-xl bg-primary px-2 font-label text-[11px] font-semibold text-on-primary"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit_calendar</span>Change Date</button>
+        <button type="button" onclick="closeModal('ctc-match-expired-modal')" class="min-h-9 flex-1 rounded-xl border border-outline-variant bg-surface font-label text-[11px] font-semibold text-on-surface">Close</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: CHANGE DATE (reschedule request) -->
+  <div id="ctc-reschedule-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-reschedule-title" class="hidden fixed inset-0 z-[83] flex items-center justify-center bg-scrim/50 p-2.5 backdrop-blur-sm sm:p-gutter-md" onclick="if (event.target === this) closeModal('ctc-reschedule-modal')">
+    <section class="w-full max-w-md rounded-2xl border border-outline-variant bg-surface p-3 shadow-xl ctc-page-enter sm:p-4">
+      <div class="flex items-start justify-between gap-2">
+        <h2 id="ctc-reschedule-title" class="font-display text-[16px] font-extrabold leading-tight text-on-surface">Change Match Date</h2>
+        <button type="button" onclick="closeModal('ctc-reschedule-modal')" aria-label="Close change date" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-container"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span></button>
+      </div>
+      <div id="ctc-reschedule-body" class="mt-2"></div>
+    </section>
+  </div>
+
+  <!-- MODAL: SCOREBOARD DATE NOTICE -->
+  <div id="ctc-scoreboard-date-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-scoreboard-date-title" class="hidden fixed inset-0 z-[82] flex items-center justify-center bg-scrim/50 p-2.5 backdrop-blur-sm sm:p-gutter-md" onclick="if (event.target === this) closeModal('ctc-scoreboard-date-modal')">
+    <section class="w-full max-w-sm rounded-2xl border border-outline-variant bg-surface p-3 shadow-xl ctc-page-enter sm:p-4">
+      <h2 id="ctc-scoreboard-date-title" class="font-display text-[15px] font-extrabold leading-tight text-on-surface">Scoreboard not available</h2>
+      <div id="ctc-scoreboard-date-body" class="mt-1.5"></div>
+      <button type="button" onclick="closeModal('ctc-scoreboard-date-modal')" class="mt-3 min-h-9 w-full rounded-xl border border-outline-variant bg-surface font-label text-[11px] font-semibold text-on-surface">Close</button>
+    </section>
+  </div>
+
+  <!-- MODAL: OPTIONAL MATCH REMINDER -->
+  <div id="ctc-match-reminder-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-match-reminder-title" class="hidden fixed inset-0 z-[82] flex items-center justify-center bg-scrim/50 p-2.5 backdrop-blur-sm sm:p-gutter-md" onclick="if (event.target === this) closeModal('ctc-match-reminder-modal')">
+    <section class="w-full max-w-sm rounded-2xl border border-outline-variant bg-surface p-3 shadow-xl ctc-page-enter sm:p-4">
+      <div class="flex items-start justify-between gap-2">
+        <h2 id="ctc-match-reminder-title" class="flex items-center gap-1 font-display text-[15px] font-extrabold leading-tight text-on-surface"><span class="material-symbols-outlined text-[17px] text-primary" aria-hidden="true">notifications_active</span>Match Reminder</h2>
+        <button type="button" onclick="closeModal('ctc-match-reminder-modal')" aria-label="Close reminder" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-container"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span></button>
+      </div>
+      <div id="ctc-match-reminder-body" class="mt-1.5"></div>
+    </section>
+  </div>
+
   <div id="ctc-match-pass-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-match-pass-confirm-title" class="hidden fixed inset-0 z-[85] flex items-center justify-center overflow-y-auto overscroll-contain p-gutter-md bg-scrim/60 backdrop-blur-sm">
     <section class="ctc-pass-confirm-card relative w-full max-w-md overflow-hidden rounded-[28px] border border-emerald-200 bg-white p-5 shadow-2xl">
       <div aria-hidden="true" class="pointer-events-none absolute -top-24 left-1/2 h-52 w-52 -translate-x-1/2 rounded-full bg-emerald-400/25 blur-3xl"></div>
@@ -2501,6 +2550,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
         teamBeforeEditId: null,
         teams: [],
         matchRequests: [],
+        rescheduleRequests: [],
         matches: [],
         scoreboards: [],
         matchCancellationRequests: [],
@@ -3505,7 +3555,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
       const client = window.CRIC_SUPABASE_CLIENT;
       const { error: cancellationExpiryError } = await client.rpc('expire_overdue_match_cancellations');
       if (cancellationExpiryError) throw cancellationExpiryError;
-      const [ownTeamsResult, privateTeamDetailsResult, publicTeamsResult, requestsResult, matchesResult, scoreboardsResult, cancellationRequestsResult, cooldownsResult, notificationsResult, conversationsResult] = await Promise.all([
+      const [ownTeamsResult, privateTeamDetailsResult, publicTeamsResult, requestsResult, matchesResult, scoreboardsResult, cancellationRequestsResult, rescheduleRequestsResult, cooldownsResult, notificationsResult, conversationsResult] = await Promise.all([
         client.from('teams')
           .select('id,team_slot,name,logo_path,avatar,ground_map_url,captain_name,roster,location,format,ball_type,available,available_dates,preferred_ground,players_count,experience,description')
           .eq('owner_id', user.id).is('archived_at', null).order('team_slot', { ascending: true }).limit(3),
@@ -3527,6 +3577,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
         client.from('match_cancellation_requests')
           .select('id,match_id,requester_team_id,requested_by,reason,other_reason,status,response_note,created_at,responded_at')
           .order('created_at', { ascending: false }).limit(100),
+        client.from('match_reschedule_requests')
+          .select('id,match_id,requested_by,requester_team_id,previous_scheduled_at,proposed_scheduled_at,status,created_at')
+          .eq('status', 'pending').order('created_at', { ascending: false }).limit(50),
         client.from('team_cooldowns')
           .select('team_id,match_id,reason,started_at,expires_at')
           .eq('owner_id', user.id).gt('expires_at', new Date().toISOString()),
@@ -3545,6 +3598,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
         ['public teams', publicTeamsResult],
         ['scoreboards', scoreboardsResult],
         ['cancellation requests', cancellationRequestsResult],
+        ['reschedule requests', rescheduleRequestsResult],
         ['notifications', notificationsResult],
         ['conversations', conversationsResult]
       ]) {
@@ -3768,6 +3822,16 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
         currentInnings: Number(row.current_innings),
         target: row.target,
         result: row.result || ''
+      }));
+      next.rescheduleRequests = (rescheduleRequestsResult.data || []).map(row => ({
+        id: row.id,
+        matchId: row.match_id,
+        requestedBy: row.requested_by,
+        requesterTeamId: row.requester_team_id,
+        previousScheduledAt: row.previous_scheduled_at,
+        proposedScheduledAt: row.proposed_scheduled_at,
+        status: row.status,
+        createdAt: row.created_at
       }));
       next.matchCancellationRequests = (cancellationRequestsResult.data || []).map(row => {
         const match = matchesById.get(row.match_id);
@@ -9404,6 +9468,10 @@ function renderOwnedTeamsPanel() {
 
     function activeLiveMatchForTeam(teamId) {
       if (!teamId) return null;
+      const team = (state.ownedTeams || []).find(item => item.id === teamId)
+        || (state.myTeam && state.myTeam.id === teamId ? state.myTeam : null);
+      // Unavailable teams cannot create or activate scoreboard sessions.
+      if (!team || team.available !== true) return null;
       return (state.matches || []).find(match =>
         (match.homeTeamId === teamId || match.awayTeamId === teamId)
         && matchHasLiveScoreboard(match)
@@ -9481,7 +9549,10 @@ function renderOwnedTeamsPanel() {
       return `<div class="flex flex-col gap-2 rounded-xl border border-primary/25 bg-surface p-2.5" role="button" tabindex="0" onclick="openCompactLiveMatch('${escapeHtml(match.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCompactLiveMatch('${escapeHtml(match.id)}')}" aria-label="Compact live scoreboard for ${escapeHtml(match.homeTeamName)} vs ${escapeHtml(match.awayTeamName)}">
         <div class="flex items-center justify-between gap-2">
           <p class="flex items-center gap-1.5 font-label text-[9px] font-bold uppercase tracking-wide text-primary"><span class="ctc-live-dot" aria-hidden="true"></span>Live${board ? ` • Innings ${board.current_innings}` : ''}</p>
-          <span class="rounded-full bg-surface-container px-1.5 py-0.5 font-label text-[8.5px] font-semibold uppercase tracking-wide text-on-surface-variant">${escapeHtml(board ? board.status : 'loading')}</span>
+          <span class="flex items-center gap-1">
+            <span class="rounded-full bg-surface-container px-1.5 py-0.5 font-label text-[8.5px] font-semibold uppercase tracking-wide text-on-surface-variant">${escapeHtml(board ? board.status : 'loading')}</span>
+            <button type="button" onclick="event.stopPropagation(); openMatchReminder('${escapeHtml(match.id)}')" aria-label="Match reminder" title="Match reminder" class="flex h-6 w-6 items-center justify-center rounded-full border border-outline-variant text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">info</span></button>
+          </span>
         </div>
         ${error
           ? `<p class="rounded-lg bg-error/10 px-2 py-1.5 font-body text-[10.5px] text-error">${escapeHtml(error)}</p>`
@@ -10230,6 +10301,14 @@ function renderOwnedTeamsPanel() {
         showToast('That match is no longer available.', 'error');
         return;
       }
+      if (matchTimePassed(match)) {
+        openExpiredMatchModal(matchId);
+        return;
+      }
+      if (!matchInProgress(match) && match.status !== 'Completed' && !matchIsOnScheduledDate(match)) {
+        openScoreboardDateNotice(matchId);
+        return;
+      }
       const board = (state.scoreboards || []).find(item => item.matchId === matchId);
       if (!board) {
         notStartedMatchId = matchId;
@@ -10241,6 +10320,155 @@ function renderOwnedTeamsPanel() {
       }
       notStartedMatchId = null;
       await openLiveScoreboard(matchId);
+    }
+
+    let expiredMatchId = null;
+    let rescheduleMatchId = null;
+
+    function openExpiredMatchModal(matchId) {
+      const match = (state.matches || []).find(item => item.id === matchId);
+      if (!match) return;
+      expiredMatchId = matchId;
+      const summary = document.getElementById('ctc-match-expired-summary');
+      if (summary) summary.textContent = `${match.homeTeamName} vs ${match.awayTeamName} · ${formatScheduledDateTime(match.scheduledAt)}`;
+      const changeButton = document.getElementById('ctc-match-expired-change');
+      // Change Date is an expired-match action only.
+      if (changeButton) changeButton.classList.toggle('hidden', !matchTimePassed(match));
+      openModal('ctc-match-expired-modal');
+    }
+
+    function openScoreboardDateNotice(matchId) {
+      const match = (state.matches || []).find(item => item.id === matchId);
+      if (!match) return;
+      const body = document.getElementById('ctc-scoreboard-date-body');
+      if (body) {
+        body.innerHTML = `
+          <p class="font-body text-[11.5px] leading-snug text-on-surface-variant">Scoreboard is available only on your scheduled match date.</p>
+          <p class="mt-1.5 rounded-lg bg-surface-container-low px-2.5 py-1.5 font-body text-[11.5px] text-on-surface">Scheduled date: <strong>${escapeHtml(formatScheduledDateTime(match.scheduledAt))}</strong></p>`;
+      }
+      openModal('ctc-scoreboard-date-modal');
+    }
+
+    function openReschedulePicker(matchId, fromExpiredModal) {
+      const match = (state.matches || []).find(item => item.id === (matchId || expiredMatchId));
+      if (!match) return;
+      if (!matchTimePassed(match)) { showToast('Only an expired match can be rescheduled.', 'info'); return; }
+      rescheduleMatchId = match.id;
+      const body = document.getElementById('ctc-reschedule-body');
+      if (!body) return;
+      const duration = Number(match.durationMinutes) || 90;
+      const timeOptions = MATCH_SLOT_START_TIMES
+        .filter(time => timeToMinutes(time) + duration <= MATCH_SLOT_DAY_END_MINUTES)
+        .map(time => `<option value="${time}">${formatTime12h(time)}</option>`).join('');
+      body.innerHTML = `
+        <div class="rounded-xl border border-outline-variant/60 bg-surface-container-low p-2.5">
+          <p class="font-title text-[13px] font-bold text-on-surface">${escapeHtml(match.homeTeamName)} vs ${escapeHtml(match.awayTeamName)}</p>
+          <p class="mt-0.5 font-body text-[10.5px] leading-snug text-on-surface-variant">Current: <strong class="text-on-surface">${escapeHtml(formatScheduledDateTime(match.scheduledAt))}</strong></p>
+          <p class="mt-0.5 font-body text-[10.5px] leading-snug text-on-surface-variant">New: <strong id="reschedule-new-label" class="text-primary">Choose a date and time</strong></p>
+        </div>
+        <div class="mt-2 grid grid-cols-2 gap-2">
+          <label class="flex flex-col gap-0.5 font-label text-[10px] font-semibold text-on-surface-variant">New date
+            <input id="reschedule-date" type="date" min="${indiaToday()}" onchange="updateRescheduleLabel()" class="w-full rounded-lg border border-outline-variant bg-surface px-2.5 py-1.5 font-body text-[12px] text-on-surface" />
+          </label>
+          <label class="flex flex-col gap-0.5 font-label text-[10px] font-semibold text-on-surface-variant">Start time
+            <select id="reschedule-time" onchange="updateRescheduleLabel()" class="w-full rounded-lg border border-outline-variant bg-surface px-2.5 py-1.5 font-body text-[12px] text-on-surface">
+              <option value="">Select time</option>${timeOptions}
+            </select>
+          </label>
+        </div>
+        <p class="mt-1.5 font-body text-[10px] leading-snug text-on-surface-variant">${duration} minute match. The opponent team must approve before the confirmed date changes.</p>
+        <p id="ctc-reschedule-error" class="mt-1.5 hidden rounded-lg bg-error/10 px-2.5 py-1.5 font-body text-[11px] leading-snug text-error" role="alert"></p>
+        <div class="mt-2 flex gap-2">
+          <button type="button" onclick="closeModal('ctc-reschedule-modal')" class="min-h-9 flex-1 rounded-xl border border-outline-variant bg-surface font-label text-[11px] font-semibold text-on-surface">Cancel</button>
+          <button type="button" id="ctc-reschedule-confirm" onclick="submitRescheduleRequest()" class="min-h-9 flex-[1.4] rounded-xl bg-primary font-label text-[11px] font-semibold text-on-primary transition-all hover:brightness-105 active:scale-[0.99]">Confirm Change Date</button>
+        </div>`;
+      if (fromExpiredModal) closeModal('ctc-match-expired-modal');
+      openModal('ctc-reschedule-modal');
+    }
+
+    function updateRescheduleLabel() {
+      const date = document.getElementById('reschedule-date')?.value || '';
+      const time = document.getElementById('reschedule-time')?.value || '';
+      const label = document.getElementById('reschedule-new-label');
+      if (!label) return;
+      label.textContent = date && time ? `${slotCardDateLabel(date)} • ${formatTime12h(time)} IST` : 'Choose a date and time';
+    }
+
+    async function submitRescheduleRequest() {
+      const match = (state.matches || []).find(item => item.id === rescheduleMatchId);
+      if (!match) return;
+      const errorEl = document.getElementById('ctc-reschedule-error');
+      const fail = message => { if (errorEl) { errorEl.textContent = message; errorEl.classList.remove('hidden'); } };
+      const date = document.getElementById('reschedule-date')?.value || '';
+      const time = document.getElementById('reschedule-time')?.value || '';
+      if (!date || !time) return fail('Choose a new date and start time.');
+      const proposed = new Date(`${date}T${time}:00+05:30`);
+      if (!Number.isFinite(proposed.getTime()) || proposed.getTime() <= Date.now()) return fail('Choose a future date and time.');
+      const button = document.getElementById('ctc-reschedule-confirm');
+      if (button) { button.disabled = true; button.textContent = 'Sending…'; }
+      try {
+        const { error } = await window.CRIC_SUPABASE_CLIENT.rpc('request_match_reschedule', {
+          p_match_id: match.id,
+          p_proposed_at: proposed.toISOString()
+        });
+        if (error) throw error;
+        closeModal('ctc-reschedule-modal');
+        showToast('Reschedule Request Sent', 'send');
+        await loadAccountState(activeUser);
+      } catch (error) {
+        console.error('Could not request a reschedule.', error);
+        fail(rescheduleErrorMessage(error));
+      } finally {
+        if (button) { button.disabled = false; button.textContent = 'Confirm Change Date'; }
+      }
+    }
+
+    async function respondToReschedule(requestId, accept) {
+      try {
+        const { error } = await window.CRIC_SUPABASE_CLIENT.rpc('respond_to_match_reschedule', {
+          p_request_id: requestId,
+          p_accept: Boolean(accept)
+        });
+        if (error) throw error;
+        showToast(accept ? 'Reschedule accepted. The match date was updated.' : 'Reschedule Request Declined', accept ? 'check_circle' : 'event_busy');
+        await loadAccountState(activeUser);
+      } catch (error) {
+        console.error('Could not respond to the reschedule request.', error);
+        showToast(rescheduleErrorMessage(error), 'error');
+      }
+    }
+
+    function openMatchReminder(matchId) {
+      const match = (state.matches || []).find(item => item.id === matchId);
+      if (!match) return;
+      const body = document.getElementById('ctc-match-reminder-body');
+      if (!body) return;
+      const scheduled = new Date(match.scheduledAt);
+      const dateLabel = new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(scheduled);
+      const timeLabel = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(scheduled) + ' IST';
+      const diff = scheduled.getTime() - Date.now();
+      let countdown = 'Scheduled time has passed';
+      if (diff > 0) {
+        const mins = Math.floor(diff / 60000);
+        const days = Math.floor(mins / 1440);
+        const hours = Math.floor((mins % 1440) / 60);
+        countdown = days ? `in ${days}d ${hours}h` : hours ? `in ${hours}h ${mins % 60}m` : `in ${mins}m`;
+      }
+      body.innerHTML = `
+        <p class="font-body text-[11.5px] leading-snug text-on-surface">Your match is scheduled for <strong>${escapeHtml(dateLabel)}</strong> at <strong>${escapeHtml(timeLabel)}</strong>.</p>
+        <p class="mt-1 font-body text-[11px] leading-snug text-on-surface-variant">You can open the Live Scoreboard on your scheduled match date.</p>
+        <div class="mt-2.5 rounded-xl border border-outline-variant/60 bg-surface-container-low p-2.5">
+          <div class="flex items-center gap-1.5">
+            <span class="h-2 w-2 rounded-full bg-success"></span>
+            <span class="h-px flex-1 bg-outline-variant"></span>
+            <span class="h-2 w-2 rounded-full bg-primary ring-4 ring-primary/15"></span>
+            <span class="h-px flex-1 bg-outline-variant/60"></span>
+            <span class="h-2 w-2 rounded-full border border-outline-variant bg-surface"></span>
+          </div>
+          <div class="mt-1 flex justify-between gap-1 font-label text-[9px] text-on-surface-variant"><span>Confirmed</span><span class="text-primary">${escapeHtml(countdown)}</span><span>${escapeHtml(slotCardDateLabel(match.date))}</span></div>
+        </div>
+        <p class="mt-2 font-body text-[9.5px] leading-snug text-on-surface-variant">This reminder is informational only. You can always open the scoreboard yourself when it is available.</p>`;
+      openModal('ctc-match-reminder-modal');
     }
 
     function renderScoreChipField(matchId, side, teamName, fallbackXiSize) {
@@ -10266,6 +10494,8 @@ function renderOwnedTeamsPanel() {
     function openPlayerSetup(matchId) {
       const match = (state.matches || []).find(item => item.id === matchId);
       if (!match) return;
+      if (matchTimePassed(match)) { openExpiredMatchModal(match.id); return; }
+      if (!matchIsOnScheduledDate(match)) { openScoreboardDateNotice(match.id); return; }
       if (matchInProgress(match)) { showToast('This match is already in progress.', 'info'); return; }
       if (match.status === 'Completed' || match.status === 'Cancelled') { showToast('Only a confirmed match can be started.', 'error'); return; }
       if ((state.scoreboards || []).some(board => board.matchId === matchId)) { showToast('Scoring is already configured for this match.', 'info'); return; }
@@ -10350,7 +10580,11 @@ function renderOwnedTeamsPanel() {
         if (!opened) showToast('Match started, but the scoreboard could not be opened. Retry from All Matches.', 'error');
       } catch (error) {
         console.error('Could not start the match.', error);
-        fail(error.message || 'The match could not be started.');
+        const message = String(error && (error.message || error) || '');
+        if (message.includes('SCOREBOARD_OUTSIDE_MATCH_DATE')) fail('Scoreboard is available only on your scheduled match date.');
+        else if (message.includes('SCOREBOARD_OUTSIDE_MATCH_WINDOW')) fail('Scoreboard is available only around the scheduled match time.');
+        else if (message.includes('TEAM_UNAVAILABLE_FOR_SCOREBOARD')) fail('Both teams must be available to start the scoreboard.');
+        else fail(message || 'The match could not be started.');
       } finally {
         startMatchInProgress = false;
         if (saveButton) { saveButton.disabled = false; saveButton.textContent = 'Save & Start Match'; }
@@ -11134,37 +11368,80 @@ function renderOwnedTeamsPanel() {
         const cards = matches.map(match => {
           const boardSummary = state.scoreboards.find(item => item.matchId === match.id);
           const hasBoard = Boolean(boardSummary);
-          const inProgress = matchInProgress(match);
+          const statusInfo = matchStatusInfo(match);
+          const pendingReschedule = reschedulePendingForMatch(match.id);
           const dateLine = `${slotCardDateLabel(match.date)} • ${formatTime12h(match.time).replace(/^0/, '')}`;
-          const canStart = !inProgress && match.status === 'Match Confirmed' && !hasBoard;
-          const lifecycle = matchLifecycleStatus(match);
-          const startedLine = inProgress && match.startedAt
+          const canStart = statusInfo.tone === 'upcoming' && !hasBoard;
+          const startedLine = statusInfo.tone === 'live' && match.startedAt
             ? `Started ${new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date(match.startedAt))} IST`
             : '';
-          const badge = inProgress
+          const badge = statusInfo.tone === 'live'
             ? '<span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-container px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-success-container"><span class="ctc-live-dot" aria-hidden="true"></span>In Progress</span>'
-            : `<span class="shrink-0 rounded-full px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide ${lifecycle === 'Completed' ? 'bg-surface-container-high text-on-surface-variant' : hasBoard ? 'bg-surface-container text-on-surface-variant' : 'bg-warning-container text-on-warning-container'}">${escapeHtml(hasBoard ? 'Scoreboard Ready' : lifecycle)}</span>`;
+            : statusInfo.tone === 'expired'
+              ? '<span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-container-high px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-surface-variant"><span class="h-1.5 w-1.5 rounded-full bg-outline" aria-hidden="true"></span>Time Passed</span>'
+              : statusInfo.tone === 'completed'
+                ? '<span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-container-high px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-surface-variant"><span class="material-symbols-outlined text-[11px]" aria-hidden="true">task_alt</span>Match Finished</span>'
+                : statusInfo.tone === 'error'
+                  ? '<span class="shrink-0 rounded-full bg-error-container px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-error-container">Cancelled</span>'
+                  : '<span class="shrink-0 rounded-full bg-primary-container/60 px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-primary-container">Upcoming</span>';
           return `<article class="flex flex-col gap-2 rounded-xl border border-outline-variant/60 bg-surface p-3 shadow-sm">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <h2 class="truncate font-title text-[13.5px] font-bold text-on-surface">${escapeHtml(match.homeTeamName)} vs ${escapeHtml(match.awayTeamName)}</h2>
-                <p class="mt-0.5 flex items-start gap-1 font-body text-[10.5px] leading-snug text-on-surface-variant"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">calendar_month</span><span class="min-w-0">${escapeHtml(dateLine)} • ${match.overs} overs</span></p>
+                <p class="mt-0.5 flex items-start gap-1 font-body text-[10.5px] leading-snug text-on-surface-variant"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">calendar_month</span><span class="min-w-0">${escapeHtml(dateLine)} • ${match.durationMinutes} min • ${match.overs} overs</span></p>
                 ${match.ground ? `<p class="mt-0.5 flex items-center gap-1 font-body text-[10.5px] leading-snug text-on-surface-variant"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">location_on</span><span class="truncate">${escapeHtml(displayGroundName(match.ground))}</span></p>` : ''}
               </div>
               ${badge}
             </div>
             ${startedLine ? `<p class="font-label text-[9.5px] font-semibold text-primary">${escapeHtml(startedLine)}</p>` : ''}
+            ${pendingReschedule ? '<p class="flex items-center gap-1 font-label text-[9.5px] font-semibold text-primary"><span class="material-symbols-outlined text-[12px]" aria-hidden="true">published_with_changes</span>Reschedule pending approval</p>' : ''}
             <div class="flex gap-1.5 border-t border-outline-variant/40 pt-2">
               <button type="button" onclick="openScoreboardForMatch('${match.id}')" class="min-h-8 flex-1 rounded-lg border border-outline-variant bg-surface px-2.5 font-label text-[10.5px] font-semibold text-on-surface transition-colors hover:bg-surface-container">Open Scoreboard</button>
-              ${canStart ? `<button type="button" onclick="openPlayerSetup('${match.id}')" class="inline-flex min-h-8 flex-1 items-center justify-center gap-1 rounded-lg bg-primary px-2.5 font-label text-[10.5px] font-semibold text-on-primary transition-all hover:brightness-105 active:scale-[0.99]"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">sports_cricket</span>Start Match</button>` : ''}
+              ${statusInfo.tone === 'expired'
+                ? `<button type="button" onclick="openReschedulePicker('${match.id}')" class="inline-flex min-h-8 flex-1 items-center justify-center gap-1 rounded-lg bg-primary px-2.5 font-label text-[10.5px] font-semibold text-on-primary transition-all hover:brightness-105 active:scale-[0.99]"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit_calendar</span>Change Date</button>`
+                : canStart
+                  ? `<button type="button" onclick="openPlayerSetup('${match.id}')" class="inline-flex min-h-8 flex-1 items-center justify-center gap-1 rounded-lg bg-primary px-2.5 font-label text-[10.5px] font-semibold text-on-primary transition-all hover:brightness-105 active:scale-[0.99]"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">sports_cricket</span>Start Match</button>`
+                  : ''}
             </div>
           </article>`;
         }).join('');
+        const rescheduleSection = (state.rescheduleRequests || []).length ? `
+          <section class="flex flex-col gap-1.5" aria-label="Reschedule requests">
+            <h2 class="font-title text-[13px] font-bold text-on-surface">Reschedule Requests</h2>
+            ${state.rescheduleRequests.map(request => {
+              const requestMatch = state.matches.find(item => item.id === request.matchId);
+              if (!requestMatch) return '';
+              const mine = request.requestedBy === activeUser.id;
+              const requesterTeam = (state.ownedTeams || []).find(team => team.id === request.requesterTeamId)
+                || (state.teams || []).find(team => team.id === request.requesterTeamId);
+              const requesterName = requesterTeam ? requesterTeam.name : 'Opponent team';
+              return `<div class="rounded-xl border border-primary/25 bg-surface p-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="truncate font-title text-[12.5px] font-bold text-on-surface">${escapeHtml(requesterName)} requested a new date</p>
+                    <p class="mt-0.5 truncate font-body text-[10.5px] text-on-surface-variant">${escapeHtml(requestMatch.homeTeamName)} vs ${escapeHtml(requestMatch.awayTeamName)}</p>
+                  </div>
+                  <span class="shrink-0 rounded-full bg-warning-container px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-warning-container">Pending</span>
+                </div>
+                <div class="mt-1.5 grid grid-cols-2 gap-1.5">
+                  <div class="min-w-0 rounded-lg bg-surface-container-low px-2 py-1"><span class="block font-label text-[8px] font-bold uppercase tracking-wide text-on-surface-variant">Previous</span><span class="block truncate font-body text-[10.5px] text-on-surface">${escapeHtml(formatScheduledDateTime(request.previousScheduledAt))}</span></div>
+                  <div class="min-w-0 rounded-lg bg-primary-container/40 px-2 py-1"><span class="block font-label text-[8px] font-bold uppercase tracking-wide text-on-primary-container">Proposed</span><span class="block truncate font-body text-[10.5px] font-semibold text-on-primary-container">${escapeHtml(formatScheduledDateTime(request.proposedScheduledAt))}</span></div>
+                </div>
+                ${mine
+                  ? '<p class="mt-1.5 font-label text-[9.5px] font-semibold text-primary">Waiting for the opponent team to approve.</p>'
+                  : `<div class="mt-1.5 flex gap-1.5">
+                      <button type="button" onclick="respondToReschedule('${request.id}', true)" class="min-h-8 flex-1 rounded-lg bg-primary px-2 font-label text-[10.5px] font-semibold text-on-primary">Accept</button>
+                      <button type="button" onclick="respondToReschedule('${request.id}', false)" class="min-h-8 flex-1 rounded-lg border border-error/40 bg-error/5 px-2 font-label text-[10.5px] font-semibold text-error">Decline</button>
+                    </div>`}
+              </div>`;
+            }).join('')}
+          </section>` : '';
         return `<div class="flex flex-col gap-2.5 ctc-page-enter">
           <div>
             <h1 class="font-display text-[20px] font-extrabold leading-tight text-on-surface">Live Scoreboard</h1>
             <p class="mt-0.5 font-body text-[11.5px] leading-snug text-on-surface-variant">Open a scoreboard or start a confirmed match.</p>
           </div>
+          ${rescheduleSection}
           ${notStartedPanel}
           ${cards || '<p class="rounded-xl bg-surface p-4 font-body text-[12px] text-on-surface-variant">No match selected. Create or select a match to start scoring.</p>'}
         </div>`;
@@ -11548,6 +11825,61 @@ function renderOwnedTeamsPanel() {
     function matchHasLiveScoreboard(match) {
       return matchInProgress(match)
         && (state.scoreboards || []).some(board => board.matchId === match.id && board.status === 'live');
+    }
+
+    // Time Passed uses the real scheduled timestamp, not just the calendar day.
+    function matchTimePassed(match) {
+      if (!match || match.status === 'Completed' || match.status === 'Cancelled' || matchInProgress(match)) return false;
+      const startsAt = Date.parse(match.scheduledAt);
+      return Number.isFinite(startsAt) && Date.now() > startsAt;
+    }
+
+    function matchIsOnScheduledDate(match) {
+      if (!match || !match.scheduledAt) return true;
+      const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' });
+      const scheduled = new Date(match.scheduledAt);
+      if (Number.isNaN(scheduled.getTime())) return true;
+      return fmt.format(scheduled) === fmt.format(new Date());
+    }
+
+    function matchStatusInfo(match) {
+      if (!match) return { label: 'Unknown', tone: 'neutral' };
+      if (match.status === 'Cancelled') return { label: 'Cancelled', tone: 'error' };
+      if (match.status === 'Completed') return { label: 'Match Finished', tone: 'completed' };
+      if (matchInProgress(match)) return { label: 'In Progress', tone: 'live' };
+      if (matchTimePassed(match)) return { label: 'Time Passed', tone: 'expired' };
+      return { label: 'Upcoming', tone: 'upcoming' };
+    }
+
+    function reschedulePendingForMatch(matchId) {
+      return (state.rescheduleRequests || []).find(request => request.matchId === matchId && request.status === 'pending') || null;
+    }
+
+    function formatScheduledDateTime(value) {
+      if (!value) return '';
+      const parsed = new Date(value);
+      if (Number.isNaN(parsed.getTime())) return '';
+      const date = new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(parsed);
+      const time = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(parsed);
+      return `${date} • ${time} IST`;
+    }
+
+    function rescheduleErrorMessage(error) {
+      const message = String(error && (error.message || error) || '');
+      if (message.includes('MATCH_NOT_EXPIRED')) return 'Only an expired match can be rescheduled.';
+      if (message.includes('RESCHEDULE_ALREADY_PENDING')) return 'A reschedule request is already pending for this match.';
+      if (message.includes('MATCH_NOT_RESCHEDULABLE')) return 'This match can no longer be rescheduled.';
+      if (message.includes('MATCH_DATE_NOT_AVAILABLE_FOR_BOTH_TEAMS')) return 'That date is not available for both teams.';
+      if (message.includes('MATCH_SLOT_NOT_WITHIN_TEAM_AVAILABILITY')) return 'That time is outside the teams’ saved availability.';
+      if (message.includes('TEAM_MATCH_SLOT_OVERLAP')) return 'That time is already booked. Choose another slot.';
+      if (message.includes('TEAM_COOLDOWN_ACTIVE')) return 'A team cooldown is active. Try again later.';
+      if (message.includes('MATCH_REQUEST_TEAM_ACCESS_DENIED') || message.includes('TEAM_UNAVAILABLE_FOR_SCOREBOARD')) return 'Both teams must be available to do this.';
+      if (message.includes('MATCH_MUST_FIT_04_00_TO_20_00')) return 'Choose a time between 4:00 AM and 8:00 PM IST.';
+      if (message.includes('INVALID_RESCHEDULE_DATE')) return 'Choose a future date and time.';
+      if (message.includes('MATCH_TEAM_ACCESS_DENIED')) return 'Only the teams in this match can do that.';
+      if (message.includes('RESCHEDULE_SELF_APPROVAL')) return 'The opponent team must approve this request.';
+      if (message.includes('RESCHEDULE_NOT_PENDING')) return 'This request is no longer pending.';
+      return message || 'The operation could not be completed.';
     }
 
     // Compact match card: whole card opens the details modal; the footer keeps
