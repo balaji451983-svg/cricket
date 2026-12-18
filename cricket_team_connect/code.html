@@ -573,6 +573,11 @@
       outline: none;
       box-shadow: none;
     }
+    /* Electric-blue interactive highlight on the field containers. */
+    #ctc-request-modal label:focus-within {
+      border-color: #36BDF5;
+      box-shadow: 0 0 0 3px rgba(54, 189, 245, 0.16);
+    }
     #ctc-request-modal option { background: #172536; color: #F5F7FA; }
     .ctc-challenge-panel { animation: ctcChallengeIn 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
     @keyframes ctcChallengeIn {
@@ -1506,11 +1511,12 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
 
   <!-- MODAL: SEND MATCH REQUEST -->
   <div id="ctc-request-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-req-modal-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-gutter-md">
-    <div class="ctc-challenge-panel my-auto flex max-h-[94dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[#35485B] bg-[#172536] text-[#F5F7FA] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)]">
+    <div class="ctc-challenge-panel relative my-auto flex max-h-[94dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[#3B4D61] bg-[#172536] text-[#F5F7FA] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85),0_0_0_1px_rgba(54,189,245,0.05),0_18px_50px_-24px_rgba(139,234,22,0.12)]">
+      <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(circle_at_18%_0%,rgba(54,189,245,0.12),transparent_46%),radial-gradient(circle_at_82%_0%,rgba(216,177,90,0.10),transparent_44%)]"></div>
 
-      <header class="flex shrink-0 items-center justify-between gap-3 border-b border-[#35485B]/70 bg-[#172536] px-4 py-3">
+      <header class="relative z-10 flex shrink-0 items-center justify-between gap-3 border-b border-[#3B4D61] bg-[#1D2C3C] px-4 py-3">
         <div class="flex min-w-0 items-center gap-3">
-          <span class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#D8B15A]/40 bg-[#202F40] shadow-[0_0_18px_rgba(216,177,90,0.14)]">
+          <span class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#D8B15A]/45 bg-[#26374A] shadow-[0_0_18px_rgba(216,177,90,0.16)]">
             <svg viewBox="0 0 32 32" class="ctc-gold-bat-float h-7 w-7" aria-hidden="true">
               <defs>
                 <linearGradient id="ctcGoldBatGrad" x1="0" y1="0" x2="1" y2="1">
@@ -1530,47 +1536,49 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
             </svg>
           </span>
           <div class="min-w-0">
-            <h2 id="ctc-req-modal-title" class="truncate font-display text-title-lg font-extrabold tracking-tight text-white">New Match Challenge</h2>
-            <p class="font-label text-[10px] font-semibold uppercase tracking-[0.14em] text-[#A7B5C5]">Batzilo Matchmaking</p>
+            <h2 id="ctc-req-modal-title" class="truncate font-display text-title-lg font-extrabold tracking-tight text-[#F5F7FA]">New Match Challenge</h2>
+            <p class="font-label text-[10px] font-semibold tracking-wide text-[#A7B5C5]">Batzilo Matchmaking</p>
           </div>
         </div>
-        <button type="button" onclick="closeModal(&#39;ctc-request-modal&#39;)" aria-label="Close modal" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#35485B] text-[#A7B5C5] transition-all hover:border-[#36BDF5]/60 hover:text-white active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36BDF5]">
+        <button type="button" onclick="closeModal(&#39;ctc-request-modal&#39;)" aria-label="Close modal" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#3B4D61] bg-[#26374A]/50 text-[#A7B5C5] transition-all hover:border-[#36BDF5]/70 hover:text-[#F5F7FA] active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#36BDF5]">
           <span class="material-symbols-outlined text-[18px]">close</span>
         </button>
       </header>
 
-      <form id="ctc-request-form" onsubmit="submitMatchRequest(event)" class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-3.5 sm:p-4">
+      <form id="ctc-request-form" onsubmit="submitMatchRequest(event)" class="relative z-10 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-3.5 sm:p-4">
         <input type="hidden" id="req-opponent-id">
         <input id="req-time" type="hidden">
         <input id="req-end-time" type="hidden">
 
         <!-- Team versus -->
-        <div class="rounded-xl border border-[#35485B] bg-[#202F40] p-3">
+        <div class="rounded-xl border border-[#3B4D61] bg-[#202F40] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_6px_16px_-12px_rgba(0,0,0,0.6)]">
           <div class="flex items-center justify-center gap-2 sm:gap-3">
             <div class="flex min-w-0 flex-1 items-center justify-end gap-1.5 text-right">
-              <p id="req-my-team-name" class="min-w-0 truncate font-display text-[13px] font-extrabold text-white sm:text-[15px]">Your Team</p>
-              <span id="req-my-team-logo" class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 font-display text-[11px] text-white ring-2 ring-[#D8B15A]/45"></span>
+              <p id="req-my-team-name" class="min-w-0 truncate font-display text-[13px] font-extrabold text-[#F5F7FA] sm:text-[15px]">Your Team</p>
+              <span id="req-my-team-logo" class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#26374A] font-display text-[11px] text-[#F5F7FA] ring-2 ring-[#D8B15A]/50"></span>
             </div>
-            <span class="ctc-vs-gold shrink-0 font-display text-[20px] font-black sm:text-2xl">VS</span>
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#D8B15A]/45 bg-[#D8B15A]/10 shadow-[0_0_14px_rgba(216,177,90,0.18)]">
+              <span class="ctc-vs-gold font-display text-[14px] font-black">VS</span>
+            </span>
             <div class="flex min-w-0 flex-1 items-center gap-1.5">
-              <span id="req-opponent-logo" class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/10 font-display text-[11px] text-white ring-2 ring-[#36BDF5]/45"></span>
-              <p id="req-opponent-name" class="min-w-0 truncate font-display text-[13px] font-extrabold text-white sm:text-[15px]">Team Name</p>
+              <span id="req-opponent-logo" class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#26374A] font-display text-[11px] text-[#F5F7FA] ring-2 ring-[#36BDF5]/50"></span>
+              <p id="req-opponent-name" class="min-w-0 truncate font-display text-[13px] font-extrabold text-[#F5F7FA] sm:text-[15px]">Team Name</p>
             </div>
           </div>
           <div class="mt-1.5 flex justify-center">
-            <span id="req-opponent-avail" class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Available</span>
+            <span id="req-opponent-avail" class="rounded-full border border-emerald-400/40 bg-emerald-400/10 px-2.5 py-1 font-label text-label-sm font-semibold text-emerald-200">Available</span>
           </div>
         </div>
 
         <!-- Date and duration -->
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_150px]">
-          <label class="flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#35485B] bg-[#202F40] px-2.5 py-1.5">
+          <label class="flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#3B4D61] bg-[#202F40] px-2.5 py-1.5 transition-all">
             <span class="flex items-center gap-1 font-label text-[9px] font-bold uppercase tracking-[0.12em] text-[#A7B5C5]"><span class="material-symbols-outlined text-[13px] text-[#36BDF5]" aria-hidden="true">calendar_month</span>Match Date</span>
-            <input id="req-date" type="date" class="w-full border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-white focus:ring-0">
+            <input id="req-date" type="date" class="w-full border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-[#F5F7FA] focus:ring-0">
           </label>
-          <label class="flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#35485B] bg-[#202F40] px-2.5 py-1.5">
+          <label class="flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#3B4D61] bg-[#202F40] px-2.5 py-1.5 transition-all">
             <span class="flex items-center gap-1 font-label text-[9px] font-bold uppercase tracking-[0.12em] text-[#A7B5C5]"><span class="material-symbols-outlined text-[13px] text-[#36BDF5]" aria-hidden="true">timer</span>Duration</span>
-            <select id="req-duration-choice" class="w-full border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-white focus:ring-0">
+            <select id="req-duration-choice" class="w-full border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-[#F5F7FA] focus:ring-0">
               <option value="60">1 hour</option>
               <option value="120" selected>2 hours</option>
               <option value="180">3 hours</option>
@@ -1579,23 +1587,23 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         </div>
 
         <!-- Confirmed slots -->
-        <section class="rounded-xl border border-[#35485B] bg-[#202F40] p-3" aria-labelledby="req-slot-heading">
+        <section class="rounded-xl border border-[#3B4D61] bg-[#202F40] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_6px_16px_-12px_rgba(0,0,0,0.6)]" aria-labelledby="req-slot-heading">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <p id="req-slot-heading" class="flex items-center gap-1.5 font-display text-[13px] font-bold text-white">
+            <p id="req-slot-heading" class="flex items-center gap-1.5 font-display text-[13px] font-bold text-[#F5F7FA]">
               <span class="material-symbols-outlined text-[16px] text-[#D8B15A]" aria-hidden="true">schedule</span> Confirmed Match Slots
               <span class="font-label text-[10px] font-semibold uppercase tracking-wide text-[#A7B5C5]">IST · optional</span>
             </p>
           </div>
           <div id="req-slot-grid" role="group" aria-label="Confirmed match start times" class="ctc-slot-grid mt-2 grid grid-cols-2 gap-2"></div>
           <p id="req-slot-note" class="mt-1.5 font-body text-[11px] leading-snug text-[#A7B5C5]" aria-live="polite">Choose a match date to see confirmed slots.</p>
-          <p id="req-booking-summary" class="mt-1.5 rounded-lg border border-[#35485B]/70 bg-[#16233A] px-2.5 py-1.5 font-body text-[11px] leading-snug text-[#A7B5C5]" aria-live="polite">No match start time selected. Sending without a time is allowed.</p>
+          <p id="req-booking-summary" class="mt-1.5 rounded-lg border border-[#3B4D61]/70 bg-[#0B1424]/60 px-2.5 py-1.5 font-body text-[11px] leading-snug text-[#A7B5C5]" aria-live="polite">No match start time selected. Sending without a time is allowed.</p>
         </section>
 
         <!-- Match specifications -->
         <div class="grid grid-cols-2 gap-2">
-          <label class="flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#35485B] bg-[#202F40] px-2.5 py-1.5">
+          <label class="flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#3B4D61] bg-[#202F40] px-2.5 py-1.5 transition-all">
             <span class="flex items-center gap-1 font-label text-[9px] font-bold uppercase tracking-[0.12em] text-[#A7B5C5]"><span class="material-symbols-outlined text-[13px] text-[#D8B15A]" aria-hidden="true">sports_cricket</span>Format</span>
-            <select id="req-format" class="w-full border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-white focus:ring-0">
+            <select id="req-format" class="w-full border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-[#F5F7FA] focus:ring-0">
               <option value="T20">T20 (20 Overs)</option>
               <option value="ODI">ODI (50 Overs)</option>
               <option value="Test Cricket">Test Cricket</option>
@@ -1603,36 +1611,36 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
               <option value="Leather Ball">Leather Ball Cricket</option>
             </select>
           </label>
-          <label class="flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#35485B] bg-[#202F40] px-2.5 py-1.5">
+          <label class="flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#3B4D61] bg-[#202F40] px-2.5 py-1.5 transition-all">
             <span class="flex items-center gap-1 font-label text-[9px] font-bold uppercase tracking-[0.12em] text-[#A7B5C5]"><span class="material-symbols-outlined text-[13px] text-[#D8B15A]" aria-hidden="true">category</span>Match Type</span>
-            <select id="req-type" class="w-full border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-white focus:ring-0">
+            <select id="req-type" class="w-full border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-[#F5F7FA] focus:ring-0">
               <option value="Friendly Match">Friendly Match</option>
               <option value="Practice Scrimmage">Practice Scrimmage</option>
               <option value="Weekend League">Weekend League</option>
             </select>
           </label>
-          <label class="flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#35485B] bg-[#202F40] px-2.5 py-1.5">
+          <label class="flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#3B4D61] bg-[#202F40] px-2.5 py-1.5 transition-all">
             <span class="flex items-center gap-1 font-label text-[9px] font-bold uppercase tracking-[0.12em] text-[#A7B5C5]"><span class="material-symbols-outlined text-[13px] text-[#D8B15A]" aria-hidden="true">numbers</span>Overs</span>
-            <input id="req-overs" type="number" min="1" max="100" step="1" value="20" class="w-full border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-white focus:ring-0">
+            <input id="req-overs" type="number" min="1" max="100" step="1" value="20" class="w-full border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-[#F5F7FA] focus:ring-0">
           </label>
-          <label class="flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#35485B] bg-[#202F40] px-2.5 py-1.5">
+          <label class="flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#3B4D61] bg-[#202F40] px-2.5 py-1.5 transition-all">
             <span class="flex items-center gap-1 font-label text-[9px] font-bold uppercase tracking-[0.12em] text-[#A7B5C5]"><span class="material-symbols-outlined text-[13px] text-[#D8B15A]" aria-hidden="true">groups</span>Playing XI</span>
-            <input id="req-xi-size" type="number" min="2" max="15" step="1" value="11" class="w-full border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-white focus:ring-0">
+            <input id="req-xi-size" type="number" min="2" max="15" step="1" value="11" class="w-full border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-[#F5F7FA] focus:ring-0">
           </label>
-          <label class="col-span-2 flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#35485B] bg-[#202F40] px-2.5 py-1.5">
+          <label class="col-span-2 flex min-w-0 flex-col gap-0.5 rounded-xl border border-[#3B4D61] bg-[#202F40] px-2.5 py-1.5 transition-all">
             <span class="flex items-center gap-1 font-label text-[9px] font-bold uppercase tracking-[0.12em] text-[#A7B5C5]"><span class="material-symbols-outlined text-[13px] text-[#D8B15A]" aria-hidden="true">location_on</span>Ground / Location</span>
-            <input id="req-ground" type="text" placeholder="e.g., Greenpark Turf Stadium, Indiranagar" class="w-full border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-white placeholder:font-normal placeholder:text-[#7E8FA1] focus:ring-0">
+            <input id="req-ground" type="text" placeholder="e.g., Greenpark Turf Stadium, Indiranagar" class="w-full border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-[#F5F7FA] placeholder:font-normal placeholder:text-[#7E8FA1] focus:ring-0">
           </label>
-          <div class="col-span-2 flex items-center gap-1.5 rounded-xl border border-[#35485B]/70 bg-[#202F40]/60 px-2.5 py-1.5">
+          <div class="col-span-2 flex items-center gap-1.5 rounded-xl border border-[#3B4D61] bg-[#26374A] px-2.5 py-1.5">
             <span class="material-symbols-outlined text-[14px] text-[#D8B15A]" aria-hidden="true">sports_baseball</span>
             <span class="font-label text-[9px] font-bold uppercase tracking-[0.12em] text-[#A7B5C5]">Ball</span>
-            <span id="req-ball-type" class="truncate font-body text-[12px] font-semibold text-white">Not recorded</span>
+            <span id="req-ball-type" class="truncate font-body text-[12px] font-semibold text-[#F5F7FA]">Not recorded</span>
           </div>
         </div>
 
-        <label class="flex flex-col gap-0.5 rounded-xl border border-[#35485B] bg-[#202F40] px-2.5 py-1.5">
+        <label class="flex flex-col gap-0.5 rounded-xl border border-[#3B4D61] bg-[#202F40] px-2.5 py-1.5 transition-all">
           <span class="flex items-center gap-1 font-label text-[9px] font-bold uppercase tracking-[0.12em] text-[#A7B5C5]"><span class="material-symbols-outlined text-[13px] text-[#36BDF5]" aria-hidden="true">chat</span>Additional Message</span>
-          <textarea id="req-message" rows="2" placeholder="Share pitch details, kit notes or anything the other captain should know…" class="w-full resize-none border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-white placeholder:font-normal placeholder:text-[#7E8FA1] focus:ring-0"></textarea>
+          <textarea id="req-message" rows="2" placeholder="Share pitch details, kit notes or anything the other captain should know…" class="w-full resize-none border-0 bg-transparent p-0 font-body text-[13px] font-semibold text-[#F5F7FA] placeholder:font-normal placeholder:text-[#7E8FA1] focus:ring-0"></textarea>
         </label>
 
         <div class="flex flex-col gap-2 pt-0.5">
@@ -1640,7 +1648,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
             <span id="req-submit-label">Send Match Invite</span>
             <span class="material-symbols-outlined text-[19px]" aria-hidden="true">arrow_forward</span>
           </button>
-          <button type="button" onclick="closeModal(&#39;ctc-request-modal&#39;)" class="min-h-10 w-full rounded-xl px-4 py-2 font-label text-label-md font-semibold text-[#A7B5C5] transition-colors hover:text-white">Cancel</button>
+          <button type="button" onclick="closeModal(&#39;ctc-request-modal&#39;)" class="min-h-10 w-full rounded-xl px-4 py-2 font-label text-label-md font-semibold text-[#A7B5C5] transition-colors hover:bg-white/5 hover:text-[#F5F7FA]">Cancel</button>
         </div>
       </form>
     </div>
@@ -2670,7 +2678,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     }
 
     function requestSlotGridEmptyState(message) {
-      return `<p class="col-span-2 rounded-xl border border-[#35485B] bg-[#16233A] p-3 text-center font-body text-[12px] text-[#A7B5C5]">${escapeHtml(message)}</p>`;
+      return `<p class="col-span-2 rounded-xl border border-[#3B4D61] bg-[#0B1424]/60 p-3 text-center font-body text-[12px] text-[#A7B5C5]">${escapeHtml(message)}</p>`;
     }
 
     function renderRequestSlotGrid() {
@@ -2715,7 +2723,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       const card = slot => {
         const isSelected = slot.startTime === selected;
         return `
-          <button type="button" onclick="selectRequestSlot('${slot.startTime}')" aria-pressed="${isSelected}" class="ctc-challenge-slot ctc-challenge-slot-enter ${isSelected ? 'is-selected' : ''} flex min-h-12 flex-col items-start justify-center gap-0.5 rounded-xl border border-[#35485B] bg-[#16233A] px-2.5 py-1.5 text-left">
+          <button type="button" onclick="selectRequestSlot('${slot.startTime}')" aria-pressed="${isSelected}" class="ctc-challenge-slot ctc-challenge-slot-enter ${isSelected ? 'is-selected' : ''} flex min-h-12 flex-col items-start justify-center gap-0.5 rounded-xl border border-[#3B4D61] bg-[#26374A] px-2.5 py-1.5 text-left">
             <span class="whitespace-nowrap font-display text-[11px] font-bold leading-tight text-white sm:text-[12px]">${formatTime12h(slot.startTime)} – ${formatTime12h(slot.endTime)}</span>
             <span class="flex items-center gap-1 font-label text-[9px] font-semibold uppercase tracking-wide ${isSelected ? 'text-[#8BEA16]' : 'text-[#36BDF5]'}"><span class="material-symbols-outlined text-[11px]" aria-hidden="true">check_circle</span>Confirmed</span>
           </button>`;
@@ -2820,7 +2828,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           : 'Could not load available times. Check your connection and try again.';
         const note = document.getElementById('req-slot-note');
         if (note) note.textContent = message;
-        grid.innerHTML = `<div role="alert" class="col-span-2 rounded-xl border border-error/40 bg-error-container/40 p-3 font-body text-[12px] text-on-surface">${escapeHtml(message)} <button type="button" onclick="refreshRequestTimeOptions({ autoSelect: false })" class="ml-1 font-label text-primary underline">Retry</button></div>`;
+        grid.innerHTML = `<div role="alert" class="col-span-2 rounded-xl border border-rose-400/50 bg-rose-500/10 p-3 font-body text-[12px] text-rose-100">${escapeHtml(message)} <button type="button" onclick="refreshRequestTimeOptions({ autoSelect: false })" class="ml-1 font-label font-bold text-[#36BDF5] underline">Retry</button></div>`;
         summary.textContent = 'No match slot is selected.';
       }
     }
@@ -4293,8 +4301,8 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
       const availEl = document.getElementById('req-opponent-avail');
       availEl.textContent = team.available ? 'Available' : 'Currently Busy';
       availEl.className = team.available
-        ? 'px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm'
-        : 'px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm';
+        ? 'rounded-full border border-emerald-400/40 bg-emerald-400/10 px-2.5 py-1 font-label text-label-sm font-semibold text-emerald-200'
+        : 'rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-1 font-label text-label-sm font-semibold text-amber-200';
       const dateInput = document.getElementById('req-date');
       dateInput.min = indiaToday();
       const savedSlot = state.myTeam.matchSlot && state.myTeam.matchSlot.matchDate >= indiaToday()
