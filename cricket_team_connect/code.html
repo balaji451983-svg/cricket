@@ -2049,6 +2049,20 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
     <div id="ctc-team-modal-body" class="my-4 w-full max-w-2xl overflow-y-auto overscroll-contain rounded-xl border border-outline-variant bg-surface p-gutter-lg shadow-xl flex flex-col gap-gutter-md ctc-page-enter"></div>
   </div>
 
+  <!-- MODAL: START MATCH PLAYER DETAILS -->
+  <div id="ctc-player-setup-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-player-setup-title" class="hidden fixed inset-0 z-[82] flex items-center justify-center overflow-y-auto overscroll-contain bg-scrim/50 p-2.5 backdrop-blur-sm sm:p-gutter-md" onclick="if (event.target === this) closeModal('ctc-player-setup-modal')">
+    <section class="my-4 w-full max-w-xl overflow-y-auto overscroll-contain rounded-2xl border border-outline-variant bg-surface p-3 shadow-xl ctc-page-enter sm:p-gutter-lg" style="max-height:92dvh">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h2 id="ctc-player-setup-title" class="font-display text-[17px] font-extrabold leading-tight text-on-surface">Player details</h2>
+          <p class="mt-0.5 font-body text-[11px] leading-snug text-on-surface-variant">Confirm both teams' playing XIs before the match starts.</p>
+        </div>
+        <button type="button" onclick="closeModal('ctc-player-setup-modal')" aria-label="Close player setup" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-container"><span class="material-symbols-outlined text-[17px]" aria-hidden="true">close</span></button>
+      </div>
+      <div id="ctc-player-setup-body" class="mt-2.5"></div>
+    </section>
+  </div>
+
   <div id="ctc-match-pass-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-match-pass-confirm-title" class="hidden fixed inset-0 z-[85] flex items-center justify-center overflow-y-auto overscroll-contain p-gutter-md bg-scrim/60 backdrop-blur-sm">
     <section class="ctc-pass-confirm-card relative w-full max-w-md overflow-hidden rounded-[28px] border border-emerald-200 bg-white p-5 shadow-2xl">
       <div aria-hidden="true" class="pointer-events-none absolute -top-24 left-1/2 h-52 w-52 -translate-x-1/2 rounded-full bg-emerald-400/25 blur-3xl"></div>
@@ -3505,7 +3519,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
           .select('id,created_at,created_by,source_team_id,target_team_id,proposed_at,duration_minutes,overs,playing_xi_size,venue,status,message,format,match_type,source_team:teams!match_requests_source_team_id_fkey(id,name,location,format,captain_name),target_team:teams!match_requests_target_team_id_fkey(id,name,location,format,captain_name)')
           .order('created_at', { ascending: false }).limit(100),
         client.from('matches')
-          .select('id,created_by,home_team_id,away_team_id,match_request_id,scheduled_at,duration_minutes,overs,playing_xi_size,cancelled_by_team_id,cancelled_at,venue,status,result,format,match_type,ticket_id,match_display_id,ticket_token,confirmed_at,home_team:teams!matches_home_team_id_fkey(id,name,captain_name,ball_type,logo_path,avatar,location,preferred_ground),away_team:teams!matches_away_team_id_fkey(id,name,captain_name,ball_type,logo_path,avatar,location,preferred_ground)')
+          .select('id,created_by,home_team_id,away_team_id,match_request_id,scheduled_at,duration_minutes,overs,playing_xi_size,cancelled_by_team_id,cancelled_at,venue,status,result,format,match_type,ticket_id,match_display_id,ticket_token,confirmed_at,started_at,home_team:teams!matches_home_team_id_fkey(id,name,captain_name,ball_type,logo_path,avatar,location,preferred_ground),away_team:teams!matches_away_team_id_fkey(id,name,captain_name,ball_type,logo_path,avatar,location,preferred_ground)')
           .order('scheduled_at', { ascending: false }).limit(100),
         client.from('match_scoreboards')
           .select('match_id,status,current_innings,target,result')
@@ -3742,6 +3756,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
           matchDisplayId: row.match_display_id || '',
           ticketToken: row.ticket_token || '',
           confirmedAt: row.confirmed_at || '',
+          startedAt: row.started_at || null,
           status: row.status === 'scheduled' ? 'Match Confirmed' : titleCaseStatus(row.status),
           result: row.result || ''
         };
@@ -9391,8 +9406,7 @@ function renderOwnedTeamsPanel() {
       if (!teamId) return null;
       return (state.matches || []).find(match =>
         (match.homeTeamId === teamId || match.awayTeamId === teamId)
-        && match.status === 'Match Confirmed'
-        && (state.scoreboards || []).some(board => board.matchId === match.id && board.status === 'live')
+        && matchHasLiveScoreboard(match)
       ) || null;
     }
 
@@ -9406,7 +9420,7 @@ function renderOwnedTeamsPanel() {
         const client = window.CRIC_SUPABASE_CLIENT;
         const [boardResult, inningsResult] = await Promise.all([
           client.from('match_scoreboards').select('match_id,status,current_innings,target,overs_limit,result').eq('match_id', matchId).maybeSingle(),
-          client.from('match_score_innings').select('innings_no,batting_team_id,bowling_team_id,runs,wickets,legal_balls').eq('match_id', matchId).order('innings_no', { ascending: true })
+          client.from('match_score_innings').select('innings_no,batting_team_id,bowling_team_id,runs,wickets,legal_balls,striker,current_bowler,batting_stats,bowling_stats').eq('match_id', matchId).order('innings_no', { ascending: true })
         ]);
         if (boardResult.error) throw boardResult.error;
         if (inningsResult.error) throw inningsResult.error;
@@ -9477,6 +9491,16 @@ function renderOwnedTeamsPanel() {
                 ${teamTile(match.homeTeamId, match.homeTeamName, match.homeTeamLogoPath, match.homeTeamAvatar, 'home')}
                 ${teamTile(match.awayTeamId, match.awayTeamName, match.awayTeamLogoPath, match.awayTeamAvatar, 'away')}
               </div>
+              ${(() => {
+                if (!currentInnings) return '';
+                const strikerStats = (currentInnings.batting_stats || {})[currentInnings.striker || ''] || {};
+                const bowlerStats = (currentInnings.bowling_stats || {})[currentInnings.current_bowler || ''] || {};
+                const bowlerOvers = `${Math.floor((bowlerStats.legal_balls || 0) / 6)}.${(bowlerStats.legal_balls || 0) % 6}`;
+                return `<div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 font-body text-[9.5px] text-on-surface-variant">
+                  <span class="min-w-0 truncate">Batter: <span class="font-semibold text-on-surface">${currentInnings.striker ? `${escapeHtml(currentInnings.striker)} ${strikerStats.runs || 0}(${strikerStats.balls || 0})` : 'Not set'}</span></span>
+                  <span class="min-w-0 truncate">Bowler: <span class="font-semibold text-on-surface">${currentInnings.current_bowler ? `${escapeHtml(currentInnings.current_bowler)} ${bowlerOvers}-${bowlerStats.runs_conceded || 0}-${bowlerStats.wickets || 0}` : 'Not set'}</span></span>
+                </div>`;
+              })()}
               <div class="flex items-center justify-between gap-2">
                 <p class="min-w-0 truncate font-body text-[9.5px] text-on-surface-variant">${battingTeamName ? escapeHtml(battingTeamName) + ' batting • CRR ' + currentCrr : 'Innings not started'}</p>
                 <button type="button" onclick="event.stopPropagation(); openCompactLiveMatch('${escapeHtml(match.id)}')" class="min-h-7 shrink-0 rounded-full bg-primary px-2.5 font-label text-[9.5px] font-semibold text-on-primary">View Full Scoreboard</button>
@@ -10191,41 +10215,146 @@ function renderOwnedTeamsPanel() {
       return true;
     }
 
+    let notStartedMatchId = null;
+    let startMatchInProgress = false;
+
+    function clearNotStartedMatch() {
+      notStartedMatchId = null;
+      renderCurrentView();
+    }
+
+    // Open Scoreboard only views an existing board. It never starts a match.
+    async function openScoreboardForMatch(matchId) {
+      const match = (state.matches || []).find(item => item.id === matchId);
+      if (!match) {
+        showToast('That match is no longer available.', 'error');
+        return;
+      }
+      const board = (state.scoreboards || []).find(item => item.matchId === matchId);
+      if (!board) {
+        notStartedMatchId = matchId;
+        state.liveScoreboard = null;
+        state.activeScoreboardId = null;
+        if (state.currentView !== 'scoreboard') navigateTo('scoreboard');
+        else renderCurrentView();
+        return;
+      }
+      notStartedMatchId = null;
+      await openLiveScoreboard(matchId);
+    }
+
+    function renderScoreChipField(matchId, side, teamName, fallbackXiSize) {
+      const roster = playerNames(scoreChipTeam(matchId, side));
+      const selection = scoreChipSelection(matchId, side, fallbackXiSize);
+      return `<div class="flex flex-col">
+        <div class="flex items-center justify-between gap-2 font-label text-[10.5px] font-semibold text-on-surface">
+          <span class="truncate">${side === 'home' ? 'Team A' : 'Team B'} (${escapeHtml(teamName)})</span>
+          <span id="score-${side}-count-${matchId}" class="shrink-0 rounded-full bg-surface-container px-1.5 py-0.5 font-label text-[9px] tabular-nums text-on-surface-variant">${selection.length} / ${scoreChipLimit(matchId, fallbackXiSize)}</span>
+        </div>
+        <div class="mt-1 flex flex-wrap items-center gap-1 rounded-lg border border-outline-variant bg-surface p-1.5">
+          <div id="score-${side}-chips-${matchId}" class="contents">${scoreChipMarkup(matchId, side)}</div>
+          <div class="flex min-w-[110px] flex-1 items-center gap-0.5">
+            <input id="score-${side}-add-${matchId}" list="score-${side}-list-${matchId}" placeholder="Add player..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();addScoreChip('${matchId}','${side}');}" class="min-h-7 min-w-0 flex-1 border-0 bg-transparent px-1 py-0.5 font-body text-[11.5px] text-on-surface placeholder:text-on-surface-variant focus:ring-0" />
+            <button type="button" onclick="addScoreChip('${matchId}','${side}')" aria-label="Add ${side} XI player" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-primary/40 text-primary transition-colors hover:bg-primary-container/40"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">add</span></button>
+          </div>
+          <datalist id="score-${side}-list-${matchId}">${roster.map(name => `<option value="${escapeHtml(name)}"></option>`).join('')}</datalist>
+          <input id="score-${side}-xi-${matchId}" type="hidden" value="${escapeHtml(selection.join(', '))}" />
+        </div>
+      </div>`;
+    }
+
+    function openPlayerSetup(matchId) {
+      const match = (state.matches || []).find(item => item.id === matchId);
+      if (!match) return;
+      if (matchInProgress(match)) { showToast('This match is already in progress.', 'info'); return; }
+      if (match.status === 'Completed' || match.status === 'Cancelled') { showToast('Only a confirmed match can be started.', 'error'); return; }
+      if ((state.scoreboards || []).some(board => board.matchId === matchId)) { showToast('Scoring is already configured for this match.', 'info'); return; }
+      const body = document.getElementById('ctc-player-setup-body');
+      if (!body) return;
+      const xiSizeValue = match.playingXiSize >= 4 && match.playingXiSize <= 20 ? match.playingXiSize : 11;
+      body.innerHTML = `
+        <div class="flex flex-col gap-2.5">
+          <div class="rounded-xl border border-outline-variant/60 bg-surface-container-low p-2.5">
+            <p class="font-title text-[13px] font-bold text-on-surface">${escapeHtml(match.homeTeamName)} vs ${escapeHtml(match.awayTeamName)}</p>
+            <p class="mt-0.5 font-body text-[10.5px] text-on-surface-variant">${escapeHtml(slotCardDateLabel(match.date))} • ${escapeHtml(formatTime12h(match.time))} • ${match.overs} overs</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex flex-col gap-0.5 font-label text-[10px] font-semibold text-on-surface-variant">Overs
+              <input id="score-overs-${match.id}" type="number" min="1" max="100" value="${match.overs}" class="w-full rounded-lg border border-outline-variant bg-surface px-2.5 py-1.5 font-body text-[12.5px] text-on-surface" />
+            </label>
+            <label class="flex flex-col gap-0.5 font-label text-[10px] font-semibold text-on-surface-variant">Player count
+              <input id="score-xi-size-${match.id}" type="number" min="4" max="20" value="${xiSizeValue}" onchange="syncScoreXiSize('${match.id}')" class="w-full rounded-lg border border-outline-variant bg-surface px-2.5 py-1.5 font-body text-[12.5px] text-on-surface" />
+            </label>
+          </div>
+          ${renderScoreChipField(match.id, 'home', match.homeTeamName, xiSizeValue)}
+          ${renderScoreChipField(match.id, 'away', match.awayTeamName, xiSizeValue)}
+          <label class="flex flex-col gap-0.5 font-label text-[10px] font-semibold text-on-surface-variant">First batting team
+            <select id="score-first-batting-${match.id}" class="w-full rounded-lg border border-outline-variant bg-surface px-2.5 py-1.5 font-body text-[12.5px] text-on-surface">
+              <option value="${match.homeTeamId}">${escapeHtml(match.homeTeamName)}</option>
+              <option value="${match.awayTeamId}">${escapeHtml(match.awayTeamName)}</option>
+            </select>
+          </label>
+          <p id="ctc-player-setup-error" class="hidden rounded-lg bg-error/10 px-2.5 py-1.5 font-body text-[11px] leading-snug text-error" role="alert"></p>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal('ctc-player-setup-modal')" class="min-h-10 flex-1 rounded-xl border border-outline-variant bg-surface font-label text-[11.5px] font-semibold text-on-surface">Cancel</button>
+            <button type="button" id="setup-start-btn" onclick="startLiveScoreboard('${match.id}')" class="min-h-10 flex-[1.4] rounded-xl bg-primary font-label text-[11.5px] font-semibold text-on-primary transition-all hover:brightness-105 active:scale-[0.99]">Save &amp; Start Match</button>
+          </div>
+        </div>`;
+      openModal('ctc-player-setup-modal');
+    }
+
     async function startLiveScoreboard(matchId) {
       const match = state.matches.find(item => item.id === matchId);
       if (!match || !activeUser) return;
-      const homeXiRaw = document.getElementById(`score-home-xi-${matchId}`).value.split(',').map(name => name.trim());
-      const awayXiRaw = document.getElementById(`score-away-xi-${matchId}`).value.split(',').map(name => name.trim());
-      const homeXi = homeXiRaw.length === 1 && homeXiRaw[0] === '' ? [] : homeXiRaw;
-      const awayXi = awayXiRaw.length === 1 && awayXiRaw[0] === '' ? [] : awayXiRaw;
-      const oversLimit = Number(document.getElementById(`score-overs-${matchId}`).value) || 1;
-      const requestedXiSize = Number(document.getElementById(`score-xi-size-${matchId}`).value);
-      const homeNamedCount = homeXi.filter(Boolean).length;
-      const awayNamedCount = awayXi.filter(Boolean).length;
-      if ((homeNamedCount && homeNamedCount < 4) || (awayNamedCount && awayNamedCount < 4)
-        || homeNamedCount > 20 || awayNamedCount > 20) {
-        showToast('Select at least 4 named players for each team (4–20), or clear the names to start with blank scoring slots.', 'error');
-        return;
+      const errorEl = document.getElementById('ctc-player-setup-error');
+      const fail = message => {
+        if (errorEl) { errorEl.textContent = message; errorEl.classList.remove('hidden'); }
+        showToast(message, 'error');
+      };
+      if (startMatchInProgress) return;
+      if (matchInProgress(match)) return fail('This match is already in progress.');
+      if (match.status === 'Completed' || match.status === 'Cancelled') return fail('Only a confirmed match can be started.');
+      if ((state.scoreboards || []).some(board => board.matchId === matchId)) return fail('Scoring is already configured for this match.');
+      const oversLimit = Number(document.getElementById('score-overs-' + matchId)?.value);
+      const xiSize = Number(document.getElementById('score-xi-size-' + matchId)?.value);
+      const firstBattingTeamId = document.getElementById('score-first-batting-' + matchId)?.value;
+      const homeXi = scoreChipSelection(matchId, 'home').map(name => String(name).trim()).filter(Boolean);
+      const awayXi = scoreChipSelection(matchId, 'away').map(name => String(name).trim()).filter(Boolean);
+      const hasDuplicates = names => new Set(names.map(name => name.toLowerCase())).size !== names.length;
+      if (!(oversLimit >= 1 && oversLimit <= 100)) return fail('Enter an overs limit between 1 and 100.');
+      if (!(xiSize >= 4 && xiSize <= 20)) return fail('Player count must be between 4 and 20.');
+      if (homeXi.length < 4 || awayXi.length < 4) return fail('Add at least 4 named players for each team.');
+      if (homeXi.length > xiSize || awayXi.length > xiSize) return fail('Player count is smaller than the number of players added. Increase it or remove players.');
+      if (hasDuplicates(homeXi) || hasDuplicates(awayXi)) return fail('Player names must be unique within each team.');
+      if (![match.homeTeamId, match.awayTeamId].includes(firstBattingTeamId)) return fail('Choose the first batting team.');
+      if (errorEl) errorEl.classList.add('hidden');
+      startMatchInProgress = true;
+      const saveButton = document.getElementById('setup-start-btn');
+      if (saveButton) { saveButton.disabled = true; saveButton.textContent = 'Starting…'; }
+      try {
+        const { data, error } = await window.CRIC_SUPABASE_CLIENT.rpc('start_match_scoreboard_with_start', {
+          p_match_id: matchId,
+          p_overs_limit: oversLimit,
+          p_xi_size: xiSize,
+          p_first_batting_team_id: firstBattingTeamId,
+          p_home_xi: homeXi,
+          p_away_xi: awayXi
+        });
+        if (error) throw error;
+        match.startedAt = (data && data.started_at) || new Date().toISOString();
+        notStartedMatchId = null;
+        compactLiveBoard.key = '';
+        closeModal('ctc-player-setup-modal');
+        showToast('Match started. Live scoring is active.', 'sports_cricket');
+        const opened = await openLiveScoreboard(matchId);
+        if (!opened) showToast('Match started, but the scoreboard could not be opened. Retry from All Matches.', 'error');
+      } catch (error) {
+        console.error('Could not start the match.', error);
+        fail(error.message || 'The match could not be started.');
+      } finally {
+        startMatchInProgress = false;
+        if (saveButton) { saveButton.disabled = false; saveButton.textContent = 'Save & Start Match'; }
       }
-      const inferredXiSize = Math.max(4, homeNamedCount, awayNamedCount);
-      const xiSize = Math.max(4, Math.min(20, Math.max(requestedXiSize || 0, inferredXiSize)));
-      const firstBattingTeamId = document.getElementById(`score-first-batting-${matchId}`).value;
-      const { error } = await window.CRIC_SUPABASE_CLIENT.rpc('start_match_scoreboard', {
-        p_match_id: matchId,
-        p_overs_limit: oversLimit,
-        p_xi_size: xiSize,
-        p_first_batting_team_id: firstBattingTeamId,
-        p_home_xi: homeXi,
-        p_away_xi: awayXi
-      });
-      if (error) {
-        console.error('Could not start live scoring.', error);
-        showToast(error.message || 'Live scoring could not be started. Check the playing XI and try again.', 'error');
-        return;
-      }
-      const opened = await openLiveScoreboard(matchId);
-      if (!opened) return;
-      showToast('Live scoring started for both teams.', 'sports_cricket');
     }
 
     let scoreAnimTimer = null;
@@ -10871,27 +11000,30 @@ function renderOwnedTeamsPanel() {
         ? `<div class="flex flex-wrap gap-1">${analytics.wicketTimeline.map(wicket => `<span class="inline-flex items-center gap-0.5 rounded-full bg-error-container px-1.5 py-0.5 font-label text-[9px] font-semibold text-on-error-container"><span class="material-symbols-outlined text-[10px]" aria-hidden="true">sports_baseball</span>${escapeHtml(wicket.overBall)} · ${escapeHtml(wicket.type.replace(/_/g, ' '))}</span>`).join('')}</div>`
         : '';
 
-      return `<section class="flex flex-col gap-2.5 rounded-2xl border border-outline-variant/60 bg-surface/90 p-3" aria-labelledby="live-analytics-heading">
-        <div class="flex items-center justify-between gap-2">
-          ${heading}
-          <button type="button" onclick="toggleAnalyticsPanel()" aria-expanded="${analyticsPanelOpen}" aria-controls="live-analytics-settings" aria-label="Analytics settings" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-outline-variant text-on-surface-variant transition-colors hover:bg-primary-container/40 hover:text-primary"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">tune</span></button>
-        </div>
-        ${analyticsPanelOpen ? `<div id="live-analytics-settings">${renderAnalyticsSettingsPanel(prefs)}</div>` : ''}
-        ${renderAnalyticsProbability(analytics, prefs)}
-        ${cards.length ? `<div class="grid grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-5">${cards.join('')}</div>` : ''}
-        <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
-          ${renderAnalyticsChartCard('Run Progression', 'show_chart', renderAnalyticsSparkline(runPoints, { chartStyle: prefs.chartStyle, label: 'Runs per over', axisLabels: runLabels }), 'The chart appears after the first completed over.')}
-          ${renderAnalyticsChartCard('Team Comparison', 'bar_chart', comparisonHtml, 'No batting figures recorded yet.')}
-          ${renderAnalyticsChartCard('Win Probability Trend', 'timeline', renderAnalyticsSparkline(trendPoints, { chartStyle: prefs.chartStyle, max: 100, min: 0, label: 'Batting team win probability by over', axisLabels: trendLabels }), 'The trend appears after the first completed over with a complete ball-by-ball history.')}
-          ${renderAnalyticsChartCard('Wicket Timeline', 'sports_baseball', wicketHtml, 'No wickets recorded in this innings.')}
-        </div>
-        <div class="rounded-xl border border-outline-variant/50 bg-surface p-2.5">
-          <h3 class="flex items-center gap-1 font-label text-[9.5px] font-bold uppercase tracking-wide text-on-surface-variant"><span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">lightbulb</span>Match Insights</h3>
-          ${analytics.insights.length
-            ? `<ul class="mt-1.5 flex flex-col gap-1">${analytics.insights.map(text => `<li class="flex items-start gap-1 font-body text-[10.5px] leading-snug text-on-surface"><span class="mt-0.5 h-1 w-1 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>${escapeHtml(text)}</li>`).join('')}</ul>`
-            : '<p class="mt-1.5 font-body text-[10.5px] text-on-surface-variant">Insights appear as the match progresses.</p>'}
-        </div>
-      </section>`;
+      return `<section class="flex flex-col gap-2.5 rounded-2xl border border-outline-variant/60 bg-surface/90 p-3" aria-labelledby="live-analysis-heading">
+          <h2 id="live-analysis-heading" class="flex items-center gap-1.5 font-title text-[13.5px] font-bold text-on-surface"><span class="material-symbols-outlined text-[17px] text-primary" aria-hidden="true">insights</span>Live Match Analysis</h2>
+          ${renderAnalyticsProbability(analytics, prefs)}
+          <div class="rounded-xl border border-outline-variant/50 bg-surface p-2.5">
+            <h3 class="flex items-center gap-1 font-label text-[9.5px] font-bold uppercase tracking-wide text-on-surface-variant"><span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">lightbulb</span>Match Insights</h3>
+            ${analytics.insights.length
+              ? `<ul class="mt-1.5 flex flex-col gap-1">${analytics.insights.map(text => `<li class="flex items-start gap-1 font-body text-[10.5px] leading-snug text-on-surface"><span class="mt-0.5 h-1 w-1 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>${escapeHtml(text)}</li>`).join('')}</ul>`
+              : '<p class="mt-1.5 font-body text-[10.5px] text-on-surface-variant">Insights appear as the match progresses.</p>'}
+          </div>
+        </section>
+        <section class="flex flex-col gap-2.5 rounded-2xl border border-outline-variant/60 bg-surface/90 p-3" aria-labelledby="data-analytics-heading">
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="data-analytics-heading" class="flex items-center gap-1.5 font-title text-[13.5px] font-bold text-on-surface"><span class="material-symbols-outlined text-[17px] text-primary" aria-hidden="true">monitoring</span>Data Analytics</h2>
+            <button type="button" onclick="toggleAnalyticsPanel()" aria-expanded="${analyticsPanelOpen}" aria-controls="live-analytics-settings" aria-label="Analytics settings" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-outline-variant text-on-surface-variant transition-colors hover:bg-primary-container/40 hover:text-primary"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">tune</span></button>
+          </div>
+          ${analyticsPanelOpen ? `<div id="live-analytics-settings">${renderAnalyticsSettingsPanel(prefs)}</div>` : ''}
+          ${cards.length ? `<div class="grid grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-5">${cards.join('')}</div>` : ''}
+          <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
+            ${renderAnalyticsChartCard('Run Progression', 'show_chart', renderAnalyticsSparkline(runPoints, { chartStyle: prefs.chartStyle, label: 'Runs per over', axisLabels: runLabels }), 'The chart appears after the first completed over.')}
+            ${renderAnalyticsChartCard('Team Comparison', 'bar_chart', comparisonHtml, 'No batting figures recorded yet.')}
+            ${renderAnalyticsChartCard('Win Probability Trend', 'timeline', renderAnalyticsSparkline(trendPoints, { chartStyle: prefs.chartStyle, max: 100, min: 0, label: 'Batting team win probability by over', axisLabels: trendLabels }), 'The trend appears after the first completed over with a complete ball-by-ball history.')}
+            ${renderAnalyticsChartCard('Wicket Timeline', 'sports_baseball', wicketHtml, 'No wickets recorded in this innings.')}
+          </div>
+        </section>`;
     }
 
     // Compact ball-by-ball strip for the over in progress. Extras are shown
@@ -10961,6 +11093,24 @@ function renderOwnedTeamsPanel() {
       </section>`;
     }
 
+    function renderTeamDetailsSection(innings, activeMatch, battingTeamName, bowlingTeamName) {
+      const namedCount = names => (names || []).filter(name => String(name || '').trim()).length;
+      const captainFor = teamName => teamName === activeMatch.homeTeamName ? activeMatch.homeTeamCaptain : activeMatch.awayTeamCaptain;
+      const tile = (teamName, role, xiNames) => `
+        <div class="min-w-0 rounded-lg border border-outline-variant/50 bg-surface-container-low px-2 py-1.5">
+          <p class="truncate font-label text-[10.5px] font-bold text-on-surface">${escapeHtml(teamName)}</p>
+          <p class="truncate font-body text-[9.5px] text-on-surface-variant">${role} · Capt ${escapeHtml(captainFor(teamName) || 'not listed')}</p>
+          <p class="font-body text-[9.5px] text-on-surface-variant">XI: ${namedCount(xiNames)} named</p>
+        </div>`;
+      return `<section class="rounded-xl border border-outline-variant/60 bg-surface p-2.5 shadow-sm" aria-labelledby="team-details-heading">
+        <h2 id="team-details-heading" class="font-title text-[12.5px] font-bold text-on-surface">Team Details</h2>
+        <div class="mt-1.5 grid grid-cols-2 gap-1.5">
+          ${tile(battingTeamName, 'Batting', innings.batting_xi)}
+          ${tile(bowlingTeamName, 'Bowling', innings.bowling_xi)}
+        </div>
+      </section>`;
+    }
+
     function renderLiveScoreboardView() {
       const matchId = state.activeScoreboardId;
       const activeMatch = state.matches.find(match => match.id === matchId);
@@ -10970,84 +11120,52 @@ function renderOwnedTeamsPanel() {
         const matches = state.matches.filter(match =>
           match.status === 'Match Confirmed' || (match.status === 'Completed' && scoreboardIds.has(match.id))
         );
+        const notStartedMatch = notStartedMatchId ? state.matches.find(item => item.id === notStartedMatchId) : null;
+        const notStartedPanel = notStartedMatch ? `
+          <section class="rounded-xl border border-warning/40 bg-warning-container/25 p-3" aria-live="polite">
+            <p class="flex items-center gap-1 font-title text-[13px] font-bold text-on-surface"><span class="material-symbols-outlined text-[16px] text-warning" aria-hidden="true">info</span>Match not started</p>
+            <p class="mt-0.5 truncate font-body text-[11px] text-on-surface-variant">${escapeHtml(notStartedMatch.homeTeamName)} vs ${escapeHtml(notStartedMatch.awayTeamName)} · ${escapeHtml(slotCardDateLabel(notStartedMatch.date))} ${escapeHtml(formatTime12h(notStartedMatch.time))}</p>
+            <p class="mt-0.5 font-body text-[10.5px] leading-snug text-on-surface-variant">Opening the scoreboard does not start the match. Use Start Match to confirm both teams' players and activate live scoring.</p>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              <button type="button" onclick="openPlayerSetup('${notStartedMatch.id}')" class="inline-flex min-h-8 items-center gap-1 rounded-lg bg-primary px-3 font-label text-[11px] font-semibold text-on-primary"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">sports_cricket</span>Start Match</button>
+              <button type="button" onclick="clearNotStartedMatch()" class="min-h-8 rounded-lg border border-outline-variant bg-surface px-3 font-label text-[11px] font-semibold text-on-surface">Back to matches</button>
+            </div>
+          </section>` : '';
         const cards = matches.map(match => {
-          const existingScoreboard = scoreboardIds.has(match.id);
           const boardSummary = state.scoreboards.find(item => item.matchId === match.id);
-          const isLive = Boolean(boardSummary && boardSummary.status === 'live');
+          const hasBoard = Boolean(boardSummary);
+          const inProgress = matchInProgress(match);
           const dateLine = `${slotCardDateLabel(match.date)} • ${formatTime12h(match.time).replace(/^0/, '')}`;
-          if (existingScoreboard) {
-            return `<article class="flex flex-col gap-2 rounded-xl border border-outline-variant/60 bg-surface p-3 shadow-sm">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <h2 class="truncate font-title text-[13.5px] font-bold text-on-surface">${escapeHtml(match.homeTeamName)} vs ${escapeHtml(match.awayTeamName)}</h2>
-                  <p class="mt-0.5 flex items-start gap-1 font-body text-[10.5px] leading-snug text-on-surface-variant"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">calendar_month</span><span class="min-w-0">${escapeHtml(dateLine)} • ${escapeHtml(match.status)}</span></p>
-                </div>
-                ${isLive
-                  ? '<span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-container px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-success-container"><span class="ctc-live-dot" aria-hidden="true"></span>Live Ready</span>'
-                  : `<span class="shrink-0 rounded-full bg-surface-container px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-surface-variant">${escapeHtml(boardSummary ? boardSummary.status : 'Scoreboard')}</span>`}
+          const canStart = !inProgress && match.status === 'Match Confirmed' && !hasBoard;
+          const lifecycle = matchLifecycleStatus(match);
+          const startedLine = inProgress && match.startedAt
+            ? `Started ${new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date(match.startedAt))} IST`
+            : '';
+          const badge = inProgress
+            ? '<span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-container px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-success-container"><span class="ctc-live-dot" aria-hidden="true"></span>In Progress</span>'
+            : `<span class="shrink-0 rounded-full px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide ${lifecycle === 'Completed' ? 'bg-surface-container-high text-on-surface-variant' : hasBoard ? 'bg-surface-container text-on-surface-variant' : 'bg-warning-container text-on-warning-container'}">${escapeHtml(hasBoard ? 'Scoreboard Ready' : lifecycle)}</span>`;
+          return `<article class="flex flex-col gap-2 rounded-xl border border-outline-variant/60 bg-surface p-3 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h2 class="truncate font-title text-[13.5px] font-bold text-on-surface">${escapeHtml(match.homeTeamName)} vs ${escapeHtml(match.awayTeamName)}</h2>
+                <p class="mt-0.5 flex items-start gap-1 font-body text-[10.5px] leading-snug text-on-surface-variant"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">calendar_month</span><span class="min-w-0">${escapeHtml(dateLine)} • ${match.overs} overs</span></p>
+                ${match.ground ? `<p class="mt-0.5 flex items-center gap-1 font-body text-[10.5px] leading-snug text-on-surface-variant"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">location_on</span><span class="truncate">${escapeHtml(displayGroundName(match.ground))}</span></p>` : ''}
               </div>
-              <div class="flex items-center justify-between gap-2 border-t border-outline-variant/40 pt-2">
-                <span class="min-w-0 truncate rounded-md bg-success-container/70 px-1.5 py-0.5 font-label text-[9.5px] font-semibold text-on-success-container">${escapeHtml(state.scoreboards.find(item => item.matchId === match.id)?.result || 'Live score available')}</span>
-                <button type="button" onclick="openLiveScoreboard('${match.id}')" class="min-h-8 shrink-0 rounded-full bg-primary px-3 font-label text-[10.5px] font-semibold text-on-primary transition-all hover:brightness-105 active:scale-95">Open scoreboard</button>
-              </div>
-            </article>`;
-          }
-          const xiSizeValue = match.playingXiSize >= 4 && match.playingXiSize <= 20 ? match.playingXiSize : '';
-          const xiEditor = (side, teamName) => {
-            const team = side === 'home'
-              ? (state.ownedTeams.find(item => item.id === match.homeTeamId) || state.teams.find(item => item.id === match.homeTeamId))
-              : (state.ownedTeams.find(item => item.id === match.awayTeamId) || state.teams.find(item => item.id === match.awayTeamId));
-            const roster = playerNames(team);
-            const selection = scoreChipSelection(match.id, side, xiSizeValue || match.playingXiSize);
-            return `<div class="flex flex-col">
-              <div class="flex items-center justify-between gap-2 font-label text-[10.5px] font-semibold text-on-surface">
-                <span class="truncate">${side === 'home' ? 'Home' : 'Away'} XI (${escapeHtml(teamName)})</span>
-                <span id="score-${side}-count-${match.id}" class="shrink-0 rounded-full bg-surface-container px-1.5 py-0.5 font-label text-[9px] tabular-nums text-on-surface-variant">${selection.length} / ${scoreChipLimit(match.id, match.playingXiSize)}</span>
-              </div>
-              <div class="mt-1 flex flex-wrap items-center gap-1 rounded-lg border border-outline-variant bg-surface p-1.5">
-                <div id="score-${side}-chips-${match.id}" class="contents">${scoreChipMarkup(match.id, side)}</div>
-                <div class="flex min-w-[110px] flex-1 items-center gap-0.5">
-                  <input id="score-${side}-add-${match.id}" list="score-${side}-list-${match.id}" placeholder="Add player..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();addScoreChip('${match.id}','${side}');}" class="min-h-7 min-w-0 flex-1 border-0 bg-transparent px-1 py-0.5 font-body text-[11.5px] text-on-surface placeholder:text-on-surface-variant focus:ring-0" />
-                  <button type="button" onclick="addScoreChip('${match.id}','${side}')" aria-label="Add ${side} XI player" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-primary/40 text-primary transition-colors hover:bg-primary-container/40"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">add</span></button>
-                </div>
-                <datalist id="score-${side}-list-${match.id}">${roster.map(name => `<option value="${escapeHtml(name)}"></option>`).join('')}</datalist>
-                <input id="score-${side}-xi-${match.id}" type="hidden" value="${escapeHtml(selection.join(', '))}" />
-              </div>
-            </div>`;
-          };
-          return `
-            <article class="flex flex-col gap-2.5 rounded-xl border border-outline-variant/60 bg-surface p-3 shadow-sm">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <h2 class="truncate font-title text-[13.5px] font-bold text-on-surface">${escapeHtml(match.homeTeamName)} vs ${escapeHtml(match.awayTeamName)}</h2>
-                  <p class="mt-0.5 flex items-start gap-1 font-body text-[10.5px] leading-snug text-on-surface-variant"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">calendar_month</span><span class="min-w-0">${escapeHtml(dateLine)} • ${match.overs} overs scheduled</span></p>
-                </div>
-                <span class="shrink-0 rounded-full bg-warning-container px-2 py-0.5 font-label text-[9px] font-bold uppercase tracking-wide text-on-warning-container">Setup Required</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <label class="flex flex-col gap-0.5 font-label text-[10px] font-semibold text-on-surface-variant">Overs
-                  <input id="score-overs-${match.id}" type="number" min="1" max="100" value="${match.overs}" class="w-full rounded-lg border border-outline-variant bg-surface px-2.5 py-1.5 font-body text-[12.5px] text-on-surface" />
-                </label>
-                <label class="flex flex-col gap-0.5 font-label text-[10px] font-semibold text-on-surface-variant">Player count
-                  <input id="score-xi-size-${match.id}" type="number" min="4" max="20" value="${xiSizeValue}" placeholder="4-20" onchange="syncScoreXiSize('${match.id}')" class="w-full rounded-lg border border-outline-variant bg-surface px-2.5 py-1.5 font-body text-[12.5px] text-on-surface" />
-                </label>
-              </div>
-              ${xiEditor('home', match.homeTeamName)}
-              ${xiEditor('away', match.awayTeamName)}
-              <label class="flex flex-col gap-0.5 font-label text-[10px] font-semibold text-on-surface-variant">First batting team
-                <select id="score-first-batting-${match.id}" class="w-full rounded-lg border border-outline-variant bg-surface px-2.5 py-1.5 font-body text-[12.5px] text-on-surface">
-                  <option value="${match.homeTeamId}">${escapeHtml(match.homeTeamName)}</option>
-                  <option value="${match.awayTeamId}">${escapeHtml(match.awayTeamName)}</option>
-                </select>
-              </label>
-              <button type="button" onclick="startLiveScoreboard('${match.id}')" class="min-h-10 w-full rounded-xl bg-primary px-4 font-label text-[12px] font-semibold text-on-primary transition-all hover:brightness-105 active:scale-[0.99]">Start live scoring</button>
-            </article>`;
+              ${badge}
+            </div>
+            ${startedLine ? `<p class="font-label text-[9.5px] font-semibold text-primary">${escapeHtml(startedLine)}</p>` : ''}
+            <div class="flex gap-1.5 border-t border-outline-variant/40 pt-2">
+              <button type="button" onclick="openScoreboardForMatch('${match.id}')" class="min-h-8 flex-1 rounded-lg border border-outline-variant bg-surface px-2.5 font-label text-[10.5px] font-semibold text-on-surface transition-colors hover:bg-surface-container">Open Scoreboard</button>
+              ${canStart ? `<button type="button" onclick="openPlayerSetup('${match.id}')" class="inline-flex min-h-8 flex-1 items-center justify-center gap-1 rounded-lg bg-primary px-2.5 font-label text-[10.5px] font-semibold text-on-primary transition-all hover:brightness-105 active:scale-[0.99]"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">sports_cricket</span>Start Match</button>` : ''}
+            </div>
+          </article>`;
         }).join('');
         return `<div class="flex flex-col gap-2.5 ctc-page-enter">
           <div>
             <h1 class="font-display text-[20px] font-extrabold leading-tight text-on-surface">Live Scoreboard</h1>
-            <p class="mt-0.5 font-body text-[11.5px] leading-snug text-on-surface-variant">Confirm playing XIs and start live scoring.</p>
+            <p class="mt-0.5 font-body text-[11.5px] leading-snug text-on-surface-variant">Open a scoreboard or start a confirmed match.</p>
           </div>
+          ${notStartedPanel}
           ${cards || '<p class="rounded-xl bg-surface p-4 font-body text-[12px] text-on-surface-variant">No match selected. Create or select a match to start scoring.</p>'}
         </div>`;
       }
@@ -11183,7 +11301,6 @@ function renderOwnedTeamsPanel() {
         </section>
         ${renderCurrentOverStrip(inningsEvents)}
         ${controls}
-        ${renderLiveMatchAnalytics(data, activeMatch)}
         <div class="grid gap-2.5 lg:grid-cols-2">
           <section class="rounded-xl border border-outline-variant/60 bg-surface p-2.5 shadow-sm">
             <h2 class="font-title text-[12.5px] font-bold text-on-surface">Batting</h2>
@@ -11208,6 +11325,8 @@ function renderOwnedTeamsPanel() {
             <p class="mt-1 font-label text-[8.5px] leading-snug text-on-surface-variant">Byes and leg byes are not charged to the bowler. Maiden overs are not recorded by this scoreboard.</p>
           </section>
         </div>
+        ${renderTeamDetailsSection(innings, activeMatch, battingTeamName, bowlingTeamName)}
+        ${renderLiveMatchAnalytics(data, activeMatch)}
       </div>`;
     }
 
@@ -11410,6 +11529,27 @@ function renderOwnedTeamsPanel() {
       return startsAt + (Number(match.durationMinutes) || 90) * 60000 < now;
     }
 
+    // Lifecycle: CONFIRMED (booked) -> IN_PROGRESS (Start Match completed)
+    // -> COMPLETED. Cancelled stays separate. started_at is the persisted
+    // marker; matches.status keeps its existing 'scheduled' value so ticket,
+    // cancellation and availability logic keep working.
+    function matchInProgress(match) {
+      return Boolean(match && match.startedAt && match.status !== 'Completed' && match.status !== 'Cancelled');
+    }
+
+    function matchLifecycleStatus(match) {
+      if (!match) return 'Scheduled';
+      if (match.status === 'Cancelled') return 'Cancelled';
+      if (match.status === 'Completed') return 'Completed';
+      if (matchInProgress(match)) return 'In Progress';
+      return 'Confirmed';
+    }
+
+    function matchHasLiveScoreboard(match) {
+      return matchInProgress(match)
+        && (state.scoreboards || []).some(board => board.matchId === match.id && board.status === 'live');
+    }
+
     // Compact match card: whole card opens the details modal; the footer keeps
     // the status badge, View Details and instant captain-to-captain chat.
     function renderMatchDashboardCard(match, options = {}) {
@@ -11425,9 +11565,11 @@ function renderOwnedTeamsPanel() {
       const pendingResult = Boolean(options.pendingResult);
       const badge = pendingResult
         ? '<span class="inline-flex items-center gap-1 rounded-full bg-warning-container px-2 py-0.5 font-label text-[10px] font-semibold text-on-warning-container"><span class="material-symbols-outlined text-[12px]" aria-hidden="true">hourglass_top</span>Pending Result</span>'
-        : match.status === 'Match Confirmed'
-          ? '<span class="inline-flex items-center gap-1 rounded-full bg-success-container px-2 py-0.5 font-label text-[10px] font-semibold text-on-success-container"><span class="material-symbols-outlined text-[12px]" aria-hidden="true">check</span>Match Confirmed</span>'
-          : statusBadgeHtml(match.status);
+        : matchInProgress(match)
+          ? '<span class="inline-flex items-center gap-1 rounded-full bg-success-container px-2 py-0.5 font-label text-[10px] font-semibold text-on-success-container"><span class="ctc-live-dot" aria-hidden="true"></span>In Progress</span>'
+          : match.status === 'Match Confirmed'
+            ? '<span class="inline-flex items-center gap-1 rounded-full bg-success-container px-2 py-0.5 font-label text-[10px] font-semibold text-on-success-container"><span class="material-symbols-outlined text-[12px]" aria-hidden="true">check</span>Match Confirmed</span>'
+            : statusBadgeHtml(match.status);
       const openDetails = `openMatchDetailsModal('${escapeHtml(match.id)}')`;
       return `
         <article role="button" tabindex="0" aria-label="Open match details: ${escapeHtml(myTeamName)} vs ${escapeHtml(opponent)}" onclick="${openDetails}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${openDetails}}" class="cursor-pointer rounded-xl border border-outline-variant/60 bg-surface p-2.5 shadow-sm transition-colors hover:bg-surface-container-low/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
