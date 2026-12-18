@@ -827,6 +827,11 @@
       body.ctc-team-details-page #ctc-main-view,
       body.ctc-team-edit-page #ctc-main-view { padding-top: 14px; }
     }
+    /* Match Dashboard: the back arrow is redundant on a primary bottom-nav route. */
+    body.ctc-match-dashboard-page #ctc-app-back { display: none; }
+    /* Single-row filter tabs stay clipped at the screen edges without a bar. */
+    .ctc-hide-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .ctc-hide-scrollbar::-webkit-scrollbar { display: none; }
     /* Shared expand/collapse indicator used by the team collapsible sections. */
     .ctc-collapse-caret { transition: transform 160ms ease; }
     button[aria-expanded="true"] > .ctc-collapse-caret,
@@ -1812,7 +1817,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
             <span class="font-label text-label-sm">Matches</span>
           </button>
           <button type="button" data-bottom-nav="chat" onclick="navigateTo('chat')" class="ctc-bottom-nav-btn flex flex-col items-center justify-center gap-1 py-2 min-h-[56px] transition-colors">
-            <span class="material-symbols-outlined text-[22px]">chat_bubble</span>
+            <span class="relative inline-flex">
+              <span class="material-symbols-outlined text-[22px]">chat_bubble</span>
+              <span id="ctc-bottom-chat-dot" class="hidden absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-error ring-2 ring-surface" aria-hidden="true"></span>
+            </span>
             <span class="font-label text-label-sm">Messages</span>
           </button>
           <button type="button" data-bottom-nav="profile" onclick="navigateTo('profile')" class="ctc-bottom-nav-btn flex flex-col items-center justify-center gap-1 py-2 min-h-[56px] transition-colors">
@@ -4593,6 +4601,8 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
       setBadge('ctc-top-chat-badge', chatCount);
       setBadge('ctc-side-chat-badge', chatCount);
       setBadge('ctc-side-req-badge', reqCount);
+      const bottomChatDot = document.getElementById('ctc-bottom-chat-dot');
+      if (bottomChatDot) bottomChatDot.classList.toggle('hidden', chatCount <= 0);
 
       // Sidebar active team status
       document.getElementById('ctc-sidebar-team-name').textContent = state.myTeam.name || 'No team yet';
@@ -6372,6 +6382,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
       document.body.classList.toggle('ctc-profile-page', isProfileView);
       document.body.classList.toggle('ctc-team-edit-page', isEditTeamView);
       document.body.classList.toggle('ctc-team-details-page', state.currentView === 'my-team' && !isEditTeamView);
+      document.body.classList.toggle('ctc-match-dashboard-page', state.currentView === 'upcoming');
       document.body.classList.toggle('ctc-hide-assistant', state.currentView === 'upcoming' || state.currentView === 'history');
       const mobileSearchRow = document.getElementById('ctc-mobile-search-row');
       if (mobileSearchRow) mobileSearchRow.classList.toggle('hidden', isProfileView || isEditTeamView);
@@ -10446,82 +10457,158 @@ function renderOwnedTeamsPanel() {
         ${!stats.total ? '<p class="rounded-lg border border-dashed border-outline-variant p-4 text-label-sm text-on-surface-variant">No completed matches recorded. Statistics will appear after matches are completed.</p>' : ''}
       </section>`;
     }
+    function matchCardDateLabel(match) {
+      if (!match) return '';
+      const parsed = match.scheduledAt
+        ? new Date(match.scheduledAt)
+        : new Date(`${match.date || ''}T12:00:00+05:30`);
+      if (Number.isNaN(parsed.getTime())) return match.date || '';
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata'
+      }).formatToParts(parsed);
+      const get = type => (parts.find(part => part.type === type) || {}).value || '';
+      return `${get('weekday')}, ${get('day')} ${get('month')} ${get('year')}`.trim();
+    }
+
+    // 'pap' -> 'Pap', 'marina ground' -> 'Marina Ground'; existing mixed case
+    // names such as 'MCA Stadium' stay untouched.
+    function displayGroundName(value) {
+      return String(value || '').trim().split(/\s+/).filter(Boolean)
+        .map(word => (/^[a-z]/.test(word) && !/[A-Z]/.test(word))
+          ? word.charAt(0).toUpperCase() + word.slice(1)
+          : word)
+        .join(' ');
+    }
+
+    function matchIsPast(match, now = Date.now()) {
+      const startsAt = Date.parse(match && match.scheduledAt);
+      if (!Number.isFinite(startsAt)) return false;
+      return startsAt + (Number(match.durationMinutes) || 90) * 60000 < now;
+    }
+
+    // Compact match card: whole card opens the details modal; the footer keeps
+    // the status badge, View Details and instant captain-to-captain chat.
+    function renderMatchDashboardCard(match, options = {}) {
+      const opponent = match.opponentName || 'Opponent';
+      const myTeamName = state.myTeam.name || 'Your team';
+      const ground = displayGroundName(match.ground) || 'Ground to be agreed';
+      const timeLabel = match.time ? formatTime12h(match.time).replace(/^0/, '') : '';
+      const metaLine = [
+        matchCardDateLabel(match),
+        timeLabel,
+        match.overs ? `${match.overs} overs` : ''
+      ].filter(Boolean).join(' • ');
+      const pendingResult = Boolean(options.pendingResult);
+      const badge = pendingResult
+        ? '<span class="inline-flex items-center gap-1 rounded-full bg-warning-container px-2 py-0.5 font-label text-[10px] font-semibold text-on-warning-container"><span class="material-symbols-outlined text-[12px]" aria-hidden="true">hourglass_top</span>Pending Result</span>'
+        : match.status === 'Match Confirmed'
+          ? '<span class="inline-flex items-center gap-1 rounded-full bg-success-container px-2 py-0.5 font-label text-[10px] font-semibold text-on-success-container"><span class="material-symbols-outlined text-[12px]" aria-hidden="true">check</span>Match Confirmed</span>'
+          : statusBadgeHtml(match.status);
+      const openDetails = `openMatchDetailsModal('${escapeHtml(match.id)}')`;
+      return `
+        <article role="button" tabindex="0" aria-label="Open match details: ${escapeHtml(myTeamName)} vs ${escapeHtml(opponent)}" onclick="${openDetails}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${openDetails}}" class="cursor-pointer rounded-xl border border-outline-variant/60 bg-surface p-2.5 shadow-sm transition-colors hover:bg-surface-container-low/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+          <div class="flex items-start gap-2">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-container font-title text-[12px] font-bold text-on-primary-container">${escapeHtml(match.opponentShort || initialsFromName(opponent) || '?')}</div>
+            <div class="min-w-0 flex-1">
+              <p class="truncate font-title text-[13px] font-bold leading-snug text-on-surface">${escapeHtml(myTeamName)} vs ${escapeHtml(opponent)}</p>
+              <p class="mt-0.5 flex items-center gap-1 font-body text-[10.5px] leading-snug text-on-surface-variant"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">calendar_month</span><span class="truncate">${escapeHtml(metaLine)}</span></p>
+              <p class="mt-0.5 flex items-center gap-1 font-body text-[10.5px] leading-snug text-on-surface-variant"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">location_on</span><span class="truncate">${escapeHtml(ground)}</span></p>
+              ${match.result ? `<p class="mt-0.5 truncate font-body text-[10.5px] leading-snug text-on-surface-variant">${escapeHtml(match.result)}</p>` : ''}
+            </div>
+          </div>
+          <div class="mt-1.5 flex items-center justify-between gap-1.5 border-t border-outline-variant/40 pt-1.5">
+            ${badge}
+            <div class="flex shrink-0 items-center gap-1.5">
+              <button type="button" onclick="event.stopPropagation(); ${openDetails}" class="inline-flex min-h-8 items-center rounded-full border border-outline-variant px-2.5 font-label text-[10.5px] font-semibold text-on-surface transition-colors hover:bg-surface-container">View Details</button>
+              ${match.opponentId ? `<button type="button" onclick="event.stopPropagation(); openChatWithTeam('${escapeHtml(match.opponentId)}')" aria-label="Message ${escapeHtml(opponent)} captain" class="flex h-8 w-8 items-center justify-center rounded-full bg-surface-container text-on-surface-variant transition-colors hover:bg-primary-container hover:text-primary"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">chat_bubble</span></button>` : ''}
+            </div>
+          </div>
+        </article>`;
+    }
+
     function renderMatchDashboardView(mode) {
-      const tab = mode === 'history' ? 'completed' : state.matchDashboardTab;
+      const isHistory = mode === 'history';
+      const tab = isHistory ? 'completed' : state.matchDashboardTab;
+      const now = Date.now();
+      // Future fixtures only, nearest first; anything already finished moves to
+      // Completed as a Pending Result while its real status is untouched.
+      const upcomingMatches = state.matches
+        .filter(m => m.status === 'Match Confirmed' && !matchIsPast(m, now))
+        .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
+      const pendingResultMatches = state.matches
+        .filter(m => m.status === 'Match Confirmed' && matchIsPast(m, now))
+        .sort((a, b) => Date.parse(b.scheduledAt) - Date.parse(a.scheduledAt));
+      const completedMatches = state.matches
+        .filter(m => m.status === 'Completed')
+        .sort((a, b) => Date.parse(b.scheduledAt) - Date.parse(a.scheduledAt));
+      const cancelledMatches = state.matches
+        .filter(m => m.status === 'Cancelled')
+        .sort((a, b) => Date.parse(b.scheduledAt) - Date.parse(a.scheduledAt));
+      const pendingRequests = state.matchRequests.filter(r => r.status === 'Pending');
       const tabs = [
-        { key: 'upcoming', label: 'Upcoming / Confirmed' },
-        { key: 'pending', label: 'Pending Requests' },
-        { key: 'completed', label: 'Completed Matches' },
-        { key: 'cancelled', label: 'Cancelled Matches' }
+        { key: 'upcoming', label: 'Upcoming / Confirmed', count: upcomingMatches.length },
+        { key: 'pending', label: 'Pending Requests', count: pendingRequests.length },
+        { key: 'completed', label: 'Completed Matches', count: completedMatches.length + pendingResultMatches.length },
+        { key: 'cancelled', label: 'Cancelled Matches', count: cancelledMatches.length }
       ];
+      const emptyState = message => `<p class="rounded-xl border border-dashed border-outline-variant/70 bg-surface-container-low/60 px-3 py-3 text-center font-body text-[11.5px] text-on-surface-variant">${message}</p>`;
 
       let itemsHtml = '';
-      if (tab === 'pending') {        const list = state.matchRequests.filter(r => r.status === 'Pending');
-        itemsHtml = list.length ? list.map(r => {
+      if (tab === 'pending') {
+        itemsHtml = pendingRequests.length ? pendingRequests.map(r => {
           const canRespond = r.direction === 'incoming';
           const actions = canRespond
-            ? `<button type="button" onclick="respondToRequest('${r.id}', true)" class="rounded-full bg-primary px-3 py-1.5 text-label-md text-on-primary">Accept</button><button type="button" onclick="respondToRequest('${r.id}', false)" class="rounded-full border border-outline-variant px-3 py-1.5 text-label-md">Reject</button>`
+            ? `<button type="button" onclick="respondToRequest('${r.id}', true)" class="min-h-8 rounded-full bg-primary px-3 font-label text-[11px] font-semibold text-on-primary">Accept</button><button type="button" onclick="respondToRequest('${r.id}', false)" class="min-h-8 rounded-full border border-outline-variant px-3 font-label text-[11px] font-semibold">Reject</button>`
             : '';
           return `
-          <div class="rounded-xl bg-surface/90 border border-outline-variant/60 p-gutter-md flex flex-col gap-gutter-md">
-            <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1.5 rounded-xl border border-outline-variant/60 bg-surface/90 p-2.5">
+            <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <p class="font-title text-title-md text-on-surface">${r.direction === 'incoming' ? 'From' : 'To'}: ${escapeHtml(r.teamName)}</p>
-                <p class="font-body text-label-sm text-on-surface-variant">${escapeHtml((r.direction === 'incoming' ? 'Team B' : 'Team A'))} · Captain ${escapeHtml(r.captain || 'Not recorded')}</p>
-                <p class="font-mono text-mono-sm text-on-surface-variant">Match date/time ${r.date ? escapeHtml(r.date + ' ' + r.time) : 'Not set'} · Request date ${escapeHtml(r.requestDate || 'Not recorded')}</p>
-                <p class="font-body text-label-sm text-primary">${escapeHtml(r.ground || 'Ground not set')}</p>
+                <p class="truncate font-title text-[13px] font-bold text-on-surface">${r.direction === 'incoming' ? 'From' : 'To'}: ${escapeHtml(r.teamName)}</p>
+                <p class="truncate font-body text-[10.5px] text-on-surface-variant">${escapeHtml((r.direction === 'incoming' ? 'Team B' : 'Team A'))} · Captain ${escapeHtml(r.captain || 'Not recorded')}</p>
+                <p class="truncate font-mono text-[10.5px] text-on-surface-variant">${r.date ? escapeHtml(r.date + ' ' + r.time) : 'Match time not set'} · Requested ${escapeHtml(r.requestDate || 'Not recorded')}</p>
+                <p class="truncate font-body text-[10.5px] text-primary">${escapeHtml(r.ground || 'Ground not set')}</p>
               </div>
               ${statusBadgeHtml(r.status)}
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
               ${actions}
-              <button type="button" onclick="navigateTo('chat')" class="rounded-full border border-outline-variant px-3 py-1.5 text-label-md">Message</button>
-              <button type="button" onclick="renderCurrentView()" class="rounded-full border border-outline-variant px-3 py-1.5 text-label-md">Refresh</button>
-              <span class="font-body text-label-sm text-on-surface-variant">Available actions depend on your role.</span>
+              <button type="button" onclick="navigateTo('chat')" class="min-h-8 rounded-full border border-outline-variant px-3 font-label text-[11px] font-semibold">Message</button>
+              <button type="button" onclick="renderCurrentView()" class="min-h-8 rounded-full border border-outline-variant px-3 font-label text-[11px] font-semibold">Refresh</button>
+              <span class="font-body text-[10px] text-on-surface-variant">Actions depend on your role.</span>
             </div>
           </div>`;
-        }).join('') : '<p class="font-body text-body-md text-on-surface-variant">No pending requests.</p>';
+        }).join('') : emptyState('No pending requests.');
+      } else if (tab === 'upcoming') {
+        itemsHtml = upcomingMatches.length
+          ? upcomingMatches.map(m => renderMatchDashboardCard(m)).join('')
+          : emptyState('No upcoming confirmed matches.');
+      } else if (tab === 'completed') {
+        const list = isHistory ? completedMatches : [...pendingResultMatches, ...completedMatches];
+        itemsHtml = list.length
+          ? list.map(m => renderMatchDashboardCard(m, { pendingResult: m.status === 'Match Confirmed' })).join('')
+          : emptyState('No completed matches yet.');
       } else {
-        const statusMap = {
-          upcoming: 'Match Confirmed',
-          completed: 'Completed',
-          cancelled: 'Cancelled'
-        };
-        const list = state.matches.filter(m => m.status === statusMap[tab]);
-        itemsHtml = list.length ? list.map(m => `
-          <div class="rounded-xl bg-surface/90 border border-outline-variant/60 p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center font-title text-title-md shrink-0">${escapeHtml(m.opponentShort)}</div>
-              <div>
-                <p class="font-title text-title-md text-on-surface">${escapeHtml(state.myTeam.name)} vs ${escapeHtml(m.opponentName)}</p>
-                <p class="font-mono text-mono-sm text-on-surface-variant">${escapeHtml(m.date)} • ${escapeHtml(m.time)} • ${m.overs} overs • ${m.durationMinutes} min</p>
-                <p class="font-body text-label-md text-primary">${escapeHtml(m.ground)}</p>
-                ${m.result ? `<p class="font-body text-label-md text-on-surface-variant mt-1">${escapeHtml(m.result)}</p>` : ''}
-              </div>
-            </div>
-            <div class="flex items-center gap-gutter-sm">
-              ${statusBadgeHtml(m.status)}
-              <button type="button" onclick="openMatchDetailsModal('${m.id}')" class="px-3.5 py-1.5 rounded-full border border-outline-variant text-label-md hover:bg-surface-container">View Details</button>
-            </div>
-          </div>
-        `).join('') : '<p class="font-body text-body-md text-on-surface-variant">No matches in this category.</p>';
+        itemsHtml = cancelledMatches.length
+          ? cancelledMatches.map(m => renderMatchDashboardCard(m)).join('')
+          : emptyState('No cancelled matches.');
       }
 
       return `
-        <div class="flex flex-col gap-gutter-lg ctc-page-enter">
+        <div class="flex flex-col gap-2.5 ctc-page-enter">
           <div>
-            <h1 class="font-display text-headline-lg text-on-surface">${mode === 'history' ? 'Match History' : 'Match Dashboard'}</h1>
-            <p class="font-body text-body-md text-on-surface-variant">Track upcoming confirmed fixtures, pending invitations, completed results, and cancellations.</p>
+            <h1 class="font-display text-[20px] font-extrabold leading-tight text-on-surface">${isHistory ? 'Match History' : 'Match Dashboard'}</h1>
+            <p class="mt-0.5 font-body text-[11.5px] leading-snug text-on-surface-variant">Track upcoming confirmed fixtures, pending invitations, completed results, and cancellations.</p>
           </div>
-          ${mode !== 'history' ? `
-            <div class="flex flex-wrap gap-gutter-sm">
+          ${!isHistory ? `
+            <div class="ctc-hide-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5" role="tablist" aria-label="Match categories">
               ${tabs.map(t => `
-                <button type="button" onclick="setMatchDashboardTab('${t.key}')" class="px-4 py-1.5 rounded-full text-label-md ${tab === t.key ? 'bg-primary text-on-primary' : 'bg-surface border border-outline-variant text-on-surface-variant hover:border-primary/40'}">${t.label}</button>
+                <button type="button" role="tab" aria-selected="${tab === t.key}" onclick="setMatchDashboardTab('${t.key}')" class="shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 font-label text-[11.5px] font-semibold transition-colors ${tab === t.key ? 'bg-primary text-on-primary' : 'border border-outline-variant bg-surface text-on-surface-variant hover:border-primary/40'}">${t.label}${t.count ? ` (${t.count})` : ''}</button>
               `).join('')}
             </div>
           ` : ''}
-          ${mode !== 'history' ? renderCancellationApprovals() : renderMatchAnalyticsSection(state.myTeam.id)}
-          <div class="flex flex-col gap-gutter-md">${itemsHtml}</div>
+          ${!isHistory ? renderCancellationApprovals() : renderMatchAnalyticsSection(state.myTeam.id)}
+          <div class="flex flex-col gap-2">${itemsHtml}</div>
         </div>
       `;
     }
