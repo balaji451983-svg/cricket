@@ -4918,6 +4918,14 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
     // =========================================================================
     // VIEW TEAM PROFILE MODAL & MATCH DETAILS MODAL
     // =========================================================================
+    let teamDetailsTab = 'overview';
+    let teamDetailsTeamId = null;
+
+    function setTeamDetailsTab(tab) {
+      teamDetailsTab = ['overview', 'squad', 'schedule'].includes(tab) ? tab : 'overview';
+      if (teamDetailsTeamId) openTeamProfileModal(teamDetailsTeamId);
+    }
+
     async function openTeamProfileModal(teamId) {
       if (!teamId) {
         showToast('No team was selected.', 'error');
@@ -4968,31 +4976,63 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
         return;
       }
 
+      // Reset to the Overview tab only when a different team is opened.
+      if (teamDetailsTeamId !== team.id) teamDetailsTab = 'overview';
+      teamDetailsTeamId = team.id;
+      const tab = teamDetailsTab;
+
       const isMine = ownedIds.has(team.id);
       const canChat = state.matchRequests.some(request => request.teamId === team.id && request.status === 'Accepted');
       const teamTitle = team.name || 'Team';
       const nextUpcoming = opponentUpcomingMatches(team)[0] || null;
-      // Privacy: full rosters are never shown in public discovery/previews.
-      // Confirmed-match roster access is rendered separately for authorised users.
+      const slot = isMine ? (state.myTeam.matchSlot || null) : null;
+      const slotActive = Boolean(slot && slot.matchDate && slot.matchDate >= indiaToday());
+      const scheduledSlot = slot || (nextUpcoming ? { matchDate: nextUpcoming.date, startTime: nextUpcoming.time, endTime: nextUpcoming.time ? addMinutesToTime(nextUpcoming.time, nextUpcoming.durationMinutes || 90) : '', durationMinutes: nextUpcoming.durationMinutes } : null);
+      const scheduledActive = slot ? slotActive : Boolean(nextUpcoming);
       const rosterHtml = isMine
-        ? (team.roster || []).map(p => `
-            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant/40">
-              <span class="min-w-0 truncate font-body text-body-md text-on-surface">${escapeHtml(p.name || 'Name not provided')}</span>
-              <span class="shrink-0 font-label text-label-sm font-semibold text-[#8A6A1F]">${escapeHtml(p.role || 'Role not provided')}</span>
-            </div>
-          `).join('') || '<p class="font-body text-body-sm text-on-surface-variant">No roster provided.</p>'
-        : `<p class="rounded-lg bg-surface-container-low px-3 py-2 font-body text-body-sm text-on-surface-variant">Player roster is private in team previews. Confirmed participants can view recorded match rosters in Match Details.</p>`;
+        ? ((team.roster || []).map(p => `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/40">
+              <span class="min-w-0 truncate font-body text-[13px] text-on-surface">${escapeHtml(p.name || 'Name not provided')}</span>
+              <span class="shrink-0 font-label text-[10px] font-semibold text-[#8A6A1F]">${escapeHtml(p.role || 'Role not provided')}</span>
+            </div>`).join('') || '<p class="font-body text-[12px] text-on-surface-variant">No roster provided.</p>')
+        : `<p class="rounded-lg bg-surface-container-low px-3 py-2 font-body text-[12px] text-on-surface-variant">Player roster is private in team previews. Confirmed participants can view recorded match rosters in Match Details.</p>`;
+
+      const detailRow = (icon, label, value) => `
+        <div class="flex items-start gap-2 px-1 py-1">
+          <span class="material-symbols-outlined mt-0.5 text-[18px] text-primary/80" aria-hidden="true">${icon}</span>
+          <p class="min-w-0 font-body text-[13px] leading-snug text-on-surface-variant"><span>${label}:</span> <span class="font-semibold text-on-surface break-words">${value}</span></p>
+        </div>`;
+
+      const slotCard = scheduledSlot ? `
+        <div class="mt-2 rounded-xl border ${scheduledActive ? 'border-emerald-200 bg-emerald-50/60' : 'border-outline-variant/60 bg-surface-container-low'} p-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="flex items-center gap-1.5 font-title text-[13px] font-bold text-on-surface"><span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">sports_cricket</span>Published Match Slot</p>
+            ${scheduledActive ? `
+              <span class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-white px-2 py-0.5">
+                <span class="ctc-active-dot h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                <span class="font-label text-[9px] font-extrabold uppercase tracking-wide text-emerald-700">Active</span>
+              </span>` : `
+              <span class="rounded-full border border-outline-variant bg-surface px-2 py-0.5 font-label text-[9px] font-bold uppercase text-on-surface-variant">No active slot</span>`}
+          </div>
+          <p class="mt-0.5 font-body text-[12px] text-on-surface-variant">Match Slot: <span class="font-semibold text-on-surface">${escapeHtml(formatIndiaDateLong(scheduledSlot.matchDate))}${scheduledSlot.startTime ? `, ${escapeHtml(formatTime12h(scheduledSlot.startTime))}${scheduledSlot.endTime ? ` – ${escapeHtml(formatTime12h(scheduledSlot.endTime))}` : ''}` : ''}</span></p>
+          <button type="button" onclick="closeModal('ctc-team-modal'); navigateTo('upcoming');" class="mt-1 inline-flex items-center gap-1 rounded-full border border-primary/30 bg-white px-2.5 py-1 font-label text-[10px] font-bold text-primary hover:bg-primary-container/40">View Matches <span class="material-symbols-outlined text-[13px]" aria-hidden="true">arrow_forward</span></button>
+        </div>` : `
+        <div class="mt-2 rounded-xl border border-outline-variant/60 bg-surface-container-low p-2.5">
+          <p class="flex items-center gap-1.5 font-title text-[13px] font-bold text-on-surface"><span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">sports_cricket</span>Published Match Slot</p>
+          <p class="mt-0.5 font-body text-[12px] text-on-surface-variant">${isMine ? 'No match slot saved yet. Use Edit Team Details in My Team to publish one.' : 'This team has no confirmed upcoming match slot in the loaded records.'}</p>
+        </div>`;
+
+      const tabs = [['overview', 'Overview'], ['squad', 'Squad'], ['schedule', 'Schedule']];
+      const tabButton = ([key, label]) => `
+        <button type="button" role="tab" aria-selected="${tab === key ? 'true' : 'false'}" onclick="setTeamDetailsTab('${key}')" class="ctc-media-tab px-1 py-2 font-label text-label-md font-semibold ${tab === key ? 'is-active' : ''}">${label}</button>`;
 
       document.getElementById('ctc-team-modal-body').innerHTML = `
-        <div class="flex items-start justify-between gap-4">
+        <div class="flex items-start justify-between gap-3">
           <div class="flex min-w-0 items-center gap-3">
-            <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-[#E8C46A] via-[#C9A15B] to-[#9A6E0C] font-display text-headline-md text-[#2A1A02] ring-2 ring-[#C9A15B]/30">${teamAvatarMarkup(team) || escapeHtml(team.short || initialsFromName(teamTitle))}</div>
+            <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#E8C46A] via-[#C9A15B] to-[#9A6E0C] font-display text-headline-md text-[#2A1A02] ring-2 ring-[#C9A15B]/30">${teamAvatarMarkup(team) || escapeHtml(team.short || initialsFromName(teamTitle))}</div>
             <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 id="ctc-team-modal-title" class="font-display text-headline-md text-on-surface">${escapeHtml(teamTitle)}</h2>
-                <span class="px-2.5 py-0.5 rounded-full font-label text-label-sm ${team.available ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-on-warning-container'}">${team.available ? 'Available to Play' : 'Unavailable'}</span>
-              </div>
-              <p class="font-body text-body-md text-on-surface-variant">${escapeHtml(team.location || 'Location not set')} • ${escapeHtml(team.format || 'Format not set')} ${team.ballType ? `(${escapeHtml(team.ballType)})` : ''}</p>
+              <h2 id="ctc-team-modal-title" class="truncate font-display text-headline-md font-extrabold text-on-surface">${escapeHtml(teamTitle)}</h2>
+              <p class="truncate font-body text-label-md text-on-surface-variant">${escapeHtml(team.location || 'Location not set')} • ${escapeHtml(team.experience || 'Experience not set')}</p>
             </div>
           </div>
           <button type="button" onclick="closeModal('ctc-team-modal')" aria-label="Close" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container">
@@ -5000,55 +5040,49 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #251
           </button>
         </div>
 
-        <p class="font-body text-body-md text-on-surface-variant text-pretty">${escapeHtml(team.description || 'No team description provided.')}</p>
+        <div class="border-t border-outline-variant/50 pt-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="font-title text-title-md font-bold text-on-surface">Availability Status</p>
+              <p class="flex items-center gap-1.5 font-body text-[12px] text-on-surface-variant"><span class="h-2 w-2 rounded-full ${team.available ? 'bg-emerald-500' : 'bg-slate-400'}" aria-hidden="true"></span>Status: ${team.available ? 'Available' : 'Unavailable'}</p>
+            </div>
+            ${isMine
+              ? `<button type="button" onclick="closeModal('ctc-team-modal'); navigateTo('my-team');" class="ctc-team-gold-btn inline-flex min-h-9 items-center gap-1 rounded-full px-3.5 py-1.5 font-label text-[12px] font-bold"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">edit</span>Edit Team Details</button>`
+              : `<span class="rounded-full border border-outline-variant bg-surface-container px-2.5 py-1 font-label text-[10px] font-bold uppercase text-on-surface-variant">${team.available ? 'Available' : 'Busy'}</span>`}
+          </div>
+          ${isMine ? `<button type="button" onclick="closeModal('ctc-team-modal'); navigateTo('my-team');" class="mt-1 inline-flex items-center gap-1 font-label text-[11px] text-on-surface-variant transition-colors hover:text-primary"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">delete</span>Delete / Manage</button>` : ''}
+        </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          <div class="rounded-lg bg-surface-container-low border border-outline-variant/50 p-3">
-            <p class="font-label text-label-sm text-on-surface-variant">Captain</p>
-            <p class="font-title text-label-lg text-on-surface">${escapeHtml(team.captain || 'Not listed')}</p>
+        <div class="border-t border-outline-variant/50">
+          <div class="flex items-center gap-4 px-1" role="tablist" aria-label="Team details sections">
+            ${tabs.map(tabButton).join('')}
           </div>
-          <div class="rounded-lg bg-surface-container-low border border-outline-variant/50 p-3">
-            <p class="font-label text-label-sm text-on-surface-variant">Squad Size</p>
-            <p class="font-title text-label-lg text-on-surface tabular-nums">${team.playersCount ? `${escapeHtml(team.playersCount)} Players` : 'Not recorded'}</p>
-          </div>
-          <div class="rounded-lg bg-surface-container-low border border-outline-variant/50 p-3">
-            <p class="font-label text-label-sm text-on-surface-variant">Experience</p>
-            <p class="font-title text-label-lg text-on-surface">${escapeHtml(team.experience || 'Not provided')}</p>
-          </div>
-          <div class="rounded-lg bg-surface-container-low border border-outline-variant/50 p-3">
-            <p class="font-label text-label-sm text-on-surface-variant">Preferred Ground</p>
-            <p class="font-title text-label-lg text-on-surface">${escapeHtml(team.preferredGround || 'Not provided')}</p>
-          </div>
-          <div class="rounded-lg bg-surface-container-low border border-outline-variant/50 p-3">
-            <p class="font-label text-label-sm text-on-surface-variant">Contact</p>
-            <p class="font-mono text-mono-sm text-on-surface">${isMine ? escapeHtml(team.contact || 'Not shared') : 'Contact not shared'}</p>
-          </div>
-          <div class="rounded-lg bg-surface-container-low border border-outline-variant/50 p-3">
-            <p class="font-label text-label-sm text-on-surface-variant">Available Dates</p>
-            <p class="font-mono text-mono-sm text-[#8A6A1F]">${(team.availableDates || []).join(', ') || 'Not provided'}</p>
-          </div>
-          <div class="rounded-lg bg-surface-container-low border border-outline-variant/50 p-3">
-            <p class="font-label text-label-sm text-on-surface-variant">Next Match</p>
-            <p class="font-title text-label-lg text-on-surface">${nextUpcoming ? escapeHtml(formatIndiaDateLong(nextUpcoming.date)) : 'None scheduled'}</p>
-          </div>
-          <div class="rounded-lg bg-surface-container-low border border-outline-variant/50 p-3">
-            <p class="font-label text-label-sm text-on-surface-variant">Start Time</p>
-            <p class="font-title text-label-lg text-on-surface">${nextUpcoming && nextUpcoming.time ? escapeHtml(formatTime12h(nextUpcoming.time)) : 'Not scheduled'}</p>
+          <div class="pt-1.5">
+            ${tab === 'overview' ? `
+              ${detailRow('badge', 'Captain', escapeHtml(team.captain || 'Not listed'))}
+              ${detailRow('sports_cricket', 'Format', `${escapeHtml(team.format || 'Not set')}${team.ballType ? ` ${escapeHtml(team.ballType)}` : ''}`)}
+              ${detailRow('location_on', 'Preferred Ground', escapeHtml(team.preferredGround || 'Not set'))}
+              ${team.description ? `<p class="mt-1 px-1 font-body text-[12px] leading-snug text-on-surface-variant">${escapeHtml(team.description)}</p>` : ''}
+              ${slotCard}
+            ` : tab === 'squad' ? `
+              ${detailRow('groups', 'Squad Size', team.playersCount ? `${escapeHtml(team.playersCount)} Players` : 'Not recorded')}
+              <div class="mt-1 flex flex-col gap-1.5">
+                <h3 class="font-title text-[13px] font-bold text-on-surface">Squad Roster Highlights</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${rosterHtml}</div>
+              </div>
+            ` : `
+              ${detailRow('event', 'Next Match', nextUpcoming ? escapeHtml(formatIndiaDateLong(nextUpcoming.date)) : 'None scheduled')}
+              ${detailRow('schedule', 'Start Time', nextUpcoming && nextUpcoming.time ? escapeHtml(formatTime12h(nextUpcoming.time)) : 'Not scheduled')}
+              ${detailRow('event_available', 'Available Dates', (team.availableDates || []).length ? escapeHtml((team.availableDates || []).join(', ')) : 'Not provided')}
+              ${detailRow('call', 'Contact', isMine ? escapeHtml(team.contact || 'Not shared') : 'Contact not shared')}
+              ${detailRow('map', 'Ground Map', team.groundMapUrl ? `<a href="${escapeHtml(team.groundMapUrl)}" target="_blank" rel="noopener noreferrer" class="text-primary underline">Open map</a>` : 'Not provided')}
+            `}
           </div>
         </div>
 
-        ${team.groundMapUrl ? `<a href="${escapeHtml(team.groundMapUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex w-fit items-center gap-2 rounded-full border border-[#C9A15B]/50 px-4 py-2 text-label-md text-[#8A6A1F] transition-colors hover:bg-[#C9A15B]/10"><span class="material-symbols-outlined text-title-md">location_on</span>Open ground location map</a>` : ''}
-
-        <div class="flex flex-col gap-2">
-          <h3 class="font-title text-title-md text-on-surface">Squad Roster Highlights</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${rosterHtml}</div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+        <div class="flex flex-wrap items-center justify-end gap-2 border-t border-outline-variant/50 pt-2">
           <button type="button" onclick="closeModal('ctc-team-modal')" class="px-4 py-2 rounded-full border border-outline-variant text-label-lg text-on-surface-variant hover:bg-surface-container">Close</button>
-          ${isMine ? `
-            <button type="button" onclick="closeModal('ctc-team-modal'); navigateTo('my-team');" class="ctc-team-gold-btn px-5 py-2 rounded-full text-label-lg font-semibold">Edit My Team</button>
-          ` : `
+          ${isMine ? '' : `
             ${canChat ? `<button type="button" onclick="closeModal('ctc-team-modal'); openChatWithTeam('${team.id}');" class="px-4 py-2 rounded-full border border-[#C9A15B]/50 text-label-lg text-[#8A6A1F] hover:bg-[#C9A15B]/10">Message</button>` : ''}
             <button type="button" onclick="closeModal('ctc-team-modal'); openTeamReportModal('${team.id}');" class="px-4 py-2 rounded-full border border-error/40 text-label-lg text-error hover:bg-error/10">Report Team</button>
             <button type="button" onclick="closeModal('ctc-team-modal'); openSendRequestModal('${team.id}');" class="ctc-team-gold-btn px-5 py-2 rounded-full text-label-lg font-semibold">Send Match Request</button>
