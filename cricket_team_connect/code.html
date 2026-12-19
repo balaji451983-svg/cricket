@@ -4410,6 +4410,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       state = next;
       activeUser = user;
       ensureGlobalPresence();
+      ensureChatInboxChannel();
       if (!reminderSession.checked && state.currentView === 'home') {
         reminderSession.checked = true;
         checkApproachingMatchReminder();
@@ -6921,8 +6922,9 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       if (viewing) {
         if (!alreadyKnown) {
           appendChatMessageToFeed(message);
-          // No sound while the user is already reading the latest message.
-          if (!nearBottom) playChatMessageSound();
+          // One decision point: no sound while actively reading, sound when
+          // scrolled up (the pill shows the count), dedupe by message id.
+          alertIncomingChat(teamId, message, row);
           // The user was at the bottom before this message: keep them there
           // even when the new bubble is taller than the near-bottom threshold.
           if (nearBottom) chatScrollFeedToBottom(true);
@@ -8077,7 +8079,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
             console.warn('The contact request was saved but its chat card could not be sent.', cardError);
           }
         }
-        showToast('Contact request sent. The other captain can accept or decline it.', 'call');
+        // The request card in the conversation is the confirmation; no popup.
       } catch (error) {
         console.error('Could not send the team call request.', error);
         showToast(matchOperationErrorMessage(error), 'error');
@@ -8234,11 +8236,16 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       return '';
     }
 
+    let chatContactBusy = null;
+
     async function respondToCallRequest(requestId, accept) {
       const teamId = state.activeChatTeamId;
       const conversation = state.conversations[teamId];
       const request = conversation?.callRequests?.find(item => item.id === requestId);
       if (!activeUser || !request || request.recipientId !== activeUser.id || request.status !== 'pending') return;
+      if (chatContactBusy) return; // one response at a time; no duplicate clicks
+      chatContactBusy = { requestId: request.id, action: accept ? 'accept' : 'decline' };
+      renderCurrentView();
       try {
         const { error } = await window.CRIC_SUPABASE_CLIENT.rpc('respond_to_chat_call_request', {
           p_call_request_id: request.id,
@@ -8246,10 +8253,12 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
         });
         if (error) throw error;
         await refreshTeamChatContactState(teamId);
-        showToast(accept ? 'Contact request accepted. Your saved contact details are now shared with the requester.' : 'Contact request declined.', accept ? 'call' : 'close');
       } catch (error) {
         console.error('Could not respond to the team contact request.', error);
         showToast(matchOperationErrorMessage(error), 'error');
+      } finally {
+        chatContactBusy = null;
+        renderCurrentView();
       }
     }
 
@@ -16214,7 +16223,7 @@ function renderOwnedTeamsPanel() {
         });
     }
 
-    window.addEventListener('cric-auth-change', event => { if (!event.detail) teardownGlobalPresence(); });
+    window.addEventListener('cric-auth-change', event => { if (!event.detail) { teardownGlobalPresence(); teardownChatInbox(); } });
     window.addEventListener('offline', () => { setChatRealtimeBanner(false); });
     window.addEventListener('online', () => {
       setChatRealtimeBanner(true);
@@ -16225,6 +16234,187 @@ function renderOwnedTeamsPanel() {
     // -------------------------------------------------------------------------
     // Gestures: swipe-to-reply, long-press (mobile), right-click (desktop)
     // -------------------------------------------------------------------------
+    // =========================================================================
+    // SMART INCOMING-MESSAGE ALERTS (global inbox subscription)
+    // =========================================================================
+    let chatInboxChannel = null;
+    let chatInboxUserId = null;
+    let chatToastSeq = 0;
+
+    // One alert per message id, shared across tabs through localStorage, so a
+    // duplicate Realtime event or a second tab can never double-play a sound.
+    function claimChatAlert(messageId) {
+      if (!messageId) return false;
+      const key = 'batzilo.chatAlert.' + messageId;
+      try {
+        if (localStorage.getItem(key)) return false;
+        localStorage.setItem(key, String(Date.now()));
+        if (Math.random() < 0.1) {
+          for (let index = localStorage.length - 1; index >= 0; index -= 1) {
+            const stored = localStorage.key(index);
+            if (!stored || !stored.startsWith('batzilo.chatAlert.')) continue;
+            if (Date.now() - (Number(localStorage.getItem(stored)) || 0) > 3600000) localStorage.removeItem(stored);
+          }
+        }
+        return true;
+      } catch (error) {
+        return true;
+      }
+    }
+
+    function teamIdForConversation(conversationId) {
+      if (!conversationId) return null;
+      for (const [teamId, conv] of Object.entries(state.conversations || {})) {
+        if (conv && conv.conversationId === conversationId) return teamId;
+      }
+      return null;
+    }
+
+    async function previewChatRow(row, teamId) {
+      const team = teamId ? chatPeerTeam(teamId) : null;
+      const message = {
+        id: row.id,
+        sender: 'them',
+        senderName: team?.name || 'Team',
+        text: '',
+        card: null,
+        time: chatTimeLabel(row.created_at),
+        createdAt: row.created_at,
+        deleted: Boolean(row.deleted_at),
+        locked: false
+      };
+      const ownDeviceId = window.ChatE2EE ? window.ChatE2EE.getDeviceId() : '';
+      const envelope = row.encryption && Array.isArray(row.encryption.envelopes)
+        ? row.encryption.envelopes.find(item => item && item.to === ownDeviceId)
+        : null;
+      if (envelope && row.client_id) {
+        try {
+          const payload = await window.ChatE2EE.decryptMessagePayload(envelope, row.encryption.sender_device_id || row.encryption.senderDeviceId, {
+            conversationId: row.conversation_id,
+            messageId: row.client_id
+          });
+          message.text = (payload && payload.text) || '';
+          message.card = (payload && payload.card) || null;
+        } catch (error) { /* locked preview */ }
+      }
+      message.locked = !message.text && !message.card && !message.deleted;
+      return message;
+    }
+
+    function dismissChatToast(element) {
+      if (!element || !element.parentElement) return;
+      element.classList.add('ctc-toast-out');
+      setTimeout(() => element.remove(), 220);
+    }
+
+    function showChatIncomingToast(teamId, message) {
+      const host = document.getElementById('ctc-chat-toasts');
+      if (!host) return;
+      const team = teamId ? chatPeerTeam(teamId) : null;
+      const preview = message.deleted
+        ? 'Message deleted'
+        : (message.card?.title || message.text || (message.locked ? 'New encrypted message' : 'New message'));
+      const element = document.createElement('button');
+      element.type = 'button';
+      element.dataset.toastId = String(++chatToastSeq);
+      element.className = 'ctc-toast-card pointer-events-auto flex w-full items-start gap-2.5 rounded-2xl border border-[#E2E8F0] bg-white p-3 text-left shadow-[0_14px_40px_-12px_rgba(15,23,42,0.35)]';
+      element.innerHTML = `
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0F2342] font-display text-[12px] text-white">${escapeHtml((team?.short || team?.name || '?').slice(0, 2).toUpperCase())}</span>
+        <span class="min-w-0 flex-1">
+          <span class="flex items-center justify-between gap-2"><span class="truncate font-title text-[12.5px] font-bold text-[#0F172A]">${escapeHtml(team?.name || 'Team message')}</span><span class="shrink-0 font-mono text-[9.5px] text-slate-400">${escapeHtml(message.time || '')}</span></span>
+          <span class="mt-0.5 line-clamp-2 block font-body text-[11.5px] text-slate-500">${escapeHtml(preview)}</span>
+        </span>
+        <span class="material-symbols-outlined text-[16px] text-slate-300">chat_bubble</span>`;
+      element.onclick = () => {
+        dismissChatToast(element);
+        if (teamId) openChatWithTeam(teamId);
+        else navigateTo('chat');
+      };
+      host.appendChild(element);
+      while (host.children.length > 3) host.firstElementChild.remove();
+      setTimeout(() => dismissChatToast(element), 5500);
+    }
+
+    function maybeShowBrowserChatNotification(teamId, message) {
+      if (document.visibilityState === 'visible') return false;
+      if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
+      try {
+        const team = teamId ? chatPeerTeam(teamId) : null;
+        const body = message.deleted ? 'Message deleted' : (message.card?.title || message.text || 'New encrypted message');
+        const notification = new Notification(team?.name || 'New team message', {
+          body: String(body).slice(0, 120),
+          tag: 'batzilo-chat-' + message.id,
+          renotify: false
+        });
+        notification.onclick = () => {
+          try { window.focus(); } catch (error) {}
+          if (teamId) openChatWithTeam(teamId);
+          notification.close();
+        };
+        return true;
+      } catch (error) {
+        return false;
+      }
+    }
+
+    // The single decision point for every incoming message alert.
+    function alertIncomingChat(teamId, message, row) {
+      if (!row || !activeUser || row.user_id === activeUser.id) return;
+      if (!claimChatAlert(row.id)) return;
+      if (document.visibilityState !== 'visible') {
+        // Background tab: browser notification when permitted, sound if allowed.
+        maybeShowBrowserChatNotification(teamId, message);
+        playChatMessageSound();
+        return;
+      }
+      const viewing = state.currentView === 'chat' && state.activeChatTeamId === teamId;
+      const feed = document.getElementById('ctc-chat-scroll');
+      const nearBottom = !feed || feed.scrollHeight - feed.scrollTop - feed.clientHeight < 160;
+      if (viewing && nearBottom) return; // actively reading: no sound, no popup
+      playChatMessageSound();
+      if (!viewing) showChatIncomingToast(teamId, message);
+    }
+
+    async function handleChatInboxInsert(row) {
+      if (!row || !activeUser || row.user_id === activeUser.id) return;
+      const teamId = teamIdForConversation(row.conversation_id);
+      // The open-conversation channel owns sound + UI for the visible chat.
+      if (teamId && state.currentView === 'chat' && state.activeChatTeamId === teamId && activeTeamChatChannel) return;
+      const message = await previewChatRow(row, teamId);
+      if (teamId) {
+        const conv = chatConversation(teamId);
+        if (conv) {
+          conv.unread = (conv.unread || 0) + 1;
+          updateChatListPreview(teamId, message, conv.unread);
+          updateBadges();
+        }
+      }
+      alertIncomingChat(teamId, message, row);
+    }
+
+    function teardownChatInbox() {
+      if (chatInboxChannel) {
+        removeRealtimeChannelSafe(chatInboxChannel);
+        chatInboxChannel = null;
+      }
+      chatInboxUserId = null;
+    }
+
+    function ensureChatInboxChannel() {
+      if (!activeUser || !window.CRIC_SUPABASE_CLIENT) { teardownChatInbox(); return; }
+      if (chatInboxChannel && chatInboxUserId === activeUser.id) return;
+      teardownChatInbox();
+      chatInboxUserId = activeUser.id;
+      chatInboxChannel = window.CRIC_SUPABASE_CLIENT.channel('ctc-inbox-' + activeUser.id)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, payload => {
+          handleChatInboxInsert(payload.new).catch(error => console.warn('Inbox message handling failed.', error));
+        })
+        .subscribe(status => {
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+            teardownChatInbox();
+          }
+        });
+    }
     (function initChatMessageGestures() {
       let touch = null;
       document.addEventListener('touchstart', event => {
@@ -16383,6 +16573,12 @@ function renderOwnedTeamsPanel() {
           : `<span class="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2 py-0.5 font-label text-[9.5px] font-bold text-amber-300"><span class="h-1.5 w-1.5 rounded-full bg-amber-300"></span>Pending</span>`;
       const captain = msg.card?.fields?.find(field => field[0] === 'Captain')?.[1] || msg.senderName || '';
       const teamName = msg.card?.fields?.find(field => field[0] === 'Team')?.[1] || '';
+      const busy = request && chatContactBusy && chatContactBusy.requestId === request.id ? chatContactBusy.action : '';
+      const acceptedByMe = Boolean(request && request.requestedBy === activeUser?.id);
+      const phone = conv?.authorizedContact || '';
+      const peer = chatPeerTeam(state.activeChatTeamId) || {};
+      const peerCaptain = peer.captain || conv?.peerInfo?.captain_name || '';
+      const spinner = '<span class="material-symbols-outlined text-[12px] animate-spin">progress_activity</span>';
       return `<div class="min-w-[200px] rounded-xl bg-[#0F2342] p-2.5 text-white">
         <div class="flex items-center gap-2 border-b border-white/10 pb-1.5">
           <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/15"><span class="material-symbols-outlined text-[16px]">contact_phone</span></span>
@@ -16394,12 +16590,28 @@ function renderOwnedTeamsPanel() {
           <div class="flex items-start justify-between gap-3 font-body text-[11.5px]"><dt class="opacity-70">Captain</dt><dd class="max-w-[62%] text-right font-semibold">${escapeHtml(captain)}</dd></div>
           <div class="flex items-start justify-between gap-3 font-body text-[11.5px]"><dt class="opacity-70">Team</dt><dd class="max-w-[62%] text-right font-semibold">${escapeHtml(teamName)}</dd></div>
         </dl>
+        ${status === 'accepted' ? `
+          <dl class="mt-1.5 flex flex-col gap-0.5 border-t border-white/10 pt-1.5">
+            ${acceptedByMe ? `
+              <div class="flex items-start justify-between gap-3 font-body text-[11.5px]"><dt class="opacity-70">Captain</dt><dd class="max-w-[62%] text-right font-semibold">${escapeHtml(peerCaptain || peer.name || '')}</dd></div>
+              <div class="flex items-start justify-between gap-3 font-body text-[11.5px]"><dt class="opacity-70">Team</dt><dd class="max-w-[62%] text-right font-semibold">${escapeHtml(peer.name || '')}</dd></div>
+              <div class="flex items-start justify-between gap-3 font-body text-[11.5px]"><dt class="opacity-70">Phone</dt><dd class="max-w-[62%] text-right font-mono font-semibold">${phone ? escapeHtml(formatPhoneDisplay(phone)) : 'Not shared'}</dd></div>
+              <div class="flex items-start justify-between gap-3 font-body text-[11.5px]"><dt class="opacity-70">Location</dt><dd class="max-w-[62%] text-right font-semibold">${escapeHtml(peer.location || 'Not shared')}</dd></div>
+            ` : `<p class="font-body text-[11.5px] opacity-90">You shared your contact details with ${escapeHtml(peer.name || 'the other team')}.</p>`}
+          </dl>
+          <div class="mt-1.5 flex items-center justify-between gap-2">${chip}
+            <div class="flex items-center gap-1.5">
+              ${acceptedByMe && phone ? `<button type="button" onclick="dialAcceptedContact('${escapeHtml(state.activeChatTeamId || '')}')" class="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 font-label text-[10px] font-bold text-[#0F2342] active:scale-95"><span class="material-symbols-outlined text-[13px]">call</span>Call</button>` : ''}
+              ${acceptedByMe && peer.groundMapUrl ? `<a href="${escapeHtml(peer.groundMapUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-full border border-white/30 px-2.5 py-1 font-label text-[10px] font-semibold text-white/90 active:scale-95"><span class="material-symbols-outlined text-[13px]">map</span>Map</a>` : ''}
+            </div>
+          </div>
+        ` : `
         <div class="mt-1.5 flex items-center justify-between gap-2">${chip}
           ${incoming && status === 'pending' && request ? `<div class="flex items-center gap-1.5">
-            <button type="button" onclick="respondToCallRequest('${escapeHtml(request.id)}', true)" class="rounded-full bg-white px-2.5 py-1 font-label text-[10px] font-bold text-[#0F2342] active:scale-95">Accept</button>
-            <button type="button" onclick="respondToCallRequest('${escapeHtml(request.id)}', false)" class="rounded-full border border-white/30 px-2.5 py-1 font-label text-[10px] font-semibold text-white/90 active:scale-95">Decline</button>
+            <button type="button" onclick="respondToCallRequest('${escapeHtml(request.id)}', true)" ${busy ? 'disabled' : ''} class="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 font-label text-[10px] font-bold text-[#0F2342] active:scale-95 disabled:opacity-60">${busy === 'accept' ? spinner : ''}Accept</button>
+            <button type="button" onclick="respondToCallRequest('${escapeHtml(request.id)}', false)" ${busy ? 'disabled' : ''} class="inline-flex items-center gap-1 rounded-full border border-white/30 px-2.5 py-1 font-label text-[10px] font-semibold text-white/90 active:scale-95 disabled:opacity-60">${busy === 'decline' ? spinner : ''}Decline</button>
           </div>` : ''}
-        </div>
+        </div>`}
       </div>`;
     }
 
