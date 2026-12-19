@@ -6039,7 +6039,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
               ${detailRow('event', 'Next Match', nextUpcoming ? escapeHtml(formatIndiaDateLong(nextUpcoming.date)) : 'None scheduled')}
               ${detailRow('schedule', 'Start Time', nextUpcoming ? (nextUpcoming.time ? escapeHtml(formatTime12h(nextUpcoming.time)) : 'Time to be agreed') : 'Not scheduled')}
               ${detailRow('event_available', 'Available Dates', (team.availableDates || []).length ? escapeHtml((team.availableDates || []).join(', ')) : 'Not provided')}
-              ${detailRow('call', 'Contact', isMine ? escapeHtml(team.contact || 'Not shared') : 'Contact not shared')}
+              ${detailRow('contact_phone', 'Contact', isMine ? escapeHtml(team.contact || 'Not shared') : 'Contact not shared')}
               ${detailRow('map', 'Ground Map', team.groundMapUrl ? `<a href="${escapeHtml(team.groundMapUrl)}" target="_blank" rel="noopener noreferrer" class="text-primary underline">Open map</a>` : 'Not provided')}
             `}
           </div>
@@ -12218,7 +12218,7 @@ function renderOwnedTeamsPanel() {
             </div>`).join('') : '<p class="font-body text-[12px] text-on-surface-variant">No players registered yet. Use Edit Team Details to build your roster.</p>'}
         </div>`;
       const schedule = `
-        ${metaRow('call', 'Contact', `<span class="font-mono">${escapeHtml(t.contact || 'Not shared')}</span>`)}
+        ${metaRow('contact_phone', 'Contact', `<span class="font-mono">${escapeHtml(t.contact || 'Not shared')}</span>`)}
         ${metaRow('event', 'Available Dates', (t.availableDates || []).length ? escapeHtml((t.availableDates || []).join(', ')) : 'No dates saved yet')}
         ${savedWindowsMeta}
         ${metaRow('map', 'Ground Map', t.groundMapUrl ? `<a href="${escapeHtml(t.groundMapUrl)}" target="_blank" rel="noopener noreferrer" class="text-primary underline">Open map</a>` : 'Not provided')}`;
