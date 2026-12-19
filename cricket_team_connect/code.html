@@ -8036,16 +8036,47 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       const teamId = state.activeChatTeamId;
       if (!activeUser || !teamId) return;
       try {
-        const conversation = state.conversations[teamId] || await ensureTeamChat(teamId);
-        if ((conversation.callRequests || []).some(request => request.status === 'pending')) {
+        await ensureTeamChat(teamId);
+        // The request list is refreshed from the server before deciding, so a
+        // stale local copy can never block or duplicate a request.
+        await refreshTeamChatContactState(teamId);
+        if ((chatConversation(teamId)?.callRequests || []).some(request => request.status === 'pending')) {
           showToast('A contact request is already waiting in this conversation.', 'info');
           return;
         }
-        const { error } = await window.CRIC_SUPABASE_CLIENT.rpc('send_chat_call_request', {
-          p_conversation_id: conversation.conversationId
+        const { data, error } = await window.CRIC_SUPABASE_CLIENT.rpc('send_chat_call_request', {
+          p_conversation_id: chatConversation(teamId).conversationId
         });
         if (error) throw error;
         await refreshTeamChatContactState(teamId);
+        const requestId = data && data.id ? String(data.id) : '';
+        // Deliver the request as a real encrypted chat message card so the
+        // receiver sees it inside the conversation and it survives refresh.
+        if (requestId) {
+          try {
+            await sendChatPayload({
+              v: 2,
+              kind: 'card',
+              text: 'Contact Request',
+              card: {
+                action: 'contact-request',
+                title: 'Contact Request',
+                subtitle: state.myTeam?.name || 'My team',
+                fields: [
+                  ['Captain', state.myTeam?.captain || state.userProfile?.name || 'Captain'],
+                  ['Team', state.myTeam?.name || 'My team']
+                ],
+                note: 'This captain wants to share contact details with you.',
+                refs: { requestId }
+              },
+              senderName: state.userProfile?.name || '',
+              senderTeam: state.myTeam?.name || '',
+              sentAt: new Date().toISOString()
+            }, { v: 2, kind: 'card', action: 'contact-request' });
+          } catch (cardError) {
+            console.warn('The contact request was saved but its chat card could not be sent.', cardError);
+          }
+        }
         showToast('Contact request sent. The other captain can accept or decline it.', 'call');
       } catch (error) {
         console.error('Could not send the team call request.', error);
@@ -16313,9 +16344,69 @@ function renderOwnedTeamsPanel() {
         </div>`;
     }
 
+    // Dismissing a contact-request card only hides it in this tab. The request
+    // row is untouched (never treated as declined) and stays in the
+    // notifications area / composer card.
+    function chatDismissedRequestIds() {
+      try {
+        const value = JSON.parse(sessionStorage.getItem('batzilo.dismissedContactRequests') || '[]');
+        return new Set(Array.isArray(value) ? value.map(String) : []);
+      } catch (error) {
+        return new Set();
+      }
+    }
+
+    function dismissChatContactRequest(requestId) {
+      if (!requestId) return;
+      try {
+        const ids = chatDismissedRequestIds();
+        ids.add(String(requestId));
+        sessionStorage.setItem('batzilo.dismissedContactRequests', JSON.stringify(Array.from(ids).slice(-50)));
+      } catch (error) {}
+      renderCurrentView();
+    }
+
+    function chatContactRequestBubbleHtml(msg) {
+      const conv = chatActiveConversation();
+      const requestId = String(msg.card?.refs?.requestId || '');
+      const requests = conv?.callRequests || [];
+      const request = requests.find(item => String(item.id) === requestId) || requests[requests.length - 1] || null;
+      const status = request?.status || 'pending';
+      const incoming = request ? request.recipientId === activeUser?.id : msg.sender !== 'me';
+      if (request && chatDismissedRequestIds().has(String(request.id))) {
+        return `<p class="flex items-center gap-1.5 font-body text-[11.5px] italic opacity-75"><span class="material-symbols-outlined text-[14px]">visibility_off</span>Contact request hidden. It is still in your notifications.</p>`;
+      }
+      const chip = status === 'accepted'
+        ? `<span class="inline-flex items-center gap-1 rounded-full bg-emerald-400/20 px-2 py-0.5 font-label text-[9.5px] font-bold text-emerald-300"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>Accepted</span>`
+        : status === 'rejected'
+          ? `<span class="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-label text-[9.5px] font-bold text-slate-300"><span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>Declined</span>`
+          : `<span class="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2 py-0.5 font-label text-[9.5px] font-bold text-amber-300"><span class="h-1.5 w-1.5 rounded-full bg-amber-300"></span>Pending</span>`;
+      const captain = msg.card?.fields?.find(field => field[0] === 'Captain')?.[1] || msg.senderName || '';
+      const teamName = msg.card?.fields?.find(field => field[0] === 'Team')?.[1] || '';
+      return `<div class="min-w-[200px] rounded-xl bg-[#0F2342] p-2.5 text-white">
+        <div class="flex items-center gap-2 border-b border-white/10 pb-1.5">
+          <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/15"><span class="material-symbols-outlined text-[16px]">contact_phone</span></span>
+          <span class="font-label text-[11.5px] font-bold uppercase tracking-wide">Contact Request</span>
+          <button type="button" onclick="dismissChatContactRequest('${escapeHtml(request ? request.id : requestId)}')" aria-label="Hide contact request" class="ml-auto -mr-1 inline-flex h-5 w-5 items-center justify-center rounded-full opacity-70 hover:bg-white/15 hover:opacity-100"><span class="material-symbols-outlined text-[13px]">close</span></button>
+        </div>
+        <p class="mt-1 font-body text-[11.5px] leading-snug opacity-90">${escapeHtml(msg.card?.note || 'This captain wants to share contact details with you.')}</p>
+        <dl class="mt-1 flex flex-col gap-0.5">
+          <div class="flex items-start justify-between gap-3 font-body text-[11.5px]"><dt class="opacity-70">Captain</dt><dd class="max-w-[62%] text-right font-semibold">${escapeHtml(captain)}</dd></div>
+          <div class="flex items-start justify-between gap-3 font-body text-[11.5px]"><dt class="opacity-70">Team</dt><dd class="max-w-[62%] text-right font-semibold">${escapeHtml(teamName)}</dd></div>
+        </dl>
+        <div class="mt-1.5 flex items-center justify-between gap-2">${chip}
+          ${incoming && status === 'pending' && request ? `<div class="flex items-center gap-1.5">
+            <button type="button" onclick="respondToCallRequest('${escapeHtml(request.id)}', true)" class="rounded-full bg-white px-2.5 py-1 font-label text-[10px] font-bold text-[#0F2342] active:scale-95">Accept</button>
+            <button type="button" onclick="respondToCallRequest('${escapeHtml(request.id)}', false)" class="rounded-full border border-white/30 px-2.5 py-1 font-label text-[10px] font-semibold text-white/90 active:scale-95">Decline</button>
+          </div>` : ''}
+        </div>
+      </div>`;
+    }
+
     function chatCardBubbleHtml(msg) {
       const card = msg.card || {};
       const action = card.action || msg.action || '';
+      if (action === 'contact-request') return chatContactRequestBubbleHtml(msg);
       const fields = (card.fields || []).slice(0, 4);
       return `
         <div class="min-w-[190px]">
