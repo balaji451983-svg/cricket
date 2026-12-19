@@ -1628,24 +1628,24 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
 @keyframes ctcQbotCore { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.65; transform: scale(0.92); } }
 .ctc-qbot-puffs { animation: ctcQbotPuffs 2.6s ease-in-out infinite; }
 @keyframes ctcQbotPuffs { 0%, 100% { opacity: 0.85; transform: translateY(0); } 50% { opacity: 0.45; transform: translateY(2px); } }
-.ctc-qbot-stage.is-done .ctc-qbot-badge { display: inline-flex; animation: ctcQbotBadge 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.ctc-qbot-inline.is-done .ctc-qbot-badge { display: inline-flex; animation: ctcQbotBadge 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes ctcQbotBadge { 0% { opacity: 0; transform: scale(0.6) translateY(4px); } 60% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
 .ctc-qbot-mouth-done { display: none; }
 .ctc-qbot-dot { width: 5px; height: 5px; border-radius: 999px; background: #0F2342; animation: ctcQbotDot 1s infinite ease-in-out; }
 .ctc-qbot-dot:nth-child(2) { animation-delay: 120ms; }
 .ctc-qbot-dot:nth-child(3) { animation-delay: 240ms; }
 @keyframes ctcQbotDot { 0%, 60%, 100% { opacity: 0.25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-2px); } }
-.ctc-qbot-stage.is-done .ctc-qbot-watch-arm,
-.ctc-qbot-stage.is-done .ctc-qbot-hand { animation: none; }
-.ctc-qbot-stage.is-done .ctc-qbot-mouth-idle { display: none; }
-.ctc-qbot-stage.is-done .ctc-qbot-mouth-done { display: block; animation: ctcQbotSmile 240ms ease-out both; }
+.ctc-qbot-inline.is-done .ctc-qbot-watch-arm,
+.ctc-qbot-inline.is-done .ctc-qbot-hand { animation: none; }
+.ctc-qbot-inline.is-done .ctc-qbot-mouth-idle { display: none; }
+.ctc-qbot-inline.is-done .ctc-qbot-mouth-done { display: block; animation: ctcQbotSmile 240ms ease-out both; }
 @keyframes ctcQbotSmile { from { ry: 0; } to { ry: 5; } }
-.ctc-qbot-stage.is-done .ctc-qbot-sparkles { animation: ctcQbotSparkle 700ms ease-out both; }
+.ctc-qbot-inline.is-done .ctc-qbot-sparkles { animation: ctcQbotSparkle 700ms ease-out both; }
 @keyframes ctcQbotSparkle { 0% { opacity: 0; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1.05); } 100% { opacity: 1; transform: scale(1); } }
-.ctc-qbot-stage.is-done .ctc-qbot-svg { animation: ctcQbotPop 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.ctc-qbot-inline.is-done .ctc-qbot-svg { animation: ctcQbotPop 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes ctcQbotPop { 0% { transform: scale(1); } 40% { transform: scale(1.06) rotate(-2deg); } 100% { transform: scale(1); } }
-.ctc-qbot-stage.is-error .ctc-qbot-watch-arm { animation: none; transform: rotate(12deg); }
-.ctc-qbot-stage.ctc-qbot-leaving { animation: ctcQbotLeave 320ms ease-in both; }
+.ctc-qbot-inline.is-error .ctc-qbot-watch-arm { animation: none; transform: rotate(12deg); }
+.ctc-qbot-inline.ctc-qbot-leaving { animation: ctcQbotLeave 320ms ease-in both; }
 @keyframes ctcQbotLeave { to { opacity: 0; transform: translateY(10px) scale(0.96); } }
 @media (prefers-reduced-motion: reduce) {
   .ctc-qbot-float, .ctc-qbot-watch-arm, .ctc-qbot-hand, .ctc-qbot-eyes,
@@ -2504,101 +2504,6 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       </header>
       <div class="relative flex min-h-0 flex-1">
         <div id="ctc-qaction-messages" class="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain px-3.5 py-3.5" aria-live="polite"></div>
-        <div id="ctc-qbot-stage" class="ctc-qbot-stage pointer-events-none absolute inset-0 z-10 hidden flex-col items-center justify-center gap-1.5 bg-[#F8FAFC]/92 px-4" aria-live="polite">
-          <svg viewBox="0 0 200 200" class="ctc-qbot-svg h-[150px] w-[150px] sm:h-[170px] sm:w-[170px]" aria-hidden="true">
-            <defs>
-              <radialGradient id="qbotBody" cx="40%" cy="28%" r="78%">
-                <stop offset="0%" stop-color="#FFFFFF"/>
-                <stop offset="68%" stop-color="#EAF3FB"/>
-                <stop offset="100%" stop-color="#C9DDF2"/>
-              </radialGradient>
-              <linearGradient id="qbotArm" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#F8FBFF"/>
-                <stop offset="100%" stop-color="#D7E6F5"/>
-              </linearGradient>
-            </defs>
-            <ellipse cx="100" cy="184" rx="38" ry="6" fill="#0F2342" opacity="0.12"/>
-            <g class="ctc-qbot-float">
-              <rect x="80" y="150" width="12" height="24" rx="6" fill="#C9DDF2"/>
-              <rect x="108" y="150" width="12" height="24" rx="6" fill="#C9DDF2"/>
-              <ellipse cx="84" cy="177" rx="10" ry="5" fill="#0F2342"/>
-              <ellipse cx="114" cy="177" rx="10" ry="5" fill="#0F2342"/>
-              <circle cx="86" cy="160" r="3" fill="#34D399"/>
-              <circle cx="114" cy="160" r="3" fill="#34D399"/>
-              <circle cx="66" cy="108" r="26" fill="url(#qbotBody)" stroke="#B8CFE6" stroke-width="1.5"/>
-              <circle cx="100" cy="92" r="34" fill="url(#qbotBody)" stroke="#B8CFE6" stroke-width="1.5"/>
-              <circle cx="134" cy="108" r="26" fill="url(#qbotBody)" stroke="#B8CFE6" stroke-width="1.5"/>
-              <rect x="60" y="104" width="80" height="34" rx="17" fill="url(#qbotBody)"/>
-              <circle cx="100" cy="128" r="22" fill="url(#qbotBody)"/>
-              <g class="ctc-qbot-eyes">
-                <ellipse cx="86" cy="110" rx="5.5" ry="7" fill="#0F2342"/>
-                <ellipse cx="114" cy="110" rx="5.5" ry="7" fill="#0F2342"/>
-                <circle cx="84.5" cy="107.5" r="1.8" fill="#FFFFFF"/>
-                <circle cx="112.5" cy="107.5" r="1.8" fill="#FFFFFF"/>
-                <g class="ctc-qbot-pupils">
-                  <circle cx="86" cy="112.5" r="2.2" fill="#7FB2E5"/>
-                  <circle cx="114" cy="112.5" r="2.2" fill="#7FB2E5"/>
-                </g>
-              </g>
-              <path class="ctc-qbot-mouth-idle" d="M92 124 Q100 131 108 124" fill="none" stroke="#0F2342" stroke-width="3" stroke-linecap="round"/>
-              <ellipse class="ctc-qbot-mouth-done" cx="100" cy="126" rx="7" ry="0" fill="#0F2342"/>
-              <circle cx="72" cy="120" r="4" fill="#F8B4B4" opacity="0.7"/>
-              <circle cx="128" cy="120" r="4" fill="#F8B4B4" opacity="0.7"/>
-              <g class="ctc-qbot-core">
-                <circle cx="100" cy="142" r="9" fill="#0F2342" opacity="0.85"/>
-                <circle cx="100" cy="142" r="6.5" fill="#7FE3C0"/>
-                <circle cx="100" cy="142" r="3" fill="#EAFBF5"/>
-              </g>
-              <g class="ctc-qbot-hand">
-                <path d="M64 116 Q48 112 42 100" fill="none" stroke="url(#qbotArm)" stroke-width="10" stroke-linecap="round"/>
-                <circle cx="41" cy="97" r="8" fill="#F8FBFF" stroke="#C9DDF2" stroke-width="1.5"/>
-                <rect x="36" y="86" width="4" height="10" rx="2" fill="#F8FBFF"/>
-                <rect x="41" y="84" width="4" height="12" rx="2" fill="#F8FBFF"/>
-                <rect x="46" y="86" width="4" height="10" rx="2" fill="#F8FBFF"/>
-              </g>
-              <g class="ctc-qbot-watch-arm">
-                <path d="M136 116 Q150 122 148 136" fill="none" stroke="url(#qbotArm)" stroke-width="10" stroke-linecap="round"/>
-                <g class="ctc-qbot-watch">
-                  <rect x="140" y="132" width="16" height="10" rx="3" fill="#0F2342"/>
-                  <circle cx="148" cy="137" r="9" fill="#0F2342" stroke="#94A3B8" stroke-width="2"/>
-                  <circle class="ctc-qbot-watch-face" cx="148" cy="137" r="6" fill="#7FE3C0"/>
-                  <line x1="148" y1="137" x2="148" y2="133" stroke="#0F2342" stroke-width="1.5" stroke-linecap="round"/>
-                  <line x1="148" y1="137" x2="151" y2="139" stroke="#0F2342" stroke-width="1.5" stroke-linecap="round"/>
-                </g>
-              </g>
-              <line x1="100" y1="58" x2="100" y2="48" stroke="#B8CFE6" stroke-width="3" stroke-linecap="round"/>
-              <circle class="ctc-qbot-antenna" cx="100" cy="45" r="4.5" fill="#34D399"/>
-              <g class="ctc-qbot-ear">
-                <circle cx="66" cy="96" r="5.5" fill="#EAF3FB" stroke="#B8CFE6" stroke-width="1.5"/>
-                <circle cx="66" cy="96" r="2" fill="#7FB2E5"/>
-              </g>
-              <g class="ctc-qbot-ear">
-                <circle cx="134" cy="96" r="5.5" fill="#EAF3FB" stroke="#B8CFE6" stroke-width="1.5"/>
-                <circle cx="134" cy="96" r="2" fill="#7FB2E5"/>
-              </g>
-              <g class="ctc-qbot-puffs" opacity="0.85">
-                <circle cx="84" cy="184" r="5" fill="#DCEBF9"/>
-                <circle cx="100" cy="188" r="6.5" fill="#EAF3FB"/>
-                <circle cx="116" cy="184" r="5" fill="#DCEBF9"/>
-              </g>
-            </g>
-            <g class="ctc-qbot-sparkles" opacity="0">
-              <path d="M52 62 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#34D399"/>
-              <path d="M150 50 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z" fill="#7FB2E5"/>
-              <circle cx="140" cy="84" r="3" fill="#FBBF24"/>
-            </g>
-          </svg>
-          <div class="text-center">
-            <p id="ctc-qbot-status" class="font-display text-[14px] font-extrabold text-[#0F2342]">Thinking…</p>
-            <p id="ctc-qbot-sub" class="mt-0.5 font-body text-[11px] text-slate-500">Please wait…</p>
-            <div class="mt-1.5 flex items-center justify-center gap-1">
-              <span class="ctc-qbot-dot"></span><span class="ctc-qbot-dot"></span><span class="ctc-qbot-dot"></span>
-            </div>
-            <span class="ctc-qbot-badge mt-1.5 hidden items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-0.5 font-label text-[10px] font-bold text-white shadow-sm">
-              <span class="material-symbols-outlined text-[13px]">star</span>DONE!
-            </span>
-          </div>
-        </div>
       </div>
       <div class="border-t border-[#E2E8F0] bg-white px-3 py-2.5">
         <div class="mb-2 flex gap-1.5 overflow-x-auto pb-0.5">
@@ -6145,7 +6050,6 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
           ${isMine ? '' : `
             <button type="button" onclick="closeModal('ctc-team-modal'); openChatWithTeam('${team.id}');" class="inline-flex items-center gap-1 px-4 py-2 rounded-full border border-[#7FA3D1]/50 text-label-lg text-[#24466F] hover:bg-[#7FA3D1]/10"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">chat_bubble</span>Open Chat</button>
             <button type="button" onclick="closeModal('ctc-team-modal'); openTeamReportModal('${team.id}');" class="px-4 py-2 rounded-full border border-error/40 text-label-lg text-error hover:bg-error/10">Report Team</button>
-            <button type="button" onclick="closeModal('ctc-team-modal'); openSendRequestModal('${team.id}');" class="ctc-team-gold-btn px-5 py-2 rounded-full text-label-lg font-semibold">Send Match Request</button>
           `}
         </div>
       `;
@@ -7357,9 +7261,12 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
 
     function updateChatPresence(teamId, online) {
       const team = chatPeerTeam(teamId);
-      if (team) team.online = Boolean(online);
       const conv = chatConversation(teamId);
+      const wasOnline = Boolean((conv && conv.online) || (team && team.online));
+      if (team) team.online = Boolean(online);
       if (conv) conv.online = Boolean(online);
+      // Just went offline: pull the real last-seen timestamp from the backend.
+      if (!online && wasOnline) refreshPeerLastSeen(teamId);
       if (state.currentView !== 'chat') return;
       const esc = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(teamId) : teamId;
       document.querySelectorAll(`[data-online-dot="${esc}"]`).forEach(dot => {
@@ -7370,8 +7277,8 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       if (state.activeChatTeamId === teamId) {
         const label = document.getElementById('ctc-chat-presence-label');
         if (label) {
-          const lastSeen = !online && conv?.peerLastSeenAt ? chatRelativeTime(conv.peerLastSeenAt) : '';
-          label.textContent = online ? 'Online' : ('Offline' + (lastSeen ? ' • Last seen ' + lastSeen : ''));
+          const lastSeen = !online ? chatLastSeenLabel(conv?.peerLastSeenAt) : '';
+          label.textContent = online ? 'Online' : (lastSeen || 'Offline');
           label.classList.toggle('text-emerald-600', online);
           label.classList.toggle('text-slate-500', !online);
         }
@@ -8124,6 +8031,58 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       }
     }
 
+    // Contact icon: dial when the server authorizes the number, otherwise
+    // start / show a contact request. Numbers are never printed in the UI.
+    function telHrefForContact(rawPhone) {
+      const cleaned = String(rawPhone || '').trim();
+      const digits = cleaned.replace(/\D/g, '');
+      if (digits.length < 7) return '';
+      return `tel:${cleaned.startsWith('+') ? '+' : ''}${digits}`;
+    }
+
+    async function openTeamContact() {
+      const teamId = state.activeChatTeamId;
+      if (!activeUser || !teamId) return;
+      try {
+        const conv = chatConversation(teamId) || await ensureTeamChat(teamId);
+        let contact = '';
+        try {
+          const { data, error } = await window.CRIC_SUPABASE_CLIENT.rpc('get_authorized_team_contact', {
+            p_conversation_id: conv.conversationId,
+            p_team_id: teamId
+          });
+          if (!error && data) contact = String(data);
+        } catch (error) { contact = ''; }
+        if (contact) {
+          const tel = telHrefForContact(contact);
+          if (!tel) { showToast('The saved contact number looks invalid.', 'error'); return; }
+          // The dialer opens with the number; the call itself is placed by the user.
+          if (!window.confirm('Open your phone dialer with the saved contact number? Review it before calling.')) return;
+          window.location.href = tel;
+          return;
+        }
+        const pending = (conv.callRequests || []).find(request => request.status === 'pending');
+        if (pending) {
+          if (pending.recipientId === activeUser.id) {
+            if (window.confirm('This team asked to share contact details. Accept the request?')) {
+              await respondToCallRequest(pending.id, true);
+            } else {
+              showToast('Contact request kept pending.', 'call');
+            }
+          } else {
+            showToast('Contact request pending. Waiting for the other captain.', 'call');
+          }
+          return;
+        }
+        const declined = (conv.callRequests || []).find(request => request.status === 'rejected');
+        if (declined && !window.confirm('The last contact request was declined. Send a new one?')) return;
+        await sendCallRequest();
+      } catch (error) {
+        console.error('Could not open the team contact flow.', error);
+        showToast(matchOperationErrorMessage(error), 'error');
+      }
+    }
+
     // -------------------------------------------------------------------------
     // Sharing the saved ground from the composer
     // -------------------------------------------------------------------------
@@ -8197,7 +8156,6 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       panel.classList.remove('hidden');
       panel.classList.add('flex');
       updateQActionAnimationToggle();
-      hideQBot(true);
       renderQActionMessages();
       setTimeout(() => document.getElementById('ctc-qaction-input')?.focus(), 60);
     }
@@ -8227,50 +8185,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       state.settings.qActionAnimation = !qActionAnimationEnabled();
       saveState();
       updateQActionAnimationToggle();
-      if (!qActionAnimationEnabled()) hideQBot(true);
-    }
-
-    let qBotTimer = null;
-    function showQBot(mode) {
-      const stage = document.getElementById('ctc-qbot-stage');
-      if (!stage) return;
-      if (!qActionAnimationEnabled()) { hideQBot(true); return; }
-      clearTimeout(qBotTimer);
-      stage.classList.remove('hidden', 'is-done', 'is-error', 'ctc-qbot-leaving');
-      stage.classList.add('flex');
-      const status = document.getElementById('ctc-qbot-status');
-      const sub = document.getElementById('ctc-qbot-sub');
-      if (mode === 'done') {
-        stage.classList.add('is-done');
-        if (status) status.textContent = 'Done!';
-        if (sub) sub.textContent = 'Response ready';
-        // Only hides after the real response has been rendered.
-        qBotTimer = setTimeout(() => hideQBot(), 900);
-      } else if (mode === 'error') {
-        stage.classList.add('is-error');
-        if (status) status.textContent = 'Could not finish';
-        if (sub) sub.textContent = 'Retry from the message below';
-        qBotTimer = setTimeout(() => hideQBot(), 1200);
-      } else {
-        if (status) status.textContent = 'Thinking…';
-        if (sub) sub.textContent = 'Please wait…';
-      }
-    }
-
-    function hideQBot(immediate) {
-      const stage = document.getElementById('ctc-qbot-stage');
-      clearTimeout(qBotTimer);
-      if (!stage) return;
-      if (immediate) {
-        stage.classList.add('hidden');
-        stage.classList.remove('flex', 'ctc-qbot-leaving', 'is-done', 'is-error');
-        return;
-      }
-      stage.classList.add('ctc-qbot-leaving');
-      qBotTimer = setTimeout(() => {
-        stage.classList.add('hidden');
-        stage.classList.remove('flex', 'ctc-qbot-leaving', 'is-done', 'is-error');
-      }, 320);
+      renderQActionMessages();
     }
 
     function closeQActionPanel() {
@@ -8428,6 +8343,100 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       openTeamSendPicker();
     }
 
+    function qBotRobotHtml(mode) {
+      const done = mode === 'done';
+      return `
+        <div class="ctc-qbot-inline ${done ? 'is-done' : ''} flex flex-col items-center gap-1 py-2">
+          <svg viewBox="0 0 200 200" class="ctc-qbot-svg h-[132px] w-[132px]" aria-hidden="true">
+            <defs>
+              <radialGradient id="qbotBody" cx="40%" cy="28%" r="78%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="68%" stop-color="#EAF3FB"/>
+                <stop offset="100%" stop-color="#C9DDF2"/>
+              </radialGradient>
+              <linearGradient id="qbotArm" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#F8FBFF"/>
+                <stop offset="100%" stop-color="#D7E6F5"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="100" cy="184" rx="38" ry="6" fill="#0F2342" opacity="0.12"/>
+            <g class="ctc-qbot-float">
+              <rect x="80" y="150" width="12" height="24" rx="6" fill="#C9DDF2"/>
+              <rect x="108" y="150" width="12" height="24" rx="6" fill="#C9DDF2"/>
+              <ellipse cx="84" cy="177" rx="10" ry="5" fill="#0F2342"/>
+              <ellipse cx="114" cy="177" rx="10" ry="5" fill="#0F2342"/>
+              <circle cx="86" cy="160" r="3" fill="#34D399"/>
+              <circle cx="114" cy="160" r="3" fill="#34D399"/>
+              <circle cx="66" cy="108" r="26" fill="url(#qbotBody)" stroke="#B8CFE6" stroke-width="1.5"/>
+              <circle cx="100" cy="92" r="34" fill="url(#qbotBody)" stroke="#B8CFE6" stroke-width="1.5"/>
+              <circle cx="134" cy="108" r="26" fill="url(#qbotBody)" stroke="#B8CFE6" stroke-width="1.5"/>
+              <rect x="60" y="104" width="80" height="34" rx="17" fill="url(#qbotBody)"/>
+              <circle cx="100" cy="128" r="22" fill="url(#qbotBody)"/>
+              <g class="ctc-qbot-eyes">
+                <ellipse cx="86" cy="110" rx="5.5" ry="7" fill="#0F2342"/>
+                <ellipse cx="114" cy="110" rx="5.5" ry="7" fill="#0F2342"/>
+                <circle cx="84.5" cy="107.5" r="1.8" fill="#FFFFFF"/>
+                <circle cx="112.5" cy="107.5" r="1.8" fill="#FFFFFF"/>
+                <g class="ctc-qbot-pupils">
+                  <circle cx="86" cy="112.5" r="2.2" fill="#7FB2E5"/>
+                  <circle cx="114" cy="112.5" r="2.2" fill="#7FB2E5"/>
+                </g>
+              </g>
+              <path class="ctc-qbot-mouth-idle" d="M92 124 Q100 131 108 124" fill="none" stroke="#0F2342" stroke-width="3" stroke-linecap="round"/>
+              <ellipse class="ctc-qbot-mouth-done" cx="100" cy="126" rx="7" ry="0" fill="#0F2342"/>
+              <circle cx="72" cy="120" r="4" fill="#F8B4B4" opacity="0.7"/>
+              <circle cx="128" cy="120" r="4" fill="#F8B4B4" opacity="0.7"/>
+              <g class="ctc-qbot-core">
+                <circle cx="100" cy="142" r="9" fill="#0F2342" opacity="0.85"/>
+                <circle cx="100" cy="142" r="6.5" fill="#7FE3C0"/>
+                <circle cx="100" cy="142" r="3" fill="#EAFBF5"/>
+              </g>
+              <g class="ctc-qbot-hand">
+                <path d="M64 116 Q48 112 42 100" fill="none" stroke="url(#qbotArm)" stroke-width="10" stroke-linecap="round"/>
+                <circle cx="41" cy="97" r="8" fill="#F8FBFF" stroke="#C9DDF2" stroke-width="1.5"/>
+                <rect x="36" y="86" width="4" height="10" rx="2" fill="#F8FBFF"/>
+                <rect x="41" y="84" width="4" height="12" rx="2" fill="#F8FBFF"/>
+                <rect x="46" y="86" width="4" height="10" rx="2" fill="#F8FBFF"/>
+              </g>
+              <g class="ctc-qbot-watch-arm">
+                <path d="M136 116 Q150 122 148 136" fill="none" stroke="url(#qbotArm)" stroke-width="10" stroke-linecap="round"/>
+                <g class="ctc-qbot-watch">
+                  <rect x="140" y="132" width="16" height="10" rx="3" fill="#0F2342"/>
+                  <circle cx="148" cy="137" r="9" fill="#0F2342" stroke="#94A3B8" stroke-width="2"/>
+                  <circle class="ctc-qbot-watch-face" cx="148" cy="137" r="6" fill="#7FE3C0"/>
+                  <line x1="148" y1="137" x2="148" y2="133" stroke="#0F2342" stroke-width="1.5" stroke-linecap="round"/>
+                  <line x1="148" y1="137" x2="151" y2="139" stroke="#0F2342" stroke-width="1.5" stroke-linecap="round"/>
+                </g>
+              </g>
+              <line x1="100" y1="58" x2="100" y2="48" stroke="#B8CFE6" stroke-width="3" stroke-linecap="round"/>
+              <circle class="ctc-qbot-antenna" cx="100" cy="45" r="4.5" fill="#34D399"/>
+              <g class="ctc-qbot-ear">
+                <circle cx="66" cy="96" r="5.5" fill="#EAF3FB" stroke="#B8CFE6" stroke-width="1.5"/>
+                <circle cx="66" cy="96" r="2" fill="#7FB2E5"/>
+              </g>
+              <g class="ctc-qbot-ear">
+                <circle cx="134" cy="96" r="5.5" fill="#EAF3FB" stroke="#B8CFE6" stroke-width="1.5"/>
+                <circle cx="134" cy="96" r="2" fill="#7FB2E5"/>
+              </g>
+              <g class="ctc-qbot-puffs" opacity="0.85">
+                <circle cx="84" cy="184" r="5" fill="#DCEBF9"/>
+                <circle cx="100" cy="188" r="6.5" fill="#EAF3FB"/>
+                <circle cx="116" cy="184" r="5" fill="#DCEBF9"/>
+              </g>
+            </g>
+            <g class="ctc-qbot-sparkles" opacity="0">
+              <path d="M52 62 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#34D399"/>
+              <path d="M150 50 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z" fill="#7FB2E5"/>
+              <circle cx="140" cy="84" r="3" fill="#FBBF24"/>
+            </g>
+          </svg>
+          <p class="font-display text-[13px] font-extrabold text-[#0F2342]">${done ? 'Done!' : 'Thinking\u2026'}</p>
+          <p class="font-body text-[10.5px] text-slate-500">${done ? 'Response ready' : 'Please wait\u2026'}</p>
+          ${done
+            ? `<span class="ctc-qbot-badge mt-0.5 inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-0.5 font-label text-[10px] font-bold text-white shadow-sm"><span class="material-symbols-outlined text-[13px]">star</span>DONE!</span>`
+            : `<div class="flex items-center gap-1"><span class="ctc-qbot-dot"></span><span class="ctc-qbot-dot"></span><span class="ctc-qbot-dot"></span></div>`}
+        </div>`;
+    }
     function renderQActionMessages() {
       const list = document.getElementById('ctc-qaction-messages');
       if (!list) return;
@@ -8445,7 +8454,10 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
           return `<div class="flex justify-end"><div class="max-w-[86%] rounded-2xl rounded-br-md bg-[#0F2342] px-3.5 py-2 font-body text-[13px] leading-relaxed text-white">${escapeHtml(message.content)}</div></div>`;
         }
         if (message.pending) {
-          return `<div class="flex items-center gap-2 rounded-2xl rounded-bl-md border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-slate-500"><span class="flex gap-1"><span class="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0F2342]"></span><span class="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0F2342] [animation-delay:120ms]"></span><span class="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0F2342] [animation-delay:240ms]"></span></span><span class="font-body text-[12px]">Q Action is thinking…</span></div>`;
+          if (!qActionAnimationEnabled()) {
+            return `<div class="flex items-center gap-2 rounded-2xl rounded-bl-md border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-slate-500"><span class="flex gap-1"><span class="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0F2342]"></span><span class="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0F2342] [animation-delay:120ms]"></span><span class="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0F2342] [animation-delay:240ms]"></span></span><span class="font-body text-[12px]">Q Action is thinking…</span></div>`;
+          }
+          return `<div class="max-w-[94%] rounded-2xl rounded-bl-md border border-[#E2E8F0] bg-white px-3 py-1">${qBotRobotHtml('thinking')}</div>`;
         }
         if (message.error) {
           return `<div class="rounded-2xl rounded-bl-md border border-red-200 bg-red-50 px-3.5 py-2.5">
@@ -8460,6 +8472,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
           : message.content;
         return `<div class="max-w-[94%] rounded-2xl rounded-bl-md border border-[#E2E8F0] bg-white px-3.5 py-2.5 font-body text-[13px] leading-relaxed text-[#0F172A] [&_p]:my-0.5">
           <p class="mb-1 flex items-center gap-1 font-label text-[10px] font-bold uppercase tracking-[0.12em] text-[#64748B]"><span class="material-symbols-outlined text-[13px] text-[#0F2342]">bolt</span>Q Action</p>
+          ${message.doneFlash ? qBotRobotHtml('done') : ''}
           ${renderQActionMarkdown(visibleContent)}
           ${collapsed || qActionExpanded.has(message.id) ? `<button type="button" onclick="toggleQActionDetails('${message.id}')" class="mt-1 inline-flex items-center gap-1 rounded-full bg-[#F1F5F9] px-2.5 py-1 font-label text-[10.5px] font-semibold text-[#0F2342] hover:bg-[#E2E8F0]"><span class="material-symbols-outlined text-[13px]">${collapsed ? 'expand_more' : 'expand_less'}</span>${collapsed ? 'Tap for details' : 'Show less'}</button>` : ''}
           <div class="mt-1.5 flex flex-wrap items-center gap-1 border-t border-[#EEF2F7] pt-1.5">
@@ -8486,7 +8499,6 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       if (input) input.value = '';
       qActionBusy = true;
       renderQActionMessages();
-      showQBot('thinking');
       try {
         const history = qActionMessages
           .filter(message => !message.pending && !message.error && message.id !== userMessage.id)
@@ -8504,13 +8516,13 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
         pending.content = (result && typeof result.response === 'string' && result.response.trim())
           ? result.response.trim()
           : 'No answer was returned. Please retry.';
-        showQBot('done');
+        pending.doneFlash = true;
+        setTimeout(() => { pending.doneFlash = false; renderQActionMessages(); }, 900);
       } catch (error) {
         console.error('Q Action request failed.', error);
         pending.pending = false;
         pending.error = error?.message || 'Q Action could not answer right now. Please retry.';
         pending.retryPrompt = text;
-        showQBot('error');
       } finally {
         qActionBusy = false;
         renderQActionMessages();
@@ -15589,6 +15601,46 @@ function renderOwnedTeamsPanel() {
       return new Date(at).toLocaleDateString();
     }
 
+    // "Last seen today at 8:30 PM" from the real device timestamp, in the
+    // viewer's local timezone. Returns '' when there is no timestamp.
+    function chatLastSeenLabel(value) {
+      const date = new Date(value || '');
+      if (Number.isNaN(date.getTime())) return '';
+      const now = new Date();
+      const time = date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      if (date.toDateString() === now.toDateString()) return `Last seen today at ${time}`;
+      const yesterday = new Date(now.getTime() - 86400000);
+      if (date.toDateString() === yesterday.toDateString()) return `Last seen yesterday at ${time}`;
+      return `Last seen ${date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} at ${time}`;
+    }
+
+    // Keep chat_devices.last_seen_at fresh while this session is active, so an
+    // offline captain shows a real last-seen time (never an invented one).
+    let chatLastSeenTouchAt = 0;
+    async function touchChatDeviceLastSeen(force) {
+      if (!activeUser || !window.ChatE2EE) return;
+      if (!force && Date.now() - chatLastSeenTouchAt < 40000) return;
+      chatLastSeenTouchAt = Date.now();
+      try {
+        await window.CRIC_SUPABASE_CLIENT.from('chat_devices')
+          .update({ last_seen_at: new Date().toISOString() })
+          .eq('user_id', activeUser.id)
+          .eq('device_id', window.ChatE2EE.getDeviceId());
+      } catch (error) { /* best effort */ }
+    }
+
+    async function refreshPeerLastSeen(teamId) {
+      const conv = chatConversation(teamId);
+      if (!conv?.conversationId) return;
+      try {
+        const { data, error } = await window.CRIC_SUPABASE_CLIENT.rpc('get_chat_device_status', { p_conversation_id: conv.conversationId });
+        if (error || !data) return;
+        conv.peerLastSeenAt = data.peer_last_seen_at || conv.peerLastSeenAt || '';
+        if (data.peer_device_count !== undefined) conv.otherDeviceCount = Number(data.peer_device_count) || 0;
+        refreshChatPresenceUI();
+      } catch (error) { /* best effort */ }
+    }
+
     function peerOwnerIdForTeam(teamId) {
       const conv = chatConversation(teamId);
       if (conv && conv.peerOwnerId) return conv.peerOwnerId;
@@ -15660,9 +15712,11 @@ function renderOwnedTeamsPanel() {
             presenceHeartbeat = setInterval(() => {
               if (!globalPresenceChannel || !activeUser) return;
               globalPresenceChannel.track({ user_id: activeUser.id, online_at: new Date().toISOString() }).catch(() => {});
+              touchChatDeviceLastSeen();
               globalPresenceState = globalPresenceChannel.presenceState();
               refreshChatPresenceUI();
             }, 25000);
+            touchChatDeviceLastSeen();
           } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
             setChatRealtimeBanner(false);
             clearInterval(presenceHeartbeat);
@@ -15766,7 +15820,7 @@ function renderOwnedTeamsPanel() {
         <div data-message-id="${escapeHtml(msg.id || '')}" data-msg-key="${escapeHtml(key)}" class="flex items-end gap-2 ${isMe ? 'justify-end' : 'justify-start'} ctc-msg-enter">
           ${!isMe ? avatar : ''}
           <div class="flex min-w-0 max-w-[84%] flex-col ${isMe ? 'items-end' : 'items-start'}">
-          <div class="max-w-full rounded-2xl px-3.5 py-2 shadow-sm ${isMe ? 'rounded-br-md bg-gradient-to-br from-[#1E4E8C] to-[#123A66] text-white' : 'rounded-bl-md border border-[#E2E8F0] bg-white text-[#0F172A]'}">
+          <div class="max-w-full rounded-2xl px-3.5 py-2 ${isMe ? 'rounded-br-md bg-gradient-to-br from-[#1E4E8C] to-[#123A66] text-white' : 'rounded-bl-md border border-[#E2E8F0] bg-white text-[#0F172A]'}">
             ${msg.forwarded ? `<p class="mb-0.5 flex items-center gap-0.5 font-label text-[9px] font-semibold uppercase tracking-wide opacity-70"><span class="material-symbols-outlined text-[11px]">forward</span>Forwarded</p>` : ''}
             ${(msg.replyTo || msg.replyToId) ? `<div class="mb-1.5 rounded-lg border-l-2 ${isMe ? 'border-white/60 bg-white/10' : 'border-[#0F2342]/40 bg-[#F1F5F9]'} px-2 py-1">
               <p class="font-label text-[9px] font-bold uppercase tracking-wide opacity-80">${escapeHtml(msg.replyTo?.senderName || 'Reply')}</p>
@@ -15774,16 +15828,18 @@ function renderOwnedTeamsPanel() {
             </div>` : ''}
             ${body}
             ${msg.editedAt ? `<p class="mt-0.5 font-body text-[10px] opacity-70">edited</p>` : ''}
-            <div class="mt-1 flex items-center justify-end gap-1.5 font-label text-[10px] ${isMe ? 'text-blue-100/90' : 'text-slate-400'}">
-              ${msg.id && !String(msg.id).startsWith('pending-') && !msg.deleted ? `<button type="button" onclick="startChatReply('${escapeHtml(msg.id)}')" aria-label="Reply to this message" class="mr-auto inline-flex items-center rounded-full px-1 py-0.5 opacity-80 hover:opacity-100 ${isMe ? 'hover:bg-white/15' : 'hover:bg-slate-100'}"><span class="material-symbols-outlined text-[13px]">reply</span></button>` : ''}
+            <div class="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-label text-[10px] ${isMe ? 'text-blue-100/90' : 'text-slate-400'}">
+              <span class="mr-auto flex items-center gap-0.5">
+                ${msg.id && !String(msg.id).startsWith('pending-') && !msg.deleted ? `<button type="button" onclick="startChatReply('${escapeHtml(msg.id)}')" aria-label="Reply to this message" title="Reply" class="inline-flex items-center rounded-full p-0.5 opacity-80 hover:opacity-100 ${isMe ? 'hover:bg-white/15' : 'hover:bg-slate-100'}"><span class="material-symbols-outlined text-[13px]">reply</span></button>` : ''}
+                ${!isMe && msg.id && !String(msg.id).startsWith('pending-') ? (reportedChatMessageIds().has(String(msg.id))
+                  ? `<span title="You already reported this message" class="inline-flex items-center p-0.5 text-slate-300"><span class="material-symbols-outlined text-[13px]">check_circle</span></span>`
+                  : `<button type="button" onclick="openMessageReportModal('${escapeHtml(msg.id)}')" aria-label="Report this message" title="Report" class="inline-flex items-center rounded-full p-0.5 transition-colors hover:bg-red-50 hover:text-red-500"><span class="material-symbols-outlined text-[13px]">flag</span></button>`) : ''}
+              </span>
               ${msg.pinnedAt ? `<span class="material-symbols-outlined text-[12px]" title="Pinned message">push_pin</span>` : ''}
-              <span>${escapeHtml(msg.time || '')}</span>
+              <span class="tabular-nums">${escapeHtml(msg.time || '')}</span>
               ${isMe ? `<span class="ctc-msg-status font-semibold">${chatStatusHtml(msg.status)}</span>` : ''}
               ${isMe ? `<button type="button" class="ctc-msg-retry hidden items-center gap-0.5 rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] font-bold text-white hover:bg-white/25" onclick="retryChatSend('${escapeHtml(state.activeChatTeamId || '')}','${escapeHtml(key)}')"><span class="material-symbols-outlined text-[12px]">refresh</span>Retry</button>` : ''}
             </div>
-            ${!isMe && msg.id && !String(msg.id).startsWith('pending-') ? (reportedChatMessageIds().has(String(msg.id))
-              ? `<button type="button" disabled aria-disabled="true" title="You already reported this message" class="mt-1 inline-flex min-h-7 items-center gap-1 rounded-full px-1.5 py-0.5 text-[10.5px] text-slate-400 opacity-70"><span class="material-symbols-outlined text-[13px]">check_circle</span>Reported</button>`
-              : `<button type="button" onclick="openMessageReportModal('${escapeHtml(msg.id)}')" aria-label="Report this message" class="mt-1 inline-flex min-h-7 items-center gap-1 rounded-full px-1.5 py-0.5 text-[10.5px] text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"><span class="material-symbols-outlined text-[13px]">flag</span>Report</button>`) : ''}
           </div>
           ${chatReactionChipsHtml(msg)}
           </div>
@@ -15947,9 +16003,10 @@ function renderOwnedTeamsPanel() {
             </button>
             <button type="button" onclick="openTeamProfileModal('${escapeHtml(teamId)}')" class="min-w-0 flex-1 text-left">
               <p class="truncate font-display text-[15.5px] font-extrabold tracking-tight text-[#0F172A]">${escapeHtml(team.name)}</p>
-              <p id="ctc-chat-presence-label" class="truncate font-body text-[11px] ${online ? 'text-emerald-600' : 'text-slate-500'}">${online ? 'Online' : 'Offline'}</p>
+              <p id="ctc-chat-presence-label" class="truncate font-body text-[11px] ${online ? 'text-emerald-600' : 'text-slate-500'}">${online ? 'Online' : (chatLastSeenLabel(conv.peerLastSeenAt) || 'Offline')}</p>
             </button>
             <div class="flex shrink-0 items-center gap-1">
+              <button type="button" onclick="openTeamContact()" aria-label="Contact captain" title="Contact captain" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#0F2342] transition-colors hover:bg-[#F1F5F9]"><span class="material-symbols-outlined text-[19px]">contact_phone</span></button>
               <button type="button" onclick="openQActionPanel()" aria-label="Q Action assistant" title="Q Action" class="inline-flex h-9 items-center gap-1 rounded-full bg-[#0F2342] px-2.5 text-white transition-colors hover:bg-[#16345E]"><span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1">bolt</span><span class="hidden font-label text-[11px] font-semibold sm:inline">Q Action</span></button>
               <button type="button" onclick="toggleChatHeaderMenu()" aria-label="More chat options" aria-expanded="${chatHeaderMenuOpen}" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#0F2342] transition-colors hover:bg-[#F1F5F9]"><span class="material-symbols-outlined text-[19px]">more_vert</span></button>
             </div>
@@ -16068,11 +16125,13 @@ function renderOwnedTeamsPanel() {
       document.addEventListener(eventName, () => { if (state.currentView === 'chat') resetChatIdleTimer(); }, { passive: true, capture: true });
     });
     document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') touchChatDeviceLastSeen(true);
       if (state.currentView !== 'chat') return;
       if (document.visibilityState === 'hidden') { publishChatTyping(false); return; }
       resetChatIdleTimer();
       if (state.activeChatTeamId) resyncChat(state.activeChatTeamId);
     });
+    window.addEventListener('pagehide', () => { touchChatDeviceLastSeen(true); });
 
     function markAllNotificationsRead() {
       state.notifications.forEach(n => { n.read = true; n.readAt = n.readAt || new Date().toISOString(); });
