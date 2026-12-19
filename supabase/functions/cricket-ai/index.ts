@@ -226,6 +226,7 @@ Deno.serve(async (request: Request) => {
     conversationId?: string;
     requestId?: string;
     language?: string;
+    teamId?: string | null;
     history?: Array<{ role?: string; content?: string }>;
   };
   try {
@@ -376,7 +377,7 @@ Deno.serve(async (request: Request) => {
         .maybeSingle(),
       adminClient
         .from("teams")
-        .select("id,name,location,format,ball_type,available,available_dates,preferred_ground,players_count,experience,description")
+        .select("id,name,location,format,ball_type,available,available_dates,preferred_ground,players_count,experience,captain_name,description,roster")
         .eq("owner_id", user.id)
         .limit(20),
     ]);
@@ -384,15 +385,24 @@ Deno.serve(async (request: Request) => {
       logDatabaseFailure("chat_context_load", profileError || teamsError);
       throw new Error("CONTEXT_LOAD_FAILED");
     }
-    const userTeam = teams?.[0] ?? null;
-    const userTeamId = userTeam?.id ?? null;
+    // Prefer the team the user is currently using; the ownership check is the
+    // teams query itself (it only returns this user's teams).
+    const requestedTeamId = typeof payload.teamId === "string" ? payload.teamId : null;
+    const userTeam = (requestedTeamId ? (teams ?? []).find((team) => team.id === requestedTeamId) : null) ?? teams?.[0] ?? null;
+    // Query across every owned team, not just the first one: analytics and
+    // history must include matches of all the user's teams.
+    const userTeamIds = (teams ?? []).map((team) => team.id);
+    const teamScope = (columns: string[]) => [
+      `created_by.eq.${user.id}`,
+      ...userTeamIds.flatMap((id) => columns.map((column) => `${column}.eq.${id}`)),
+    ].join(",");
     const matchesQuery = adminClient
       .from("matches")
       .select("id,scheduled_at,venue,status,result,format,match_type,home_team_id,away_team_id,home_team:teams!matches_home_team_id_fkey(id,name),away_team:teams!matches_away_team_id_fkey(id,name)")
       .order("scheduled_at", { ascending: false })
       .limit(50);
-    if (userTeamId) {
-      matchesQuery.or(`created_by.eq.${user.id},home_team_id.eq.${userTeamId},away_team_id.eq.${userTeamId}`);
+    if (userTeamIds.length) {
+      matchesQuery.or(teamScope(["home_team_id", "away_team_id"]));
     } else {
       matchesQuery.eq("created_by", user.id);
     }
@@ -401,8 +411,8 @@ Deno.serve(async (request: Request) => {
       .select("id,created_by,source_team_id,target_team_id,proposed_at,venue,status,message,format,match_type,source_team:teams!match_requests_source_team_id_fkey(id,name),target_team:teams!match_requests_target_team_id_fkey(id,name)")
       .order("created_at", { ascending: false })
       .limit(50);
-    if (userTeamId) {
-      requestsQuery.or(`created_by.eq.${user.id},source_team_id.eq.${userTeamId},target_team_id.eq.${userTeamId}`);
+    if (userTeamIds.length) {
+      requestsQuery.or(teamScope(["source_team_id", "target_team_id"]));
     } else {
       requestsQuery.eq("created_by", user.id);
     }
@@ -420,28 +430,83 @@ Deno.serve(async (request: Request) => {
       role: profile.role || "",
       experience: profile.experience || "",
     } : null;
+    // The teams query returns snake_case columns; map them explicitly so the
+    // assistant never sees blank ball type, ground, dates or player counts.
     const privateTeam = userTeam && typeof userTeam === "object" ? {
       name: userTeam.name || "",
       location: userTeam.location || "",
       format: userTeam.format || "",
-      ballType: userTeam.ballType || "",
+      ball_type: userTeam.ball_type || "",
       available: Boolean(userTeam.available),
-      availableDates: Array.isArray(userTeam.availableDates) ? userTeam.availableDates : [],
-      preferredGround: userTeam.preferredGround || "",
-      playersCount: Number(userTeam.playersCount) || 0,
+      available_dates: Array.isArray(userTeam.available_dates) ? userTeam.available_dates : [],
+      preferred_ground: userTeam.preferred_ground || "",
+      players_count: Number(userTeam.players_count) || 0,
       experience: userTeam.experience || "",
+      captain_name: userTeam.captain_name || "",
       description: userTeam.description || "",
       roster: Array.isArray(userTeam.roster) ? userTeam.roster : [],
     } : null;
     const safeMatches = matches ?? [];
+    const safeRequests = requests ?? [];
+    const isCompleted = (status: unknown) => /completed|finished/i.test(String(status || ""));
+    const isCancelled = (status: unknown) => /cancel/i.test(String(status || ""));
+    // Real analytics from the loaded match rows only. Nothing is invented:
+    // teams without completed matches get a null win rate.
+    const teamAnalytics = (teams ?? []).map((team) => {
+      const teamName = String(team.name || "");
+      const involved = safeMatches.filter((match) => match.home_team_id === team.id || match.away_team_id === team.id);
+      const completed = involved.filter((match) => isCompleted(match.status));
+      let won = 0; let lost = 0; let tied = 0; let noResult = 0;
+      for (const match of completed) {
+        const result = String(match.result || "").trim();
+        const ownName = match.home_team_id === team.id ? match.home_team?.name : match.away_team?.name;
+        if (!result) { noResult += 1; continue; }
+        if (/tied|tie\b/i.test(result)) { tied += 1; continue; }
+        if (/no result|abandoned/i.test(result)) { noResult += 1; continue; }
+        const escaped = String(ownName || teamName).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        if (ownName && new RegExp(escaped + "\\s+(won|beat)", "i").test(result)) won += 1;
+        else if (/won|beat/i.test(result)) lost += 1;
+        else noResult += 1;
+      }
+      return {
+        team_id: team.id,
+        name: teamName,
+        loaded_matches: involved.length,
+        completed_matches: completed.length,
+        won,
+        lost,
+        tied,
+        no_result: noResult,
+        win_rate_percent: completed.length ? Math.round((won * 100) / completed.length) : null,
+      };
+    });
+    const requestSummary = {
+      total: safeRequests.length,
+      pending_incoming: safeRequests.filter((request) => request.status === "pending" && request.created_by !== user.id).length,
+      pending_outgoing: safeRequests.filter((request) => request.status === "pending" && request.created_by === user.id).length,
+      accepted: safeRequests.filter((request) => request.status === "accepted").length,
+      rejected: safeRequests.filter((request) => request.status === "rejected").length,
+    };
     const context = {
       profile: safeProfile,
-      ownTeam: privateTeam || (teams?.[0] ?? null),
-      teams: teams ?? [],
-      matchRequests: requests ?? [],
-      upcomingMatches: safeMatches.filter((match) => match.status === "scheduled" &&
-        new Date(match.scheduled_at).getTime() >= Date.now()),
-      matchHistory: safeMatches.filter((match) => match.status === "completed" || match.status === "cancelled"),
+      ownTeam: privateTeam,
+      teams: (teams ?? []).map((team) => ({
+        id: team.id,
+        name: team.name,
+        location: team.location,
+        format: team.format,
+        available: team.available,
+        preferred_ground: team.preferred_ground,
+        players_count: team.players_count,
+      })),
+      analytics: teamAnalytics,
+      requestSummary,
+      matchRequests: safeRequests,
+      upcomingMatches: safeMatches.filter((match) => !isCompleted(match.status) && !isCancelled(match.status) &&
+        (!match.scheduled_at || new Date(match.scheduled_at).getTime() >= Date.now())),
+      matchHistory: safeMatches.filter((match) => isCompleted(match.status) || isCancelled(match.status) ||
+        (match.scheduled_at && new Date(match.scheduled_at).getTime() < Date.now())),
+      data_scope: "Analytics come only from the matches and requests loaded for this authenticated account (latest 50). Say so when a number could be incomplete and never invent data.",
     };
     const responseLanguage = language === "ta"
       ? "Tamil (write Tamil in Tamil script)"
@@ -458,6 +523,8 @@ Deno.serve(async (request: Request) => {
       "Normal cricket discussion, friendly humour and respectful criticism are welcome; respond helpfully without unnecessary warnings.",
       "For procedural questions, use concise numbered steps with clear headings and bullets where useful. Keep paragraphs short, use fenced code blocks for code, and include important warnings or remaining actions. Do not force a step-by-step format for simple factual answers.",
       "Never invent live scores, current match results, or facts about the user's teams.",
+      "For questions about matches played, matches won, win rate or team performance, read the analytics array. State that the numbers come from the matches loaded for this account; if win_rate_percent is null, say no completed matches are recorded yet.",
+      "App procedures: to challenge a team, open Find Teams or Opponent Teams, open the team, use the challenge action, fill date/time/ground/format and send the match invite. To respond, open Match Requests and choose Accept Match or Reject; after acceptance the status updates for both teams and the team chat opens. Match overs and rules are in the request details and in the chat Quick Actions card 'Share Match Rules & Overs'.",
       "For user-specific questions, use only the connected account data supplied below; clearly say when the data is missing.",
       "Only use the authenticated user's own profile and team data in the following context. Do not infer missing player, match, or request details.",
       `Authenticated user's connected cricket data (JSON): ${JSON.stringify(context)}`,

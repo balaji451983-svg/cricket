@@ -1242,6 +1242,9 @@
         requestId,
         language: language || preferences.language || "en",
         history: safeHistory,
+        // The active team scopes the assistant's account context. The Edge
+        // Function still verifies ownership before using it.
+        teamId: options && typeof options.teamId === "string" ? options.teamId : null,
       });
       // Safe output validation before anything is rendered.
       const replyText = typeof result?.response === "string" ? result.response : "";

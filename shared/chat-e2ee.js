@@ -2,11 +2,13 @@
  * Device-local end-to-end encryption for team chat.
  *
  * - Each browser/device owns an ECDH P-256 identity key. The private key stays
- *   in IndexedDB on that device and is never sent anywhere.
+ *   in IndexedDB on that device and is never sent anywhere in plaintext.
  * - A message is encrypted separately for every authorized device using an
- *   ephemeral ECDH key, HKDF-SHA-256 and AES-GCM.
- * - Plaintext chat history is stored only in this device's IndexedDB.
- * - Supabase Realtime broadcasts the ciphertext envelopes; nothing is stored.
+ *   ephemeral ECDH key, HKDF-SHA-256 and AES-GCM. Supabase stores only the
+ *   ciphertext envelopes; plaintext lives on the participants' devices.
+ * - An optional passphrase-wrapped copy of the private key can be stored in
+ *   Supabase (PBKDF2-SHA-256 + AES-GCM) so a user can restore an older device
+ *   identity on a new device. The passphrase never leaves the device.
  *
  * This file is intentionally dependency-free and exposes window.ChatE2EE.
  */
@@ -19,7 +21,8 @@
   const HISTORY_STORE = 'history';
   const DEVICE_ID_KEY = 'batzilo.e2ee.deviceId';
   const VERIFIED_KEY = 'batzilo.e2ee.verifiedSafetyNumbers';
-  const MAX_HISTORY = 500;
+  const MAX_HISTORY = 1000;
+  const BACKUP_ITERATIONS = 210000;
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
 
@@ -98,26 +101,14 @@
   }
 
   async function createIdentity() {
-    let pair;
-    let publicKeyJwk;
-    try {
-      pair = await crypto.subtle.generateKey(
-        { name: 'ECDH', namedCurve: 'P-256' },
-        false,
-        ['deriveBits']
-      );
-      publicKeyJwk = await crypto.subtle.exportKey('jwk', pair.publicKey);
-    } catch (error) {
-      // Some older WebViews refuse to export a public key from a
-      // non-extractable pair. Regenerate extractable and keep the private key
-      // on this device only.
-      pair = await crypto.subtle.generateKey(
-        { name: 'ECDH', namedCurve: 'P-256' },
-        true,
-        ['deriveBits']
-      );
-      publicKeyJwk = await crypto.subtle.exportKey('jwk', pair.publicKey);
-    }
+    // Extractable so the private key can be wrapped for an encrypted backup.
+    // It still never leaves this device unwrapped.
+    const pair = await crypto.subtle.generateKey(
+      { name: 'ECDH', namedCurve: 'P-256' },
+      true,
+      ['deriveBits']
+    );
+    const publicKeyJwk = await crypto.subtle.exportKey('jwk', pair.publicKey);
     return { privateKey: pair.privateKey, publicKeyJwk };
   }
 
@@ -137,10 +128,25 @@
     return { deviceId, publicKeyJwk: identity.publicKeyJwk };
   }
 
-  async function loadPrivateKey() {
+  async function loadIdentityRecord() {
     const stored = await idbGet(KEY_STORE, 'identity');
     if (!stored || !stored.privateKey) throw new Error('Encryption key is missing on this device.');
+    return stored;
+  }
+
+  async function loadPrivateKey() {
+    const stored = await loadIdentityRecord();
     return stored.privateKey;
+  }
+
+  async function canBackupIdentity() {
+    try {
+      const stored = await loadIdentityRecord();
+      await crypto.subtle.exportKey('jwk', stored.privateKey);
+      return true;
+    } catch (error) {
+      return false;
+    }
   }
 
   async function deriveAesKey(privateKey, publicKeyJwk, salt, infoText) {
@@ -175,6 +181,13 @@
     return 'batzilo-team-chat-v1|' + senderDeviceId + '|' + recipientDeviceId;
   }
 
+  // AAD binds a ciphertext to one conversation, one message and one device pair,
+  // so an envelope can never be replayed into another message or chat.
+  function messageAad(conversationId, messageId, senderDeviceId, recipientDeviceId) {
+    return 'batzilo-team-chat-v2|chat|' + String(conversationId || '') + '|' + String(messageId || '') +
+      '|' + String(senderDeviceId || '') + '|' + String(recipientDeviceId || '');
+  }
+
   async function encryptForDevice(plaintext, recipientJwk, senderDeviceId, recipientDeviceId, aad) {
     const ephemeral = await crypto.subtle.generateKey(
       { name: 'ECDH', namedCurve: 'P-256' },
@@ -190,14 +203,14 @@
       salt,
       envelopeInfo(senderDeviceId, recipientDeviceId)
     );
-    const additionalData = encoder.encode(String(aad || '') + '|' + senderDeviceId + '|' + recipientDeviceId);
+    const additionalData = encoder.encode(String(aad || ''));
     const ciphertext = await crypto.subtle.encrypt(
       { name: 'AES-GCM', iv, additionalData },
       key,
       encoder.encode(String(plaintext))
     );
     return {
-      v: 1,
+      v: 2,
       to: recipientDeviceId,
       eph: ephemeralJwk,
       salt: bytesToBase64(salt),
@@ -221,7 +234,7 @@
   }
 
   async function decryptForOwnDevice(envelope, senderDeviceId, aad) {
-    if (!envelope || envelope.v !== 1 || !envelope.eph || !envelope.salt || !envelope.iv || !envelope.ct) return null;
+    if (!envelope || (envelope.v !== 1 && envelope.v !== 2) || !envelope.eph || !envelope.salt || !envelope.iv || !envelope.ct) return null;
     const deviceId = getDeviceId();
     if (envelope.to !== deviceId) return null;
     const privateKey = await loadPrivateKey();
@@ -231,13 +244,47 @@
       base64ToBytes(envelope.salt),
       envelopeInfo(senderDeviceId, deviceId)
     );
-    const additionalData = encoder.encode(String(aad || '') + '|' + senderDeviceId + '|' + deviceId);
+    const additionalData = encoder.encode(String(aad || ''));
     const plaintext = await crypto.subtle.decrypt(
       { name: 'AES-GCM', iv: base64ToBytes(envelope.iv), additionalData },
       key,
       base64ToBytes(envelope.ct)
     );
     return decoder.decode(plaintext);
+  }
+
+  // Encrypt a structured message payload (text or rich card) to every device.
+  async function encryptMessagePayload(payload, devices, ids) {
+    const conversationId = ids && ids.conversationId;
+    const messageId = ids && ids.messageId;
+    const identity = await ensureDeviceIdentity();
+    const seen = new Set();
+    const envelopes = [];
+    for (const device of Array.isArray(devices) ? devices : []) {
+      const deviceId = device && device.deviceId ? String(device.deviceId) : '';
+      const jwk = device && device.publicKeyJwk;
+      if (!deviceId || !jwk || seen.has(deviceId)) continue;
+      seen.add(deviceId);
+      const aad = messageAad(conversationId, messageId, identity.deviceId, deviceId);
+      envelopes.push(await encryptForDevice(JSON.stringify(payload), jwk, identity.deviceId, deviceId, aad));
+    }
+    // Both spellings are stored so older rows (camelCase) stay decryptable.
+    return { v: 2, sender_device_id: identity.deviceId, senderDeviceId: identity.deviceId, envelopes };
+  }
+
+  // Returns the parsed payload, or null when no envelope targets this device.
+  async function decryptMessagePayload(envelope, senderDeviceId, ids) {
+    const conversationId = ids && ids.conversationId;
+    const messageId = ids && ids.messageId;
+    const ownDeviceId = getDeviceId();
+    const aad = messageAad(conversationId, messageId, senderDeviceId, ownDeviceId);
+    const plaintext = await decryptForOwnDevice(envelope, senderDeviceId, aad);
+    if (!plaintext) return null;
+    try {
+      return JSON.parse(plaintext);
+    } catch (error) {
+      return { v: 1, kind: 'text', text: plaintext };
+    }
   }
 
   async function computeSafetyNumber(devices) {
@@ -298,9 +345,134 @@
     return replaceHistory(conversationId, messages);
   }
 
+  // Insert or replace one message (used when the server row supersedes an
+  // optimistic local message with the same client id).
+  async function mergeHistoryMessage(conversationId, message) {
+    if (!conversationId || !message) return [];
+    const messages = await loadHistory(conversationId);
+    const index = messages.findIndex(item => item && (
+      (message.id && item.id === message.id) ||
+      (message.clientId && (item.id === message.clientId || item.clientId === message.clientId))
+    ));
+    if (index >= 0) messages[index] = Object.assign({}, messages[index], message);
+    else messages.push(message);
+    messages.sort((a, b) => Date.parse(a.createdAt || '') - Date.parse(b.createdAt || ''));
+    return replaceHistory(conversationId, messages);
+  }
+
+  async function markHistoryMessage(conversationId, messageId, patch) {
+    if (!conversationId || !messageId || !patch) return [];
+    const messages = await loadHistory(conversationId);
+    const target = messages.find(item => item && (item.id === messageId || item.clientId === messageId));
+    if (!target) return messages;
+    Object.assign(target, patch);
+    return replaceHistory(conversationId, messages);
+  }
+
   async function clearHistory(conversationId) {
     if (!conversationId) return true;
     return idbDelete(HISTORY_STORE, conversationId);
+  }
+
+  function backupAad(deviceId) {
+    return 'batzilo-key-backup-v1|' + String(deviceId || '');
+  }
+
+  async function derivePassphraseKey(passphrase, salt, iterations, usage) {
+    if (String(passphrase || '').length < 8) throw new Error('Use a backup passphrase of at least 8 characters.');
+    const bits = await crypto.subtle.importKey('raw', encoder.encode(String(passphrase)), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: iterations || BACKUP_ITERATIONS, hash: 'SHA-256' },
+      bits,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      [usage]
+    );
+  }
+
+  // Wrap this device's private key with a user passphrase. Only the wrapped
+  // ciphertext is meant to be stored remotely.
+  async function createKeyBackup(passphrase) {
+    const stored = await loadIdentityRecord();
+    let privateJwk;
+    try {
+      privateJwk = await crypto.subtle.exportKey('jwk', stored.privateKey);
+    } catch (error) {
+      throw new Error('This device key was created without backup support. Rotate the device key to enable encrypted backup.');
+    }
+    const salt = randomBytes(16);
+    const iv = randomBytes(12);
+    const kek = await derivePassphraseKey(passphrase, salt, BACKUP_ITERATIONS, 'encrypt');
+    const ciphertext = await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv, additionalData: encoder.encode(backupAad(stored.deviceId)) },
+      kek,
+      encoder.encode(JSON.stringify(privateJwk))
+    );
+    return {
+      v: 1,
+      kdf: 'PBKDF2-SHA256',
+      iterations: BACKUP_ITERATIONS,
+      deviceId: stored.deviceId,
+      publicKeyJwk: stored.publicKeyJwk,
+      salt: bytesToBase64(salt),
+      iv: bytesToBase64(iv),
+      ct: bytesToBase64(ciphertext),
+      createdAt: new Date().toISOString()
+    };
+  }
+
+  // Restore a wrapped key: this device adopts the backed-up device identity so
+  // messages addressed to that device can be decrypted again.
+  async function restoreKeyBackup(passphrase, wrapped) {
+    if (!wrapped || !wrapped.ct || !wrapped.salt || !wrapped.iv || !wrapped.deviceId) {
+      throw new Error('This backup is incomplete or was not created by BATZILO chat.');
+    }
+    const kek = await derivePassphraseKey(passphrase, base64ToBytes(wrapped.salt), Number(wrapped.iterations) || BACKUP_ITERATIONS, 'decrypt');
+    let plaintext;
+    try {
+      plaintext = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: base64ToBytes(wrapped.iv), additionalData: encoder.encode(backupAad(wrapped.deviceId)) },
+        kek,
+        base64ToBytes(wrapped.ct)
+      );
+    } catch (error) {
+      throw new Error('That passphrase could not unlock this backup.');
+    }
+    const privateJwk = JSON.parse(decoder.decode(plaintext));
+    const privateKey = await crypto.subtle.importKey(
+      'jwk', privateJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']
+    );
+    // EC private JWKs also carry the public coordinates; prefer the stored JWK.
+    const publicKeyJwk = wrapped.publicKeyJwk || {
+      kty: privateJwk.kty, crv: privateJwk.crv, x: privateJwk.x, y: privateJwk.y, ext: true, key_ops: []
+    };
+    localStorage.setItem(DEVICE_ID_KEY, String(wrapped.deviceId));
+    await idbPut(KEY_STORE, {
+      deviceId: wrapped.deviceId,
+      privateKey,
+      publicKeyJwk,
+      createdAt: new Date().toISOString(),
+      restoredAt: new Date().toISOString()
+    }, 'identity');
+    return { deviceId: wrapped.deviceId, publicKeyJwk };
+  }
+
+  // Discard this device identity and create a new one. Older messages that were
+  // only encrypted for the old device become unreadable unless a backup exists.
+  async function rotateIdentity() {
+    await idbDelete(KEY_STORE, 'identity');
+    localStorage.removeItem(DEVICE_ID_KEY);
+    return ensureDeviceIdentity();
+  }
+
+  async function identitySummary() {
+    const stored = await loadIdentityRecord();
+    return {
+      deviceId: stored.deviceId,
+      publicKeyJwk: stored.publicKeyJwk,
+      createdAt: stored.createdAt || '',
+      canBackup: await canBackupIdentity()
+    };
   }
 
   function moderationFlags(text) {
@@ -338,13 +510,23 @@
     getDeviceId,
     encryptForDevices,
     decryptForOwnDevice,
+    encryptMessagePayload,
+    decryptMessagePayload,
+    messageAad,
     computeSafetyNumber,
     isSafetyNumberVerified,
     markSafetyNumberVerified,
     loadHistory,
     replaceHistory,
     appendHistory,
+    mergeHistoryMessage,
+    markHistoryMessage,
     clearHistory,
+    createKeyBackup,
+    restoreKeyBackup,
+    rotateIdentity,
+    identitySummary,
+    canBackupIdentity,
     moderationFlags,
     moderationMessage
   };
