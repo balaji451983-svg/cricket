@@ -2570,6 +2570,16 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
     </section>
   </div>
 
+  <!-- MODAL: COMMUNITY GUIDELINES STRIKES -->
+  <div id="ctc-strike-modal" role="alertdialog" aria-modal="true" aria-labelledby="ctc-strike-title" class="hidden fixed inset-0 z-[90] flex items-center justify-center bg-black/60 p-gutter-md backdrop-blur-sm">
+    <section class="ctc-page-enter w-full max-w-sm rounded-2xl bg-surface p-5 text-center shadow-2xl">
+      <span id="ctc-strike-icon" class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-500"><span class="material-symbols-outlined text-[26px]">shield</span></span>
+      <h2 id="ctc-strike-title" class="mt-3 font-display text-title-md font-extrabold text-on-surface">Community Guidelines</h2>
+      <p id="ctc-strike-body" class="mt-2 font-body text-body-md text-on-surface-variant"></p>
+      <div id="ctc-strike-actions" class="mt-4 flex flex-col gap-2"></div>
+    </section>
+  </div>
+
   <!-- MODAL: MESSAGE SOUND -->
   <div id="ctc-sound-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-sound-title" onclick="if (event.target === this) closeModal('ctc-sound-modal')" class="hidden fixed inset-0 z-[72] flex items-end justify-center bg-scrim/50 backdrop-blur-sm sm:items-center sm:p-gutter-md">
     <section class="ctc-page-enter w-full max-w-md rounded-t-2xl bg-surface p-5 shadow-xl sm:rounded-2xl">
@@ -7392,8 +7402,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
           // Client-side pre-send check: with E2EE the server never sees the
           // plaintext, so the block and the warning levels happen here.
           const level = recordChatWarningLevel();
-          const copy = chatWarningCopy(level);
-          renderChatModerationWarning(copy.message, { flags, action: 'client_warning', level });
+          showStrikeModal(level);
           return;
         }
         await sendChatPayload({
@@ -8817,6 +8826,10 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
         pending.pending = false;
         pending.error = error?.message || 'Q Action could not answer right now. Please retry.';
         pending.retryPrompt = text;
+        // A server-confirmed moderation block advances the strike sequence.
+        if (/MODERATION|CONTENT_BLOCKED|COMMUNITY_GUIDELINES|violat/i.test(String(error?.code || '') + ' ' + String(error?.message || ''))) {
+          showStrikeModal(recordChatWarningLevel());
+        }
       } finally {
         qActionBusy = false;
         renderQActionMessages();
@@ -16071,6 +16084,50 @@ function renderOwnedTeamsPanel() {
         title: 'Community Guidelines warning',
         message: 'Community Guidelines Warning: Your message may violate our Community Guidelines. Please keep conversations respectful and appropriate.'
       };
+    }
+
+    // Strike modal sequence (1 = warning, 2 = final warning, 3 = suspension).
+    // Backend enforcement of suspensions stays with the account_suspensions /
+    // supervisor system; this never fabricates a successful suspension.
+    function showStrikeModal(level) {
+      const modal = document.getElementById('ctc-strike-modal');
+      if (!modal) return;
+      const title = document.getElementById('ctc-strike-title');
+      const body = document.getElementById('ctc-strike-body');
+      const actions = document.getElementById('ctc-strike-actions');
+      const icon = document.getElementById('ctc-strike-icon');
+      const baseButton = 'w-full rounded-full px-4 py-2.5 font-label text-label-md font-semibold';
+      if (level >= 3) {
+        if (title) title.textContent = 'Account Suspended';
+        if (body) body.textContent = 'Your account was suspended due to repeated Community Guidelines violations. Please reach out to Customer Care or submit an appeal via email.';
+        if (icon) icon.className = 'mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-500';
+        if (actions) actions.innerHTML = `
+          <a href="mailto:support@batzilo.com?subject=Appeal%20-%20Community%20Guidelines%20Suspension" class="${baseButton} bg-[#0F2342] text-white">Appeal via Email</a>
+          <button type="button" onclick="signOutCtc()" class="${baseButton} border border-outline-variant text-on-surface-variant">Log Out</button>`;
+        modal.dataset.blocking = '1';
+      } else if (level === 2) {
+        if (title) title.textContent = 'Final Warning (2/3)';
+        if (body) body.textContent = 'Final Warning (2/3): You are repeatedly violating our Community Guidelines. If you send another inappropriate message, your account will be automatically suspended.';
+        if (icon) icon.className = 'mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-600';
+        if (actions) actions.innerHTML = `<button type="button" onclick="closeStrikeModal()" class="${baseButton} bg-amber-500 text-white">I Understand / OK</button>`;
+        modal.dataset.blocking = '0';
+      } else {
+        if (title) title.textContent = 'Community Guidelines Warning';
+        if (body) body.textContent = 'Sorry! Your message goes against our Community Guidelines. Please check and review your text before sending.';
+        if (icon) icon.className = 'mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-500';
+        if (actions) actions.innerHTML = `<button type="button" onclick="closeStrikeModal()" class="${baseButton} bg-[#0F2342] text-white">OK</button>`;
+        modal.dataset.blocking = '0';
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeStrikeModal() {
+      const modal = document.getElementById('ctc-strike-modal');
+      if (!modal || modal.dataset.blocking === '1') return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('ctc-chat-input')?.focus();
     }
 
     function openChatSoundSettings() {
