@@ -1624,6 +1624,12 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
 @keyframes ctcQbotAntenna { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
 .ctc-qbot-watch-face { animation: ctcQbotWatchPulse 1.6s ease-in-out infinite; }
 @keyframes ctcQbotWatchPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.ctc-qbot-core { animation: ctcQbotCore 2s ease-in-out infinite; transform-origin: 100px 142px; }
+@keyframes ctcQbotCore { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.65; transform: scale(0.92); } }
+.ctc-qbot-puffs { animation: ctcQbotPuffs 2.6s ease-in-out infinite; }
+@keyframes ctcQbotPuffs { 0%, 100% { opacity: 0.85; transform: translateY(0); } 50% { opacity: 0.45; transform: translateY(2px); } }
+.ctc-qbot-stage.is-done .ctc-qbot-badge { display: inline-flex; animation: ctcQbotBadge 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes ctcQbotBadge { 0% { opacity: 0; transform: scale(0.6) translateY(4px); } 60% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
 .ctc-qbot-mouth-done { display: none; }
 .ctc-qbot-dot { width: 5px; height: 5px; border-radius: 999px; background: #0F2342; animation: ctcQbotDot 1s infinite ease-in-out; }
 .ctc-qbot-dot:nth-child(2) { animation-delay: 120ms; }
@@ -2538,6 +2544,11 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
               <ellipse class="ctc-qbot-mouth-done" cx="100" cy="126" rx="7" ry="0" fill="#0F2342"/>
               <circle cx="72" cy="120" r="4" fill="#F8B4B4" opacity="0.7"/>
               <circle cx="128" cy="120" r="4" fill="#F8B4B4" opacity="0.7"/>
+              <g class="ctc-qbot-core">
+                <circle cx="100" cy="142" r="9" fill="#0F2342" opacity="0.85"/>
+                <circle cx="100" cy="142" r="6.5" fill="#7FE3C0"/>
+                <circle cx="100" cy="142" r="3" fill="#EAFBF5"/>
+              </g>
               <g class="ctc-qbot-hand">
                 <path d="M64 116 Q48 112 42 100" fill="none" stroke="url(#qbotArm)" stroke-width="10" stroke-linecap="round"/>
                 <circle cx="41" cy="97" r="8" fill="#F8FBFF" stroke="#C9DDF2" stroke-width="1.5"/>
@@ -2557,6 +2568,19 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
               </g>
               <line x1="100" y1="58" x2="100" y2="48" stroke="#B8CFE6" stroke-width="3" stroke-linecap="round"/>
               <circle class="ctc-qbot-antenna" cx="100" cy="45" r="4.5" fill="#34D399"/>
+              <g class="ctc-qbot-ear">
+                <circle cx="66" cy="96" r="5.5" fill="#EAF3FB" stroke="#B8CFE6" stroke-width="1.5"/>
+                <circle cx="66" cy="96" r="2" fill="#7FB2E5"/>
+              </g>
+              <g class="ctc-qbot-ear">
+                <circle cx="134" cy="96" r="5.5" fill="#EAF3FB" stroke="#B8CFE6" stroke-width="1.5"/>
+                <circle cx="134" cy="96" r="2" fill="#7FB2E5"/>
+              </g>
+              <g class="ctc-qbot-puffs" opacity="0.85">
+                <circle cx="84" cy="184" r="5" fill="#DCEBF9"/>
+                <circle cx="100" cy="188" r="6.5" fill="#EAF3FB"/>
+                <circle cx="116" cy="184" r="5" fill="#DCEBF9"/>
+              </g>
             </g>
             <g class="ctc-qbot-sparkles" opacity="0">
               <path d="M52 62 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#34D399"/>
@@ -2570,6 +2594,9 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
             <div class="mt-1.5 flex items-center justify-center gap-1">
               <span class="ctc-qbot-dot"></span><span class="ctc-qbot-dot"></span><span class="ctc-qbot-dot"></span>
             </div>
+            <span class="ctc-qbot-badge mt-1.5 hidden items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-0.5 font-label text-[10px] font-bold text-white shadow-sm">
+              <span class="material-symbols-outlined text-[13px]">star</span>DONE!
+            </span>
           </div>
         </div>
       </div>
