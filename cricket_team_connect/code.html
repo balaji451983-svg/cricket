@@ -3984,7 +3984,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       const [chatCallRequestsResult, chatReadsResult] = await Promise.all([
         chatConversationIds.length
           ? client.from('chat_call_requests')
-            .select('id,conversation_id,requested_by,recipient_id,status,created_at,responded_at')
+            .select('id,conversation_id,requested_by,recipient_id,status,created_at,responded_at,expires_at')
             .in('conversation_id', chatConversationIds)
             .order('created_at', { ascending: true })
           : Promise.resolve({ data: [], error: null }),
@@ -6488,7 +6488,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       const encryption = await loadChatEncryptionContext(row.id, activeUser.id);
       const [callRequestsResult, readMarkerResult] = await Promise.all([
         client.from('chat_call_requests')
-          .select('id,requested_by,recipient_id,status,created_at,responded_at')
+          .select('id,requested_by,recipient_id,status,created_at,responded_at,expires_at')
           .eq('conversation_id', row.id)
           .order('created_at', { ascending: true }),
         client.from('chat_conversation_reads')
@@ -8042,7 +8042,13 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
         // The request list is refreshed from the server before deciding, so a
         // stale local copy can never block or duplicate a request.
         await refreshTeamChatContactState(teamId);
-        if ((chatConversation(teamId)?.callRequests || []).some(request => request.status === 'pending')) {
+        const requests = chatConversation(teamId)?.callRequests || [];
+        const nowMs = typeof serverNow === 'function' ? serverNow() : Date.now();
+        if (requests.some(request => request.status === 'accepted')) {
+          showToast('Contact already accepted. Please check your Messages section.', 'info');
+          return;
+        }
+        if (requests.some(request => request.status === 'pending' && !(request.expiresAt && Date.parse(request.expiresAt) <= nowMs))) {
           showToast('A contact request is already waiting in this conversation.', 'info');
           return;
         }
@@ -8123,7 +8129,8 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
           recipientId: callRequest.recipient_id,
           status: callRequest.status,
           createdAt: Number.isNaN(createdAt.getTime()) ? '' : createdAt.toLocaleString(),
-          respondedAt: respondedAt && !Number.isNaN(respondedAt.getTime()) ? respondedAt.toLocaleString() : ''
+          respondedAt: respondedAt && !Number.isNaN(respondedAt.getTime()) ? respondedAt.toLocaleString() : '',
+          expiresAt: callRequest.expires_at || ''
         };
       });
     }
@@ -8135,7 +8142,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       if (!conv?.conversationId || !activeUser) return;
       try {
         const { data, error } = await window.CRIC_SUPABASE_CLIENT.from('chat_call_requests')
-          .select('id,requested_by,recipient_id,status,created_at,responded_at')
+          .select('id,requested_by,recipient_id,status,created_at,responded_at,expires_at')
           .eq('conversation_id', conv.conversationId)
           .order('created_at', { ascending: true });
         if (error) throw error;
@@ -8292,7 +8299,13 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
           window.location.href = tel;
           return;
         }
-        const pending = (conv.callRequests || []).find(request => request.status === 'pending');
+        const accepted = (conv.callRequests || []).find(request => request.status === 'accepted');
+        if (accepted) {
+          showToast('Contact already accepted. Please check your Messages section.', 'info');
+          return;
+        }
+        const pending = (conv.callRequests || []).find(request => request.status === 'pending' &&
+          !(request.expiresAt && Date.parse(request.expiresAt) <= (typeof serverNow === 'function' ? serverNow() : Date.now())));
         if (pending) {
           if (pending.recipientId === activeUser.id) {
             if (window.confirm('This team asked to share contact details. Accept the request?')) {
@@ -16563,14 +16576,24 @@ function renderOwnedTeamsPanel() {
       const request = requests.find(item => String(item.id) === requestId) || requests[requests.length - 1] || null;
       const status = request?.status || 'pending';
       const incoming = request ? request.recipientId === activeUser?.id : msg.sender !== 'me';
+      // Expiry uses the server timestamp (never the device clock for decisions).
+      const expiresAtMs = Date.parse(request?.expiresAt || '');
+      const nowMs = typeof serverNow === 'function' ? serverNow() : Date.now();
+      const remainingMs = Number.isFinite(expiresAtMs) ? expiresAtMs - nowMs : NaN;
+      const effectiveStatus = status === 'pending' && Number.isFinite(remainingMs) && remainingMs <= 0 ? 'expired' : status;
+      const remainingLabel = Number.isFinite(remainingMs) && remainingMs > 0
+        ? (remainingMs >= 3600000 ? Math.ceil(remainingMs / 3600000) + 'h left' : Math.max(1, Math.ceil(remainingMs / 60000)) + 'm left')
+        : '';
       if (request && chatDismissedRequestIds().has(String(request.id))) {
         return `<p class="flex items-center gap-1.5 font-body text-[11.5px] italic opacity-75"><span class="material-symbols-outlined text-[14px]">visibility_off</span>Contact request hidden. It is still in your notifications.</p>`;
       }
-      const chip = status === 'accepted'
+      const chip = effectiveStatus === 'accepted'
         ? `<span class="inline-flex items-center gap-1 rounded-full bg-emerald-400/20 px-2 py-0.5 font-label text-[9.5px] font-bold text-emerald-300"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>Accepted</span>`
-        : status === 'rejected'
+        : effectiveStatus === 'rejected'
           ? `<span class="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-label text-[9.5px] font-bold text-slate-300"><span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>Declined</span>`
-          : `<span class="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2 py-0.5 font-label text-[9.5px] font-bold text-amber-300"><span class="h-1.5 w-1.5 rounded-full bg-amber-300"></span>Pending</span>`;
+          : effectiveStatus === 'expired'
+            ? `<span class="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-label text-[9.5px] font-bold text-slate-300"><span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>Expired</span>`
+            : `<span class="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2 py-0.5 font-label text-[9.5px] font-bold text-amber-300"><span class="h-1.5 w-1.5 rounded-full bg-amber-300"></span>Pending${remainingLabel ? ' · ' + remainingLabel : ''}</span>`;
       const captain = msg.card?.fields?.find(field => field[0] === 'Captain')?.[1] || msg.senderName || '';
       const teamName = msg.card?.fields?.find(field => field[0] === 'Team')?.[1] || '';
       const busy = request && chatContactBusy && chatContactBusy.requestId === request.id ? chatContactBusy.action : '';
@@ -16590,13 +16613,14 @@ function renderOwnedTeamsPanel() {
           <div class="flex items-start justify-between gap-3 font-body text-[11.5px]"><dt class="opacity-70">Captain</dt><dd class="max-w-[62%] text-right font-semibold">${escapeHtml(captain)}</dd></div>
           <div class="flex items-start justify-between gap-3 font-body text-[11.5px]"><dt class="opacity-70">Team</dt><dd class="max-w-[62%] text-right font-semibold">${escapeHtml(teamName)}</dd></div>
         </dl>
-        ${status === 'accepted' ? `
+        ${effectiveStatus === 'accepted' ? `
           <dl class="mt-1.5 flex flex-col gap-0.5 border-t border-white/10 pt-1.5">
             ${acceptedByMe ? `
               <div class="flex items-start justify-between gap-3 font-body text-[11.5px]"><dt class="opacity-70">Captain</dt><dd class="max-w-[62%] text-right font-semibold">${escapeHtml(peerCaptain || peer.name || '')}</dd></div>
               <div class="flex items-start justify-between gap-3 font-body text-[11.5px]"><dt class="opacity-70">Team</dt><dd class="max-w-[62%] text-right font-semibold">${escapeHtml(peer.name || '')}</dd></div>
-              <div class="flex items-start justify-between gap-3 font-body text-[11.5px]"><dt class="opacity-70">Phone</dt><dd class="max-w-[62%] text-right font-mono font-semibold">${phone ? escapeHtml(formatPhoneDisplay(phone)) : 'Not shared'}</dd></div>
+              <div class="flex items-start justify-between gap-3 font-body text-[11.5px]"><dt class="opacity-70">Place</dt><dd class="max-w-[62%] text-right font-semibold">${escapeHtml(peer.preferredGround || peer.location || 'Not shared')}</dd></div>
               <div class="flex items-start justify-between gap-3 font-body text-[11.5px]"><dt class="opacity-70">Location</dt><dd class="max-w-[62%] text-right font-semibold">${escapeHtml(peer.location || 'Not shared')}</dd></div>
+              <div class="flex items-start justify-between gap-3 font-body text-[11.5px]"><dt class="opacity-70">Phone</dt><dd class="max-w-[62%] text-right font-mono font-semibold">${phone ? escapeHtml(formatPhoneDisplay(phone)) : 'Not shared'}</dd></div>
             ` : `<p class="font-body text-[11.5px] opacity-90">You shared your contact details with ${escapeHtml(peer.name || 'the other team')}.</p>`}
           </dl>
           <div class="mt-1.5 flex items-center justify-between gap-2">${chip}
@@ -16607,7 +16631,7 @@ function renderOwnedTeamsPanel() {
           </div>
         ` : `
         <div class="mt-1.5 flex items-center justify-between gap-2">${chip}
-          ${incoming && status === 'pending' && request ? `<div class="flex items-center gap-1.5">
+          ${incoming && effectiveStatus === 'pending' && request ? `<div class="flex items-center gap-1.5">
             <button type="button" onclick="respondToCallRequest('${escapeHtml(request.id)}', true)" ${busy ? 'disabled' : ''} class="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 font-label text-[10px] font-bold text-[#0F2342] active:scale-95 disabled:opacity-60">${busy === 'accept' ? spinner : ''}Accept</button>
             <button type="button" onclick="respondToCallRequest('${escapeHtml(request.id)}', false)" ${busy ? 'disabled' : ''} class="inline-flex items-center gap-1 rounded-full border border-white/30 px-2.5 py-1 font-label text-[10px] font-semibold text-white/90 active:scale-95 disabled:opacity-60">${busy === 'decline' ? spinner : ''}Decline</button>
           </div>` : ''}
@@ -16819,8 +16843,6 @@ function renderOwnedTeamsPanel() {
             </div>` : '')}
             <div id="ctc-chat-typing" class="hidden items-end gap-2" aria-live="polite"><div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#DBE7F5] font-title text-[10px] text-[#0F2342]">${escapeHtml(team.short || '')}</div><div class="rounded-2xl rounded-bl-sm border border-[#E2E8F0] bg-white px-3.5 py-2 font-label text-[11px] text-slate-500"><span class="ctc-typing-dot">•</span> <span class="ctc-typing-dot">•</span> <span class="ctc-typing-dot">•</span> Typing…</div></div>
           </div>
-
-          <div id="ctc-contact-card-host">${renderContactRequestCard(teamId)}</div>
 
           <div class="relative border-t border-[#EEF2F7] bg-white px-2.5 py-2.5">
             <button id="ctc-chat-new-pill" type="button" onclick="jumpToLatestChatMessage()" aria-label="Scroll to the latest messages" class="ctc-new-pill absolute -top-11 right-3 z-20 hidden items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1.5 font-label text-[11px] font-bold text-white shadow-lg">
