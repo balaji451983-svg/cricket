@@ -8743,20 +8743,25 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       list.scrollTop = list.scrollHeight;
     }
 
-    // Only the platform actions these Quick Actions cover stay here; team,
-    // profile, login, settings and general cricket knowledge go to the AI
-    // Assistant. Contact / chat questions stay (they are platform features).
+    // Quick Actions answer only: Cricket Rules, Match Rules, Match Analysis,
+    // Win/Result rules, Challenge, Accept Request, Policy Center, Community
+    // Guidelines, Cooldowns and Account Restrictions. Everything else goes to
+    // the AI Assistant.
     function qActionOutOfScope(text) {
       const value = String(text || '').toLowerCase();
       const contactRelated = /contact|phone number|call|reach (the|another) captain|chat|message/.test(value);
       if (contactRelated) return false;
+      // Explicitly permitted categories never redirect.
+      const permitted = /\b(cricket rules?|match rules?|match analysis|how (is|does) (a )?match (win|result)|challenge|accept|match request|policy|community guidelines|cooldown|restriction|suspended|suspension|batting|bowling|wicket|over|extra|lbw|no ball|wide|run out|stumped|powerplay)\b/;
+      if (permitted.test(value)) return false;
       const patterns = [
         /\b(create|make|add|set ?up|build)\b.{0,30}\b(team|profile|account)\b/,
         /\b(edit|update|change|delete)\b.{0,30}\b(profile|settings|account)\b/,
         /\b(log ?in|login|sign ?in|sign ?up|password|forgot password|reset password)\b/,
         /\b(find|search|discover)\b.{0,20}\b(another|other|new)?\s?team\b/,
         /\b(which|best)\b.{0,30}\b(team|teams|player|players)\b/,
-        /\bgeneral cricket knowledge|history of cricket|rules of cricket|how to play cricket\b/
+        /\b(home page|navigation|tutorial|how to use (the )?(website|app))\b/,
+        /\bgeneral ai\b/
       ];
       return patterns.some(pattern => pattern.test(value));
     }
@@ -8777,7 +8782,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
           id: 'q' + (++qActionSeq),
           role: 'assistant',
           scopeNotice: true,
-          content: 'Sorry, this is a Quick Action only. For this question, please reach out to the AI Assistant.'
+          content: 'Sorry, this Quick Action is limited to Cricket Rules, Match Rules, Match Analysis and Platform Policies. Please reach out to the AI Assistant for other questions.'
         });
         if (input) input.value = '';
         renderQActionMessages();
