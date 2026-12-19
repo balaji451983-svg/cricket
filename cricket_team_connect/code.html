@@ -1609,6 +1609,42 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
 .ctc-qaction-enter { animation: ctcQActionIn 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes ctcQActionIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
 .ctc-msg-highlight { outline: 2px solid rgba(15, 35, 66, 0.35); outline-offset: 2px; border-radius: 16px; }
+/* Q Action thinking robot */
+.ctc-qbot-float { animation: ctcQbotFloat 2.6s ease-in-out infinite; transform-origin: 100px 120px; }
+@keyframes ctcQbotFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.ctc-qbot-watch-arm { transform-origin: 136px 116px; animation: ctcQbotWatch 2.2s ease-in-out infinite; }
+@keyframes ctcQbotWatch { 0%, 100% { transform: rotate(0deg); } 45% { transform: rotate(-6deg); } 60% { transform: rotate(2deg); } }
+.ctc-qbot-hand { transform-origin: 64px 116px; animation: ctcQbotHand 2.2s ease-in-out infinite; }
+@keyframes ctcQbotHand { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-10deg); } }
+.ctc-qbot-eyes { animation: ctcQbotBlink 4.2s infinite; transform-origin: 100px 110px; }
+@keyframes ctcQbotBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+.ctc-qbot-pupils { animation: ctcQbotLook 2.2s ease-in-out infinite; }
+@keyframes ctcQbotLook { 0%, 100% { transform: translate(0, 2px); } 50% { transform: translate(2px, 4px); } }
+.ctc-qbot-antenna { animation: ctcQbotAntenna 1.4s ease-in-out infinite; }
+@keyframes ctcQbotAntenna { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.ctc-qbot-watch-face { animation: ctcQbotWatchPulse 1.6s ease-in-out infinite; }
+@keyframes ctcQbotWatchPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.ctc-qbot-mouth-done { display: none; }
+.ctc-qbot-dot { width: 5px; height: 5px; border-radius: 999px; background: #0F2342; animation: ctcQbotDot 1s infinite ease-in-out; }
+.ctc-qbot-dot:nth-child(2) { animation-delay: 120ms; }
+.ctc-qbot-dot:nth-child(3) { animation-delay: 240ms; }
+@keyframes ctcQbotDot { 0%, 60%, 100% { opacity: 0.25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-2px); } }
+.ctc-qbot-stage.is-done .ctc-qbot-watch-arm,
+.ctc-qbot-stage.is-done .ctc-qbot-hand { animation: none; }
+.ctc-qbot-stage.is-done .ctc-qbot-mouth-idle { display: none; }
+.ctc-qbot-stage.is-done .ctc-qbot-mouth-done { display: block; animation: ctcQbotSmile 240ms ease-out both; }
+@keyframes ctcQbotSmile { from { ry: 0; } to { ry: 5; } }
+.ctc-qbot-stage.is-done .ctc-qbot-sparkles { animation: ctcQbotSparkle 700ms ease-out both; }
+@keyframes ctcQbotSparkle { 0% { opacity: 0; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1.05); } 100% { opacity: 1; transform: scale(1); } }
+.ctc-qbot-stage.is-done .ctc-qbot-svg { animation: ctcQbotPop 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes ctcQbotPop { 0% { transform: scale(1); } 40% { transform: scale(1.06) rotate(-2deg); } 100% { transform: scale(1); } }
+.ctc-qbot-stage.is-error .ctc-qbot-watch-arm { animation: none; transform: rotate(12deg); }
+.ctc-qbot-stage.ctc-qbot-leaving { animation: ctcQbotLeave 320ms ease-in both; }
+@keyframes ctcQbotLeave { to { opacity: 0; transform: translateY(10px) scale(0.96); } }
+@media (prefers-reduced-motion: reduce) {
+  .ctc-qbot-float, .ctc-qbot-watch-arm, .ctc-qbot-hand, .ctc-qbot-eyes,
+  .ctc-qbot-pupils, .ctc-qbot-antenna, .ctc-qbot-watch-face, .ctc-qbot-dot { animation: none !important; }
+}
 #ctc-chat-scroll [data-msg-key] { transition: transform 160ms ease; }
 #ctc-chat-scroll [data-msg-key].ctc-swipe-ready { background: rgba(15, 35, 66, 0.05); }
 .ctc-chat-feed { scrollbar-width: thin; }
@@ -2452,12 +2488,91 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
           <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0F2342] text-white"><span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1">bolt</span></span>
           <div>
             <h2 id="ctc-qaction-title" class="font-display text-[15px] font-extrabold text-[#0F172A]">Q Action</h2>
-            <p class="font-body text-[10.5px] text-slate-500">Powered by Gemini • your BATZILO data only</p>
+            <p class="font-body text-[10.5px] text-slate-500">Your BATZILO data only</p>
           </div>
         </div>
-        <button type="button" onclick="closeQActionPanel()" aria-label="Close Q Action" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"><span class="material-symbols-outlined">close</span></button>
+        <div class="flex items-center gap-1.5">
+          <button id="ctc-qbot-toggle" type="button" onclick="toggleQActionAnimation()" aria-pressed="true" title="Toggle the thinking animation" class="inline-flex items-center gap-1 rounded-full bg-[#0F2342] px-2.5 py-1 font-label text-[10px] font-semibold text-white"><span class="material-symbols-outlined text-[14px]">smart_toy</span>Animation ON</button>
+          <button type="button" onclick="closeQActionPanel()" aria-label="Close Q Action" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"><span class="material-symbols-outlined">close</span></button>
+        </div>
       </header>
-      <div id="ctc-qaction-messages" class="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain px-3.5 py-3.5" aria-live="polite"></div>
+      <div class="relative flex min-h-0 flex-1">
+        <div id="ctc-qaction-messages" class="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain px-3.5 py-3.5" aria-live="polite"></div>
+        <div id="ctc-qbot-stage" class="ctc-qbot-stage pointer-events-none absolute inset-0 z-10 hidden flex-col items-center justify-center gap-1.5 bg-[#F8FAFC]/92 px-4" aria-live="polite">
+          <svg viewBox="0 0 200 200" class="ctc-qbot-svg h-[150px] w-[150px] sm:h-[170px] sm:w-[170px]" aria-hidden="true">
+            <defs>
+              <radialGradient id="qbotBody" cx="40%" cy="28%" r="78%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="68%" stop-color="#EAF3FB"/>
+                <stop offset="100%" stop-color="#C9DDF2"/>
+              </radialGradient>
+              <linearGradient id="qbotArm" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#F8FBFF"/>
+                <stop offset="100%" stop-color="#D7E6F5"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="100" cy="184" rx="38" ry="6" fill="#0F2342" opacity="0.12"/>
+            <g class="ctc-qbot-float">
+              <rect x="80" y="150" width="12" height="24" rx="6" fill="#C9DDF2"/>
+              <rect x="108" y="150" width="12" height="24" rx="6" fill="#C9DDF2"/>
+              <ellipse cx="84" cy="177" rx="10" ry="5" fill="#0F2342"/>
+              <ellipse cx="114" cy="177" rx="10" ry="5" fill="#0F2342"/>
+              <circle cx="86" cy="160" r="3" fill="#34D399"/>
+              <circle cx="114" cy="160" r="3" fill="#34D399"/>
+              <circle cx="66" cy="108" r="26" fill="url(#qbotBody)" stroke="#B8CFE6" stroke-width="1.5"/>
+              <circle cx="100" cy="92" r="34" fill="url(#qbotBody)" stroke="#B8CFE6" stroke-width="1.5"/>
+              <circle cx="134" cy="108" r="26" fill="url(#qbotBody)" stroke="#B8CFE6" stroke-width="1.5"/>
+              <rect x="60" y="104" width="80" height="34" rx="17" fill="url(#qbotBody)"/>
+              <circle cx="100" cy="128" r="22" fill="url(#qbotBody)"/>
+              <g class="ctc-qbot-eyes">
+                <ellipse cx="86" cy="110" rx="5.5" ry="7" fill="#0F2342"/>
+                <ellipse cx="114" cy="110" rx="5.5" ry="7" fill="#0F2342"/>
+                <circle cx="84.5" cy="107.5" r="1.8" fill="#FFFFFF"/>
+                <circle cx="112.5" cy="107.5" r="1.8" fill="#FFFFFF"/>
+                <g class="ctc-qbot-pupils">
+                  <circle cx="86" cy="112.5" r="2.2" fill="#7FB2E5"/>
+                  <circle cx="114" cy="112.5" r="2.2" fill="#7FB2E5"/>
+                </g>
+              </g>
+              <path class="ctc-qbot-mouth-idle" d="M92 124 Q100 131 108 124" fill="none" stroke="#0F2342" stroke-width="3" stroke-linecap="round"/>
+              <ellipse class="ctc-qbot-mouth-done" cx="100" cy="126" rx="7" ry="0" fill="#0F2342"/>
+              <circle cx="72" cy="120" r="4" fill="#F8B4B4" opacity="0.7"/>
+              <circle cx="128" cy="120" r="4" fill="#F8B4B4" opacity="0.7"/>
+              <g class="ctc-qbot-hand">
+                <path d="M64 116 Q48 112 42 100" fill="none" stroke="url(#qbotArm)" stroke-width="10" stroke-linecap="round"/>
+                <circle cx="41" cy="97" r="8" fill="#F8FBFF" stroke="#C9DDF2" stroke-width="1.5"/>
+                <rect x="36" y="86" width="4" height="10" rx="2" fill="#F8FBFF"/>
+                <rect x="41" y="84" width="4" height="12" rx="2" fill="#F8FBFF"/>
+                <rect x="46" y="86" width="4" height="10" rx="2" fill="#F8FBFF"/>
+              </g>
+              <g class="ctc-qbot-watch-arm">
+                <path d="M136 116 Q150 122 148 136" fill="none" stroke="url(#qbotArm)" stroke-width="10" stroke-linecap="round"/>
+                <g class="ctc-qbot-watch">
+                  <rect x="140" y="132" width="16" height="10" rx="3" fill="#0F2342"/>
+                  <circle cx="148" cy="137" r="9" fill="#0F2342" stroke="#94A3B8" stroke-width="2"/>
+                  <circle class="ctc-qbot-watch-face" cx="148" cy="137" r="6" fill="#7FE3C0"/>
+                  <line x1="148" y1="137" x2="148" y2="133" stroke="#0F2342" stroke-width="1.5" stroke-linecap="round"/>
+                  <line x1="148" y1="137" x2="151" y2="139" stroke="#0F2342" stroke-width="1.5" stroke-linecap="round"/>
+                </g>
+              </g>
+              <line x1="100" y1="58" x2="100" y2="48" stroke="#B8CFE6" stroke-width="3" stroke-linecap="round"/>
+              <circle class="ctc-qbot-antenna" cx="100" cy="45" r="4.5" fill="#34D399"/>
+            </g>
+            <g class="ctc-qbot-sparkles" opacity="0">
+              <path d="M52 62 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#34D399"/>
+              <path d="M150 50 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z" fill="#7FB2E5"/>
+              <circle cx="140" cy="84" r="3" fill="#FBBF24"/>
+            </g>
+          </svg>
+          <div class="text-center">
+            <p id="ctc-qbot-status" class="font-display text-[14px] font-extrabold text-[#0F2342]">Thinking…</p>
+            <p id="ctc-qbot-sub" class="mt-0.5 font-body text-[11px] text-slate-500">Please wait…</p>
+            <div class="mt-1.5 flex items-center justify-center gap-1">
+              <span class="ctc-qbot-dot"></span><span class="ctc-qbot-dot"></span><span class="ctc-qbot-dot"></span>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="border-t border-[#E2E8F0] bg-white px-3 py-2.5">
         <div class="mb-2 flex gap-1.5 overflow-x-auto pb-0.5">
           <button type="button" onclick="qActionAsk('Show my data analytics')" class="shrink-0 rounded-full border border-[#E2E8F0] bg-white px-3 py-1 font-label text-[11px] text-[#0F2342] hover:bg-[#F1F5F9]">My analytics</button>
@@ -2494,11 +2609,11 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
   </div>
 
   <!-- MODAL: MESSAGE ACTIONS -->
-  <div id="ctc-msg-actions-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-msg-actions-title" onclick="if (event.target === this) closeChatMessageActions()" class="hidden fixed inset-0 z-[71] items-end justify-center bg-scrim/45 backdrop-blur-sm sm:items-center sm:p-gutter-md">
-    <section class="ctc-page-enter w-full max-w-sm rounded-t-2xl bg-surface p-4 shadow-xl sm:rounded-2xl">
+  <div id="ctc-msg-actions-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-msg-actions-title" onclick="if (event.target === this) closeChatMessageActions()" class="hidden fixed inset-0 z-[71] items-end justify-center bg-black/55 backdrop-blur-sm sm:items-center sm:p-gutter-md">
+    <section class="ctc-page-enter w-full max-w-sm rounded-t-2xl border border-white/10 bg-[#0F1E38] p-4 text-white shadow-2xl sm:rounded-2xl">
       <h2 id="ctc-msg-actions-title" class="sr-only">Message actions</h2>
       <div id="ctc-msg-actions-body"></div>
-      <button type="button" onclick="closeChatMessageActions()" class="mt-2 w-full rounded-full border border-outline-variant px-4 py-2 font-label text-label-md text-on-surface-variant">Cancel</button>
+      <button type="button" onclick="closeChatMessageActions()" class="mt-2 w-full rounded-full border border-white/15 px-4 py-2 font-label text-label-md text-slate-200 hover:bg-white/5">Cancel</button>
     </section>
   </div>
 
@@ -2678,7 +2793,6 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
         activeFilter: 'all',
         activeChatTeamId: null,
         mobileChatPane: 'list',
-      chatTab: 'chats',
         matchDashboardTab: 'upcoming',
         matchPassVisible: true,
         matchPassHomeVisible: true,
@@ -2714,6 +2828,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
           notifyRequests: true,
           notifyMessages: true,
           notifyTeamUpdates: true,
+          qActionAnimation: true,
           autoPublishAvailability: false,
           language: 'en',
           theme: 'light',
@@ -3836,7 +3951,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
           .select('team_id,match_id,reason,started_at,expires_at')
           .eq('owner_id', user.id).gt('expires_at', new Date().toISOString()),
         client.from('notifications')
-          .select('id,title,body,read_at,created_at')
+          .select('id,title,body,read_at,created_at,chat_message_id')
           .eq('user_id', user.id).order('created_at', { ascending: false }).limit(100),
         client.from('chat_conversations')
           .select('id,owner_id,team_id,partner_team_id,title,updated_at')
@@ -4154,6 +4269,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
           read: Boolean(row.read_at),
           readAt: row.read_at,
           createdAt: row.created_at,
+          chatMessageId: row.chat_message_id || null,
           targetView
         };
       });
@@ -4315,8 +4431,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
         : Object.keys(next.conversations)[0] || null;
       if (state.currentView === 'chat') {
         next.mobileChatPane = state.mobileChatPane || 'list';
-        next.chatTab = state.chatTab || 'chats';
-      }
+        }
       // Initial history view applies only to the first account load of this
       // page session. Later realtime/background loads must preserve the
       // page the user is currently on and never bounce them back.
@@ -4332,6 +4447,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       }
       state = next;
       activeUser = user;
+      ensureGlobalPresence();
       if (!reminderSession.checked && state.currentView === 'home') {
         reminderSession.checked = true;
         checkApproachingMatchReminder();
@@ -5157,7 +5273,6 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
         // Entering Messages shows the conversation list first; a conversation
         // opens when the user taps it (or from a match action).
         state.mobileChatPane = 'list';
-        state.chatTab = 'chats';
       }
       renderCurrentView();
       if (view === 'chat') checkChatGuidelines();
@@ -6240,7 +6355,6 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
     let chatCardMessageId = null;
     let chatHeaderMenuOpen = false;
     let chatReplyTarget = null;
-    let chatInfoReturnPane = 'list';
     let qActionBusy = false;
     let qActionMessages = [];
     let qActionSeq = 0;
@@ -6275,7 +6389,12 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       if (sameDay) return 'Today';
       const yesterday = new Date(today.getTime() - 86400000);
       if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
-      return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: date.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
+      return date.toLocaleDateString(undefined, {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: date.getFullYear() === today.getFullYear() ? undefined : 'numeric'
+      });
     }
 
     function chatShortId(value) {
@@ -6472,6 +6591,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
         conv.peerInfo = data && typeof data === 'object' ? data : null;
         if (conv.peerInfo && conv.peerInfo.peer_owner_id) conv.peerOwnerId = conv.peerInfo.peer_owner_id;
         if (conv.peerInfo && conv.peerInfo.peer_team_id) conv.peerTeamId = conv.peerInfo.peer_team_id;
+        refreshChatPresenceUI();
       } catch (error) {
         console.warn('Could not load the chat peer team info.', error);
         if (options.silent !== true) showToast('Team details could not be loaded. Pull to retry.', 'error');
@@ -6939,7 +7059,6 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
         await ensureTeamChat(teamId);
         state.activeChatTeamId = teamId;
         state.mobileChatPane = 'chat';
-        state.chatTab = 'chats';
         state.currentView = 'chat';
         pushChatHistory('chat');
         try {
@@ -7020,9 +7139,9 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
         config: { presence: { key: activeUser.id } }
       })
         .on('presence', { event: 'sync' }, () => {
+          // Online/offline comes from the global presence channel; this
+          // channel only carries the typing indicator.
           const presenceState = activeChatPresenceChannel ? activeChatPresenceChannel.presenceState() : {};
-          const online = Object.keys(presenceState).some(key => key && key !== activeUser.id && (presenceState[key] || []).length > 0);
-          updateChatPresence(teamId, online);
           const typingNow = Object.entries(presenceState).some(([key, metas]) => key && key !== activeUser.id
             && (metas || []).some(meta => meta.typing_until && Date.parse(meta.typing_until) > Date.now()));
           if (state.activeChatTeamId === teamId) updateChatTypingIndicator(typingNow);
@@ -7058,8 +7177,6 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
 
     function setMobileChatPane(pane) {
       state.mobileChatPane = pane;
-      if (pane === 'info') state.chatTab = 'info';
-      if (pane === 'list' || pane === 'chat') state.chatTab = 'chats';
       pushChatHistory(pane);
       clearTimeout(mobileChatPaneSaveTimer);
       mobileChatPaneSaveTimer = setTimeout(() => { mobileChatPaneSaveTimer = null; saveState(); }, 700);
@@ -7068,20 +7185,6 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
 
     function chatGoBackToList() {
       setMobileChatPane('list');
-    }
-
-    function chatInfoBack() {
-      setMobileChatPane(chatInfoReturnPane === 'chat' ? 'chat' : 'list');
-    }
-
-    function openChatTeamInfo() {
-      chatInfoReturnPane = state.mobileChatPane === 'chat' ? 'chat' : 'list';
-      state.chatTab = 'info';
-      state.mobileChatPane = 'info';
-      pushChatHistory('info');
-      const teamId = state.activeChatTeamId;
-      if (teamId) loadChatPeerInfo(teamId).catch(() => {});
-      renderCurrentView();
     }
 
     // -------------------------------------------------------------------------
@@ -7240,8 +7343,8 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       if (state.activeChatTeamId === teamId) {
         const label = document.getElementById('ctc-chat-presence-label');
         if (label) {
-          const captain = team?.captain || conv?.peerInfo?.captain_name || '';
-          label.textContent = `${online ? 'Online' : 'Offline'}${captain ? ' • Captain ' + captain : ''}`;
+          const lastSeen = !online && conv?.peerLastSeenAt ? chatRelativeTime(conv.peerLastSeenAt) : '';
+          label.textContent = online ? 'Online' : ('Offline' + (lastSeen ? ' • Last seen ' + lastSeen : ''));
           label.classList.toggle('text-emerald-600', online);
           label.classList.toggle('text-slate-500', !online);
         }
@@ -8066,8 +8169,81 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       if (!panel) return;
       panel.classList.remove('hidden');
       panel.classList.add('flex');
+      updateQActionAnimationToggle();
+      hideQBot(true);
       renderQActionMessages();
       setTimeout(() => document.getElementById('ctc-qaction-input')?.focus(), 60);
+    }
+
+    // -------------------------------------------------------------------------
+    // Thinking robot animation (ON/OFF, reflects real API states)
+    // -------------------------------------------------------------------------
+    function qActionAnimationEnabled() {
+      return !state.settings || state.settings.qActionAnimation !== false;
+    }
+
+    function updateQActionAnimationToggle() {
+      const button = document.getElementById('ctc-qbot-toggle');
+      if (!button) return;
+      const on = qActionAnimationEnabled();
+      button.setAttribute('aria-pressed', String(on));
+      button.innerHTML = `<span class="material-symbols-outlined text-[14px]">${on ? 'smart_toy' : 'do_not_disturb_on'}</span>Animation ${on ? 'ON' : 'OFF'}`;
+      button.classList.toggle('bg-[#0F2342]', on);
+      button.classList.toggle('text-white', on);
+      button.classList.toggle('border', !on);
+      button.classList.toggle('border-[#E2E8F0]', !on);
+      button.classList.toggle('text-slate-500', !on);
+    }
+
+    function toggleQActionAnimation() {
+      if (!state.settings) state.settings = {};
+      state.settings.qActionAnimation = !qActionAnimationEnabled();
+      saveState();
+      updateQActionAnimationToggle();
+      if (!qActionAnimationEnabled()) hideQBot(true);
+    }
+
+    let qBotTimer = null;
+    function showQBot(mode) {
+      const stage = document.getElementById('ctc-qbot-stage');
+      if (!stage) return;
+      if (!qActionAnimationEnabled()) { hideQBot(true); return; }
+      clearTimeout(qBotTimer);
+      stage.classList.remove('hidden', 'is-done', 'is-error', 'ctc-qbot-leaving');
+      stage.classList.add('flex');
+      const status = document.getElementById('ctc-qbot-status');
+      const sub = document.getElementById('ctc-qbot-sub');
+      if (mode === 'done') {
+        stage.classList.add('is-done');
+        if (status) status.textContent = 'Done!';
+        if (sub) sub.textContent = 'Response ready';
+        // Only hides after the real response has been rendered.
+        qBotTimer = setTimeout(() => hideQBot(), 900);
+      } else if (mode === 'error') {
+        stage.classList.add('is-error');
+        if (status) status.textContent = 'Could not finish';
+        if (sub) sub.textContent = 'Retry from the message below';
+        qBotTimer = setTimeout(() => hideQBot(), 1200);
+      } else {
+        if (status) status.textContent = 'Thinking…';
+        if (sub) sub.textContent = 'Please wait…';
+      }
+    }
+
+    function hideQBot(immediate) {
+      const stage = document.getElementById('ctc-qbot-stage');
+      clearTimeout(qBotTimer);
+      if (!stage) return;
+      if (immediate) {
+        stage.classList.add('hidden');
+        stage.classList.remove('flex', 'ctc-qbot-leaving', 'is-done', 'is-error');
+        return;
+      }
+      stage.classList.add('ctc-qbot-leaving');
+      qBotTimer = setTimeout(() => {
+        stage.classList.add('hidden');
+        stage.classList.remove('flex', 'ctc-qbot-leaving', 'is-done', 'is-error');
+      }, 320);
     }
 
     function closeQActionPanel() {
@@ -8283,6 +8459,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       if (input) input.value = '';
       qActionBusy = true;
       renderQActionMessages();
+      showQBot('thinking');
       try {
         const history = qActionMessages
           .filter(message => !message.pending && !message.error && message.id !== userMessage.id)
@@ -8300,11 +8477,13 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
         pending.content = (result && typeof result.response === 'string' && result.response.trim())
           ? result.response.trim()
           : 'No answer was returned. Please retry.';
+        showQBot('done');
       } catch (error) {
         console.error('Q Action request failed.', error);
         pending.pending = false;
         pending.error = error?.message || 'Q Action could not answer right now. Please retry.';
         pending.retryPrompt = text;
+        showQBot('error');
       } finally {
         qActionBusy = false;
         renderQActionMessages();
@@ -15043,7 +15222,7 @@ function renderOwnedTeamsPanel() {
     }
 
     function chatActionButton(action, label, icon, disabled = false, danger = false) {
-      return `<button type="button" ${disabled ? 'disabled' : ''} onclick="chatMessageAction('${action}')" class="flex items-center gap-2.5 rounded-lg px-2 py-2 text-left font-body text-[13px] ${danger ? 'text-red-600 hover:bg-red-50' : 'text-on-surface hover:bg-surface-container'} disabled:cursor-not-allowed disabled:opacity-40"><span class="material-symbols-outlined text-[18px]">${icon}</span>${label}</button>`;
+      return `<button type="button" ${disabled ? 'disabled' : ''} onclick="chatMessageAction('${action}')" class="flex items-center gap-2.5 rounded-lg px-2 py-2 text-left font-body text-[13px] ${danger ? 'text-red-300 hover:bg-red-500/15' : 'text-slate-100 hover:bg-white/10'} disabled:cursor-not-allowed disabled:opacity-40"><span class="material-symbols-outlined text-[18px] ${danger ? 'text-red-300' : 'text-sky-300'}">${icon}</span>${label}</button>`;
     }
 
     function openChatMessageActions(key) {
@@ -15057,15 +15236,15 @@ function renderOwnedTeamsPanel() {
       const body = document.getElementById('ctc-msg-actions-body');
       if (!body) return;
       body.innerHTML = `
-        <div class="flex items-center gap-2 border-b border-outline-variant/60 pb-2">
-          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#0F2342] font-title text-[11px] text-white">${escapeHtml(message.initials || '')}</span>
+        <div class="flex items-center gap-2 border-b border-white/10 pb-2">
+          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#1E4E8C] font-title text-[11px] text-white">${escapeHtml(message.initials || '')}</span>
           <div class="min-w-0">
-            <p class="truncate font-label text-label-md font-semibold text-on-surface">${escapeHtml(isMine ? 'You' : (message.senderName || 'Team'))}</p>
-            <p class="font-body text-[10.5px] text-on-surface-variant">${escapeHtml(message.time || '')}${isMine && message.status ? ' • ' + escapeHtml(message.status) : ''}</p>
+            <p class="truncate font-label text-label-md font-semibold text-white">${escapeHtml(isMine ? 'You' : (message.senderName || 'Team'))}</p>
+            <p class="font-body text-[10.5px] text-slate-400">${escapeHtml(message.time || '')}${isMine && message.status ? ' • ' + escapeHtml(message.status) : ''}</p>
           </div>
         </div>
-        <div class="flex items-center justify-between gap-1 py-2">
-          ${CHAT_REACTION_EMOJIS.map(emoji => `<button type="button" onclick="chatActionsReact('${escapeHtml(emoji)}')" class="flex h-9 w-9 items-center justify-center rounded-full text-[19px] hover:bg-surface-container" aria-label="React ${escapeHtml(emoji)}">${emoji}</button>`).join('')}
+        <div class="flex items-center justify-between gap-1 border-b border-white/10 py-2">
+          ${CHAT_REACTION_EMOJIS.map(emoji => `<button type="button" onclick="chatActionsReact('${escapeHtml(emoji)}')" class="flex h-9 w-9 items-center justify-center rounded-full text-[19px] hover:bg-white/10" aria-label="React ${escapeHtml(emoji)}">${emoji}</button>`).join('')}
         </div>
         <div class="flex flex-col">
           ${!message.deleted ? `
@@ -15344,6 +15523,16 @@ function renderOwnedTeamsPanel() {
       if (message && message.pinnedAt) toggleChatPin(message);
     }
 
+    function jumpToChatMessage(messageId) {
+      const conv = chatActiveConversation();
+      const message = (conv?.messages || []).find(item => item.id === messageId);
+      const el = message ? findChatMessageElement(message) : null;
+      if (!el) return;
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el.classList.add('ctc-msg-highlight');
+      setTimeout(() => el.classList.remove('ctc-msg-highlight'), 2200);
+    }
+
     function jumpToPinnedMessage(messageId) {
       const conv = chatActiveConversation();
       const message = (conv?.messages || []).find(item => item.id === messageId);
@@ -15353,6 +15542,115 @@ function renderOwnedTeamsPanel() {
       el.classList.add('ctc-msg-highlight');
       setTimeout(() => el.classList.remove('ctc-msg-highlight'), 1800);
     }
+
+    // =========================================================================
+    // GLOBAL PRESENCE (one channel per signed-in session)
+    // =========================================================================
+    const PRESENCE_FRESH_MS = 90000;
+    let globalPresenceChannel = null;
+    let globalPresenceUserId = null;
+    let globalPresenceState = {};
+    let presenceHeartbeat = null;
+
+    function chatRelativeTime(value) {
+      const at = Date.parse(value || '');
+      if (!Number.isFinite(at)) return '';
+      const diff = Date.now() - at;
+      if (diff < 60000) return 'just now';
+      if (diff < 3600000) return Math.round(diff / 60000) + 'm ago';
+      if (diff < 86400000) return Math.round(diff / 3600000) + 'h ago';
+      return new Date(at).toLocaleDateString();
+    }
+
+    function peerOwnerIdForTeam(teamId) {
+      const conv = chatConversation(teamId);
+      if (conv && conv.peerOwnerId) return conv.peerOwnerId;
+      const team = chatPeerTeam(teamId);
+      return team ? (team.ownerId || team.owner_id || '') : '';
+    }
+
+    function presenceMetasFresh(metas) {
+      const now = Date.now();
+      return (metas || []).some(meta => {
+        const at = Date.parse((meta && meta.online_at) || '');
+        // Metas without a timestamp are treated as fresh; our clients always send one.
+        return Number.isFinite(at) ? now - at < PRESENCE_FRESH_MS : true;
+      });
+    }
+
+    function isUserOnline(userId) {
+      if (!userId) return false;
+      if (activeUser && userId === activeUser.id) return true;
+      return presenceMetasFresh(globalPresenceState[userId]);
+    }
+
+    function refreshChatPresenceUI() {
+      if (!activeUser) return;
+      for (const teamId of Object.keys(state.conversations || {})) {
+        updateChatPresence(teamId, isUserOnline(peerOwnerIdForTeam(teamId)));
+      }
+      if (state.activeChatTeamId) {
+        updateChatPresence(state.activeChatTeamId, isUserOnline(peerOwnerIdForTeam(state.activeChatTeamId)));
+      }
+    }
+
+    function teardownGlobalPresence() {
+      clearInterval(presenceHeartbeat);
+      presenceHeartbeat = null;
+      globalPresenceState = {};
+      globalPresenceUserId = null;
+      if (globalPresenceChannel) {
+        try { globalPresenceChannel.untrack(); } catch (error) {}
+        removeRealtimeChannelSafe(globalPresenceChannel);
+        globalPresenceChannel = null;
+      }
+    }
+
+    function ensureGlobalPresence() {
+      if (!activeUser || !window.CRIC_SUPABASE_CLIENT) { teardownGlobalPresence(); return; }
+      if (globalPresenceChannel && globalPresenceUserId === activeUser.id) return;
+      teardownGlobalPresence();
+      const client = window.CRIC_SUPABASE_CLIENT;
+      globalPresenceUserId = activeUser.id;
+      const channel = client.channel('ctc-presence-user-' + activeUser.id, {
+        config: { presence: { key: activeUser.id } }
+      });
+      globalPresenceChannel = channel;
+      channel
+        .on('presence', { event: 'sync' }, () => {
+          globalPresenceState = globalPresenceChannel ? globalPresenceChannel.presenceState() : {};
+          refreshChatPresenceUI();
+        })
+        .subscribe(async status => {
+          if (status === 'SUBSCRIBED') {
+            setChatRealtimeBanner(true);
+            try {
+              await channel.track({ user_id: activeUser.id, online_at: new Date().toISOString() });
+            } catch (error) { console.warn('Could not publish presence.', error); }
+            clearInterval(presenceHeartbeat);
+            // Heartbeat keeps this session fresh and prunes peers whose
+            // heartbeat stopped (closed tab / lost connection).
+            presenceHeartbeat = setInterval(() => {
+              if (!globalPresenceChannel || !activeUser) return;
+              globalPresenceChannel.track({ user_id: activeUser.id, online_at: new Date().toISOString() }).catch(() => {});
+              globalPresenceState = globalPresenceChannel.presenceState();
+              refreshChatPresenceUI();
+            }, 25000);
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+            setChatRealtimeBanner(false);
+            clearInterval(presenceHeartbeat);
+            presenceHeartbeat = null;
+          }
+        });
+    }
+
+    window.addEventListener('cric-auth-change', event => { if (!event.detail) teardownGlobalPresence(); });
+    window.addEventListener('offline', () => { setChatRealtimeBanner(false); });
+    window.addEventListener('online', () => {
+      setChatRealtimeBanner(true);
+      ensureGlobalPresence();
+      if (state.currentView === 'chat' && state.activeChatTeamId) resyncChat(state.activeChatTeamId);
+    });
 
     // -------------------------------------------------------------------------
     // Gestures: swipe-to-reply, long-press (mobile), right-click (desktop)
@@ -15443,7 +15741,6 @@ function renderOwnedTeamsPanel() {
           <div class="flex min-w-0 max-w-[84%] flex-col ${isMe ? 'items-end' : 'items-start'}">
           <div class="max-w-full rounded-2xl px-3.5 py-2 shadow-sm ${isMe ? 'rounded-br-md bg-gradient-to-br from-[#1E4E8C] to-[#123A66] text-white' : 'rounded-bl-md border border-[#E2E8F0] bg-white text-[#0F172A]'}">
             ${msg.forwarded ? `<p class="mb-0.5 flex items-center gap-0.5 font-label text-[9px] font-semibold uppercase tracking-wide opacity-70"><span class="material-symbols-outlined text-[11px]">forward</span>Forwarded</p>` : ''}
-            ${!isMe ? `<p class="mb-0.5 font-label text-[10.5px] font-bold uppercase tracking-wide text-[#0F2342]">${escapeHtml(msg.senderName || '')}</p>` : ''}
             ${(msg.replyTo || msg.replyToId) ? `<div class="mb-1.5 rounded-lg border-l-2 ${isMe ? 'border-white/60 bg-white/10' : 'border-[#0F2342]/40 bg-[#F1F5F9]'} px-2 py-1">
               <p class="font-label text-[9px] font-bold uppercase tracking-wide opacity-80">${escapeHtml(msg.replyTo?.senderName || 'Reply')}</p>
               <p class="line-clamp-2 font-body text-[10.5px] opacity-80">${escapeHtml(msg.replyTo?.excerpt || 'Earlier message')}</p>
@@ -15484,46 +15781,29 @@ function renderOwnedTeamsPanel() {
     }
 
     function renderChatView() {
-      const pane = state.mobileChatPane === 'chat' || state.mobileChatPane === 'info' ? state.mobileChatPane : 'list';
-      const tab = pane === 'info' ? 'info' : 'chats';
+      const pane = state.mobileChatPane === 'chat' ? 'chat' : 'list';
       const activeTeam = state.activeChatTeamId ? chatPeerTeam(state.activeChatTeamId) : null;
-      // Each pane is a dedicated full page: the conversation is never a side
-      // panel next to the list. The list page carries the Chats/Team Info tabs.
+      // Dedicated pages: the conversation is a full page, never a side panel.
+      // Team details stay in the existing team profile modal, not in chat.
       const content = pane === 'chat'
         ? (activeTeam ? renderChatConversationPane(activeTeam) : renderChatEmptyConversation())
-        : pane === 'info'
-          ? renderChatInfoPane(activeTeam)
-          : renderChatListPane('list', tab);
+        : renderChatListPane('list');
       return `
         <div class="ctc-chat-root flex min-h-0 flex-col gap-2.5">
-          ${pane === 'list' ? renderChatTabs(tab) : ''}
           <div class="flex min-h-0 flex-1 flex-col">
             ${content}
           </div>
         </div>`;
     }
 
-    function renderChatTabs(tab) {
-      const unread = getUnreadChatCount();
-      const button = (id, label, icon) => `
-        <button type="button" onclick="setChatTab('${id}')" aria-selected="${tab === id}" role="tab" class="flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 font-label text-[12.5px] font-semibold transition-all ${tab === id ? 'bg-[#0F2342] text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50 hover:text-[#0F2342]'}">
-          <span class="material-symbols-outlined text-[16px]">${icon}</span>${label}
-          ${id === 'chats' && unread > 0 ? `<span class="ml-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full ${tab === id ? 'bg-white text-[#0F2342]' : 'bg-[#0F2342] text-white'} px-1 text-[10px] font-bold tabular-nums">${unread}</span>` : ''}
-        </button>`;
-      return `<div role="tablist" aria-label="Chat sections" class="flex items-center gap-1 rounded-2xl border border-[#E2E8F0] bg-white p-1 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
-        ${button('chats', 'Chats', 'forum')}${button('info', 'Team Info', 'info')}
-      </div>`;
-    }
-
-    function renderChatListPane(pane, tab) {
+    function renderChatListPane(pane) {
       const teamIds = Object.keys(state.conversations).sort((a, b) => {
         const lastA = state.conversations[a]?.messages?.slice(-1)[0];
         const lastB = state.conversations[b]?.messages?.slice(-1)[0];
         return Date.parse(lastB?.createdAt || '') - Date.parse(lastA?.createdAt || '');
       });
-      const visible = pane === 'list' ? 'flex' : 'hidden';
       return `
-        <section id="ctc-chat-list-pane" class="${visible} min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_2px_8px_rgba(15,23,42,0.04)] md:flex">
+        <section id="ctc-chat-list-pane" class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
           <div class="border-b border-[#EEF2F7] px-4 pb-3 pt-3.5">
             <h2 class="font-display text-[17px] font-extrabold tracking-tight text-[#0F172A]">Team Chats</h2>
             <div class="relative mt-2.5">
@@ -15623,7 +15903,7 @@ function renderOwnedTeamsPanel() {
       const feed = messages.map(message => {
         const day = chatDayLabel(message.createdAt);
         const divider = day !== lastDay
-          ? `<div class="my-1 flex items-center gap-2"><span class="h-px flex-1 bg-slate-200"></span><span class="rounded-full bg-white px-2 py-0.5 font-label text-[9.5px] font-bold uppercase tracking-[0.08em] text-slate-400">${escapeHtml(day)}</span><span class="h-px flex-1 bg-slate-200"></span></div>`
+          ? `<div class="sticky top-0 z-[1] my-1 flex items-center gap-2 bg-[#F8FAFC]/95 py-1 backdrop-blur-sm"><span class="h-px flex-1 bg-slate-200"></span><span class="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 font-label text-[9.5px] font-bold uppercase tracking-[0.08em] text-slate-500">${escapeHtml(day)}</span><span class="h-px flex-1 bg-slate-200"></span></div>`
           : '';
         lastDay = day;
         return divider + chatMessageBubbleHtml(message);
@@ -15632,18 +15912,17 @@ function renderOwnedTeamsPanel() {
         <section id="ctc-conversation-pane" class="${pane === 'chat' ? 'flex' : 'hidden'} relative min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_2px_8px_rgba(15,23,42,0.04)] md:flex">
           <header class="relative flex items-center gap-2.5 border-b border-[#EEF2F7] bg-white px-3 py-2.5">
             <button type="button" onclick="chatGoBackToList()" aria-label="Back to chats" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#0F2342] hover:bg-[#F1F5F9]"><span class="material-symbols-outlined text-[20px]">arrow_back</span></button>
-            <button type="button" onclick="openChatTeamInfo()" aria-label="Open team information" class="relative shrink-0">
+            <button type="button" onclick="openTeamProfileModal('${escapeHtml(teamId)}')" aria-label="Open team profile" class="relative shrink-0">
               <span class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-[#0F2342] font-display text-[14px] text-white ring-2 ring-[#E2E8F0]">${teamAvatarMarkup(team) || escapeHtml((team.short || team.name || '?').slice(0, 2).toUpperCase())}</span>
               <span data-online-dot="${escapeHtml(teamId)}" class="absolute -bottom-0.5 -right-0.5 flex h-3 w-3 items-center justify-center rounded-full border-2 border-white">
                 ${online ? '<span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75"></span><span class="relative inline-flex h-3 w-3 rounded-full bg-emerald-500"></span>' : '<span class="relative inline-flex h-3 w-3 rounded-full bg-slate-400"></span>'}
               </span>
             </button>
-            <button type="button" onclick="openChatTeamInfo()" class="min-w-0 flex-1 text-left">
+            <button type="button" onclick="openTeamProfileModal('${escapeHtml(teamId)}')" class="min-w-0 flex-1 text-left">
               <p class="truncate font-display text-[15.5px] font-extrabold tracking-tight text-[#0F172A]">${escapeHtml(team.name)}</p>
-              <p id="ctc-chat-presence-label" class="truncate font-body text-[11px] ${online ? 'text-emerald-600' : 'text-slate-500'}">${online ? 'Online' : 'Offline'}${captain ? ' • Captain ' + escapeHtml(captain) : ''}</p>
+              <p id="ctc-chat-presence-label" class="truncate font-body text-[11px] ${online ? 'text-emerald-600' : 'text-slate-500'}">${online ? 'Online' : 'Offline'}</p>
             </button>
             <div class="flex shrink-0 items-center gap-1">
-              <button type="button" onclick="openChatTeamInfo()" aria-label="Team info" title="Team info" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#0F2342] transition-colors hover:bg-[#F1F5F9]"><span class="material-symbols-outlined text-[19px]">info</span></button>
               <button type="button" onclick="openQActionPanel()" aria-label="Q Action assistant" title="Q Action" class="inline-flex h-9 items-center gap-1 rounded-full bg-[#0F2342] px-2.5 text-white transition-colors hover:bg-[#16345E]"><span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1">bolt</span><span class="hidden font-label text-[11px] font-semibold sm:inline">Q Action</span></button>
               <button type="button" onclick="toggleChatHeaderMenu()" aria-label="More chat options" aria-expanded="${chatHeaderMenuOpen}" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#0F2342] transition-colors hover:bg-[#F1F5F9]"><span class="material-symbols-outlined text-[19px]">more_vert</span></button>
             </div>
@@ -15721,147 +16000,6 @@ function renderOwnedTeamsPanel() {
         </div>`;
     }
 
-    function renderChatInfoPane(team) {
-      const pane = state.mobileChatPane || 'list';
-      const teamIds = Object.keys(state.conversations);
-      const conv = team ? (chatConversation(team.id) || {}) : {};
-      const peer = conv.peerInfo || {};
-      const captain = team?.captain || peer.captain_name || 'Not listed';
-      const online = Boolean(conv.online || team?.online);
-      const pendingRequest = team
-        ? (state.matchRequests || []).find(request => request.teamId === team.id && request.status === 'Pending')
-          || (peer.pending_requests || [])[0] || null
-        : null;
-      const pendingCall = (conv.callRequests || []).some(request => request.status === 'pending');
-      const stats = team ? chatSharedMatchStats(team.id) : { shared: 0, completed: 0, won: 0, lost: 0, winRate: 0 };
-      const related = team ? (chatNextConfirmedMatch(team.id) || chatRelatedMatch(team.id) || chatRelatedRequest(team.id)) : null;
-      const relatedRequest = team ? chatRelatedRequest(team.id) : null;
-      const terms = relatedRequest
-        ? `${relatedRequest.overs || 20} overs • XI ${relatedRequest.playingXiSize || 11}`
-        : (related?.overs ? `${related.overs} overs • XI ${related.playingXiSize || 11}` : 'Awaiting agreement');
-      const initial = (team?.name || '?').trim().charAt(0).toUpperCase() || '?';
-      return `
-        <section id="ctc-team-info-pane" class="${pane === 'info' ? 'flex' : 'hidden'} min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] shadow-[0_2px_8px_rgba(15,23,42,0.04)] md:flex">
-          <div class="border-b border-[#E2E8F0] bg-white px-3 pb-2.5 pt-2.5">
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="chatInfoBack()" aria-label="Back" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#0F2342] hover:bg-[#F1F5F9]"><span class="material-symbols-outlined text-[19px]">arrow_back</span></button>
-              <h2 class="font-display text-[15px] font-extrabold tracking-tight text-[#0F172A]">Team Info</h2>
-              <span class="ml-auto truncate font-label text-[10.5px] text-slate-400">${team ? escapeHtml(team.name) : 'No team selected'}</span>
-            </div>
-            <div class="relative mt-2">
-              <span class="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[17px] text-slate-400">search</span>
-              <input type="search" oninput="filterChatTeamPicker(this.value)" placeholder="Search team, location, ground, format..." aria-label="Search teams for team info" class="w-full rounded-full border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 pl-9 pr-3 font-body text-[12px] text-[#0F172A] placeholder:text-slate-400 focus:border-[#0F2342] focus:outline-none focus:ring-2 focus:ring-[#0F2342]/15" />
-            </div>
-            ${teamIds.length ? `<div id="ctc-team-picker" class="mt-2 flex gap-1.5 overflow-x-auto pb-0.5">
-              ${teamIds.map(teamId => {
-                const item = chatPeerTeam(teamId);
-                if (!item) return '';
-                return `<button type="button" data-team-name="${escapeHtml(String(item.name || '').toLowerCase())}" data-team-location="${escapeHtml(String(item.location || '').toLowerCase())}" onclick="selectChatInfoTeam('${escapeHtml(teamId)}')" class="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 font-label text-[11px] font-semibold ${teamId === team?.id ? 'border-[#0F2342] bg-[#0F2342] text-white' : 'border-[#E2E8F0] bg-white text-[#0F172A]'}"><span class="flex h-4 w-4 items-center justify-center rounded-full ${teamId === team?.id ? 'bg-white/20' : 'bg-[#DBE7F5]'} text-[8.5px]">${escapeHtml((item.short || item.name || '?').slice(0, 2).toUpperCase())}</span>${escapeHtml(item.name)}</button>`;
-              }).join('')}
-            </div>` : ''}
-          </div>
-          <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4">
-            ${team ? `
-              <div class="flex flex-col items-center text-center">
-                <div class="relative">
-                  <div class="flex h-[68px] w-[68px] items-center justify-center overflow-hidden rounded-full bg-[#0F2342] font-display text-[26px] font-extrabold text-white">${teamAvatarMarkup(team) || escapeHtml(initial)}</div>
-                  <span title="Verified team" class="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-emerald-500 text-white"><span class="material-symbols-outlined text-[12px]">check</span></span>
-                </div>
-                <h3 class="mt-2 font-display text-[20px] font-extrabold tracking-tight text-[#0F172A]">${escapeHtml(team.name)}</h3>
-                <p class="mt-0.5 flex items-center gap-1 font-body text-[12.5px] text-slate-500"><span class="material-symbols-outlined text-[15px]">location_on</span>${escapeHtml(team.location || 'Location not listed')}</p>
-                ${pendingRequest ? `<span class="mt-2 inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2.5 py-0.5 font-label text-[10.5px] font-bold text-[#B45309]"><span class="material-symbols-outlined text-[12px]">hourglass_top</span>Pending Request</span>` : (relatedRequest && relatedRequest.status === 'Accepted' ? `<span class="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 font-label text-[10.5px] font-bold text-emerald-700"><span class="material-symbols-outlined text-[12px]">check_circle</span>Match Connected</span>` : '')}
-              </div>
-
-              <div class="mt-4 grid grid-cols-3 divide-x divide-[#E2E8F0] rounded-2xl border border-[#E2E8F0] bg-white py-3 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
-                <div class="px-2 text-center"><p class="font-display text-[16px] font-extrabold text-[#0F172A] tabular-nums">${stats.shared}</p><p class="font-body text-[10.5px] text-slate-500">Matches</p></div>
-                <div class="px-2 text-center"><p class="font-display text-[16px] font-extrabold text-[#0F172A] tabular-nums">${stats.completed ? stats.winRate + '%' : '–'}</p><p class="font-body text-[10.5px] text-slate-500">Win Rate</p></div>
-                <div class="px-2 text-center"><p class="break-words font-display text-[13px] font-extrabold leading-snug text-[#0F172A]">${escapeHtml(team.experience || '–')}</p><p class="font-body text-[10.5px] text-slate-500">Skill Level</p></div>
-              </div>
-              <p class="mt-1 px-1 text-center font-body text-[10px] text-slate-400">Matches and win rate are from fixtures shared with your team${stats.completed ? ` (${stats.completed} completed)` : ''}.</p>
-
-              <div class="mt-3 rounded-2xl border border-[#E2E8F0] bg-white p-3.5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
-                <p class="flex items-center gap-1.5 font-label text-[11px] font-bold uppercase tracking-[0.08em] text-slate-500"><span class="material-symbols-outlined text-[15px]">shield</span>Captain Details</p>
-                <div class="mt-1.5 flex items-center gap-2">
-                  <p class="truncate font-display text-[16px] font-bold text-[#0F172A]">${escapeHtml(captain)}</p>
-                  <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0F2342] font-label text-[10px] font-bold text-white" title="Captain">C</span>
-                </div>
-                <p class="font-body text-[11.5px] text-slate-500">${online ? 'Online now' : (conv.peerLastSeenAt ? 'Last seen ' + new Date(conv.peerLastSeenAt).toLocaleString() : 'Usually replies when online')}</p>
-                <div class="mt-2.5 flex items-center gap-2 border-t border-[#EEF2F7] pt-2.5">
-                  <p class="min-w-0 flex-1 truncate font-mono text-[12px] ${conv.contactAuthorized ? 'text-[#0F2342]' : 'text-slate-400'}">${conv.contactAuthorized ? 'Number unlocked' : '•••••••••• hidden'}</p>
-                  <button type="button" onclick="sendCallRequest()" ${pendingCall ? 'disabled' : ''} class="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#0F2342] px-2.5 py-1.5 font-label text-[11px] font-semibold text-white disabled:opacity-60"><span class="material-symbols-outlined text-[14px]">person_add</span>${pendingCall ? 'Requested' : 'Request Contact'}</button>
-                </div>
-              </div>
-
-              <div class="mt-3 divide-y divide-[#EEF2F7] rounded-2xl border border-[#E2E8F0] bg-white px-3.5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
-                ${chatInfoRow('groups', 'Squad & Format', `${team.playersCount || peer.players_count || 0} Players • ${escapeHtml(team.format || peer.format || 'Format not listed')}`)}
-                ${chatInfoRow('stadium', 'Preferred Ground', escapeHtml(team.preferredGround || peer.preferred_ground || 'Not listed'))}
-                ${chatInfoRow('event', 'Match Date & Time', escapeHtml(related ? chatScheduleLine(related) : 'To be agreed'))}
-                ${chatInfoRow('handshake', 'Match Terms', `${escapeHtml(team.ballType || peer.ball_type || 'Ball type not listed')} • ${escapeHtml(terms)}`)}
-                ${chatInfoRow('event_available', 'Availability', (team.availableDates || []).length ? team.availableDates.slice(0, 4).map(formatIndiaDateLong).join(', ') : (team.available ? 'Available to play' : 'Not published'))}
-              </div>
-
-              ${(conv.callRequests || []).length ? `<div class="mt-3 flex flex-col gap-2">
-                ${(conv.callRequests || []).map(request => {
-                  const incoming = request.recipientId === activeUser?.id;
-                  const statusLabel = request.status === 'accepted' ? 'Accepted' : request.status === 'rejected' ? 'Declined' : 'Pending';
-                  return `<div class="rounded-xl border border-[#E2E8F0] bg-white p-3">
-                    <div class="flex items-center justify-between gap-2"><p class="font-label text-[11.5px] font-semibold text-[#0F172A]">${incoming ? 'Incoming contact request' : 'Outgoing contact request'}</p><span class="rounded-full bg-[#F1F5F9] px-2 py-0.5 font-label text-[10px] text-slate-500">${statusLabel}</span></div>
-                    ${request.status === 'pending' && incoming ? `<div class="mt-2 flex gap-2"><button type="button" onclick="respondToCallRequest('${request.id}', true)" class="rounded-full bg-[#0F2342] px-3 py-1 font-label text-[10.5px] text-white">Accept</button><button type="button" onclick="respondToCallRequest('${request.id}', false)" class="rounded-full border border-red-200 px-3 py-1 font-label text-[10.5px] text-red-600">Decline</button></div>` : ''}
-                  </div>`;
-                }).join('')}
-              </div>` : ''}
-            ` : `
-              <div class="flex flex-col items-center py-10 text-center">
-                <span class="material-symbols-outlined text-4xl text-[#0F2342]/30">groups</span>
-                <p class="mt-2 font-display text-[15px] font-bold text-[#0F172A]">No team selected</p>
-                <p class="mt-1 max-w-[240px] font-body text-[12px] text-slate-500">Start a conversation from the Chats tab to see the opponent team's details here.</p>
-              </div>`}
-          </div>
-          ${team ? `<div class="border-t border-[#E2E8F0] bg-white px-3 py-2.5">
-            <button type="button" onclick="chatRequestFromInfo('${escapeHtml(team.id)}')" class="w-full rounded-full bg-[#0F2342] px-3 py-2.5 font-label text-[12px] font-semibold text-white hover:bg-[#16345E]">${pendingRequest ? 'View pending request' : 'Send Match Request'}</button>
-            <div class="mt-2 flex items-center gap-2">
-              <button type="button" onclick="setMobileChatPane('chat')" class="flex-1 rounded-full border border-[#0F2342]/30 px-3 py-2.5 font-label text-[12px] font-semibold text-[#0F2342] hover:bg-[#F1F5F9]">Message Captain</button>
-              <button type="button" onclick="openTeamProfileModal('${escapeHtml(team.id)}')" class="flex-1 rounded-full border border-[#E2E8F0] px-3 py-2.5 font-label text-[12px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9]">View Full Team Profile</button>
-            </div>
-          </div>` : ''}
-        </section>`;
-    }
-
-    function chatInfoRow(icon, label, value) {
-      return `<div class="flex items-start gap-2.5 py-2.5">
-        <span class="material-symbols-outlined mt-0.5 text-[18px] text-slate-400">${icon}</span>
-        <div class="min-w-0"><p class="font-label text-[10.5px] font-semibold uppercase tracking-[0.06em] text-slate-400">${escapeHtml(label)}</p><p class="font-body text-[13px] font-semibold text-[#0F172A]">${value}</p></div>
-      </div>`;
-    }
-
-    function chatRequestFromInfo(teamId) {
-      const pending = (state.matchRequests || []).find(request => request.teamId === teamId && request.status === 'Pending');
-      if (pending) { navigateTo('requests'); return; }
-      openSendRequestModal(teamId);
-    }
-
-    async function selectChatInfoTeam(teamId) {
-      state.activeChatTeamId = teamId;
-      state.mobileChatPane = 'info';
-      state.chatTab = 'info';
-      try { await ensureTeamChat(teamId); } catch (error) { console.warn('Could not load the team conversation.', error); }
-      loadChatPeerInfo(teamId).catch(() => {});
-      renderCurrentView();
-    }
-
-    function setChatTab(tab) {
-      state.chatTab = tab === 'info' ? 'info' : 'chats';
-      state.mobileChatPane = state.chatTab === 'info' ? 'info' : 'list';
-      chatInfoReturnPane = 'list';
-      pushChatHistory(state.mobileChatPane);
-      if (state.chatTab === 'info') {
-        if (!state.activeChatTeamId) state.activeChatTeamId = Object.keys(state.conversations)[0] || null;
-        if (state.activeChatTeamId) loadChatPeerInfo(state.activeChatTeamId).catch(() => {});
-      }
-      saveState();
-      renderCurrentView();
-    }
-
     function filterChatList(query) {
       const q = (query || '').toLowerCase();
       document.querySelectorAll('#ctc-chat-list > button').forEach(button => {
@@ -15870,16 +16008,6 @@ function renderOwnedTeamsPanel() {
       });
     }
 
-    function filterChatTeamPicker(query) {
-      const q = (query || '').toLowerCase();
-      document.querySelectorAll('#ctc-team-picker > button').forEach(button => {
-        const haystack = (button.dataset.teamName || '') + ' ' + (button.dataset.teamLocation || '');
-        button.classList.toggle('hidden', Boolean(q) && !haystack.includes(q));
-      });
-    }
-
-    // The chat pane fills the viewport between the global header and the
-    // mobile bottom nav; visualViewport keeps the input above the keyboard.
     function syncChatViewport() {
       const root = document.querySelector('.ctc-chat-root');
       if (!root) return;
@@ -15926,17 +16054,30 @@ function renderOwnedTeamsPanel() {
       renderCurrentView();
     }
 
-    function openNotificationTarget(id) {
+    async function openNotificationTarget(id) {
       const n = state.notifications.find(x => x.id === id);
       if (!n) return;
-      n.read = true;
-      n.readAt = n.readAt || new Date().toISOString();
-      saveState();
+      const markRead = () => {
+        n.read = true;
+        n.readAt = n.readAt || new Date().toISOString();
+        saveState();
+      };
       if (n.chatTeamId) {
-        openChatWithTeam(n.chatTeamId);
+        // Open the conversation first, then jump to the exact message.
+        await openChatWithTeam(n.chatTeamId);
+        markRead();
+        if (n.chatMessageId) {
+          const conv = chatConversation(n.chatTeamId);
+          let message = (conv?.messages || []).find(item => item.id === n.chatMessageId);
+          if (!message) { await loadChatMessages(n.chatTeamId); message = (chatConversation(n.chatTeamId)?.messages || []).find(item => item.id === n.chatMessageId); }
+          if (message) jumpToChatMessage(message.id);
+        }
+        updateBadges();
         return;
       }
+      markRead();
       navigateTo(n.targetView || 'notifications');
+      updateBadges();
     }
 
     function renderNotificationsView() {
@@ -18363,10 +18504,9 @@ function renderOwnedTeamsPanel() {
           } else {
             navigateTo(view);
           }
-          // Restore the exact chat page (list / conversation / team info).
+          // Restore the exact chat page (list / conversation).
           if (view === 'chat' && event.state && event.state.ctcChatPane) {
-            state.mobileChatPane = event.state.ctcChatPane;
-            state.chatTab = event.state.ctcChatPane === 'info' ? 'info' : 'chats';
+            state.mobileChatPane = event.state.ctcChatPane === 'chat' ? 'chat' : 'list';
             if (event.state.ctcChatTeam) state.activeChatTeamId = event.state.ctcChatTeam;
             renderCurrentView();
           }
