@@ -1611,6 +1611,10 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
 .ctc-msg-highlight { outline: 2px solid rgba(15, 35, 66, 0.35); outline-offset: 2px; border-radius: 16px; }
 .ctc-new-pop { animation: ctcNewPop 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes ctcNewPop { 0% { transform: translateY(6px) scale(0.94); opacity: 0.6; } 60% { transform: translateY(0) scale(1.04); } 100% { transform: scale(1); } }
+.ctc-toast-card { animation: ctcToastIn 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes ctcToastIn { from { opacity: 0; transform: translateY(-8px) scale(0.98); } to { opacity: 1; transform: none; } }
+.ctc-toast-out { animation: ctcToastOut 200ms ease-in both; }
+@keyframes ctcToastOut { to { opacity: 0; transform: translateY(-6px) scale(0.98); } }
 /* Q Action thinking robot */
 .ctc-qbot-float { animation: ctcQbotFloat 2.6s ease-in-out infinite; transform-origin: 100px 120px; }
 @keyframes ctcQbotFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
@@ -2562,6 +2566,24 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
     </section>
   </div>
 
+  <!-- MODAL: MESSAGE SOUND -->
+  <div id="ctc-sound-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-sound-title" onclick="if (event.target === this) closeModal('ctc-sound-modal')" class="hidden fixed inset-0 z-[72] flex items-end justify-center bg-scrim/50 backdrop-blur-sm sm:items-center sm:p-gutter-md">
+    <section class="ctc-page-enter w-full max-w-md rounded-t-2xl bg-surface p-5 shadow-xl sm:rounded-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="ctc-sound-title" class="font-display text-title-md text-on-surface">Customize message sound</h2>
+        <button type="button" onclick="closeModal('ctc-sound-modal')" aria-label="Close" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <p class="mt-1 font-body text-body-sm text-on-surface-variant">Pick one short alert for new messages. Preview any option before choosing.</p>
+      <div id="ctc-sound-options" class="mt-3 flex flex-col gap-2"></div>
+      <div class="mt-4 flex justify-end">
+        <button type="button" onclick="closeModal('ctc-sound-modal')" class="rounded-full bg-[#0F2342] px-5 py-2 font-label text-label-md text-white">Done</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- INCOMING MESSAGE TOASTS -->
+  <div id="ctc-chat-toasts" aria-live="polite" class="pointer-events-none fixed left-3 right-3 top-16 z-[80] flex flex-col gap-2 sm:left-auto sm:right-4 sm:top-20 sm:w-[330px]"></div>
+
   <!-- MODAL: MANUAL COPY FALLBACK -->
   <div id="ctc-copy-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-copy-title" onclick="if (event.target === this) closeModal('ctc-copy-modal')" class="hidden fixed inset-0 z-[72] flex items-end justify-center bg-scrim/50 backdrop-blur-sm sm:items-center sm:p-gutter-md">
     <section class="ctc-page-enter w-full max-w-md rounded-t-2xl bg-surface p-5 shadow-xl sm:rounded-2xl">
@@ -2764,6 +2786,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
           notifyTeamUpdates: true,
           qActionAnimation: true,
           chatSound: true,
+          chatSoundPreset: 'cute-soft',
           autoPublishAvailability: false,
           language: 'en',
           theme: 'light',
@@ -4182,7 +4205,10 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
         const hay = `${title} ${body}`;
         let type = 'notification';
         let targetView = 'notifications';
-        if (/message|replied|chat/i.test(hay)) {
+        if (/call request|contact request/i.test(hay)) {
+          type = 'chat';
+          targetView = 'chat';
+        } else if (/message|replied|chat/i.test(hay)) {
           type = 'chat';
           targetView = 'chat';
         } else if (/cancel/i.test(hay)) {
@@ -4338,7 +4364,8 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       }
       for (const notification of next.notifications) {
         if (notification.type !== 'chat') continue;
-        const fromMatch = String(notification.desc || '').match(/from\s+(.+?)\.\s*$/i);
+        const descText = String(notification.desc || '');
+        const fromMatch = descText.match(/from\s+(.+?)\.\s*$/i) || descText.match(/^(.+?)\s+requested/i);
         const teamName = fromMatch ? fromMatch[1].trim() : '';
         const namedTeam = next.teams.find(team => team.name === teamName && next.conversations[team.id]);
         if (namedTeam) {
@@ -6474,18 +6501,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       const partnerLastReadAt = readRows
         .filter(marker => marker.user_id !== activeUser.id)
         .reduce((latest, marker) => (Date.parse(marker.last_read_at || '') > Date.parse(latest || '') ? marker.last_read_at : latest), '');
-      const callRequests = (callRequestsResult.data || []).map(callRequest => {
-        const createdAt = new Date(callRequest.created_at);
-        const respondedAt = callRequest.responded_at ? new Date(callRequest.responded_at) : null;
-        return {
-          id: callRequest.id,
-          requestedBy: callRequest.requested_by,
-          recipientId: callRequest.recipient_id,
-          status: callRequest.status,
-          createdAt: Number.isNaN(createdAt.getTime()) ? '' : createdAt.toLocaleString(),
-          respondedAt: respondedAt && !Number.isNaN(respondedAt.getTime()) ? respondedAt.toLocaleString() : ''
-        };
-      });
+      const callRequests = mapCallRequestRows(callRequestsResult.data);
       const previous = existing || {};
       state.conversations[teamId] = Object.assign({}, previous, {
         conversationId: row.id,
@@ -6509,6 +6525,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
         contactAuthorized: callRequests.some(request => request.status === 'accepted' && request.requestedBy === activeUser.id),
         encryptionLoadedAt: Date.now()
       });
+      if (state.conversations[teamId].contactAuthorized) await loadAuthorizedChatContact(teamId);
       return state.conversations[teamId];
     }
 
@@ -6904,7 +6921,8 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       if (viewing) {
         if (!alreadyKnown) {
           appendChatMessageToFeed(message);
-          playChatMessageSound();
+          // No sound while the user is already reading the latest message.
+          if (!nearBottom) playChatMessageSound();
           // The user was at the bottom before this message: keep them there
           // even when the new bubble is taller than the near-bottom threshold.
           if (nearBottom) chatScrollFeedToBottom(true);
@@ -7073,8 +7091,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
           filter: `conversation_id=eq.${conv.conversationId}`
         }, async () => {
           try {
-            await ensureTeamChat(teamId);
-            if (state.currentView === 'chat') renderCurrentView();
+            await refreshTeamChatContactState(teamId);
           } catch (error) {
             console.warn('Could not refresh chat contact requests.', error);
           }
@@ -8028,13 +8045,162 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
           p_conversation_id: conversation.conversationId
         });
         if (error) throw error;
-        await ensureTeamChat(teamId);
-        renderCurrentView();
+        await refreshTeamChatContactState(teamId);
         showToast('Contact request sent. The other captain can accept or decline it.', 'call');
       } catch (error) {
         console.error('Could not send the team call request.', error);
         showToast(matchOperationErrorMessage(error), 'error');
       }
+    }
+
+    function formatPhoneDisplay(raw) {
+      const text = String(raw || '').trim();
+      const digits = text.replace(/\D/g, '');
+      if (!digits) return text;
+      if (digits.length === 10) return digits.slice(0, 5) + ' ' + digits.slice(5);
+      if (digits.length === 12 && digits.startsWith('91')) return '+91 ' + digits.slice(2, 7) + ' ' + digits.slice(7);
+      if (digits.length > 10) return '+' + digits.slice(0, digits.length - 10) + ' ' + digits.slice(-10, -5) + ' ' + digits.slice(-5);
+      return text;
+    }
+
+    // The number is only ever fetched through the authorized RPC; it is never
+    // read from public team rows.
+    async function loadAuthorizedChatContact(teamId) {
+      const conv = chatConversation(teamId);
+      if (!conv?.conversationId || !activeUser) return '';
+      try {
+        const { data, error } = await window.CRIC_SUPABASE_CLIENT.rpc('get_authorized_team_contact', {
+          p_conversation_id: conv.conversationId,
+          p_team_id: teamId
+        });
+        conv.authorizedContact = !error && data ? String(data) : '';
+      } catch (error) {
+        conv.authorizedContact = '';
+      }
+      return conv.authorizedContact;
+    }
+
+    function mapCallRequestRows(rows) {
+      return (rows || []).map(callRequest => {
+        const createdAt = new Date(callRequest.created_at);
+        const respondedAt = callRequest.responded_at ? new Date(callRequest.responded_at) : null;
+        return {
+          id: callRequest.id,
+          requestedBy: callRequest.requested_by,
+          recipientId: callRequest.recipient_id,
+          status: callRequest.status,
+          createdAt: Number.isNaN(createdAt.getTime()) ? '' : createdAt.toLocaleString(),
+          respondedAt: respondedAt && !Number.isNaN(respondedAt.getTime()) ? respondedAt.toLocaleString() : ''
+        };
+      });
+    }
+
+    // Reload the request list + the authorized contact after any realtime
+    // change, bypassing the encryption-context cache. The DB is the source.
+    async function refreshTeamChatContactState(teamId) {
+      const conv = chatConversation(teamId);
+      if (!conv?.conversationId || !activeUser) return;
+      try {
+        const { data, error } = await window.CRIC_SUPABASE_CLIENT.from('chat_call_requests')
+          .select('id,requested_by,recipient_id,status,created_at,responded_at')
+          .eq('conversation_id', conv.conversationId)
+          .order('created_at', { ascending: true });
+        if (error) throw error;
+        conv.callRequests = mapCallRequestRows(data);
+        conv.contactAuthorized = conv.callRequests.some(request => request.status === 'accepted' && request.requestedBy === activeUser.id);
+        if (conv.contactAuthorized) await loadAuthorizedChatContact(teamId);
+        else conv.authorizedContact = '';
+      } catch (error) {
+        console.warn('Could not refresh contact requests.', error);
+      }
+      if (state.currentView === 'chat' && state.activeChatTeamId === teamId) renderCurrentView();
+    }
+
+    function dialAcceptedContact(teamId) {
+      const conv = chatConversation(teamId);
+      const tel = telHrefForContact(conv?.authorizedContact);
+      if (!tel) {
+        showToast('No contact number is available yet.', 'lock');
+        refreshTeamChatContactState(teamId);
+        return;
+      }
+      if (!window.confirm('Open your phone dialer with the saved contact number?')) return;
+      window.location.href = tel;
+    }
+
+    function renderContactRequestCard(teamId) {
+      const conv = chatConversation(teamId);
+      if (!conv || !activeUser) return '';
+      const requests = conv.callRequests || [];
+      if (!requests.length) return '';
+      // Show the most meaningful state: an accepted contact I can use first,
+      // then an incoming request needing my answer, then outgoing / declined.
+      const latest =
+        requests.filter(request => request.status === 'accepted' && request.requestedBy === activeUser.id).slice(-1)[0]
+        || requests.filter(request => request.status === 'pending' && request.recipientId === activeUser.id).slice(-1)[0]
+        || requests.filter(request => request.status === 'pending' && request.requestedBy === activeUser.id).slice(-1)[0]
+        || requests.filter(request => request.status === 'accepted').slice(-1)[0]
+        || requests.filter(request => request.status === 'rejected').slice(-1)[0]
+        || requests[requests.length - 1];
+      const peer = chatPeerTeam(teamId) || {};
+      const peerName = peer.name || 'Opponent team';
+      const peerCaptain = peer.captain || conv.peerInfo?.captain_name || '';
+      const incoming = latest.recipientId === activeUser.id;
+      const head = (icon, label, tone = 'text-[#0F2342]') => `<div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] ${tone}">${icon}</span><p class="font-label text-[10.5px] font-bold uppercase tracking-wide ${tone}">${label}</p></div>`;
+      if (latest.status === 'accepted' && latest.requestedBy === activeUser.id) {
+        const phone = conv.authorizedContact || '';
+        return `<div class="mx-2.5 mb-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5">
+          ${head('check_circle', 'Contact Request Accepted', 'text-emerald-700')}
+          <div class="mt-1.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="truncate font-title text-[13px] font-bold text-[#0F172A]">${escapeHtml(peerCaptain || peerName)}</p>
+              <p class="font-mono text-[12px] text-slate-600">${phone ? escapeHtml(formatPhoneDisplay(phone)) : 'Contact number not shared'}</p>
+            </div>
+            ${phone
+              ? `<button type="button" onclick="dialAcceptedContact('${escapeHtml(teamId)}')" class="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#0F2342] px-3 py-1.5 font-label text-[11px] font-semibold text-white active:scale-95"><span class="material-symbols-outlined text-[15px]">call</span>Call</button>`
+              : `<button type="button" onclick="refreshTeamChatContactState('${escapeHtml(teamId)}')" class="shrink-0 rounded-full border border-emerald-300 px-3 py-1.5 font-label text-[11px] font-semibold text-emerald-800">Retry</button>`}
+          </div>
+          <p class="mt-1 flex items-center gap-1 font-label text-[10px] font-semibold text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Connected</p>
+        </div>`;
+      }
+      if (latest.status === 'accepted') {
+        return `<div class="mx-2.5 mb-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5">
+          ${head('check_circle', 'Contact Shared', 'text-emerald-700')}
+          <p class="mt-1 font-body text-[11.5px] text-slate-600">You accepted ${escapeHtml(peerName)}'s request. Your saved contact details were shared with them.</p>
+          <p class="mt-1 flex items-center gap-1 font-label text-[10px] font-semibold text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Connected</p>
+        </div>`;
+      }
+      if (latest.status === 'pending') {
+        if (incoming) {
+          return `<div class="mx-2.5 mb-1.5 rounded-xl border border-[#E2E8F0] bg-white p-2.5 shadow-sm">
+            ${head('contact_phone', 'Contact Request')}
+            <p class="mt-1 font-body text-[11.5px] text-slate-600"><span class="font-semibold text-[#0F172A]">${escapeHtml(peerName)}</span>${peerCaptain ? ' (' + escapeHtml(peerCaptain) + ')' : ''} wants to share contact details.</p>
+            <div class="mt-2 flex items-center gap-2">
+              <button type="button" onclick="respondToCallRequest('${escapeHtml(latest.id)}', true)" class="flex-1 rounded-full bg-[#0F2342] px-3 py-1.5 font-label text-[11px] font-semibold text-white active:scale-95">Accept</button>
+              <button type="button" onclick="respondToCallRequest('${escapeHtml(latest.id)}', false)" class="flex-1 rounded-full border border-[#E2E8F0] px-3 py-1.5 font-label text-[11px] font-semibold text-slate-600 active:scale-95">Decline</button>
+            </div>
+          </div>`;
+        }
+        return `<div class="mx-2.5 mb-1.5 flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-2">
+          <span class="material-symbols-outlined text-[16px] text-[#0F2342]">hourglass_top</span>
+          <div class="min-w-0 flex-1">
+            <p class="font-label text-[11px] font-bold text-[#0F172A]">Contact Request Sent</p>
+            <p class="truncate font-body text-[10.5px] text-slate-500">Waiting for ${escapeHtml(peerName)}</p>
+          </div>
+          <span class="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 font-label text-[9.5px] font-bold text-amber-800">Pending</span>
+        </div>`;
+      }
+      if (latest.status === 'rejected') {
+        return `<div class="mx-2.5 mb-1.5 flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-2">
+          <span class="material-symbols-outlined text-[16px] text-slate-400">do_not_disturb_on</span>
+          <div class="min-w-0 flex-1">
+            <p class="font-label text-[11px] font-bold text-[#0F172A]">Contact Request Declined</p>
+            <p class="truncate font-body text-[10.5px] text-slate-500">${incoming ? 'You declined sharing contact details.' : escapeHtml(peerName) + ' declined the request.'}</p>
+          </div>
+          ${!incoming ? `<button type="button" onclick="openTeamContact()" class="shrink-0 rounded-full border border-[#E2E8F0] px-2.5 py-1 font-label text-[10px] font-semibold text-[#0F2342]">Request again</button>` : ''}
+        </div>`;
+      }
+      return '';
     }
 
     async function respondToCallRequest(requestId, accept) {
@@ -8048,9 +8214,8 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
           p_accept: accept
         });
         if (error) throw error;
-        await ensureTeamChat(teamId);
-        renderCurrentView();
-        showToast(accept ? 'Contact request accepted. The saved team number is now available to the requester.' : 'Contact request declined.', accept ? 'call' : 'close');
+        await refreshTeamChatContactState(teamId);
+        showToast(accept ? 'Contact request accepted. Your saved contact details are now shared with the requester.' : 'Contact request declined.', accept ? 'call' : 'close');
       } catch (error) {
         console.error('Could not respond to the team contact request.', error);
         showToast(matchOperationErrorMessage(error), 'error');
@@ -15660,10 +15825,75 @@ function renderOwnedTeamsPanel() {
     document.addEventListener('wheel', () => { chatJumpToLatestUntil = 0; }, { passive: true });
 
     // -------------------------------------------------------------------------
-    // Incoming message sound (original synthesized two-note ping)
+    // Incoming message sounds (original synthesized presets)
     // -------------------------------------------------------------------------
     let chatAudioContext = null;
     let lastChatSoundAt = 0;
+
+    function playTone(ctx, { type = 'sine', from = 880, to = from, start = 0, duration = 0.15, peak = 0.1 }) {
+      const t = ctx.currentTime + start;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(from, t);
+      if (to && to !== from) osc.frequency.exponentialRampToValueAtTime(to, t + duration);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(peak, t + Math.min(0.02, duration / 3));
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + duration + 0.03);
+    }
+
+    const CHAT_SOUND_PRESETS = {
+      'cute-soft': {
+        label: 'Cute Soft',
+        description: 'A gentle, pleasant two-note chime.',
+        play: ctx => {
+          playTone(ctx, { type: 'sine', from: 880, to: 1174, duration: 0.14, peak: 0.1 });
+          playTone(ctx, { type: 'triangle', from: 1568, to: 1318, start: 0.1, duration: 0.18, peak: 0.06 });
+        }
+      },
+      'classic-message': {
+        label: 'Classic Message',
+        description: 'A simple, familiar ding-dong.',
+        play: ctx => {
+          playTone(ctx, { type: 'triangle', from: 1046, duration: 0.12, peak: 0.1 });
+          playTone(ctx, { type: 'triangle', from: 784, start: 0.12, duration: 0.2, peak: 0.08 });
+        }
+      },
+      'sweet-pop': {
+        label: 'Sweet Pop',
+        description: 'A short, soft pop-style alert.',
+        play: ctx => {
+          playTone(ctx, { type: 'sine', from: 660, to: 220, duration: 0.09, peak: 0.12 });
+          playTone(ctx, { type: 'sine', from: 990, to: 1320, start: 0.05, duration: 0.07, peak: 0.05 });
+        }
+      },
+      'gentle-bell': {
+        label: 'Gentle Bell',
+        description: 'A light bell with a soft tail.',
+        play: ctx => {
+          playTone(ctx, { type: 'sine', from: 1318, duration: 0.5, peak: 0.06 });
+          playTone(ctx, { type: 'sine', from: 2637, duration: 0.35, peak: 0.025 });
+          playTone(ctx, { type: 'sine', from: 1975, start: 0.02, duration: 0.3, peak: 0.02 });
+        }
+      },
+      'minimal-digital': {
+        label: 'Minimal Digital',
+        description: 'Two quick, modern blips.',
+        play: ctx => {
+          playTone(ctx, { type: 'square', from: 1568, duration: 0.05, peak: 0.035 });
+          playTone(ctx, { type: 'square', from: 2093, start: 0.07, duration: 0.05, peak: 0.03 });
+        }
+      }
+    };
+
+    function chatSoundPreset() {
+      const id = state.settings && state.settings.chatSoundPreset;
+      return CHAT_SOUND_PRESETS[id] ? id : 'cute-soft';
+    }
 
     function chatSoundEnabled() {
       return !state.settings || state.settings.chatSound !== false;
@@ -15677,40 +15907,21 @@ function renderOwnedTeamsPanel() {
       return chatAudioContext;
     }
 
+    function playChatSoundPreset(id) {
+      const ctx = primeChatAudio();
+      if (!ctx) return false;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const preset = CHAT_SOUND_PRESETS[id] || CHAT_SOUND_PRESETS['cute-soft'];
+      try { preset.play(ctx); return true; } catch (error) { return false; }
+    }
+
     function playChatMessageSound() {
       if (!chatSoundEnabled()) return false;
       const now = Date.now();
       // Debounce duplicate realtime events and bursts.
       if (now - lastChatSoundAt < 700) return false;
       lastChatSoundAt = now;
-      const ctx = primeChatAudio();
-      if (!ctx) return false;
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-      try {
-        const t = ctx.currentTime;
-        const gain = ctx.createGain();
-        gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.exponentialRampToValueAtTime(0.12, t + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
-        gain.connect(ctx.destination);
-        const first = ctx.createOscillator();
-        first.type = 'sine';
-        first.frequency.setValueAtTime(880, t);
-        first.frequency.exponentialRampToValueAtTime(1174, t + 0.09);
-        first.connect(gain);
-        first.start(t);
-        first.stop(t + 0.14);
-        const second = ctx.createOscillator();
-        second.type = 'triangle';
-        second.frequency.setValueAtTime(1568, t + 0.1);
-        second.frequency.exponentialRampToValueAtTime(1318, t + 0.26);
-        second.connect(gain);
-        second.start(t + 0.1);
-        second.stop(t + 0.3);
-        return true;
-      } catch (error) {
-        return false;
-      }
+      return playChatSoundPreset(chatSoundPreset());
     }
 
     function toggleChatSound() {
@@ -15718,6 +15929,54 @@ function renderOwnedTeamsPanel() {
       state.settings.chatSound = !chatSoundEnabled();
       saveState();
       showToast(chatSoundEnabled() ? 'Message sound on.' : 'Message sound muted.', chatSoundEnabled() ? 'volume_up' : 'volume_off');
+    }
+
+    function openChatSoundSettings() {
+      renderChatSoundOptions();
+      openModal('ctc-sound-modal');
+    }
+
+    function renderChatSoundOptions() {
+      const host = document.getElementById('ctc-sound-options');
+      if (!host) return;
+      const selected = chatSoundPreset();
+      host.innerHTML = Object.entries(CHAT_SOUND_PRESETS).map(([id, preset]) => `
+        <div class="flex items-center gap-2 rounded-xl border px-3 py-2 transition-colors ${id === selected ? 'border-[#0F2342] bg-[#EEF3FA]' : 'border-[#E2E8F0] bg-white'}">
+          <button type="button" onclick="selectChatSound('${id}')" aria-pressed="${id === selected}" class="flex min-w-0 flex-1 items-center gap-2 text-left">
+            <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${id === selected ? 'border-[#0F2342]' : 'border-slate-300'}">${id === selected ? '<span class="h-2 w-2 rounded-full bg-[#0F2342]"></span>' : ''}</span>
+            <span class="min-w-0">
+              <span class="block truncate font-label text-[12px] font-bold text-[#0F172A]">${escapeHtml(preset.label)}</span>
+              <span class="block truncate font-body text-[10.5px] text-slate-500">${escapeHtml(preset.description)}</span>
+            </span>
+          </button>
+          <button type="button" onclick="previewChatSound('${id}')" aria-label="Preview ${escapeHtml(preset.label)}" class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0F2342] text-white transition-colors hover:bg-[#16345E] active:scale-95"><span class="material-symbols-outlined text-[16px]">play_arrow</span></button>
+        </div>`).join('');
+    }
+
+    function selectChatSound(id) {
+      if (!CHAT_SOUND_PRESETS[id]) return;
+      if (!state.settings) state.settings = {};
+      state.settings.chatSoundPreset = id;
+      saveState();
+      renderChatSoundOptions();
+      previewChatSound(id);
+    }
+
+    function previewChatSound(id) {
+      const played = playChatSoundPreset(id);
+      if (!played) showToast('Sound preview is unavailable in this browser.', 'volume_off');
+    }
+
+    function requestBrowserNotifications() {
+      if (typeof Notification === 'undefined') {
+        showToast('This browser does not support notifications.', 'info');
+        return;
+      }
+      Notification.requestPermission().then(permission => {
+        showToast(permission === 'granted' ? 'Browser notifications enabled.' : 'Browser notifications were not enabled.',
+          permission === 'granted' ? 'notifications_active' : 'notifications_off');
+        renderCurrentView();
+      }).catch(() => {});
     }
 
     // Browsers only allow audio after a user gesture.
@@ -16224,6 +16483,8 @@ function renderOwnedTeamsPanel() {
             <div id="ctc-chat-header-menu" class="${chatHeaderMenuOpen ? '' : 'hidden'} absolute right-2 top-full z-30 mt-1 w-52 rounded-xl border border-[#E2E8F0] bg-white p-1.5 shadow-xl">
               <button type="button" onclick="toggleChatHeaderMenu(false); toggleChatSearch(true)" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left font-body text-[12.5px] text-[#0F172A] hover:bg-[#F1F5F9]"><span class="material-symbols-outlined text-[17px]">search</span>Search messages</button>
               <button type="button" onclick="toggleChatHeaderMenu(false); toggleChatSound()" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left font-body text-[12.5px] text-[#0F172A] hover:bg-[#F1F5F9]"><span class="material-symbols-outlined text-[17px]">${chatSoundEnabled() ? 'volume_off' : 'volume_up'}</span>${chatSoundEnabled() ? 'Mute message sound' : 'Unmute message sound'}</button>
+              <button type="button" onclick="toggleChatHeaderMenu(false); openChatSoundSettings()" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left font-body text-[12.5px] text-[#0F172A] hover:bg-[#F1F5F9]"><span class="material-symbols-outlined text-[17px]">music_note</span>Customize message sound</button>
+              ${typeof Notification !== 'undefined' && Notification.permission === 'default' ? `<button type="button" onclick="toggleChatHeaderMenu(false); requestBrowserNotifications()" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left font-body text-[12.5px] text-[#0F172A] hover:bg-[#F1F5F9]"><span class="material-symbols-outlined text-[17px]">notifications</span>Enable browser notifications</button>` : ''}
               <button type="button" onclick="toggleChatHeaderMenu(false); clearTeamChat()" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left font-body text-[12.5px] text-[#0F172A] hover:bg-[#F1F5F9]"><span class="material-symbols-outlined text-[17px]">delete_sweep</span>Clear chat</button>
               <button type="button" onclick="toggleChatHeaderMenu(false); openTeamReportModal('${escapeHtml(teamId)}')" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left font-body text-[12.5px] text-red-600 hover:bg-red-50"><span class="material-symbols-outlined text-[17px]">flag</span>Report team</button>
             </div>
@@ -16255,6 +16516,8 @@ function renderOwnedTeamsPanel() {
             </div>` : '')}
             <div id="ctc-chat-typing" class="hidden items-end gap-2" aria-live="polite"><div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#DBE7F5] font-title text-[10px] text-[#0F2342]">${escapeHtml(team.short || '')}</div><div class="rounded-2xl rounded-bl-sm border border-[#E2E8F0] bg-white px-3.5 py-2 font-label text-[11px] text-slate-500"><span class="ctc-typing-dot">•</span> <span class="ctc-typing-dot">•</span> <span class="ctc-typing-dot">•</span> Typing…</div></div>
           </div>
+
+          <div id="ctc-contact-card-host">${renderContactRequestCard(teamId)}</div>
 
           <div class="relative border-t border-[#EEF2F7] bg-white px-2.5 py-2.5">
             <button id="ctc-chat-new-pill" type="button" onclick="jumpToLatestChatMessage()" aria-label="Scroll to the latest messages" class="ctc-new-pill absolute -top-11 right-3 z-20 hidden items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1.5 font-label text-[11px] font-bold text-white shadow-lg">
