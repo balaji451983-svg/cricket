@@ -2517,6 +2517,10 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
           <button type="button" onclick="qActionAsk('How many matches have I won?')" class="shrink-0 rounded-full border border-[#E2E8F0] bg-white px-3 py-1 font-label text-[11px] text-[#0F2342] hover:bg-[#F1F5F9]">Matches won</button>
           <button type="button" onclick="qActionAsk('How do I challenge another team?')" class="shrink-0 rounded-full border border-[#E2E8F0] bg-white px-3 py-1 font-label text-[11px] text-[#0F2342] hover:bg-[#F1F5F9]">How to challenge</button>
           <button type="button" onclick="qActionAsk('How do I accept a match request?')" class="shrink-0 rounded-full border border-[#E2E8F0] bg-white px-3 py-1 font-label text-[11px] text-[#0F2342] hover:bg-[#F1F5F9]">Accept a request</button>
+          <button type="button" onclick="closeQActionPanel(); navigateTo('policy-center')" class="shrink-0 rounded-full border border-[#E2E8F0] bg-white px-3 py-1 font-label text-[11px] text-[#0F2342] hover:bg-[#F1F5F9]">Policy Center</button>
+          <button type="button" onclick="closeQActionPanel(); navigateTo('community-guidelines')" class="shrink-0 rounded-full border border-[#E2E8F0] bg-white px-3 py-1 font-label text-[11px] text-[#0F2342] hover:bg-[#F1F5F9]">Guidelines</button>
+          <button type="button" onclick="closeQActionPanel(); navigateTo('cooldowns')" class="shrink-0 rounded-full border border-[#E2E8F0] bg-white px-3 py-1 font-label text-[11px] text-[#0F2342] hover:bg-[#F1F5F9]">Cooldowns</button>
+          <button type="button" onclick="closeQActionPanel(); openPolicyModal('account-suspension')" class="shrink-0 rounded-full border border-[#E2E8F0] bg-white px-3 py-1 font-label text-[11px] text-[#0F2342] hover:bg-[#F1F5F9]">Restrictions</button>
         </div>
         <form onsubmit="event.preventDefault(); sendQAction();" class="flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] py-1 pl-3.5 pr-1.5 focus-within:border-[#0F2342] focus-within:ring-2 focus-within:ring-[#0F2342]/15">
           <input id="ctc-qaction-input" type="text" placeholder="Ask Q Action about your matches…" autocomplete="off" class="min-w-0 flex-1 border-0 bg-transparent py-2 font-body text-[13px] text-[#0F172A] placeholder:text-slate-400 focus:ring-0" />
@@ -7385,7 +7389,11 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
         }
         const flags = window.ChatE2EE.moderationFlags(text);
         if (flags.length) {
-          renderChatModerationWarning(window.ChatE2EE.moderationMessage(flags), { flags, action: 'client_warning' });
+          // Client-side pre-send check: with E2EE the server never sees the
+          // plaintext, so the block and the warning levels happen here.
+          const level = recordChatWarningLevel();
+          const copy = chatWarningCopy(level);
+          renderChatModerationWarning(copy.message, { flags, action: 'client_warning', level });
           return;
         }
         await sendChatPayload({
@@ -8697,6 +8705,12 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
         if (message.role === 'user') {
           return `<div class="flex justify-end"><div class="max-w-[86%] rounded-2xl rounded-br-md bg-[#0F2342] px-3.5 py-2 font-body text-[13px] leading-relaxed text-white">${escapeHtml(message.content)}</div></div>`;
         }
+        if (message.scopeNotice) {
+          return `<div class="max-w-[94%] rounded-2xl rounded-bl-md border border-[#E2E8F0] bg-white px-3.5 py-2.5">
+            <p class="flex items-start gap-1.5 font-body text-[12.5px] text-[#0F172A]"><span class="material-symbols-outlined text-[15px] text-[#0F2342]">bolt</span>${escapeHtml(message.content)}</p>
+            <button type="button" onclick="closeQActionPanel(); toggleAiChatPanel(true)" class="mt-2 inline-flex items-center gap-1 rounded-full bg-[#0F2342] px-3 py-1 font-label text-[11px] font-semibold text-white"><span class="material-symbols-outlined text-[14px]">smart_toy</span>Open AI Assistant</button>
+          </div>`;
+        }
         if (message.pending) {
           if (!qActionAnimationEnabled()) {
             return `<div class="flex items-center gap-2 rounded-2xl rounded-bl-md border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-slate-500"><span class="flex gap-1"><span class="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0F2342]"></span><span class="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0F2342] [animation-delay:120ms]"></span><span class="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0F2342] [animation-delay:240ms]"></span></span><span class="font-body text-[12px]">Q Action is thinking…</span></div>`;
@@ -8729,6 +8743,24 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       list.scrollTop = list.scrollHeight;
     }
 
+    // Only the platform actions these Quick Actions cover stay here; team,
+    // profile, login, settings and general cricket knowledge go to the AI
+    // Assistant. Contact / chat questions stay (they are platform features).
+    function qActionOutOfScope(text) {
+      const value = String(text || '').toLowerCase();
+      const contactRelated = /contact|phone number|call|reach (the|another) captain|chat|message/.test(value);
+      if (contactRelated) return false;
+      const patterns = [
+        /\b(create|make|add|set ?up|build)\b.{0,30}\b(team|profile|account)\b/,
+        /\b(edit|update|change|delete)\b.{0,30}\b(profile|settings|account)\b/,
+        /\b(log ?in|login|sign ?in|sign ?up|password|forgot password|reset password)\b/,
+        /\b(find|search|discover)\b.{0,20}\b(another|other|new)?\s?team\b/,
+        /\b(which|best)\b.{0,30}\b(team|teams|player|players)\b/,
+        /\bgeneral cricket knowledge|history of cricket|rules of cricket|how to play cricket\b/
+      ];
+      return patterns.some(pattern => pattern.test(value));
+    }
+
     async function sendQAction() {
       if (qActionBusy) return;
       const input = document.getElementById('ctc-qaction-input');
@@ -8738,6 +8770,19 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       const conversation = chatActiveConversation();
       qActionSeq += 1;
       const userMessage = { id: 'q' + qActionSeq, role: 'user', content: text };
+      // Quick Actions are scoped to the cricket platform. Broad questions are
+      // redirected to the full AI Assistant instead of being answered here.
+      if (qActionOutOfScope(text)) {
+        qActionMessages.push(userMessage, {
+          id: 'q' + (++qActionSeq),
+          role: 'assistant',
+          scopeNotice: true,
+          content: 'Sorry, this is a Quick Action only. For this question, please reach out to the AI Assistant.'
+        });
+        if (input) input.value = '';
+        renderQActionMessages();
+        return;
+      }
       const pending = { id: 'q' + (++qActionSeq), role: 'assistant', pending: true };
       qActionMessages.push(userMessage, pending);
       if (input) input.value = '';
@@ -15982,6 +16027,45 @@ function renderOwnedTeamsPanel() {
       state.settings.chatSound = !chatSoundEnabled();
       saveState();
       showToast(chatSoundEnabled() ? 'Message sound on.' : 'Message sound muted.', chatSoundEnabled() ? 'volume_up' : 'volume_off');
+    }
+
+    // Three-level warning record for this account. Stored per signed-in user and
+    // decayed after 7 days; a single message never permanently bans anyone.
+    function chatWarningRecord() {
+      try {
+        const value = JSON.parse(localStorage.getItem('batzilo.chatWarnings.' + (activeUser?.id || 'anon')) || '{}');
+        return { count: Number(value.count) || 0, lastAt: Number(value.lastAt) || 0 };
+      } catch (error) {
+        return { count: 0, lastAt: 0 };
+      }
+    }
+
+    function recordChatWarningLevel() {
+      const current = chatWarningRecord();
+      const count = Date.now() - current.lastAt > 7 * 86400000 ? 1 : current.count + 1;
+      try {
+        localStorage.setItem('batzilo.chatWarnings.' + (activeUser?.id || 'anon'), JSON.stringify({ count, lastAt: Date.now() }));
+      } catch (error) {}
+      return count;
+    }
+
+    function chatWarningCopy(level) {
+      if (level >= 3) {
+        return {
+          title: 'Community Guidelines restriction',
+          message: 'Your account has received a Community Guidelines restriction due to repeated violations. Please review our Community Guidelines.'
+        };
+      }
+      if (level === 2) {
+        return {
+          title: 'Final warning',
+          message: 'Final Warning: Repeated inappropriate messages are not allowed. Another violation may result in temporary account restrictions.'
+        };
+      }
+      return {
+        title: 'Community Guidelines warning',
+        message: 'Community Guidelines Warning: Your message may violate our Community Guidelines. Please keep conversations respectful and appropriate.'
+      };
     }
 
     function openChatSoundSettings() {
