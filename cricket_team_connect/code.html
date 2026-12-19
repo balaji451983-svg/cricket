@@ -8980,6 +8980,12 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
         lastRenderedViewKey = renderKey;
         return;
       }
+      if (!activeUser && (suspensionScreenActive() || /\/account-suspended\/?$/.test(window.location.pathname))) {
+        main.innerHTML = renderAccountSuspendedView();
+        applyCtcTranslations(main);
+        lastRenderedViewKey = renderKey;
+        return;
+      }
       if (!activeUser) {
         main.innerHTML = `
           <div class="ctc-page-enter my-2 md:my-6">
@@ -16098,19 +16104,27 @@ function renderOwnedTeamsPanel() {
       const icon = document.getElementById('ctc-strike-icon');
       const baseButton = 'w-full rounded-full px-4 py-2.5 font-label text-label-md font-semibold';
       if (level >= 3) {
-        if (title) title.textContent = 'Account Suspended';
-        if (body) body.textContent = 'Your account was suspended due to repeated Community Guidelines violations. Please reach out to Customer Care or submit an appeal via email.';
+        if (title) title.textContent = 'Account Suspended (3/3)';
+        if (body) body.textContent = 'Your account has been suspended due to repeated community guideline violations.';
         if (icon) icon.className = 'mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-500';
         if (actions) actions.innerHTML = `
-          <a href="mailto:support@batzilo.com?subject=Appeal%20-%20Community%20Guidelines%20Suspension" class="${baseButton} bg-[#0F2342] text-white">Appeal via Email</a>
-          <button type="button" onclick="signOutCtc()" class="${baseButton} border border-outline-variant text-on-surface-variant">Log Out</button>`;
+          <button type="button" onclick="acknowledgeSuspension()" class="${baseButton} bg-red-600 text-white">OK</button>`;
         modal.dataset.blocking = '1';
       } else if (level === 2) {
         if (title) title.textContent = 'Final Warning (2/3)';
-        if (body) body.textContent = 'Final Warning (2/3): You are repeatedly violating our Community Guidelines. If you send another inappropriate message, your account will be automatically suspended.';
+        if (body) body.textContent = 'Be careful! Second violation detected. One more violation will immediately suspend your account.';
         if (icon) icon.className = 'mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-600';
-        if (actions) actions.innerHTML = `<button type="button" onclick="closeStrikeModal()" class="${baseButton} bg-amber-500 text-white">I Understand / OK</button>`;
+        if (actions) actions.innerHTML = `<button id="ctc-strike-ok" type="button" onclick="closeStrikeModal()" class="${baseButton} bg-amber-500 text-white">OK (10s)</button>`;
         modal.dataset.blocking = '0';
+        // Live 10-second countdown; auto-closes at zero.
+        clearInterval(window.__strikeCountdown);
+        let secondsLeft = 10;
+        window.__strikeCountdown = setInterval(() => {
+          secondsLeft -= 1;
+          const button = document.getElementById('ctc-strike-ok');
+          if (button) button.textContent = 'OK (' + Math.max(0, secondsLeft) + 's)';
+          if (secondsLeft <= 0) { clearInterval(window.__strikeCountdown); closeStrikeModal(); }
+        }, 1000);
       } else {
         if (title) title.textContent = 'Community Guidelines Warning';
         if (body) body.textContent = 'Sorry! Your message goes against our Community Guidelines. Please check and review your text before sending.';
@@ -16125,9 +16139,80 @@ function renderOwnedTeamsPanel() {
     function closeStrikeModal() {
       const modal = document.getElementById('ctc-strike-modal');
       if (!modal || modal.dataset.blocking === '1') return;
+      clearInterval(window.__strikeCountdown);
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       document.getElementById('ctc-chat-input')?.focus();
+    }
+
+    function suspensionScreenActive() {
+      try { return sessionStorage.getItem('batzilo.suspendedScreen') === '1'; } catch (error) { return false; }
+    }
+
+    function showSuspensionScreen() {
+      try { sessionStorage.setItem('batzilo.suspendedScreen', '1'); } catch (error) {}
+    }
+
+    function clearSuspensionScreen() {
+      try { sessionStorage.removeItem('batzilo.suspendedScreen'); } catch (error) {}
+      try { if (/\/account-suspended\/?$/.test(window.location.pathname)) window.history.replaceState({}, '', '/'); } catch (error) {}
+    }
+
+    // Strike 3: acknowledge, sign out, and land on /account-suspended (never
+    // the normal login page).
+    async function acknowledgeSuspension() {
+      showSuspensionScreen();
+      const modal = document.getElementById('ctc-strike-modal');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); modal.dataset.blocking = '0'; }
+      try { await signOutCtc(); } catch (error) { console.error('Sign-out after suspension failed.', error); }
+      try { window.history.replaceState({}, '', '/account-suspended'); } catch (error) {}
+      renderCurrentView();
+    }
+
+    function lookupSuspensionStatus() {
+      const value = (document.getElementById('susp-lookup-input')?.value || '').trim();
+      const box = document.getElementById('susp-lookup-result');
+      if (!box) return;
+      box.classList.remove('hidden');
+      box.innerHTML = value
+        ? `<div class="rounded-xl border border-outline-variant bg-surface-container-low p-3">
+            <p class="font-label text-label-md font-semibold text-on-surface">Status lookup</p>
+            <p class="mt-1 font-body text-body-sm text-on-surface-variant">For privacy, suspension details are not public. Send your Player ID <span class="font-mono">${escapeHtml(value)}</span> to <a class="text-primary underline" href="mailto:support@batzilo.com?subject=Suspension%20details%20request">support@batzilo.com</a> and the moderation panel will share the official violation report.</p>
+          </div>`
+        : `<p class="font-body text-body-sm text-error">Enter your Player ID or email first.</p>`;
+    }
+
+    function renderAccountSuspendedView() {
+      return `
+        <div class="ctc-page-enter mx-auto my-2 w-full max-w-lg md:my-6">
+          <section class="rounded-2xl border border-outline-variant bg-surface p-5 shadow-sm">
+            <div class="flex flex-col items-center text-center">
+              <span class="flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-500"><span class="material-symbols-outlined text-[28px]">shield_lock</span></span>
+              <h1 class="mt-3 font-display text-headline-md font-extrabold text-on-surface">Account Suspended</h1>
+              <p class="mt-1 max-w-sm font-body text-body-sm text-on-surface-variant">Your access to BATZILO has been temporarily restricted due to community policy violations.</p>
+            </div>
+            <div class="mt-4">
+              <h2 class="font-title text-title-sm font-bold text-on-surface">Check your status</h2>
+              <label class="mt-2 flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant">Enter Player ID or Email</span>
+                <div class="flex items-center gap-2">
+                  <input id="susp-lookup-input" type="text" placeholder="e.g. #BZ-84920 or team@email.com" class="min-w-0 flex-1 rounded-xl border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-primary" />
+                  <button type="button" onclick="lookupSuspensionStatus()" class="shrink-0 rounded-xl bg-primary px-4 py-2 font-label text-label-md font-semibold text-on-primary">View</button>
+                </div>
+              </label>
+              <div id="susp-lookup-result" class="mt-3 hidden"></div>
+            </div>
+            <div class="mt-4 rounded-xl border border-outline-variant/60 bg-surface-container-low p-3">
+              <p class="font-label text-label-md font-semibold text-on-surface">Need to review our terms?</p>
+              <button type="button" onclick="navigateTo('community-guidelines')" class="mt-1 inline-flex items-center gap-1 font-body text-body-sm text-primary underline">Read the BATZILO Community Guidelines</button>
+            </div>
+            <div class="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-label text-label-sm">
+              <button type="button" onclick="clearSuspensionScreen(); openCtcSignIn()" class="text-primary underline">Create a New Account</button>
+              <span class="text-on-surface-variant">or</span>
+              <a href="mailto:support@batzilo.com?subject=Account%20Suspension%20Support" class="text-primary underline">Contact Support</a>
+            </div>
+          </section>
+        </div>`;
     }
 
     function openChatSoundSettings() {

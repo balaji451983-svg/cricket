@@ -7,6 +7,10 @@
     {
       "source": "/ai",
       "destination": "/cricket_ai_white_green/code.html"
+    },
+    {
+      "source": "/account-suspended",
+      "destination": "/cricket_team_connect/code.html"
     }
   ]
 }
