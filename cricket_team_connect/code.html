@@ -5996,7 +5996,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
           <div class="flex min-w-0 items-center gap-3">
             <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#A8C4E6] via-[#7FA3D1] to-[#24466F] font-display text-headline-md text-[#2A1A02] ring-2 ring-[#7FA3D1]/30">${teamAvatarMarkup(team) || escapeHtml(team.short || initialsFromName(teamTitle))}</div>
             <div class="min-w-0">
-              <h2 id="ctc-team-modal-title" class="truncate font-display text-headline-md font-extrabold text-on-surface">${escapeHtml(teamTitle)}</h2>
+              <h2 id="ctc-team-modal-title" class="flex items-center gap-1.5 font-display text-headline-md font-extrabold text-on-surface"><span class="min-w-0 truncate">${escapeHtml(teamTitle)}</span>${presenceDotHtml(team.id)}</h2>
               <p class="truncate font-body text-label-md text-on-surface-variant">${escapeHtml(team.location || 'Location not set')} • ${escapeHtml(team.experience || 'Experience not set')}</p>
             </div>
           </div>
@@ -7270,9 +7270,11 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       if (state.currentView !== 'chat') return;
       const esc = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(teamId) : teamId;
       document.querySelectorAll(`[data-online-dot="${esc}"]`).forEach(dot => {
+        dot.setAttribute('aria-label', online ? 'Online' : 'Offline');
+        dot.setAttribute('title', online ? 'Online' : 'Offline');
         dot.innerHTML = online
           ? '<span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75"></span><span class="relative inline-flex h-3 w-3 rounded-full bg-emerald-500"></span>'
-          : '<span class="relative inline-flex h-3 w-3 rounded-full bg-slate-400"></span>';
+          : '<span class="relative inline-flex h-3 w-3 rounded-full bg-[#0F172A]"></span>';
       });
       if (state.activeChatTeamId === teamId) {
         const label = document.getElementById('ctc-chat-presence-label');
@@ -10245,7 +10247,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
                   <span class="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white ${team.available ? 'bg-[#E3EAF6]0' : 'bg-slate-400'}"></span>
                 </div>
                 <div class="min-w-0">
-                  <h3 class="font-title text-title-md text-on-surface truncate">${escapeHtml(team.name)}</h3>
+                  <h3 class="flex items-center gap-1.5 font-title text-title-md text-on-surface"><span class="min-w-0 truncate">${escapeHtml(team.name)}</span>${presenceDotHtml(team.id)}</h3>
                   <p class="font-body text-label-md text-on-surface-variant truncate">${escapeHtml(team.location)}</p>
                 </div>
               </div>
@@ -10396,7 +10398,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
                 ${logo}
               </div>
               <div class="min-w-0 flex-1">
-                <h3 class="truncate font-title text-[14px] font-extrabold leading-tight text-on-surface">${escapeHtml(team.name || 'Unnamed team')}</h3>
+                <h3 class="flex items-center gap-1.5 font-title text-[14px] font-extrabold leading-tight text-on-surface"><span class="min-w-0 truncate">${escapeHtml(team.name || 'Unnamed team')}</span>${presenceDotHtml(rawId)}</h3>
                 <p class="flex items-center gap-0.5 truncate font-body text-[10px] leading-snug text-on-surface-variant"><span class="material-symbols-outlined text-[11px]" aria-hidden="true">location_on</span>${escapeHtml(team.location || 'Location not recorded')}</p>
                 <p class="truncate font-body text-[9.5px] font-medium text-on-surface-variant">Captain: ${escapeHtml(team.captain || 'Not recorded')}</p>
               </div>
@@ -15663,14 +15665,38 @@ function renderOwnedTeamsPanel() {
       return presenceMetasFresh(globalPresenceState[userId]);
     }
 
+    // Team ids travel inside the presence metadata, so any displayed team can
+    // be matched without exposing owner ids on public team rows.
+    function isTeamOnline(teamId) {
+      if (!teamId) return false;
+      const now = Date.now();
+      return Object.values(globalPresenceState).some(metas => (metas || []).some(meta => {
+        const at = Date.parse((meta && meta.online_at) || '');
+        const fresh = Number.isFinite(at) ? now - at < PRESENCE_FRESH_MS : true;
+        return fresh && meta && Array.isArray(meta.team_ids) && meta.team_ids.includes(teamId);
+      }));
+    }
+
+    function teamOnlineStatus(teamId) {
+      return isTeamOnline(teamId) || isUserOnline(peerOwnerIdForTeam(teamId));
+    }
+
+    function presenceDotHtml(teamId, extraClass = '') {
+      if (!teamId) return '';
+      const online = teamOnlineStatus(teamId);
+      return `<span data-online-dot="${escapeHtml(teamId)}" role="status" aria-label="${online ? 'Online' : 'Offline'}" title="${online ? 'Online' : 'Offline'}" class="relative inline-flex h-3 w-3 shrink-0 items-center justify-center rounded-full border-2 border-white ${extraClass}">
+        ${online ? '<span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75"></span><span class="relative inline-flex h-3 w-3 rounded-full bg-emerald-500"></span>' : '<span class="relative inline-flex h-3 w-3 rounded-full bg-[#0F172A]"></span>'}
+      </span>`;
+    }
+
     function refreshChatPresenceUI() {
       if (!activeUser) return;
-      for (const teamId of Object.keys(state.conversations || {})) {
-        updateChatPresence(teamId, isUserOnline(peerOwnerIdForTeam(teamId)));
-      }
-      if (state.activeChatTeamId) {
-        updateChatPresence(state.activeChatTeamId, isUserOnline(peerOwnerIdForTeam(state.activeChatTeamId)));
-      }
+      // One shared source of truth for every place a team is displayed.
+      const teamIds = new Set([
+        ...(state.teams || []).map(team => team.id),
+        ...Object.keys(state.conversations || {})
+      ]);
+      for (const teamId of teamIds) updateChatPresence(teamId, teamOnlineStatus(teamId));
     }
 
     function teardownGlobalPresence() {
@@ -15691,6 +15717,11 @@ function renderOwnedTeamsPanel() {
       teardownGlobalPresence();
       const client = window.CRIC_SUPABASE_CLIENT;
       globalPresenceUserId = activeUser.id;
+      const presenceMeta = () => ({
+        user_id: activeUser.id,
+        team_ids: (state.ownedTeams || []).map(team => team.id).filter(Boolean),
+        online_at: new Date().toISOString()
+      });
       const channel = client.channel('ctc-presence-user-' + activeUser.id, {
         config: { presence: { key: activeUser.id } }
       });
@@ -15704,14 +15735,14 @@ function renderOwnedTeamsPanel() {
           if (status === 'SUBSCRIBED') {
             setChatRealtimeBanner(true);
             try {
-              await channel.track({ user_id: activeUser.id, online_at: new Date().toISOString() });
+              await channel.track(presenceMeta());
             } catch (error) { console.warn('Could not publish presence.', error); }
             clearInterval(presenceHeartbeat);
             // Heartbeat keeps this session fresh and prunes peers whose
             // heartbeat stopped (closed tab / lost connection).
             presenceHeartbeat = setInterval(() => {
               if (!globalPresenceChannel || !activeUser) return;
-              globalPresenceChannel.track({ user_id: activeUser.id, online_at: new Date().toISOString() }).catch(() => {});
+              globalPresenceChannel.track(presenceMeta()).catch(() => {});
               touchChatDeviceLastSeen();
               globalPresenceState = globalPresenceChannel.presenceState();
               refreshChatPresenceUI();
@@ -15914,7 +15945,7 @@ function renderOwnedTeamsPanel() {
           <div class="relative shrink-0">
             <div class="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-[#0F2342] font-display text-[15px] text-white">${teamAvatarMarkup(team) || escapeHtml((team.short || team.name || '?').slice(0, 2).toUpperCase())}</div>
             <span data-online-dot="${escapeHtml(teamId)}" class="absolute -bottom-0.5 -right-0.5 flex h-3 w-3 items-center justify-center rounded-full border-2 border-white">
-              ${online ? '<span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75"></span><span class="relative inline-flex h-3 w-3 rounded-full bg-emerald-500"></span>' : '<span class="relative inline-flex h-3 w-3 rounded-full bg-slate-400"></span>'}
+              ${online ? '<span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75"></span><span class="relative inline-flex h-3 w-3 rounded-full bg-emerald-500"></span>' : '<span class="relative inline-flex h-3 w-3 rounded-full bg-[#0F172A]"></span>'}
             </span>
           </div>
           <div class="min-w-0 flex-1">
@@ -15998,7 +16029,7 @@ function renderOwnedTeamsPanel() {
             <button type="button" onclick="openTeamProfileModal('${escapeHtml(teamId)}')" aria-label="Open team profile" class="relative shrink-0">
               <span class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-[#0F2342] font-display text-[14px] text-white ring-2 ring-[#E2E8F0]">${teamAvatarMarkup(team) || escapeHtml((team.short || team.name || '?').slice(0, 2).toUpperCase())}</span>
               <span data-online-dot="${escapeHtml(teamId)}" class="absolute -bottom-0.5 -right-0.5 flex h-3 w-3 items-center justify-center rounded-full border-2 border-white">
-                ${online ? '<span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75"></span><span class="relative inline-flex h-3 w-3 rounded-full bg-emerald-500"></span>' : '<span class="relative inline-flex h-3 w-3 rounded-full bg-slate-400"></span>'}
+                ${online ? '<span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75"></span><span class="relative inline-flex h-3 w-3 rounded-full bg-emerald-500"></span>' : '<span class="relative inline-flex h-3 w-3 rounded-full bg-[#0F172A]"></span>'}
               </span>
             </button>
             <button type="button" onclick="openTeamProfileModal('${escapeHtml(teamId)}')" class="min-w-0 flex-1 text-left">
@@ -16006,7 +16037,14 @@ function renderOwnedTeamsPanel() {
               <p id="ctc-chat-presence-label" class="truncate font-body text-[11px] ${online ? 'text-emerald-600' : 'text-slate-500'}">${online ? 'Online' : (chatLastSeenLabel(conv.peerLastSeenAt) || 'Offline')}</p>
             </button>
             <div class="flex shrink-0 items-center gap-1">
-              <button type="button" onclick="openTeamContact()" aria-label="Contact captain" title="Contact captain" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#0F2342] transition-colors hover:bg-[#F1F5F9]"><span class="material-symbols-outlined text-[19px]">contact_phone</span></button>
+              <button type="button" onclick="openTeamContact()" aria-label="Contact captain" title="Contact" class="group inline-flex h-9 w-9 items-center justify-center rounded-full text-[#0F2342] transition-all duration-150 hover:bg-[#E8EEF7] hover:text-[#0B1B33] active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2342]/30">
+                <svg viewBox="0 0 24 24" class="h-[18px] w-[18px] transition-transform duration-150 group-hover:-rotate-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 2v2"/><path d="M16 2v2"/>
+                  <rect x="3" y="4" width="18" height="18" rx="3"/>
+                  <circle cx="12" cy="11" r="3"/>
+                  <path d="M17.5 22a5.5 5.5 0 0 0-11 0"/>
+                </svg>
+              </button>
               <button type="button" onclick="openQActionPanel()" aria-label="Q Action assistant" title="Q Action" class="inline-flex h-9 items-center gap-1 rounded-full bg-[#0F2342] px-2.5 text-white transition-colors hover:bg-[#16345E]"><span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1">bolt</span><span class="hidden font-label text-[11px] font-semibold sm:inline">Q Action</span></button>
               <button type="button" onclick="toggleChatHeaderMenu()" aria-label="More chat options" aria-expanded="${chatHeaderMenuOpen}" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#0F2342] transition-colors hover:bg-[#F1F5F9]"><span class="material-symbols-outlined text-[19px]">more_vert</span></button>
             </div>
@@ -16131,7 +16169,7 @@ function renderOwnedTeamsPanel() {
       resetChatIdleTimer();
       if (state.activeChatTeamId) resyncChat(state.activeChatTeamId);
     });
-    window.addEventListener('pagehide', () => { touchChatDeviceLastSeen(true); });
+    window.addEventListener('pagehide', () => { touchChatDeviceLastSeen(true); try { globalPresenceChannel && globalPresenceChannel.untrack(); } catch (error) {} });
 
     function markAllNotificationsRead() {
       state.notifications.forEach(n => { n.read = true; n.readAt = n.readAt || new Date().toISOString(); });
