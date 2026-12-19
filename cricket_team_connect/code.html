@@ -2645,6 +2645,8 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
     let matchRequestSubmitting = false;
     let matchCancellationSubmitting = false;
     let cancellationResponding = false;
+    // Guards against repeated clicks / concurrent responses on the same request.
+    const requestResponsesInFlight = new Set();
     let myTeamSaving = false;
     let myTeamSlotSaving = false;
     let myTeamSlotFeedback = '';
@@ -3011,10 +3013,12 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
     }
 
     function titleCaseStatus(value) {
-      return ({ pending: 'Pending', accepted: 'Accepted', rejected: 'Rejected', cancelled: 'Cancelled' })[value] || value;
+      return ({ pending: 'Pending', accepted: 'Accepted', rejected: 'Rejected', cancelled: 'Cancelled', expired: 'Expired' })[value] || value;
     }
 
     function indiaDateTimeParts(value) {
+      const parsed = value instanceof Date ? value : new Date(value);
+      if (value == null || value === '' || Number.isNaN(parsed.getTime())) return { date: '', time: '' };
       const parts = new Intl.DateTimeFormat('en-CA', {
         timeZone: 'Asia/Kolkata',
         year: 'numeric',
@@ -3023,7 +3027,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
         hour: '2-digit',
         minute: '2-digit',
         hourCycle: 'h23'
-      }).formatToParts(new Date(value));
+      }).formatToParts(parsed);
       const get = type => parts.find(part => part.type === type)?.value || '';
       return {
         date: `${get('year')}-${get('month')}-${get('day')}`,
@@ -3068,6 +3072,47 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
       const start = matchStartMs(match);
       if (!Number.isFinite(start)) return NaN;
       return start + (Number(match && match.durationMinutes) || 90) * 60000;
+    }
+
+    // A confirmed match always has a calendar date. Its start time is optional:
+    // when no time has been agreed yet, match.time / match.scheduledAt are empty.
+    function matchScheduleDate(match) {
+      if (!match) return '';
+      if (match.date) return String(match.date).slice(0, 10);
+      return match.scheduledAt ? indiaDateTimeParts(match.scheduledAt).date : '';
+    }
+
+    function matchScheduleTime(match) {
+      if (!match) return '';
+      if (match.time) return String(match.time);
+      return match.scheduledAt ? indiaDateTimeParts(match.scheduledAt).time : '';
+    }
+
+    function matchScheduleSortValue(match) {
+      if (!match) return Number.MAX_SAFE_INTEGER;
+      const raw = match.scheduledAt ? Date.parse(match.scheduledAt) : NaN;
+      if (Number.isFinite(raw)) return raw;
+      const date = matchScheduleDate(match);
+      if (!date) return Number.MAX_SAFE_INTEGER;
+      const fallback = Date.parse(`${date}T${matchScheduleTime(match) || '23:59'}:59+05:30`);
+      return Number.isFinite(fallback) ? fallback : Number.MAX_SAFE_INTEGER;
+    }
+
+    function compareMatchesBySchedule(a, b, descending = false) {
+      const diff = matchScheduleSortValue(a) - matchScheduleSortValue(b);
+      return descending ? -diff : diff;
+    }
+
+    // Cancellation closes 30 minutes before an agreed start time. A date-only
+    // match has no agreed time yet, so the 30-minute cutoff never applies to it.
+    function cancellationDeadlineMs(match) {
+      const start = matchStartMs(match);
+      return Number.isFinite(start) ? start - 30 * 60000 : NaN;
+    }
+
+    function cancellationDeadlinePassed(match) {
+      const deadline = cancellationDeadlineMs(match);
+      return Number.isFinite(deadline) && serverNow() >= deadline;
     }
 
     function countdownParts(msRemaining) {
@@ -3617,21 +3662,44 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
         client.from('teams')
           .select('id,name,logo_path,avatar,ground_map_url,captain_name,roster,location,format,ball_type,available,available_dates,preferred_ground,players_count,experience,description')
           .neq('owner_id', user.id).eq('available', true).is('archived_at', null).order('created_at', { ascending: false }).limit(100),
-        // respond_by only exists after the lifecycle migration. Fall back to the
-        // legacy column set so the app keeps working on an un-migrated project.
+        // respond_by only exists after the lifecycle migration and proposed_date
+        // only exists after the date-only acceptance migration. Try the richest
+        // column set first and fall back gracefully on an un-migrated project.
         (async () => {
-          const base = 'id,created_at,created_by,source_team_id,target_team_id,proposed_at,duration_minutes,overs,playing_xi_size,venue,status,message,format,match_type,source_team:teams!match_requests_source_team_id_fkey(id,name,location,format,captain_name),target_team:teams!match_requests_target_team_id_fkey(id,name,location,format,captain_name)';
-          const withDeadline = await client.from('match_requests')
-            .select('id,created_at,created_by,source_team_id,target_team_id,proposed_at,duration_minutes,overs,playing_xi_size,venue,status,message,format,match_type,respond_by,source_team:teams!match_requests_source_team_id_fkey(id,name,location,format,captain_name),target_team:teams!match_requests_target_team_id_fkey(id,name,location,format,captain_name)')
-            .order('created_at', { ascending: false }).limit(100);
-          if (!withDeadline.error) return withDeadline;
-          console.warn('match_requests.respond_by is unavailable; run the lifecycle migration. Falling back without it.', withDeadline.error);
-          return client.from('match_requests').select(base)
-            .order('created_at', { ascending: false }).limit(100);
+          const teamJoin = 'source_team:teams!match_requests_source_team_id_fkey(id,name,location,format,captain_name),target_team:teams!match_requests_target_team_id_fkey(id,name,location,format,captain_name)';
+          const base = 'id,created_at,created_by,source_team_id,target_team_id,proposed_at,duration_minutes,overs,playing_xi_size,venue,status,message,format,match_type';
+          const columnSets = [
+            `${base},respond_by,proposed_date`,
+            `${base},proposed_date`,
+            `${base},respond_by`,
+            base
+          ];
+          let lastResult = null;
+          for (const columns of columnSets) {
+            const result = await client.from('match_requests')
+              .select(`${columns},${teamJoin}`)
+              .order('created_at', { ascending: false }).limit(100);
+            if (!result.error) return result;
+            lastResult = result;
+            if (!/respond_by|proposed_date/i.test(String(result.error.message || ''))) return result;
+          }
+          console.warn('match_requests lifecycle/date columns are unavailable; run the latest migrations. Falling back without them.', lastResult && lastResult.error);
+          return lastResult;
         })(),
-        client.from('matches')
-          .select('id,created_by,home_team_id,away_team_id,match_request_id,scheduled_at,duration_minutes,overs,playing_xi_size,cancelled_by_team_id,cancelled_at,venue,status,result,format,match_type,ticket_id,match_display_id,ticket_token,confirmed_at,started_at,home_team:teams!matches_home_team_id_fkey(id,name,captain_name,ball_type,logo_path,avatar,location,preferred_ground),away_team:teams!matches_away_team_id_fkey(id,name,captain_name,ball_type,logo_path,avatar,location,preferred_ground)')
-          .order('scheduled_at', { ascending: false }).limit(100),
+        // scheduled_date exists after the date-only acceptance migration; fall
+        // back to the legacy column set when it has not been applied yet.
+        (async () => {
+          const teamJoin = 'home_team:teams!matches_home_team_id_fkey(id,name,captain_name,ball_type,logo_path,avatar,location,preferred_ground),away_team:teams!matches_away_team_id_fkey(id,name,captain_name,ball_type,logo_path,avatar,location,preferred_ground)';
+          const base = 'id,created_by,home_team_id,away_team_id,match_request_id,scheduled_at,duration_minutes,overs,playing_xi_size,cancelled_by_team_id,cancelled_at,venue,status,result,format,match_type,ticket_id,match_display_id,ticket_token,confirmed_at,started_at';
+          const withDate = await client.from('matches')
+            .select(`${base},scheduled_date,${teamJoin}`)
+            .order('scheduled_at', { ascending: false }).limit(100);
+          if (!withDate.error) return withDate;
+          if (!/scheduled_date/i.test(String(withDate.error.message || ''))) return withDate;
+          console.warn('matches.scheduled_date is unavailable; run the date-only acceptance migration. Falling back without it.', withDate.error);
+          return client.from('matches').select(`${base},${teamJoin}`)
+            .order('scheduled_at', { ascending: false }).limit(100);
+        })(),
         client.from('match_scoreboards')
           .select('match_id,status,current_innings,target,result')
           .limit(100),
@@ -3811,6 +3879,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
         const outgoing = row.created_by === user.id;
         const team = outgoing ? row.target_team : row.source_team;
         const proposed = row.proposed_at ? indiaDateTimeParts(row.proposed_at) : null;
+        // The date is stored independently of the optional start time, so a
+        // request sent with a date and no time keeps its date.
+        const requestDate = row.proposed_date || (proposed ? proposed.date : '');
         return {
           id: row.id,
           direction: outgoing ? 'outgoing' : 'incoming',
@@ -3823,7 +3894,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
           teamName: team?.name || 'Cricket team',
           teamShort: initialsFromName(team?.name),
           captain: team?.captain_name || '',
-          date: proposed ? proposed.date : '',
+          date: requestDate,
           time: proposed ? proposed.time : '',
           durationMinutes: Number(row.duration_minutes) || 90,
           overs: Number(row.overs) || 20,
@@ -3839,11 +3910,15 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
       next.matches = (matchesResult.data || []).map(row => {
         const home = ownedTeamIds.has(row.home_team_id);
         const opponent = home ? row.away_team : row.home_team;
-        const scheduled = indiaDateTimeParts(row.scheduled_at);
+        // scheduled_at is optional (time to be agreed); scheduled_date is the
+        // authoritative match date and is null-safe when the time is absent.
+        const scheduled = row.scheduled_at ? indiaDateTimeParts(row.scheduled_at) : { date: '', time: '' };
+        const matchDate = row.scheduled_date || scheduled.date || '';
         return {
           id: row.id,
           homeTeamId: row.home_team_id,
           awayTeamId: row.away_team_id,
+          matchRequestId: row.match_request_id || null,
           opponentId: home ? row.away_team_id : row.home_team_id,
           opponentName: opponent?.name || 'Cricket team',
           opponentShort: initialsFromName(opponent?.name),
@@ -3858,9 +3933,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
           homeTeamLocation: row.home_team?.location || '',
           awayTeamLocation: row.away_team?.location || '',
           ballType: row.home_team?.ball_type || row.away_team?.ball_type || '',
-          date: scheduled.date,
-          time: scheduled.time,
-          scheduledAt: row.scheduled_at,
+          date: matchDate,
+          time: scheduled.time || '',
+          scheduledAt: row.scheduled_at || null,
           durationMinutes: Number(row.duration_minutes) || 90,
           overs: Number(row.overs) || 20,
           playingXiSize: Number(row.playing_xi_size) || 11,
@@ -4830,6 +4905,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
         'Match Confirmed': 'bg-success-container text-on-success-container',
         'Rejected': 'bg-error-container text-on-error-container',
         'Cancelled': 'bg-error-container text-on-error-container',
+        'Expired': 'bg-surface-container text-on-surface-variant',
         'Completed': 'bg-surface-container-high text-on-surface-variant'
       };
       const cls = map[status] || 'bg-surface-container text-on-surface-variant';
@@ -4979,15 +5055,22 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
       if (String(error?.code || '') === 'PGRST202' || /could not find the function|schema cache/i.test(message)) {
         return 'Match slot saving is not available yet. Apply the latest Supabase migration, then retry.';
       }
+      if (/failed to fetch|networkerror|load failed|network request failed/i.test(message)) {
+        return 'Could not reach the match service. Check your connection and retry.';
+      }
+      if (message.includes('AUTHENTICATION_REQUIRED')) return 'Sign in again before responding to match requests.';
       if (message.includes('TEAM_COOLDOWN_ACTIVE')) return 'This team is cooling down and cannot book or accept a match yet.';
       if (message.includes('TEAM_MATCH_SLOT_OVERLAP')) return 'This time overlaps another pending request or confirmed match. Choose another slot.';
       if (message.includes('INVALID_MATCH_DURATION')) return 'Choose a match duration between 1 and 3 hours.';
       if (message.includes('MATCH_MUST_FIT_04_00_TO_20_00')) return 'The full match must fit between 4:00 AM and 8:00 PM India time.';
+      if (message.includes('MATCH_DATE_REQUIRED')) return 'This match request does not include a match date. Ask the opponent to send a new request with a date.';
       if (message.includes('MATCH_DATE_NOT_AVAILABLE_FOR_BOTH_TEAMS')) return 'That date is not available for both teams. Choose another date.';
       if (message.includes('MATCH_SLOT_NOT_WITHIN_TEAM_AVAILABILITY')) return 'That time no longer fits both teams’ saved availability. Refresh and choose another slot.';
       if (message.includes('TEAM_MATCH_SLOT_TEAM_NOT_FOUND') || message.includes('TEAM_MATCH_SLOT_ACCESS_DENIED')) return 'This team no longer allows match slot changes. Refresh and try again.';
+      if (message.includes('MATCH_REQUEST_TEAM_ACCESS_DENIED')) return 'One of the teams is not currently available for match requests.';
       if (message.includes('INVALID_MATCH_SLOT')) return 'Choose a one-hour start time between 4:00 AM and 8:00 PM India time.';
-      if (message.includes('MATCH_DATE_IN_PAST') || message.includes('MATCH_SLOT_IN_PAST')) return 'Choose a future match date and start time.';
+      if (message.includes('INVALID_MATCH_SCHEDULE')) return 'The match request does not have a valid match date. Refresh and check the request date.';
+      if (message.includes('MATCH_DATE_IN_PAST') || message.includes('MATCH_SLOT_IN_PAST')) return 'Choose a future match date.';
       if (message.includes('AVAILABILITY_DATE_NOT_IN_TEAM_DATES')) return 'Add each time window’s date to Available Match Dates before saving.';
       if (message.includes('TEAM_AVAILABILITY_WINDOWS_OVERLAP')) return 'Time windows for the same date cannot overlap.';
       if (message.includes('INVALID_TEAM_AVAILABILITY_WINDOW')) return 'Use 30-minute time increments between 4:00 AM and 8:00 PM.';
@@ -4995,10 +5078,41 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
       if (message.includes('MATCH_DURATION_DOES_NOT_MATCH_OVERS')) return 'The match duration must match the selected overs. Refresh and choose the slot again.';
       if (message.includes('CANCELLATION_DEADLINE_PASSED')) return 'Cancellation is disabled within 30 minutes of the match start.';
       if (message.includes('MATCH_REQUEST_NOT_PENDING')) return 'This request has already been handled. Refresh and try again.';
+      if (message.includes('MATCH_REQUEST_EXPIRED')) return 'This match request has expired. The 24-hour acceptance window has closed.';
+      if (message.includes('ONLY_TARGET_TEAM_OWNER_CAN_RESPOND')) return 'Only the owner of the invited team can respond to this match request.';
+      if (message.includes('REQUEST_SOURCE_TEAM_UNAVAILABLE')) return 'The team that sent this request is no longer available.';
+      if (message.includes('MATCH_TEAM_NOT_FOUND')) return 'One of the teams could not be found or has been archived.';
+      if (message.includes('SAME_TEAM_NOT_ALLOWED')) return 'A team cannot play a match against itself.';
+      if (message.includes('MATCH_REQUEST_DETAILS_MISMATCH')) return 'The match request details no longer match. Refresh and check the request date.';
+      if (message.includes('MATCH_CREATOR_MUST_OWN_HOME_TEAM')) return 'Only the owner of the home team can confirm this match.';
+      if (message.includes('MATCH_MUST_REFERENCE_ACCEPTED_REQUEST')) return 'This match request must be accepted before the match can be created.';
       if (message.includes('TEAM_DAILY_BOOKING_LIMIT_REACHED')) return 'Each team can have at most 2 confirmed matches on the same date. Choose another date.';
       if (message.includes('CALL_REQUEST_ALREADY_PENDING')) return 'A contact request is already waiting in this conversation.';
       if (message.includes('CALL_REQUEST_NOT_PENDING')) return 'This call request has already been handled. Refresh the conversation.';
       return message || 'The match action could not be completed. Please retry.';
+    }
+
+    // Human summary of a request's schedule where the time is optional: a
+    // date-only request never renders an empty "•  •" fragment.
+    function requestScheduleSummary(req) {
+      if (!req) return '';
+      const parts = [
+        req.date || 'Date to be agreed',
+        req.time || 'Time to be agreed'
+      ];
+      if (req.format) parts.push(req.format);
+      return parts.join(' • ');
+    }
+
+    // Human summary of a confirmed match's schedule where the time is optional.
+    function matchScheduleSummary(match) {
+      if (!match) return '';
+      const parts = [
+        matchScheduleDate(match) || 'Date to be agreed',
+        matchScheduleTime(match) || 'Time to be agreed'
+      ];
+      if (match.format) parts.push(match.format);
+      return parts.join(' • ');
     }
 
     function setDefaultRequestDate(team) {
@@ -5101,6 +5215,36 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
       });
     }
 
+    // Inserts a match request and selects back the saved row. Optional columns
+    // added by later migrations (respond_by for the 24h deadline, proposed_date
+    // for date-only requests) are attempted first and dropped gracefully on an
+    // un-migrated project so sending a request never blocks on schema drift.
+    async function insertMatchRequestRow(client, insertRow, selectColumns = 'id,created_at,respond_by') {
+      let includeDate = Object.prototype.hasOwnProperty.call(insertRow, 'proposed_date');
+      let includeDeadline = /respond_by/.test(selectColumns);
+      let lastResult = { data: null, error: null };
+      for (let attempt = 0; attempt < 4; attempt += 1) {
+        const row = { ...insertRow };
+        if (!includeDate) delete row.proposed_date;
+        const select = includeDeadline ? 'id,created_at,respond_by' : 'id,created_at';
+        lastResult = await client.from('match_requests').insert(row).select(select).single();
+        if (!lastResult.error) return { data: lastResult.data, error: null };
+        const message = String(lastResult.error.message || '');
+        const missingDeadline = /respond_by/i.test(message) && includeDeadline;
+        const missingDate = /proposed_date/i.test(message) && includeDate;
+        if (!missingDeadline && !missingDate) return { data: null, error: lastResult.error };
+        if (missingDeadline) {
+          includeDeadline = false;
+          console.warn('match_requests.respond_by is unavailable; retrying the match request with client-side deadline tracking.', lastResult.error);
+        }
+        if (missingDate) {
+          includeDate = false;
+          console.warn('match_requests.proposed_date is unavailable; run the date-only acceptance migration.', lastResult.error);
+        }
+      }
+      return { data: null, error: lastResult.error };
+    }
+
     async function submitMatchRequest(e) {
       e.preventDefault();
       if (matchRequestSubmitting) return;
@@ -5155,34 +5299,40 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
       if (submitLabel) submitLabel.textContent = 'Sending…';
       try {
         const requestMessage = message || 'Would love to schedule a match with your squad!';
-        const { data: savedRequest, error: requestError } = await window.CRIC_SUPABASE_CLIENT
-          .from('match_requests')
-          .insert({
-            created_by: activeUser.id,
-            source_team_id: state.myTeam.id,
-            target_team_id: team.id,
-            proposed_at: date && time ? indiaDateTimeToIso(date, time) : null,
-            duration_minutes: durationMinutes,
-            overs,
-            playing_xi_size: playingXiSize,
-            venue: ground,
-            status: 'pending',
-            message: requestMessage,
-            format,
-            match_type: matchType
-          })
-          .select('id')
-          .single();
+        // The date is stored in its own column so a request with a date and no
+        // agreed start time keeps its date. proposed_at stays NULL until a
+        // start time is chosen; acceptance only validates the date.
+        const insertRow = {
+          created_by: activeUser.id,
+          source_team_id: state.myTeam.id,
+          target_team_id: team.id,
+          proposed_date: date || null,
+          proposed_at: date && time ? indiaDateTimeToIso(date, time) : null,
+          duration_minutes: durationMinutes,
+          overs,
+          playing_xi_size: playingXiSize,
+          venue: ground,
+          status: 'pending',
+          message: requestMessage,
+          format,
+          match_type: matchType
+        };
+        const { data: savedRequest, error: requestError } = await insertMatchRequestRow(window.CRIC_SUPABASE_CLIENT, insertRow);
         if (requestError) {
           console.error('Could not send the match request.', requestError);
           showToast(matchOperationErrorMessage(requestError), 'error');
           return;
         }
 
+        const nowIso = new Date().toISOString();
+        const createdAt = savedRequest?.created_at || nowIso;
         const newReq = {
           id: savedRequest.id,
           direction: 'outgoing',
           teamId: team.id,
+          requestDate: indiaDateTimeParts(createdAt).date,
+          createdAt,
+          respondBy: savedRequest?.respond_by || new Date(Date.parse(createdAt) + 24 * 3600000).toISOString(),
           sourceTeamId: state.myTeam.id,
           targetTeamId: team.id,
           teamName: team.name,
@@ -5205,7 +5355,9 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
         requestSlotsLoading = false;
         requestAvailableSlots = [];
         closeModal('ctc-request-modal');
-        showToast(date && time ? `Match request sent to ${team.name} for ${formatIndiaDateLong(date)} at ${formatTime12h(time)}.` : `Match request sent to ${team.name}.`, 'send');
+        showToast(date
+          ? `Match request sent to ${team.name} for ${formatIndiaDateLong(date)}${time ? ` at ${formatTime12h(time)}` : ' (time to be agreed)'}.`
+          : `Match request sent to ${team.name}.`, 'send');
         renderCurrentView();
       } finally {
         matchRequestSubmitting = false;
@@ -5215,6 +5367,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
     }
 
     async function respondToRequest(reqId, accept) {
+      // Repeated clicks / concurrent responses on the same request are ignored
+      // while the first one is in flight. The backend also locks the pending
+      // request row, so only one match can ever be created.
+      if (requestResponsesInFlight.has(reqId)) return;
       const req = state.matchRequests.find(r => r.id === reqId);
       if (!req || req.direction !== 'incoming' || req.status !== 'Pending') return;
       if (requestDeadlinePassed(req)) {
@@ -5227,35 +5383,87 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
           showToast(`You cannot accept a match request for ${formatRemainingCooldown(cooldown.expiresAt)}.`, 'error');
           return;
         }
-        if (confirmedMatchCountForTeamOnDate(req.targetTeamId, req.date) >= 2) {
+        // Acceptance validates the DATE only. Time is optional and agreed later
+        // in chat, so a missing or different time never blocks acceptance here.
+        if (req.date && confirmedMatchCountForTeamOnDate(req.targetTeamId, req.date) >= 2) {
           showToast('This team already has 2 confirmed matches on that date. Choose another date for the next booking.', 'error');
           return;
         }
       }
 
-      const { data, error } = await window.CRIC_SUPABASE_CLIENT.rpc('respond_to_match_request', {
-        p_request_id: req.id,
-        p_accept: accept
-      });
-      if (error) {
-        console.error('Could not respond to the match request.', error);
-        showToast(matchOperationErrorMessage(error), 'error');
-        return;
-      }
+      requestResponsesInFlight.add(reqId);
+      const setButtonsBusy = busy => {
+        document.querySelectorAll(`[data-request-action="${reqId}"]`).forEach(button => {
+          if (busy) {
+            button.dataset.wasDisabled = button.disabled ? '1' : '';
+            button.disabled = true;
+            button.classList.add('opacity-60', 'pointer-events-none');
+          } else {
+            button.disabled = button.dataset.wasDisabled === '1';
+            button.classList.remove('opacity-60', 'pointer-events-none');
+          }
+        });
+      };
+      setButtonsBusy(true);
       try {
-        await loadAccountState(activeUser);
-      } catch (loadError) {
-        console.error('The request response succeeded, but account data could not be refreshed.', loadError);
-        showToast('The request was processed, but the latest account data could not be loaded. Refresh the page.', 'error');
-        return;
-      }
-      if (accept && data?.match_id) {
-        const confirmedMatch = state.matches.find(match => match.id === data.match_id);
-        await openChatWithTeam(req.teamId);
+        let data = null;
+        let error = null;
+        try {
+          ({ data, error } = await window.CRIC_SUPABASE_CLIENT.rpc('respond_to_match_request', {
+            p_request_id: req.id,
+            p_accept: accept
+          }));
+        } catch (rpcError) {
+          error = rpcError;
+        }
+        if (error) {
+          console.error('Could not respond to the match request.', error);
+          showToast(matchOperationErrorMessage(error), 'error');
+          // If the request state changed elsewhere (already handled, expired,
+          // not the right owner, date rejected by the backend), resync so the
+          // screen cannot stay stale or allow a second attempt on old data.
+          const rawMessage = String(error?.message || '');
+          const shouldResync = /MATCH_REQUEST_NOT_PENDING|MATCH_REQUEST_EXPIRED|ONLY_TARGET_TEAM_OWNER_CAN_RESPOND|REQUEST_SOURCE_TEAM_UNAVAILABLE|MATCH_REQUEST_DETAILS_MISMATCH|MATCH_REQUEST_TEAM_ACCESS_DENIED|MATCH_TEAM_NOT_FOUND|MATCH_DATE_IN_PAST|MATCH_DATE_REQUIRED|INVALID_MATCH_SCHEDULE/.test(rawMessage);
+          if (shouldResync && activeUser) {
+            try {
+              await loadAccountState(activeUser);
+            } catch (loadError) {
+              console.error('Could not refresh account data after a failed request response.', loadError);
+            }
+          }
+          return;
+        }
+
+        try {
+          await loadAccountState(activeUser);
+        } catch (loadError) {
+          console.error('The request response succeeded, but account data could not be refreshed.', loadError);
+          showToast('The request was processed, but the latest account data could not be loaded. Refresh the page.', 'error');
+          return;
+        }
+
+        if (!accept) {
+          showToast(`Request from ${req.teamName} declined.`, 'cancel');
+          return;
+        }
+
+        // The accepted request now has one confirmed match visible to both
+        // teams. Find it by the id returned by the RPC (fallback: request id).
+        const confirmedMatch = state.matches.find(match => match.id === data?.match_id)
+          || state.matches.find(match => match.matchRequestId === req.id)
+          || null;
+        // Opening the team chat is best-effort: a chat hiccup must never hide
+        // the confirmed match or its pass.
+        try {
+          await openChatWithTeam(req.teamId);
+        } catch (chatError) {
+          console.error('Match accepted, but the team chat could not be opened.', chatError);
+        }
         if (confirmedMatch) showMatchPassConfirmation(confirmedMatch);
         else showToast('Match confirmed. Open your matches to view the pass.', 'verified');
-      } else {
-        showToast(`Request from ${req.teamName} declined.`, 'cancel');
+      } finally {
+        requestResponsesInFlight.delete(reqId);
+        setButtonsBusy(false);
       }
     }
 
@@ -5284,7 +5492,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
     async function cancelConfirmedMatch(matchId) {
       const m = state.matches.find(x => x.id === matchId);
       if (!m || m.status !== 'Match Confirmed') return;
-      if (serverNow() >= Date.parse(m.scheduledAt) - 30 * 60000) {
+      if (cancellationDeadlinePassed(m)) {
         showToast('Cancellation is disabled within 30 minutes of the match start.', 'error');
         return;
       }
@@ -5300,10 +5508,15 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
       document.getElementById('cancel-other-reason').value = '';
       document.getElementById('cancel-other-wrap').classList.add('hidden');
       document.getElementById('cancel-other-wrap').classList.remove('flex');
-      const deadline = new Date(Date.parse(m.scheduledAt) - 30 * 60000);
-      const deadlineParts = indiaDateTimeParts(deadline);
+      const deadlineMs = cancellationDeadlineMs(m);
+      const deadlineText = Number.isFinite(deadlineMs)
+        ? (() => {
+            const deadlineParts = indiaDateTimeParts(new Date(deadlineMs));
+            return `Request before ${deadlineParts.date} ${deadlineParts.time} India time.`;
+          })()
+        : 'No start time has been agreed yet, so cancellation stays open until the teams agree one.';
       document.getElementById('ctc-cancel-deadline').textContent =
-        `Request before ${deadlineParts.date} ${deadlineParts.time} India time. The opposing team must approve it.`;
+        `${deadlineText} The opposing team must approve it.`;
       openModal('ctc-cancel-modal');
     }
 
@@ -5575,7 +5788,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
               </div>
             ` : `
               ${detailRow('event', 'Next Match', nextUpcoming ? escapeHtml(formatIndiaDateLong(nextUpcoming.date)) : 'None scheduled')}
-              ${detailRow('schedule', 'Start Time', nextUpcoming && nextUpcoming.time ? escapeHtml(formatTime12h(nextUpcoming.time)) : 'Not scheduled')}
+              ${detailRow('schedule', 'Start Time', nextUpcoming ? (nextUpcoming.time ? escapeHtml(formatTime12h(nextUpcoming.time)) : 'Time to be agreed') : 'Not scheduled')}
               ${detailRow('event_available', 'Available Dates', (team.availableDates || []).length ? escapeHtml((team.availableDates || []).join(', ')) : 'Not provided')}
               ${detailRow('call', 'Contact', isMine ? escapeHtml(team.contact || 'Not shared') : 'Contact not shared')}
               ${detailRow('map', 'Ground Map', team.groundMapUrl ? `<a href="${escapeHtml(team.groundMapUrl)}" target="_blank" rel="noopener noreferrer" class="text-primary underline">Open map</a>` : 'Not provided')}
@@ -5679,9 +5892,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
       const cancellationRequest = state.matchCancellationRequests.find(request =>
         request.matchId === m.id && request.status === 'pending'
       );
-      const cancellationAllowed = m.status === 'Match Confirmed'
-        && serverNow() < Date.parse(m.scheduledAt) - 30 * 60000;
-      const cancellationDeadlinePassed = serverNow() >= Date.parse(m.scheduledAt) - 30 * 60000;
+      // A date-only confirmed match has no agreed start time yet, so the
+      // 30-minute cancellation cutoff does not apply until a time exists.
+      const cancelWindowClosed = cancellationDeadlinePassed(m);
+      const cancellationAllowed = m.status === 'Match Confirmed' && !cancelWindowClosed;
       const confirmedParts = m.confirmedAt ? indiaDateTimeParts(m.confirmedAt) : null;
       const scheduledParts = m.scheduledAt ? indiaDateTimeParts(m.scheduledAt) : { date: '', time: '' };
       const end = matchEndScheduledAt(m);
@@ -5693,7 +5907,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
         ['Duration', m.durationMinutes ? `${m.durationMinutes} minutes` : ''],
         ['Playing XI', m.playingXiSize ? `${m.playingXiSize} players` : ''],
         ['Match date', scheduledParts.date || m.date],
-        ['Start time', scheduledParts.time || m.time],
+        ['Start time', scheduledParts.time || m.time || (m.date ? 'Time to be agreed' : '')],
         ['End time', endParts.time],
         ['Ground', m.ground],
         ['Ball type', m.ballType],
@@ -5771,12 +5985,12 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
             <div class="mt-2 rounded-lg border border-warning/40 bg-warning-container/30 p-3">
               <p class="font-title text-title-md text-on-surface">Cancellation approval ${cancellationRequest.direction === 'incoming' ? 'requested' : 'pending'}</p>
               <p class="font-body text-body-sm text-on-surface-variant">${escapeHtml(cancellationRequest.reason)}${cancellationRequest.otherReason ? `: ${escapeHtml(cancellationRequest.otherReason)}` : ''}</p>
-              ${cancellationRequest.direction === 'incoming' && !cancellationDeadlinePassed ? `
+              ${cancellationRequest.direction === 'incoming' && !cancelWindowClosed ? `
                 <div class="mt-3 flex flex-wrap gap-2">
                   <button type="button" onclick="respondToCancellation('${cancellationRequest.id}', true, this)" class="rounded-full bg-primary px-4 py-2 text-label-md text-on-primary transition-all hover:opacity-90 active:scale-95 disabled:opacity-60">Approve cancellation</button>
                   <button type="button" onclick="respondToCancellation('${cancellationRequest.id}', false, this)" class="rounded-full border border-error/40 px-4 py-2 text-label-md text-error transition-all hover:bg-error/10 active:scale-95 disabled:opacity-60">Reject</button>
                 </div>
-              ` : cancellationDeadlinePassed
+              ` : cancelWindowClosed
                 ? '<p class="mt-2 text-label-sm text-on-surface-variant">Response deadline passed; match remains scheduled.</p>'
                 : ''}
             </div>
@@ -6771,14 +6985,21 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
 
     function upcomingConfirmedMatch() {
       const now = Date.now();
+      const today = indiaToday();
       return state.matches
-        .filter(match => match.status === 'Match Confirmed' && match.ticketToken && match.scheduledAt)
+        .filter(match => match.status === 'Match Confirmed' && match.ticketToken && (match.scheduledAt || matchScheduleDate(match)))
         .filter(match => {
-          const startsAt = Date.parse(match.scheduledAt);
-          const endsAt = startsAt + (Number(match.durationMinutes) || 90) * 60000;
-          return Number.isFinite(startsAt) && endsAt >= now;
+          const startsAt = Date.parse(match.scheduledAt || '');
+          if (Number.isFinite(startsAt)) {
+            const endsAt = startsAt + (Number(match.durationMinutes) || 90) * 60000;
+            return endsAt >= now;
+          }
+          // Date-only confirmed match (time to be agreed): upcoming while its
+          // calendar date is today or later.
+          const date = matchScheduleDate(match);
+          return Boolean(date) && date >= today;
         })
-        .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt))[0] || null;
+        .sort((a, b) => compareMatchesBySchedule(a, b))[0] || null;
     }
 
     function matchVerificationUrl(match) {
@@ -6896,7 +7117,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
         ['Match ID', match.matchDisplayId],
         ['Match Pass ID', match.ticketId],
         ['Match date', scheduled.date || match.date],
-        ['Start time', scheduled.time || match.time],
+        ['Start time', scheduled.time || match.time || (match.date ? 'Time to be agreed' : '')],
         ['End time', endParts.time],
         ['Duration', match.durationMinutes ? `${match.durationMinutes} minutes` : ''],
         ['Venue / location', match.ground],
@@ -6994,7 +7215,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">timer_off</span> MATCH PASS EXPIRED
               </span>
               <h2 class="mt-1 font-display text-[20px] font-black uppercase tracking-wide text-red-50 sm:text-2xl">${escapeHtml(match.homeTeamName)} <span class="text-red-300">vs</span> ${escapeHtml(match.awayTeamName)}</h2>
-              <p class="rounded-lg border border-red-300/40 bg-red-950/40 px-3 py-1.5 font-mono text-[11px] font-semibold text-red-100">Expired: ${escapeHtml(formatScheduledDateTime(match.scheduledAt))}</p>
+              <p class="rounded-lg border border-red-300/40 bg-red-950/40 px-3 py-1.5 font-mono text-[11px] font-semibold text-red-100">Expired: ${escapeHtml(formatScheduledDateTime(match.scheduledAt) || [match.date, match.time].filter(Boolean).join(' • ') || formatIndiaDateLong(match.date) || 'Match time passed')}</p>
               <p class="max-w-md font-body text-[12px] leading-snug text-red-100/90">Your match time has expired. Please request a new match schedule to play again.</p>
               <p class="max-w-md font-body text-[10px] leading-snug text-red-200/70">This pass can no longer be used for entry. Completed results remain in Match History.</p>
               <button type="button" onclick="navigateTo('upcoming')" class="mt-1 min-h-9 rounded-full border border-red-200/60 bg-red-50 px-4 font-label text-[11px] font-bold text-red-800 transition-colors hover:bg-white">View Matches</button>
@@ -7376,7 +7597,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
         const scheduled = match.scheduledAt ? indiaDateTimeParts(match.scheduledAt) : { date: '', time: '' };
         const details = [
           ['Match date', scheduled.date || match.date],
-          ['Start time', scheduled.time || match.time],
+          ['Start time', scheduled.time || match.time || (match.date ? 'Time to be agreed' : '')],
           ['Duration', match.durationMinutes ? `${match.durationMinutes} minutes` : ''],
           ['Venue / location', match.ground],
           ['Format', match.format],
@@ -7632,7 +7853,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
             </div>
             <p class="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-body text-[10px] text-blue-100/85 sm:text-[11px]">
               <span>${escapeHtml(match.date || 'TBD')}</span><span aria-hidden="true">•</span>
-              <span>${escapeHtml(match.time || 'TBD')}</span><span aria-hidden="true">•</span>
+              <span>${escapeHtml(match.time || 'Time to be agreed')}</span><span aria-hidden="true">•</span>
               <span>${escapeHtml(match.format || 'Cricket')}</span><span aria-hidden="true">•</span>
               <span class="min-w-0 truncate">${escapeHtml(match.ground || 'Ground TBD')}</span><span aria-hidden="true">•</span>
               <span>${escapeHtml(match.ballType || 'Ball not set')}</span>
@@ -7657,7 +7878,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
     function renderModernHomeView() {
       const availableTeamsCount = state.teams.filter(t => teamHasUpcomingAvailability(t)).length;
       const unreadChats = getUnreadChatCount();
-      const incomingPending = state.matchRequests.filter(r => r.direction === 'incoming' && r.status === 'Pending');
+      const incomingPending = state.matchRequests.filter(r => r.direction === 'incoming' && r.status === 'Pending' && !requestDeadlinePassed(r));
       const featuredTeams = state.teams.filter(t => teamHasUpcomingAvailability(t)).slice(0, 8);
       const upcomingPasses = upcomingConfirmedMatches();
       const dismissedPassIds = new Set(matchPassDismissedIds());
@@ -7735,14 +7956,14 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
                       <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary font-title text-label-md text-on-primary">${escapeHtml(req.teamShort)}</span>
                       <div class="min-w-0">
                         <p class="truncate font-title text-title-md text-on-surface">${escapeHtml(req.teamName)}</p>
-                        <p class="truncate font-body text-label-sm text-on-surface-variant">${escapeHtml(req.date)} • ${escapeHtml(req.time)} • ${escapeHtml(req.format)}</p>
+                        <p class="truncate font-body text-label-sm text-on-surface-variant">${escapeHtml(requestScheduleSummary(req))}</p>
                       </div>
                     </div>
                     ${statusBadgeHtml(req.status)}
                   </div>
                   <div class="mt-1.5 flex items-center gap-2">
-                    <button type="button" onclick="respondToRequest('${req.id}', true)" class="rounded-full bg-primary px-3 py-1 font-label text-label-sm font-semibold text-on-primary active:scale-95">Accept</button>
-                    <button type="button" onclick="respondToRequest('${req.id}', false)" class="rounded-full border border-error/40 px-3 py-1 font-label text-label-sm text-error active:scale-95">Reject</button>
+                    <button type="button" data-request-action="${req.id}" onclick="respondToRequest('${req.id}', true)" class="rounded-full bg-primary px-3 py-1 font-label text-label-sm font-semibold text-on-primary active:scale-95 disabled:cursor-wait">Accept</button>
+                    <button type="button" data-request-action="${req.id}" onclick="respondToRequest('${req.id}', false)" class="rounded-full border border-error/40 px-3 py-1 font-label text-label-sm text-error active:scale-95 disabled:cursor-wait">Reject</button>
                   </div>
                 </div>`).join('')}
           </section>
@@ -7955,7 +8176,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
       // Strictly upcoming confirmed matches (never past or expired ones).
       const upcoming = state.matches
         .filter(m => m.status === 'Match Confirmed' && !matchTimePassed(m) && !matchPastRetention(m))
-        .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
+        .sort((a, b) => compareMatchesBySchedule(a, b));
       const dismissedPassIds = new Set(matchPassDismissedIds());
       const homeVisiblePasses = upcomingPasses.filter(match => !dismissedPassIds.has(match.id));
       const homePassBlock = (matchPassEnabled() && state.matchPassHomeVisible !== false && homeVisiblePasses.length)
@@ -8132,14 +8353,14 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
                   </div>
                   <p class="font-body text-body-sm text-on-surface text-pretty">${escapeHtml(req.message)}</p>
                   <div class="flex flex-wrap items-center gap-gutter-sm text-label-md text-on-surface-variant">
-                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-body-md text-primary">calendar_today</span><span class="font-mono text-mono-sm">${escapeHtml(req.date)} • ${escapeHtml(req.time)}</span></span>
+                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-body-md text-primary">calendar_today</span><span class="font-mono text-mono-sm">${escapeHtml(req.date || 'Date to be agreed')} • ${escapeHtml(req.time || 'Time to be agreed')}</span></span>
                     <span class="flex items-center gap-1"><span class="material-symbols-outlined text-body-md text-primary">location_on</span><span>${escapeHtml(req.ground)}</span></span>
                   </div>
                   <div class="flex items-center gap-2 pt-0.5">
-                    <button type="button" onclick="respondToRequest('${req.id}', true)" class="ctc-approval-glow px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#24466F] to-[#3F6EA8] text-label-md font-semibold text-[#2A1A02] hover:brightness-105 active:scale-95 transition-all flex items-center gap-1.5">
+                    <button type="button" data-request-action="${req.id}" onclick="respondToRequest('${req.id}', true)" class="ctc-approval-glow px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#24466F] to-[#3F6EA8] text-label-md font-semibold text-[#2A1A02] hover:brightness-105 active:scale-95 transition-all flex items-center gap-1.5 disabled:cursor-wait">
                       <span class="material-symbols-outlined text-title-md">check</span><span>Accept Match</span>
                     </button>
-                    <button type="button" onclick="respondToRequest('${req.id}', false)" class="px-3.5 py-1.5 rounded-full border border-error/40 text-error text-label-md hover:bg-error-container/40 active:scale-95 transition-all flex items-center gap-1.5">
+                    <button type="button" data-request-action="${req.id}" onclick="respondToRequest('${req.id}', false)" class="px-3.5 py-1.5 rounded-full border border-error/40 text-error text-label-md hover:bg-error-container/40 active:scale-95 transition-all flex items-center gap-1.5 disabled:cursor-wait">
                       <span class="material-symbols-outlined text-title-md">close</span><span>Reject</span>
                     </button>
                   </div>
@@ -8162,7 +8383,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
                     <div class="h-8 w-8 rounded-lg bg-secondary text-on-secondary flex items-center justify-center font-title text-label-md shrink-0">${escapeHtml(m.opponentShort)}</div>
                     <div class="min-w-0">
                       <p class="font-title text-title-md text-on-surface truncate">vs ${escapeHtml(m.opponentName)}</p>
-                      <p class="font-mono text-mono-sm text-on-surface-variant">${escapeHtml(m.date)} • ${escapeHtml(m.time)} • ${escapeHtml(m.format)}</p>
+                      <p class="font-mono text-mono-sm text-on-surface-variant">${escapeHtml(matchScheduleSummary(m))}</p>
                       <p class="font-body text-label-sm text-primary truncate">${escapeHtml(m.ground)}</p>
                     </div>
                   </div>
@@ -8242,12 +8463,17 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
     function opponentUpcomingMatches(team) {
       if (!team || !team.id) return [];
       const now = Date.now();
+      const today = indiaToday();
       return (state.matches || []).filter(match => {
         if (match.status !== 'Match Confirmed') return false;
         if (![match.homeTeamId, match.awayTeamId, match.opponentId].includes(team.id)) return false;
         const start = Date.parse(match.scheduledAt || '');
-        return Number.isFinite(start) && start >= now;
-      }).sort((left, right) => Date.parse(left.scheduledAt) - Date.parse(right.scheduledAt));
+        if (Number.isFinite(start)) return start >= now;
+        // Date-only match without an agreed start time: upcoming while its
+        // calendar date is today or later.
+        const date = matchScheduleDate(match);
+        return Boolean(date) && date >= today;
+      }).sort((left, right) => compareMatchesBySchedule(left, right));
     }
 
     function renderOpponentTeamsView() {
@@ -8306,7 +8532,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
         const availability = team.available ? 'Available' : 'Unavailable';
         const latestRequest = requests[0] || null;
         const requestStatus = latestRequest ? String(latestRequest.status || '') : '';
-        const incomingPending = latestRequest && latestRequest.direction === 'incoming' && requestStatus === 'Pending';
+        const incomingPending = latestRequest && latestRequest.direction === 'incoming' && requestStatus === 'Pending' && !requestDeadlinePassed(latestRequest);
         // 24-hour acceptance deadline display (backend timestamp).
         let requestDeadline = '';
         if (latestRequest && requestStatus === 'Pending') {
@@ -8326,7 +8552,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
         const expiredMatch = matches.find(match => matchTimePassed(match));
         const upcomingMatch = matches
           .filter(match => !matchTimePassed(match) && !matchInProgress(match) && match.status !== 'Completed')
-          .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt))[0] || null;
+          .sort((a, b) => compareMatchesBySchedule(a, b))[0] || null;
         const completedMatch = matches.find(match => match.status === 'Completed');
         const expiredRenewal = expiredMatch ? renewalForMatch(expiredMatch.id) : null;
         const myRenewal = expiredMatch ? myRenewalForMatch(expiredMatch.id) : null;
@@ -8355,10 +8581,10 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
               ${latestRequest && latestRequest.requestDate ? `<p>Requested: <span class="font-semibold text-on-surface">${escapeHtml(latestRequest.requestDate)}</span></p>` : ''}
             </div>
             ${requestDeadline ? `<p class="mt-1.5 rounded-md bg-warning-container/30 px-2 py-1 font-label text-[9px] font-semibold text-on-warning-container">Acceptance deadline: ${escapeHtml(requestDeadline)}</p>` : ''}
-            ${liveMatch ? `<p class="mt-1.5 flex items-center gap-1 rounded-md bg-success-container/40 px-2 py-1 font-label text-[9px] font-semibold text-on-success-container"><span class="ctc-live-dot" aria-hidden="true"></span>Match in progress • ${escapeHtml(slotCardDateLabel(liveMatch.date))} ${escapeHtml(formatTime12h(liveMatch.time))}</p>` : ''}
+            ${liveMatch ? `<p class="mt-1.5 flex items-center gap-1 rounded-md bg-success-container/40 px-2 py-1 font-label text-[9px] font-semibold text-on-success-container"><span class="ctc-live-dot" aria-hidden="true"></span>Match in progress • ${escapeHtml(slotCardDateLabel(liveMatch.date))}${liveMatch.time ? ` ${escapeHtml(formatTime12h(liveMatch.time))}` : ''}</p>` : ''}
             ${upcomingMatch ? `<div class="mt-1.5 rounded-md bg-primary-container/25 px-2 py-1">
               <p class="font-label text-[8px] font-bold uppercase tracking-wide text-primary">Upcoming Match</p>
-              <p class="truncate font-body text-[10px] font-semibold text-on-surface">${escapeHtml(slotCardDateLabel(upcomingMatch.date))} • ${escapeHtml(formatTime12h(upcomingMatch.time))}</p>
+              <p class="truncate font-body text-[10px] font-semibold text-on-surface">${escapeHtml(slotCardDateLabel(upcomingMatch.date))} • ${escapeHtml(upcomingMatch.time ? formatTime12h(upcomingMatch.time) : 'Time to be agreed')}</p>
             </div>` : ''}
             ${completedMatch ? `<p class="mt-1.5 rounded-md bg-surface-container px-2 py-1 font-label text-[9px] font-semibold text-on-surface-variant">Completed • ${escapeHtml(slotCardDateLabel(completedMatch.date))}</p>` : ''}
             ${expiredMatch ? `<div class="mt-1.5 rounded-md border border-warning/30 bg-warning-container/20 px-2 py-1">
@@ -8366,7 +8592,7 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
                 <span class="inline-flex items-center gap-1 font-label text-[8.5px] font-bold uppercase tracking-wide text-on-warning-container"><span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>Time Passed</span>
                 <span data-expiry-countdown="${escapeHtml(String(matchExpiryDeadline(expiredMatch)))}" class="font-label text-[8px] font-semibold text-on-warning-container"><span data-expiry-remaining>${expiry.passed ? 'Cleanup due' : `Expires in ${expiry.remaining}`}</span></span>
               </div>
-              <p class="mt-0.5 truncate font-body text-[9px] text-on-surface-variant">Original: ${escapeHtml(slotCardDateLabel(expiredMatch.date))} • ${escapeHtml(formatTime12h(expiredMatch.time))}</p>
+              <p class="mt-0.5 truncate font-body text-[9px] text-on-surface-variant">Original: ${escapeHtml(slotCardDateLabel(expiredMatch.date))} • ${escapeHtml(expiredMatch.time ? formatTime12h(expiredMatch.time) : 'Time to be agreed')}</p>
               ${myRenewal
                 ? `<p class="mt-1 font-label text-[8.5px] font-semibold ${myRenewal.status === 'declined' ? 'text-error' : 'text-primary'}">${myRenewal.status === 'pending' ? 'Renewal pending approval' : myRenewal.status === 'accepted' ? 'Renewed' : 'Renewal rejected - opportunity used'}</p>`
                 : expiredRenewal && expiredRenewal.status === 'pending'
@@ -8379,8 +8605,8 @@ body.ctc-theme-sunset .ctc-hero-stage { background: linear-gradient(120deg, #0A1
               <button type="button" onclick="openTeamProfileModal('${id}')" class="min-h-8 flex-1 rounded-full border border-outline-variant px-2 font-label text-[10px] font-semibold text-on-surface transition-colors hover:bg-surface-container">View Team Details</button>
               ${(requestStatus === 'Accepted' || matches.length) ? `<button type="button" onclick="openChatWithTeam('${id}')" class="min-h-8 flex-1 rounded-full border border-primary/50 px-2 font-label text-[10px] font-semibold text-primary transition-colors hover:bg-primary/10">Open Chat</button>` : ''}
               ${incomingPending ? `
-                <button type="button" onclick="respondToRequest('${escapeHtml(latestRequest.id)}', true)" class="min-h-8 flex-1 rounded-full bg-primary px-2 font-label text-[10px] font-semibold text-on-primary">Accept</button>
-                <button type="button" onclick="respondToRequest('${escapeHtml(latestRequest.id)}', false)" class="min-h-8 flex-1 rounded-full border border-error/40 bg-error/5 px-2 font-label text-[10px] font-semibold text-error">Reject</button>
+                <button type="button" data-request-action="${escapeHtml(latestRequest.id)}" onclick="respondToRequest('${escapeHtml(latestRequest.id)}', true)" class="min-h-8 flex-1 rounded-full bg-primary px-2 font-label text-[10px] font-semibold text-on-primary disabled:cursor-wait">Accept</button>
+                <button type="button" data-request-action="${escapeHtml(latestRequest.id)}" onclick="respondToRequest('${escapeHtml(latestRequest.id)}', false)" class="min-h-8 flex-1 rounded-full border border-error/40 bg-error/5 px-2 font-label text-[10px] font-semibold text-error disabled:cursor-wait">Reject</button>
               ` : ''}
             </div>
           </article>`;
@@ -9344,10 +9570,11 @@ function renderOwnedTeamsPanel() {
           : 'T20';
         const venue = targetTeam.preferredGround || sourceTeam.preferredGround || null;
         const requestMessage = `Match slot request from ${sourceTeam.name}.`;
-        const { data: savedRequest, error: requestError } = await client.from('match_requests').insert({
+        const bookingRow = {
           created_by: activeUser.id,
           source_team_id: sourceTeam.id,
           target_team_id: targetTeam.id,
+          proposed_date: selectedDate || null,
           proposed_at: indiaDateTimeToIso(selectedDate, selectedTime),
           duration_minutes: durationMinutes,
           overs: defaultOversForFormat(format),
@@ -9357,12 +9584,17 @@ function renderOwnedTeamsPanel() {
           message: requestMessage,
           format,
           match_type: 'Friendly Match'
-        }).select('id').single();
+        };
+        const { data: savedRequest, error: requestError } = await insertMatchRequestRow(client, bookingRow);
         if (requestError) throw requestError;
 
+        const bookingCreatedAt = savedRequest?.created_at || new Date().toISOString();
         state.matchRequests.unshift({
           id: savedRequest.id,
           direction: 'outgoing',
+          requestDate: indiaDateTimeParts(bookingCreatedAt).date,
+          createdAt: bookingCreatedAt,
+          respondBy: savedRequest?.respond_by || new Date(Date.parse(bookingCreatedAt) + 24 * 3600000).toISOString(),
           teamId: targetTeam.id,
           sourceTeamId: sourceTeam.id,
           targetTeamId: targetTeam.id,
@@ -10458,13 +10690,13 @@ function renderOwnedTeamsPanel() {
           <span class="material-symbols-outlined text-[12px]" aria-hidden="true">${icon}</span>
           <span class="truncate">${escapeHtml(value)}</span>
         </span>` : '';
-      const actionButton = (onclick, label, variant) => {
+      const actionButton = (onclick, label, variant, extraAttrs = '') => {
         const styles = variant === 'primary'
           ? 'bg-primary text-on-primary hover:brightness-105'
           : variant === 'danger'
             ? 'border border-error/40 bg-error/5 text-error hover:bg-error/10'
             : 'border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low';
-        return `<button type="button" onclick="${onclick}" class="inline-flex min-h-9 flex-1 items-center justify-center rounded-lg px-2.5 font-label text-[11.5px] font-semibold transition-colors ${styles}">${label}</button>`;
+        return `<button type="button" onclick="${onclick}" ${extraAttrs} class="inline-flex min-h-9 flex-1 items-center justify-center rounded-lg px-2.5 font-label text-[11.5px] font-semibold transition-colors ${styles}">${label}</button>`;
       };
 
       const renderRequestCard = (req, direction) => {
@@ -10507,8 +10739,8 @@ function renderOwnedTeamsPanel() {
             </div>
             <div class="flex flex-wrap gap-1.5 pt-0.5">
               ${canRespond ? `
-                ${actionButton(`respondToRequest('${req.id}', true)`, 'Accept Match', 'primary')}
-                ${actionButton(`respondToRequest('${req.id}', false)`, 'Reject', 'danger')}` : ''}
+                ${actionButton(`respondToRequest('${req.id}', true)`, 'Accept Match', 'primary', `data-request-action="${req.id}"`)}
+                ${actionButton(`respondToRequest('${req.id}', false)`, 'Reject', 'danger', `data-request-action="${req.id}"`)}` : ''}
               ${canChat ? actionButton(`openChatWithTeam('${req.teamId}')`, 'Message Team', 'primary') : ''}
               ${direction === 'sent' && req.status === 'Rejected' && req.teamId ? actionButton(`openSendRequestModal('${req.teamId}')`, 'Resend Request', 'outline') : ''}
               ${req.teamId ? actionButton(`openTeamProfileModal('${req.teamId}')`, 'View Details', 'outline') : ''}
@@ -10846,7 +11078,7 @@ function renderOwnedTeamsPanel() {
       if (!match) return;
       expiredMatchId = matchId;
       const summary = document.getElementById('ctc-match-expired-summary');
-      if (summary) summary.textContent = `${match.homeTeamName} vs ${match.awayTeamName} · ${formatScheduledDateTime(match.scheduledAt)}`;
+      if (summary) summary.textContent = `${match.homeTeamName} vs ${match.awayTeamName} · ${formatScheduledDateTime(match.scheduledAt) || match.date || 'Time to be agreed'}`;
       const renewal = renewalForMatch(matchId);
       const renewalEl = document.getElementById('ctc-match-expired-renewal');
       const changeButton = document.getElementById('ctc-match-expired-change');
@@ -10904,7 +11136,7 @@ function renderOwnedTeamsPanel() {
       if (body) {
         body.innerHTML = `
           <p class="font-body text-[11.5px] leading-snug text-on-surface-variant">Scoreboard is available only on your scheduled match date.</p>
-          <p class="mt-1.5 rounded-lg bg-surface-container-low px-2.5 py-1.5 font-body text-[11.5px] text-on-surface">Scheduled date: <strong>${escapeHtml(formatScheduledDateTime(match.scheduledAt))}</strong></p>`;
+          <p class="mt-1.5 rounded-lg bg-surface-container-low px-2.5 py-1.5 font-body text-[11.5px] text-on-surface">Scheduled date: <strong>${escapeHtml(formatScheduledDateTime(match.scheduledAt) || formatIndiaDateLong(match.date) || 'To be confirmed')}</strong></p>`;
       }
       openModal('ctc-scoreboard-date-modal');
     }
@@ -10924,7 +11156,7 @@ function renderOwnedTeamsPanel() {
         <p class="mb-2 font-body text-[11px] leading-snug text-on-surface-variant">Your scheduled match time has passed. You can request one schedule extension from your opponent.</p>
         <div class="rounded-xl border border-outline-variant/60 bg-surface-container-low p-2.5">
           <p class="font-title text-[13px] font-bold text-on-surface">${escapeHtml(match.homeTeamName)} vs ${escapeHtml(match.awayTeamName)}</p>
-          <p class="mt-0.5 font-body text-[10.5px] leading-snug text-on-surface-variant">Current: <strong class="text-on-surface">${escapeHtml(formatScheduledDateTime(match.scheduledAt))}</strong></p>
+          <p class="mt-0.5 font-body text-[10.5px] leading-snug text-on-surface-variant">Current: <strong class="text-on-surface">${escapeHtml(formatScheduledDateTime(match.scheduledAt) || formatIndiaDateLong(match.date) || 'Time to be agreed')}</strong></p>
           <p class="mt-0.5 font-body text-[10.5px] leading-snug text-on-surface-variant">New: <strong id="reschedule-new-label" class="text-primary">Choose a date and time</strong></p>
         </div>
         <div class="mt-2 grid grid-cols-2 gap-2">
@@ -11004,12 +11236,17 @@ function renderOwnedTeamsPanel() {
       if (!match) return;
       const body = document.getElementById('ctc-match-reminder-body');
       if (!body) return;
-      const scheduled = new Date(match.scheduledAt);
-      const dateLabel = new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(scheduled);
-      const timeLabel = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(scheduled) + ' IST';
-      const diff = scheduled.getTime() - Date.now();
-      let countdown = 'Scheduled time has passed';
-      if (diff > 0) {
+      const scheduled = match.scheduledAt ? new Date(match.scheduledAt) : null;
+      const hasStart = Boolean(scheduled && !Number.isNaN(scheduled.getTime()));
+      const dateLabel = hasStart
+        ? new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(scheduled)
+        : (match.date ? formatIndiaDateLong(match.date) : 'a date to be agreed');
+      const timeLabel = hasStart
+        ? new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(scheduled) + ' IST'
+        : 'a time to be agreed in chat';
+      const diff = hasStart ? scheduled.getTime() - Date.now() : NaN;
+      let countdown = hasStart ? 'Scheduled time has passed' : 'Time to be agreed';
+      if (hasStart && diff > 0) {
         const mins = Math.floor(diff / 60000);
         const days = Math.floor(mins / 1440);
         const hours = Math.floor((mins % 1440) / 60);
@@ -11067,7 +11304,7 @@ function renderOwnedTeamsPanel() {
         <div class="flex flex-col gap-2.5">
           <div class="rounded-xl border border-outline-variant/60 bg-surface-container-low p-2.5">
             <p class="font-title text-[13px] font-bold text-on-surface">${escapeHtml(match.homeTeamName)} vs ${escapeHtml(match.awayTeamName)}</p>
-            <p class="mt-0.5 font-body text-[10.5px] text-on-surface-variant">${escapeHtml(slotCardDateLabel(match.date))} • ${escapeHtml(formatTime12h(match.time))} • ${match.overs} overs</p>
+            <p class="mt-0.5 font-body text-[10.5px] text-on-surface-variant">${escapeHtml(slotCardDateLabel(match.date))} • ${escapeHtml(match.time ? formatTime12h(match.time) : 'Time to be agreed')} • ${match.overs} overs</p>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <label class="flex flex-col gap-0.5 font-label text-[10px] font-semibold text-on-surface-variant">Overs
@@ -11929,7 +12166,7 @@ function renderOwnedTeamsPanel() {
         const notStartedPanel = notStartedMatch ? `
           <section class="rounded-xl border border-warning/40 bg-warning-container/25 p-3" aria-live="polite">
             <p class="flex items-center gap-1 font-title text-[13px] font-bold text-on-surface"><span class="material-symbols-outlined text-[16px] text-warning" aria-hidden="true">info</span>Match not started</p>
-            <p class="mt-0.5 truncate font-body text-[11px] text-on-surface-variant">${escapeHtml(notStartedMatch.homeTeamName)} vs ${escapeHtml(notStartedMatch.awayTeamName)} · ${escapeHtml(slotCardDateLabel(notStartedMatch.date))} ${escapeHtml(formatTime12h(notStartedMatch.time))}</p>
+            <p class="mt-0.5 truncate font-body text-[11px] text-on-surface-variant">${escapeHtml(notStartedMatch.homeTeamName)} vs ${escapeHtml(notStartedMatch.awayTeamName)} · ${escapeHtml(slotCardDateLabel(notStartedMatch.date))}${notStartedMatch.time ? ` ${escapeHtml(formatTime12h(notStartedMatch.time))}` : ' · Time to be agreed'}</p>
             <p class="mt-0.5 font-body text-[10.5px] leading-snug text-on-surface-variant">Opening the scoreboard does not start the match. Use Start Match to confirm both teams' players and activate live scoring.</p>
             <div class="mt-2 flex flex-wrap gap-1.5">
               <button type="button" onclick="openPlayerSetup('${notStartedMatch.id}')" class="inline-flex min-h-8 items-center gap-1 rounded-lg bg-primary px-3 font-label text-[11px] font-semibold text-on-primary"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">sports_cricket</span>Start Match</button>
@@ -11950,7 +12187,7 @@ function renderOwnedTeamsPanel() {
                   ? 'Renewal rejected'
                   : ''
             : '';
-          const dateLine = `${slotCardDateLabel(match.date)} • ${formatTime12h(match.time).replace(/^0/, '')}`;
+          const dateLine = `${slotCardDateLabel(match.date)} • ${match.time ? formatTime12h(match.time).replace(/^0/, '') : 'Time to be agreed'}`;
           const canStart = statusInfo.tone === 'upcoming' && !hasBoard;
           const startedLine = statusInfo.tone === 'live' && match.startedAt
             ? `Started ${new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date(match.startedAt))} IST`
@@ -12214,12 +12451,12 @@ function renderOwnedTeamsPanel() {
               ground_problems: 'Ground problems',
               other: request.otherReason || 'Other'
             };
-            const deadlinePassed = serverNow() >= Date.parse(match.scheduledAt) - 30 * 60000;
+            const deadlinePassed = cancellationDeadlinePassed(match);
             return `
               <article class="rounded-lg bg-surface p-3 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p class="font-title text-title-md text-on-surface">${escapeHtml(match.opponentName)} requested cancellation</p>
-                  <p class="font-body text-body-sm text-on-surface-variant">${escapeHtml(reasonLabels[request.reason] || request.reason)} • ${escapeHtml(match.date)} ${escapeHtml(match.time)}</p>
+                  <p class="font-body text-body-sm text-on-surface-variant">${escapeHtml(reasonLabels[request.reason] || request.reason)} • ${escapeHtml(match.date || '')}${match.time ? ` ${escapeHtml(match.time)}` : ' · Time to be agreed'}</p>
                 </div>
                 ${deadlinePassed
                   ? '<span class="text-label-sm text-on-surface-variant">Response deadline passed; match remains scheduled.</span>'
@@ -12478,7 +12715,7 @@ function renderOwnedTeamsPanel() {
             oppRuns: sum(theirs, 'runs'), oppWickets: sum(theirs, 'wickets'), oppBalls: sum(theirs, 'legal_balls')
           };
         })
-        .sort((a, b) => Date.parse(b.match.scheduledAt || '') - Date.parse(a.match.scheduledAt || ''));
+        .sort((a, b) => compareMatchesBySchedule(a.match, b.match, true));
     }
 
     function filterHistoryEntries(entries) {
@@ -12827,11 +13064,16 @@ function renderOwnedTeamsPanel() {
     }
 
     function matchIsOnScheduledDate(match) {
-      if (!match || !match.scheduledAt) return true;
+      if (!match) return true;
       const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' });
+      const todayIst = fmt.format(new Date(serverNow()));
+      if (!match.scheduledAt) {
+        // Date-only match: scoring can start on the scheduled calendar date.
+        return !matchScheduleDate(match) || matchScheduleDate(match) === todayIst;
+      }
       const scheduled = new Date(match.scheduledAt);
       if (Number.isNaN(scheduled.getTime())) return true;
-      return fmt.format(scheduled) === fmt.format(new Date(serverNow()));
+      return fmt.format(scheduled) === todayIst;
     }
 
     // Return the most recent renewal request for a match, with team info.
@@ -12940,9 +13182,10 @@ function renderOwnedTeamsPanel() {
       const opponent = match.opponentName || 'Opponent';
       const myTeamName = state.myTeam.name || 'Your team';
       const ground = displayGroundName(match.ground) || 'Ground to be agreed';
-      const timeLabel = match.time ? formatTime12h(match.time).replace(/^0/, '') : '';
+      const matchDateLabel = matchCardDateLabel(match);
+      const timeLabel = match.time ? formatTime12h(match.time).replace(/^0/, '') : (matchDateLabel ? 'Time to be agreed' : '');
       const metaLine = [
-        matchCardDateLabel(match),
+        matchDateLabel,
         timeLabel,
         match.overs ? `${match.overs} overs` : ''
       ].filter(Boolean).join(' • ');
@@ -12995,21 +13238,21 @@ function renderOwnedTeamsPanel() {
       // Strictly upcoming: future start, not live, not past-due, not completed.
       const upcomingMatches = state.matches
         .filter(m => m.status === 'Match Confirmed' && !matchIsPast(m, now) && !matchInProgress(m) && !matchTimePassed(m))
-        .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
+        .sort((a, b) => compareMatchesBySchedule(a, b));
       const activeMatches = state.matches
         .filter(m => m.status === 'Match Confirmed' && matchInProgress(m))
-        .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
+        .sort((a, b) => compareMatchesBySchedule(a, b));
       // Past / expired incomplete matches: TIME PASSED, kept for exactly 72
       // hours from the scheduled expiry, then hidden from active sections.
       const pastMatches = state.matches
         .filter(m => m.status === 'Match Confirmed' && matchTimePassed(m) && !matchPastRetention(m))
-        .sort((a, b) => Date.parse(b.scheduledAt) - Date.parse(a.scheduledAt));
+        .sort((a, b) => compareMatchesBySchedule(a, b, true));
       const completedMatches = state.matches
         .filter(m => m.status === 'Completed')
-        .sort((a, b) => Date.parse(b.scheduledAt) - Date.parse(a.scheduledAt));
+        .sort((a, b) => compareMatchesBySchedule(a, b, true));
       const cancelledMatches = state.matches
         .filter(m => m.status === 'Cancelled')
-        .sort((a, b) => Date.parse(b.scheduledAt) - Date.parse(a.scheduledAt));
+        .sort((a, b) => compareMatchesBySchedule(a, b, true));
       const pendingRequests = state.matchRequests.filter(r => r.status === 'Pending' && !requestDeadlinePassed(r));
       const tabs = [
         { key: 'upcoming', label: 'Upcoming', count: upcomingMatches.length },
@@ -13026,7 +13269,7 @@ function renderOwnedTeamsPanel() {
         itemsHtml = pendingRequests.length ? pendingRequests.map(r => {
           const canRespond = r.direction === 'incoming';
           const actions = canRespond
-            ? `<button type="button" onclick="respondToRequest('${r.id}', true)" class="min-h-8 rounded-full bg-primary px-3 font-label text-[11px] font-semibold text-on-primary">Accept</button><button type="button" onclick="respondToRequest('${r.id}', false)" class="min-h-8 rounded-full border border-outline-variant px-3 font-label text-[11px] font-semibold">Reject</button>`
+            ? `<button type="button" data-request-action="${r.id}" onclick="respondToRequest('${r.id}', true)" class="min-h-8 rounded-full bg-primary px-3 font-label text-[11px] font-semibold text-on-primary disabled:cursor-wait">Accept</button><button type="button" data-request-action="${r.id}" onclick="respondToRequest('${r.id}', false)" class="min-h-8 rounded-full border border-outline-variant px-3 font-label text-[11px] font-semibold disabled:cursor-wait">Reject</button>`
             : '';
           return `
           <div class="flex flex-col gap-1.5 rounded-xl border border-outline-variant/60 bg-surface/90 p-2.5">
@@ -13034,7 +13277,7 @@ function renderOwnedTeamsPanel() {
               <div class="min-w-0">
                 <p class="truncate font-title text-[13px] font-bold text-on-surface">${r.direction === 'incoming' ? 'From' : 'To'}: ${escapeHtml(r.teamName)}</p>
                 <p class="truncate font-body text-[10.5px] text-on-surface-variant">${escapeHtml((r.direction === 'incoming' ? 'Team B' : 'Team A'))} · Captain ${escapeHtml(r.captain || 'Not recorded')}</p>
-                <p class="truncate font-mono text-[10.5px] text-on-surface-variant">${r.date ? escapeHtml(r.date + ' ' + r.time) : 'Match time not set'} · Requested ${escapeHtml(r.requestDate || 'Not recorded')}</p>
+                <p class="truncate font-mono text-[10.5px] text-on-surface-variant">${r.date ? escapeHtml(r.date + (r.time ? ' ' + r.time : ' · Time to be agreed')) : 'Match date not set'} · Requested ${escapeHtml(r.requestDate || 'Not recorded')}</p>
                 <p class="truncate font-body text-[10.5px] text-primary">${escapeHtml(r.ground || 'Ground not set')}</p>
               </div>
               ${statusBadgeHtml(r.status)}
@@ -13130,10 +13373,14 @@ function renderOwnedTeamsPanel() {
       // one-time renewal control as the other pages, so both teams stay in sync.
       const chatPastMatch = state.matches
         .filter(m => m.opponentId === activeTeam.id && m.status === 'Match Confirmed' && matchTimePassed(m) && !matchPastRetention(m))
-        .sort((a, b) => Date.parse(b.scheduledAt) - Date.parse(a.scheduledAt))[0] || null;
+        .sort((a, b) => compareMatchesBySchedule(a, b, true))[0] || null;
       const chatExpiry = chatPastMatch ? calculateExpiryCountdown(chatPastMatch) : null;
       const matchStatus = relatedMatch ? 'Match Confirmed' : (relatedReq ? relatedReq.status : 'Open Discussion');
-      const matchDateStr = relatedMatch ? `${relatedMatch.date} • ${relatedMatch.time}` : (relatedReq ? `${relatedReq.date} • ${relatedReq.time}` : 'Flexible Weekend');
+      const matchDateStr = relatedMatch
+        ? `${matchScheduleDate(relatedMatch) || 'Date to be agreed'} • ${matchScheduleTime(relatedMatch) || 'Time to be agreed'}`
+        : (relatedReq
+          ? `${relatedReq.date || 'Date to be agreed'} • ${relatedReq.time || 'Time to be agreed'}`
+          : 'Flexible Weekend');
 
       const pane = state.mobileChatPane; // 'list' | 'chat' | 'info'
 
@@ -13222,7 +13469,7 @@ function renderOwnedTeamsPanel() {
                     <span class="font-label text-[9px] font-bold uppercase tracking-wide text-on-warning-container">Time Passed</span>
                     <span data-expiry-countdown="${escapeHtml(String(matchExpiryDeadline(chatPastMatch)))}" class="font-label text-[8.5px] font-semibold text-on-warning-container"><span data-expiry-remaining>${chatExpiry.passed ? 'Cleanup due' : `Expires in ${chatExpiry.remaining}`}</span></span>
                   </div>
-                  <p class="mt-0.5 font-body text-[9px] leading-snug text-on-surface-variant">${escapeHtml(slotCardDateLabel(chatPastMatch.date))} • ${escapeHtml(formatTime12h(chatPastMatch.time))} · ${escapeHtml(chatPastMatch.homeTeamName)} vs ${escapeHtml(chatPastMatch.awayTeamName)}</p>
+                  <p class="mt-0.5 font-body text-[9px] leading-snug text-on-surface-variant">${escapeHtml(slotCardDateLabel(chatPastMatch.date))}${chatPastMatch.time ? ` • ${escapeHtml(formatTime12h(chatPastMatch.time))}` : ''} · ${escapeHtml(chatPastMatch.homeTeamName)} vs ${escapeHtml(chatPastMatch.awayTeamName)}</p>
                   <div class="mt-1 flex items-center gap-1.5">${renewalActionMarkup(chatPastMatch)}</div>
                 </div>` : ''}
 
@@ -14279,12 +14526,20 @@ function renderOwnedTeamsPanel() {
 
     // Every upcoming confirmed booking, each pass rendered from its own match row
     // so information from different bookings can never be mixed.
+    // A confirmed match is upcoming when it has a future start time, or - for
+    // a date-only match whose time is still to be agreed - a date today/later.
+    function matchIsUpcomingForPass(match) {
+      if (!match || match.status !== 'Match Confirmed') return false;
+      if (matchTimePassed(match) || matchPastRetention(match)) return false;
+      if (Number.isFinite(matchStartMs(match))) return true;
+      const date = matchScheduleDate(match);
+      return Boolean(date) && date >= indiaToday();
+    }
+
     function upcomingConfirmedMatches() {
       return state.matches
-        .filter(match => match.status === 'Match Confirmed' && match.ticketToken && match.scheduledAt)
-        // Only genuinely upcoming/active matches, never past-due ones.
-        .filter(match => !matchTimePassed(match) && !matchPastRetention(match))
-        .sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
+        .filter(match => match.ticketToken && matchIsUpcomingForPass(match))
+        .sort((a, b) => compareMatchesBySchedule(a, b));
     }
 
     function syncMatchPassHomeToggle() {

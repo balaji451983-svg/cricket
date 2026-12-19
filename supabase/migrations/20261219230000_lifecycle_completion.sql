@@ -79,8 +79,12 @@ create trigger match_requests_enforce_respond_by
   before update on public.match_requests
   for each row execute function public.match_requests_enforce_respond_by();
 
--- respond_to_match_request: same validated flow as before, plus the 24-hour
--- check inside the locked transaction.
+-- respond_to_match_request: date-only validated flow plus the 24-hour check
+-- inside the locked transaction. Acceptance validates the match DATE only and
+-- never the start time (proposed_at may be NULL, any time whatsoever); both
+-- teams agree the timing later in chat. Kept compatible with the date-only
+-- acceptance migration (20261219235000) so applying this file alone never
+-- regresses to time validation.
 create or replace function public.respond_to_match_request(
   p_request_id uuid,
   p_accept boolean
@@ -94,6 +98,7 @@ declare
   request_row public.match_requests%rowtype;
   home_team public.teams%rowtype;
   away_team public.teams%rowtype;
+  request_date date;
   new_match_id uuid;
   conversation_owner uuid;
 begin
@@ -135,11 +140,11 @@ begin
     return jsonb_build_object('status', 'rejected');
   end if;
 
-  perform public.assert_match_slot(
-    home_team.id, away_team.id, request_row.proposed_at,
-    request_row.duration_minutes, request_row.overs,
-    request_row.id
+  request_date := coalesce(
+    request_row.proposed_date,
+    (request_row.proposed_at at time zone 'Asia/Kolkata')::date
   );
+  perform public.assert_match_date(home_team.id, away_team.id, request_date);
 
   update public.match_requests
   set status = 'accepted', updated_at = now()
@@ -147,14 +152,14 @@ begin
 
   insert into public.matches (
     created_by, home_team_id, away_team_id, match_request_id,
-    scheduled_at, duration_minutes, overs, playing_xi_size,
+    scheduled_at, scheduled_date, duration_minutes, overs, playing_xi_size,
     venue, status, format, match_type
   )
   values (
     auth.uid(), home_team.id, away_team.id, request_row.id,
-    request_row.proposed_at, request_row.duration_minutes, request_row.overs,
-    request_row.playing_xi_size, request_row.venue, 'scheduled',
-    request_row.format, request_row.match_type
+    request_row.proposed_at, request_date, request_row.duration_minutes,
+    request_row.overs, request_row.playing_xi_size, request_row.venue,
+    'scheduled', request_row.format, request_row.match_type
   )
   returning id into new_match_id;
 
@@ -209,6 +214,8 @@ security definer
 set search_path = ''
 as $$
 begin
+  -- scheduled_at is optional (a date-only match has no agreed start time yet);
+  -- such a match keeps a NULL expiry and is never auto-pruned until timed.
   new.expiry_deadline := new.scheduled_at
     + make_interval(mins => coalesce(new.duration_minutes, 90))
     + interval '72 hours';
