@@ -2374,25 +2374,6 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
     </form>
   </div>
 
-  <div id="ctc-safety-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-safety-title" class="hidden fixed inset-0 z-[55] flex items-center justify-center p-gutter-md bg-scrim/50 backdrop-blur-sm">
-    <section class="w-full max-w-md rounded-xl border border-outline-variant bg-surface shadow-xl p-gutter-lg flex flex-col gap-gutter-md ctc-page-enter">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h2 id="ctc-safety-title" class="font-display text-title-md text-on-surface">Verify encrypted chat</h2>
-          <p class="mt-1 font-body text-body-sm text-on-surface-variant">Compare this safety number with the other captain in person or on a call. If both numbers match, no one has substituted encryption keys.</p>
-        </div>
-        <button type="button" onclick="closeModal('ctc-safety-modal')" aria-label="Close verification dialog" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container"><span class="material-symbols-outlined">close</span></button>
-      </div>
-      <p id="ctc-safety-number" class="rounded-lg bg-surface-container-low p-3 font-mono text-mono-sm text-on-surface break-words"></p>
-      <p id="ctc-safety-status" class="font-body text-body-sm text-on-surface-variant"></p>
-      <p class="font-body text-body-sm text-on-surface-variant">Messages are delivered live only. If the other team is offline, the message is not stored and cannot be delivered later.</p>
-      <div class="flex items-center justify-end gap-gutter-sm">
-        <button type="button" onclick="closeModal('ctc-safety-modal')" class="px-4 py-2 rounded-full border border-outline-variant text-label-lg text-on-surface-variant">Close</button>
-        <button id="ctc-safety-verify" type="button" onclick="markChatSafetyVerified()" class="px-5 py-2 rounded-full bg-primary text-on-primary text-label-lg disabled:opacity-60">Mark as verified</button>
-      </div>
-    </section>
-  </div>
-
   <!-- LIVE SCORE ANIMATION (outside #ctc-main-view so re-renders do not cancel it) -->
   <div id="ctc-score-anim" class="ctc-score-anim hidden" aria-live="polite" aria-atomic="true">
     <div class="ctc-score-anim-card">
@@ -2460,17 +2441,6 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
     </section>
   </div>
 
-  <!-- MODAL: CHAT ENCRYPTION / DEVICE KEYS -->
-  <div id="ctc-chat-keys-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-chat-keys-title" onclick="if (event.target === this) closeModal('ctc-chat-keys-modal')" class="hidden fixed inset-0 z-[70] flex items-end justify-center bg-scrim/50 backdrop-blur-sm sm:items-center sm:p-gutter-md">
-    <section class="ctc-page-enter max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-surface p-5 shadow-xl sm:rounded-2xl">
-      <div class="flex items-center justify-between gap-2">
-        <h2 id="ctc-chat-keys-title" class="font-display text-title-md text-on-surface">Encryption &amp; device keys</h2>
-        <button type="button" onclick="closeModal('ctc-chat-keys-modal')" aria-label="Close" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container"><span class="material-symbols-outlined">close</span></button>
-      </div>
-      <div id="ctc-chat-keys-body" class="mt-3"></div>
-    </section>
-  </div>
-
   <!-- PANEL: Q ACTION (Gemini assistant, chat only) -->
   <section id="ctc-qaction-panel" role="dialog" aria-modal="true" aria-labelledby="ctc-qaction-title" onclick="if (event.target === this) closeQActionPanel()" class="hidden fixed inset-0 z-[65] items-stretch justify-end bg-scrim/45 backdrop-blur-sm">
     <div class="ctc-qaction-enter flex h-full w-full max-w-md flex-col bg-[#F8FAFC] shadow-2xl">
@@ -2499,6 +2469,41 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       </div>
     </div>
   </section>
+
+  <!-- MODAL: SEND AI RESPONSE TO TEAM CHAT -->
+  <div id="ctc-ai-send-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-ai-send-title" onclick="if (event.target === this) closeModal('ctc-ai-send-modal')" class="hidden fixed inset-0 z-[72] flex items-end justify-center bg-scrim/50 backdrop-blur-sm sm:items-center sm:p-gutter-md">
+    <section class="ctc-page-enter max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-surface p-5 shadow-xl sm:rounded-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="ctc-ai-send-title" class="font-display text-title-md text-on-surface">Send to team chat</h2>
+        <button type="button" onclick="closeModal('ctc-ai-send-modal')" aria-label="Close" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <p id="ctc-ai-send-preview" class="mt-2 max-h-40 overflow-y-auto rounded-xl border border-outline-variant/60 bg-surface-container-low p-3 font-body text-body-sm text-on-surface-variant"></p>
+      <label class="mt-3 flex flex-col gap-1">
+        <span class="font-label text-label-sm text-on-surface-variant">Team conversation</span>
+        <select id="ctc-ai-send-team" class="rounded-xl border border-outline-variant bg-surface px-3 py-2 font-body text-body-md text-on-surface"></select>
+      </label>
+      <p class="mt-2 font-body text-label-sm text-on-surface-variant">The response is encrypted on this device before it is stored and sent. Nothing is sent until you confirm.</p>
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeModal('ctc-ai-send-modal')" class="rounded-full border border-outline-variant px-4 py-2 font-label text-label-md text-on-surface-variant">Cancel</button>
+        <button id="ctc-ai-send-confirm" type="button" onclick="confirmAiSendToChat()" class="rounded-full bg-[#0F2342] px-5 py-2 font-label text-label-md text-white">Send message</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: MANUAL COPY FALLBACK -->
+  <div id="ctc-copy-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-copy-title" onclick="if (event.target === this) closeModal('ctc-copy-modal')" class="hidden fixed inset-0 z-[72] flex items-end justify-center bg-scrim/50 backdrop-blur-sm sm:items-center sm:p-gutter-md">
+    <section class="ctc-page-enter w-full max-w-md rounded-t-2xl bg-surface p-5 shadow-xl sm:rounded-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="ctc-copy-title" class="font-display text-title-md text-on-surface">Copy response</h2>
+        <button type="button" onclick="closeModal('ctc-copy-modal')" aria-label="Close" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <p class="mt-1 font-body text-body-sm text-on-surface-variant">Clipboard access is blocked here. The text is selected: press Ctrl/Cmd + C to copy.</p>
+      <textarea id="ctc-copy-text" readonly class="mt-3 h-44 w-full resize-none rounded-xl border border-outline-variant bg-surface-container-low p-3 font-body text-body-sm text-on-surface"></textarea>
+      <div class="mt-3 flex justify-end">
+        <button type="button" onclick="closeModal('ctc-copy-modal')" class="rounded-full bg-[#0F2342] px-5 py-2 font-label text-label-md text-white">Done</button>
+      </div>
+    </section>
+  </div>
 
   <!-- TOAST NOTIFICATION -->
   <div id="ctc-toast" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-xl bg-on-surface text-surface px-4 py-3 shadow-lg flex items-center gap-3 ctc-msg-enter">
@@ -5125,13 +5130,14 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       // Paint the destination immediately so navigation never leaves the previous
       // screen visible while a conversation is fetched from Supabase.
       if (view === 'settings') initSettingsDraft();
-      renderCurrentView();
       if (view === 'chat') {
-        checkChatGuidelines();
         // Entering Messages shows the conversation list first; a conversation
         // opens when the user taps it (or from a match action).
         state.mobileChatPane = 'list';
+        state.chatTab = 'chats';
       }
+      renderCurrentView();
+      if (view === 'chat') checkChatGuidelines();
       toggleSidebar(false);
       try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (error) { window.scrollTo(0, 0); }
       if (typeof onSectionChangeRobot === 'function') {
@@ -5224,6 +5230,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
         return 'Could not reach the match service. Check your connection and retry.';
       }
       if (message.includes('AUTHENTICATION_REQUIRED')) return 'Sign in again before responding to match requests.';
+      if (message.includes('DUPLICATE_PENDING_REQUEST')) return 'A match request between these teams is already pending. Wait for a response or handle it in Match Requests.';
       if (message.includes('TEAM_COOLDOWN_ACTIVE')) return 'This team is cooling down and cannot book or accept a match yet.';
       if (message.includes('TEAM_MATCH_SLOT_OVERLAP')) return 'This time overlaps another pending request or confirmed match. Choose another slot.';
       if (message.includes('INVALID_MATCH_DURATION')) return 'Choose a match duration between 1 and 3 hours.';
@@ -5482,6 +5489,13 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
           format,
           match_type: matchType
         };
+        const existingPending = (state.matchRequests || []).find(item => item.teamId === team.id && item.status === 'Pending');
+        if (existingPending) {
+          showToast(existingPending.direction === 'incoming'
+            ? `${team.name} already sent you a pending request. Respond to it in Match Requests.`
+            : `A request to ${team.name} is already pending. Wait for their response.`, 'info');
+          return;
+        }
         const { data: savedRequest, error: requestError } = await insertMatchRequestRow(window.CRIC_SUPABASE_CLIENT, insertRow);
         if (requestError) {
           console.error('Could not send the match request.', requestError);
@@ -6204,6 +6218,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
     let chatCardMessageId = null;
     let chatHeaderMenuOpen = false;
     let chatReplyTarget = null;
+    let chatInfoReturnPane = 'list';
     let qActionBusy = false;
     let qActionMessages = [];
     let qActionSeq = 0;
@@ -6665,14 +6680,14 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       return result.data;
     }
 
-    async function sendChatPayload(payload, messageType) {
-      const teamId = state.activeChatTeamId;
+    async function sendChatPayload(payload, messageType, options = {}) {
+      // The Q Action "Send to Chat" flow can target any authorized conversation.
+      const teamId = options.teamId || state.activeChatTeamId;
       if (!activeUser || !teamId) return null;
       const conv = state.conversations[teamId] || await ensureTeamChat(teamId);
       if (!window.ChatE2EE) throw new Error('Encrypted chat is unavailable in this browser.');
       if (!conv.otherDeviceCount) {
-        openChatEncryptionSetup();
-        throw new Error('The other team has not registered an encryption device yet.');
+        throw new Error('Secure chat is waiting for the other team to open BATZILO on their device.');
       }
       const clientId = (window.crypto && typeof window.crypto.randomUUID === 'function')
         ? window.crypto.randomUUID()
@@ -6725,6 +6740,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
         optimistic.status = chatMessageStatus(conv, optimistic);
         await cacheChatMessage(conv, optimistic);
         updateChatMessageElement(optimistic);
+        updateChatListPreview(teamId, optimistic);
         return optimistic;
       } catch (error) {
         optimistic.pending = false;
@@ -6866,6 +6882,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
         state.mobileChatPane = 'chat';
         state.chatTab = 'chats';
         state.currentView = 'chat';
+        pushChatHistory('chat');
         try {
           await markTeamChatRead(teamId);
         } catch (error) {
@@ -6963,10 +6980,25 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       await openChatWithTeam(teamId);
     }
 
+    // Each chat page (list / conversation / team info) gets its own history
+    // entry so the browser back button walks between them.
+    function pushChatHistory(pane) {
+      if (window.__ctcSuppressHistory) return;
+      try {
+        const current = window.history.state || {};
+        const teamId = state.activeChatTeamId || null;
+        if (current.ctcView === 'chat' && (current.ctcChatPane || 'list') === pane && (current.ctcChatTeam || null) === teamId) return;
+        window.history.pushState(Object.assign({}, current, {
+          ctcView: 'chat', ctcChatPane: pane, ctcChatTeam: teamId
+        }), '', window.location.href);
+      } catch (error) {}
+    }
+
     function setMobileChatPane(pane) {
       state.mobileChatPane = pane;
       if (pane === 'info') state.chatTab = 'info';
       if (pane === 'list' || pane === 'chat') state.chatTab = 'chats';
+      pushChatHistory(pane);
       clearTimeout(mobileChatPaneSaveTimer);
       mobileChatPaneSaveTimer = setTimeout(() => { mobileChatPaneSaveTimer = null; saveState(); }, 700);
       renderCurrentView();
@@ -6976,9 +7008,15 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       setMobileChatPane('list');
     }
 
+    function chatInfoBack() {
+      setMobileChatPane(chatInfoReturnPane === 'chat' ? 'chat' : 'list');
+    }
+
     function openChatTeamInfo() {
+      chatInfoReturnPane = state.mobileChatPane === 'chat' ? 'chat' : 'list';
       state.chatTab = 'info';
       state.mobileChatPane = 'info';
+      pushChatHistory('info');
       const teamId = state.activeChatTeamId;
       if (teamId) loadChatPeerInfo(teamId).catch(() => {});
       renderCurrentView();
@@ -7343,7 +7381,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
         const message = error.message || 'The card could not be sent.';
         if (/CHAT_GUIDELINES_REQUIRED/.test(message)) { renderChatRulesModal(); return; }
         if (/CHAT_RATE_LIMIT/.test(message)) { showToast('You are sending too quickly. Wait a moment and retry.', 'info'); return; }
-        if (/has not registered an encryption device/.test(message)) return;
+        if (/waiting for the other team/.test(message)) return;
         showToast(message, 'error');
       }
     }
@@ -7906,6 +7944,28 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       }
     }
 
+    // Call: dial when the contact request is accepted, otherwise start (or
+    // report) an in-app call/contact request. Phone numbers are never shown.
+    async function requestTeamCall() {
+      const teamId = state.activeChatTeamId;
+      const conversation = chatConversation(teamId);
+      if (!activeUser || !teamId) return;
+      try {
+        const conv = conversation || await ensureTeamChat(teamId);
+        if (conv.contactAuthorized) { await callTeamContact(); return; }
+        const pending = (conv.callRequests || []).find(request => request.status === 'pending');
+        if (pending) {
+          showToast(pending.recipientId === activeUser.id
+            ? 'This team asked to call. Accept the contact request in Team Info.'
+            : 'Call request sent. Waiting for the other captain to accept.', 'call');
+          return;
+        }
+        await sendCallRequest();
+      } catch (error) {
+        showToast(matchOperationErrorMessage(error), 'error');
+      }
+    }
+
     // -------------------------------------------------------------------------
     // Sharing the saved ground from the composer
     // -------------------------------------------------------------------------
@@ -7971,227 +8031,6 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
     }
 
     // -------------------------------------------------------------------------
-    // Encryption panel: keys, verification, onboarding, backup and recovery
-    // -------------------------------------------------------------------------
-    function openChatSafetyNumber() { openChatEncryptionPanel('keys'); }
-    function openChatEncryptionSetup() { openChatEncryptionPanel('setup'); }
-
-    let chatKeysMode = 'keys';
-    async function openChatEncryptionPanel(mode) {
-      chatKeysMode = mode || 'keys';
-      openModal('ctc-chat-keys-modal');
-      await renderChatKeysPanel();
-    }
-
-    async function renderChatKeysPanel() {
-      const body = document.getElementById('ctc-chat-keys-body');
-      if (!body) return;
-      const teamId = state.activeChatTeamId;
-      const conv = chatConversation(teamId);
-      const peer = chatPeerTeam(teamId) || {};
-      if (!conv) { body.innerHTML = '<p class="font-body text-body-md text-on-surface-variant">Open a conversation first.</p>'; return; }
-      body.innerHTML = '<div class="flex items-center gap-2 py-6 text-on-surface-variant"><span class="material-symbols-outlined animate-spin">progress_activity</span><span class="font-body text-body-md">Checking encryption…</span></div>';
-      let summary = null;
-      try { summary = await window.ChatE2EE.identitySummary(); } catch (error) { summary = null; }
-      let backups = [];
-      try {
-        const result = await window.CRIC_SUPABASE_CLIENT.from('chat_key_backups')
-          .select('device_id,wrapped_key,updated_at')
-          .eq('user_id', activeUser.id)
-          .order('updated_at', { ascending: false });
-        if (!result.error) backups = result.data || [];
-      } catch (error) { backups = []; }
-      const peerReady = (conv.otherDeviceCount || 0) > 0;
-      const pendingCall = (conv.callRequests || []).some(request => request.status === 'pending');
-      body.innerHTML = `
-        <div class="flex flex-col gap-4">
-          <div class="rounded-xl border ${peerReady ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50'} p-3">
-            <p class="flex items-center gap-1.5 font-title text-label-lg ${peerReady ? 'text-emerald-800' : 'text-amber-800'}">
-              <span class="material-symbols-outlined text-title-md">${peerReady ? 'lock' : 'lock_clock'}</span>
-              ${peerReady ? 'End-to-end encryption is active' : 'Waiting for the other team’s device'}
-            </p>
-            <p class="mt-1 font-body text-label-md ${peerReady ? 'text-emerald-900/80' : 'text-amber-900/80'}">
-              ${peerReady
-                ? `${escapeHtml(peer.name || 'The other team')} has ${conv.otherDeviceCount} registered device${conv.otherDeviceCount === 1 ? '' : 's'}. Messages are encrypted on your device and decrypted only on the participants’ devices. Supabase stores ciphertext.`
-                : `${escapeHtml(peer.name || 'The other team')} has not registered an encryption device yet. Messages can’t be sent until they open BATZILO chat on their device.`}
-            </p>
-            ${!peerReady ? `
-              <div class="mt-2 flex flex-wrap gap-2">
-                <button type="button" onclick="sendCallRequest()" ${pendingCall ? 'disabled' : ''} class="rounded-full bg-[#0F2342] px-3 py-1.5 font-label text-label-sm text-white disabled:opacity-60">${pendingCall ? 'Contact request pending' : 'Request contact'}</button>
-                <button type="button" onclick="copyChatEncryptionInvite()" class="rounded-full border border-amber-300 px-3 py-1.5 font-label text-label-sm text-amber-900">Copy invite text</button>
-                <button type="button" onclick="retryChatEncryptionContext()" class="rounded-full border border-amber-300 px-3 py-1.5 font-label text-label-sm text-amber-900">Retry</button>
-              </div>` : ''}
-          </div>
-
-          <div class="rounded-xl border border-outline-variant/70 p-3">
-            <p class="font-title text-label-lg text-on-surface">Safety number</p>
-            <p id="ctc-safety-number" class="mt-1 break-words font-mono text-[13px] leading-relaxed text-on-surface">${escapeHtml(conv.safetyNumber || 'Not available yet. Open the chat again to refresh.')}</p>
-            <p class="mt-1 font-body text-label-sm text-on-surface-variant">Compare this number with the other captain over a call. A changed device list changes the number.</p>
-            <button id="ctc-safety-verify" type="button" onclick="markChatSafetyVerified()" ${conv.safetyVerified ? 'disabled' : ''} class="mt-2 rounded-full bg-primary px-3 py-1.5 font-label text-label-sm text-on-primary disabled:opacity-60">${conv.safetyVerified ? 'Verified on this device' : 'Mark as verified'}</button>
-          </div>
-
-          <div class="rounded-xl border border-outline-variant/70 p-3">
-            <p class="font-title text-label-lg text-on-surface">This device</p>
-            <p class="mt-1 font-mono text-[12px] text-on-surface-variant">${escapeHtml(chatShortId(summary?.deviceId || ''))}</p>
-            <p class="mt-1 font-body text-label-sm text-on-surface-variant">${summary?.canBackup ? 'This key can be backed up with a passphrase.' : 'This key was created without backup support. Rotate it to enable backup (older messages will need the old device).'}</p>
-            <div class="mt-2 flex flex-wrap gap-2">
-              <button type="button" onclick="shareChatKeyBackupForm()" class="rounded-full border border-outline-variant px-3 py-1.5 font-label text-label-sm text-on-surface">Back up key</button>
-              <button type="button" onclick="shareChatKeyRestoreForm(${backups.length})" class="rounded-full border border-outline-variant px-3 py-1.5 font-label text-label-sm text-on-surface">Restore key</button>
-              <button type="button" onclick="rotateChatDeviceKey()" class="rounded-full border border-error/40 px-3 py-1.5 font-label text-label-sm text-error">Rotate key</button>
-            </div>
-            <div id="ctc-chat-key-form" class="mt-3"></div>
-            <div id="ctc-chat-key-backups" class="mt-2 hidden">
-              <label class="flex flex-col gap-1">
-                <span class="font-label text-label-sm text-on-surface-variant">Saved backup</span>
-                <select id="ctc-chat-restore-select" class="rounded-xl border border-outline-variant bg-surface px-3 py-2 font-body text-body-sm">
-                  ${backups.map(row => `<option value="${escapeHtml(row.device_id)}">${escapeHtml(chatShortId(row.device_id))} • ${escapeHtml(new Date(row.updated_at).toLocaleString())}</option>`).join('') || '<option value="">No backup on this account</option>'}
-                </select>
-              </label>
-            </div>
-          </div>
-          <p class="font-body text-label-sm text-on-surface-variant">Private keys never leave your devices. The optional backup is encrypted with your passphrase before it is stored, so BATZILO cannot read it either.</p>
-        </div>`;
-      window.__chatKeyBackups = backups;
-    }
-
-    async function retryChatEncryptionContext() {
-      const teamId = state.activeChatTeamId;
-      try {
-        const encryption = await loadChatEncryptionContext(chatConversation(teamId).conversationId, activeUser.id);
-        Object.assign(state.conversations[teamId], encryption);
-        await renderChatKeysPanel();
-        renderCurrentView();
-      } catch (error) {
-        showToast(error.message || 'Encryption status could not be refreshed.', 'error');
-      }
-    }
-
-    async function copyChatEncryptionInvite() {
-      const text = `Hi! Let’s chat on BATZILO to lock the match details. Open BATZILO → Messages on your device so we can exchange end-to-end encrypted messages.`;
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast('Invite text copied.', 'content_copy');
-      } catch (error) {
-        showToast('Copy failed. Select the text manually.', 'error');
-      }
-    }
-
-    function shareChatKeyBackupForm() {
-      const container = document.getElementById('ctc-chat-key-form');
-      if (!container) return;
-      container.innerHTML = `
-        <form onsubmit="createChatKeyBackup(event)" class="flex flex-col gap-2 rounded-xl bg-surface-container-low p-3">
-          <p class="font-label text-label-md text-on-surface">Encrypt this device key with a passphrase</p>
-          <input id="ctc-chat-backup-pass" type="password" minlength="8" required placeholder="Passphrase (8+ characters)" autocomplete="new-password" class="rounded-lg border border-outline-variant px-3 py-2 font-body text-body-sm" />
-          <input id="ctc-chat-backup-pass2" type="password" minlength="8" required placeholder="Repeat passphrase" autocomplete="new-password" class="rounded-lg border border-outline-variant px-3 py-2 font-body text-body-sm" />
-          <div class="flex justify-end gap-2">
-            <button type="button" onclick="document.getElementById('ctc-chat-key-form').innerHTML=''" class="rounded-full border border-outline-variant px-3 py-1.5 font-label text-label-sm">Cancel</button>
-            <button type="submit" class="rounded-full bg-[#0F2342] px-4 py-1.5 font-label text-label-sm text-white">Save encrypted backup</button>
-          </div>
-        </form>`;
-      container.scrollIntoView({ block: 'nearest' });
-    }
-
-    async function createChatKeyBackup(event) {
-      event.preventDefault();
-      const pass = document.getElementById('ctc-chat-backup-pass')?.value || '';
-      const pass2 = document.getElementById('ctc-chat-backup-pass2')?.value || '';
-      if (pass !== pass2) { showToast('The passphrases do not match.', 'error'); return; }
-      try {
-        const wrapped = await window.ChatE2EE.createKeyBackup(pass);
-        const { error } = await window.CRIC_SUPABASE_CLIENT.from('chat_key_backups').upsert({
-          user_id: activeUser.id,
-          device_id: wrapped.deviceId,
-          wrapped_key: wrapped,
-          kdf: wrapped.kdf,
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'user_id,device_id' });
-        if (error) throw error;
-        showToast('Encrypted key backup saved. Keep your passphrase safe.', 'lock');
-        await renderChatKeysPanel();
-      } catch (error) {
-        showToast(error.message || 'The key backup could not be created.', 'error');
-      }
-    }
-
-    function shareChatKeyRestoreForm(backupCount) {
-      const container = document.getElementById('ctc-chat-key-form');
-      const backupsBox = document.getElementById('ctc-chat-key-backups');
-      if (!container) return;
-      if (!backupCount) { showToast('No encrypted backup is saved on this account.', 'info'); return; }
-      if (backupsBox) backupsBox.classList.remove('hidden');
-      container.innerHTML = `
-        <form onsubmit="restoreChatKeyBackup(event)" class="flex flex-col gap-2 rounded-xl bg-surface-container-low p-3">
-          <p class="font-label text-label-md text-on-surface">Restore a saved device key</p>
-          <input id="ctc-chat-restore-pass" type="password" required placeholder="Backup passphrase" autocomplete="current-password" class="rounded-lg border border-outline-variant px-3 py-2 font-body text-body-sm" />
-          <p class="font-body text-label-sm text-on-surface-variant">Restoring replaces this browser’s chat identity with the backed-up device so older messages can be read again.</p>
-          <div class="flex justify-end gap-2">
-            <button type="button" onclick="document.getElementById('ctc-chat-key-form').innerHTML=''" class="rounded-full border border-outline-variant px-3 py-1.5 font-label text-label-sm">Cancel</button>
-            <button type="submit" class="rounded-full bg-[#0F2342] px-4 py-1.5 font-label text-label-sm text-white">Restore key</button>
-          </div>
-        </form>`;
-    }
-
-    async function restoreChatKeyBackup(event) {
-      event.preventDefault();
-      const pass = document.getElementById('ctc-chat-restore-pass')?.value || '';
-      const deviceId = document.getElementById('ctc-chat-restore-select')?.value || '';
-      try {
-        const backups = window.__chatKeyBackups || [];
-        const row = backups.find(item => item.device_id === deviceId) || backups[0];
-        if (!row) throw new Error('No encrypted backup is saved on this account.');
-        await window.ChatE2EE.restoreKeyBackup(pass, row.wrapped_key);
-        await ensureChatDeviceRegistered(activeUser.id);
-        const teamId = state.activeChatTeamId;
-        if (teamId) {
-          const encryption = await loadChatEncryptionContext(chatConversation(teamId).conversationId, activeUser.id);
-          Object.assign(state.conversations[teamId], encryption);
-        }
-        showToast('Device key restored. Reopening encrypted history…', 'lock_reset');
-        closeModal('ctc-chat-keys-modal');
-        if (teamId) await openChatWithTeam(teamId);
-      } catch (error) {
-        showToast(error.message || 'The key could not be restored.', 'error');
-      }
-    }
-
-    async function rotateChatDeviceKey() {
-      if (!window.confirm('Rotate this device key? Messages encrypted for the old key can only be read again from a saved backup.')) return;
-      try {
-        const oldSummary = await window.ChatE2EE.identitySummary();
-        await window.ChatE2EE.rotateIdentity();
-        await ensureChatDeviceRegistered(activeUser.id);
-        if (oldSummary?.deviceId) {
-          await window.CRIC_SUPABASE_CLIENT.from('chat_devices').delete().eq('user_id', activeUser.id).eq('device_id', oldSummary.deviceId);
-        }
-        const teamId = state.activeChatTeamId;
-        if (teamId) {
-          const encryption = await loadChatEncryptionContext(chatConversation(teamId).conversationId, activeUser.id);
-          Object.assign(state.conversations[teamId], encryption);
-        }
-        showToast('New device key created and registered.', 'key');
-        await renderChatKeysPanel();
-        renderCurrentView();
-      } catch (error) {
-        showToast(error.message || 'The device key could not be rotated.', 'error');
-      }
-    }
-
-    function markChatSafetyVerified() {
-      const teamId = state.activeChatTeamId;
-      const conversation = state.conversations[teamId];
-      if (!conversation || !conversation.safetyNumber || !activeUser || !window.ChatE2EE) return;
-      window.ChatE2EE.markSafetyNumberVerified(
-        chatLocalHistoryKey(activeUser.id, conversation.conversationId),
-        conversation.safetyNumber
-      );
-      conversation.safetyVerified = true;
-      showToast('This device marked the chat as verified.', 'verified');
-      renderChatKeysPanel();
-      renderCurrentView();
-    }
-
-    // -------------------------------------------------------------------------
     // Q Action (Gemini-powered assistant, chat only)
     // -------------------------------------------------------------------------
     function openQActionPanel() {
@@ -8216,10 +8055,34 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       sendQAction();
     }
 
-    function renderQActionMarkdown(text) {
-      const inline = value => escapeHtml(value)
+    // Escape first, then turn URLs, map links, phone numbers and emails into
+    // safe clickable links (target=_blank, noopener).
+    function qActionInlineFormat(value) {
+      const escaped = escapeHtml(value);
+      const pattern = /(https?:\/\/[^\s<]+|www\.[^\s<]+|tel:[+\d][\d\s().-]*|\+\d[\d\s().-]{8,}\d|\b[6-9]\d{9}\b|\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b)/g;
+      let out = '';
+      let last = 0;
+      let match;
+      while ((match = pattern.exec(escaped))) {
+        out += escaped.slice(last, match.index);
+        const full = match[0];
+        const raw = full.replace(/[.,;:!?]+$/, '');
+        const trailing = full.slice(raw.length);
+        let href = raw;
+        if (/^www\./i.test(raw)) href = 'https://' + raw;
+        else if (/^[A-Za-z0-9._%+-]+@/.test(raw)) href = 'mailto:' + raw;
+        else if (!/^https?:/i.test(raw) && !/^tel:/i.test(raw)) href = 'tel:' + raw.replace(/[^\d+]/g, '');
+        out += `<a href="${href}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#1D4ED8] underline decoration-[#1D4ED8]/40 underline-offset-2 break-words">${raw}</a>${trailing}`;
+        last = match.index + full.length;
+      }
+      out += escaped.slice(last);
+      return out
         .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-[#0F2342]">$1</strong>')
         .replace(/`([^`]+)`/g, '<code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-[11.5px] text-[#0F2342]">$1</code>');
+    }
+
+    function renderQActionMarkdown(text) {
+      const inline = qActionInlineFormat;
       const lines = String(text || '').split(/\r?\n/);
       let html = '';
       let listType = '';
@@ -8242,6 +8105,123 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
       }
       closeList();
       return html;
+    }
+
+    const qActionExpanded = new Set();
+
+    function toggleQActionDetails(messageId) {
+      if (!messageId) return;
+      if (qActionExpanded.has(messageId)) qActionExpanded.delete(messageId);
+      else qActionExpanded.add(messageId);
+      renderQActionMessages();
+    }
+
+    function qActionMessageById(messageId) {
+      return qActionMessages.find(message => message.id === messageId && !message.pending && !message.error) || null;
+    }
+
+    async function copyTextToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(String(text || ''));
+        return true;
+      } catch (error) {
+        try {
+          const area = document.createElement('textarea');
+          area.value = String(text || '');
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          const copied = document.execCommand('copy');
+          area.remove();
+          return copied;
+        } catch (fallbackError) {
+          return false;
+        }
+      }
+    }
+
+    // When the clipboard API is unavailable, show the text selected so the
+    // user can copy it manually.
+    function showManualCopy(text) {
+      const area = document.getElementById('ctc-copy-text');
+      if (!area) return;
+      area.value = String(text || '');
+      openModal('ctc-copy-modal');
+      setTimeout(() => { try { area.focus(); area.select(); } catch (error) {} }, 60);
+    }
+
+    async function shareTextContent(text) {
+      const value = String(text || '');
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'Q Action', text: value });
+          return;
+        } catch (error) {
+          if (error && error.name === 'AbortError') return;
+        }
+      }
+      const copied = await copyTextToClipboard(value);
+      if (copied) showToast('Sharing is unavailable here, so the response was copied.', 'content_copy');
+      else showManualCopy(value);
+    }
+
+    async function qActionMessageAction(messageId, action) {
+      const message = qActionMessageById(messageId);
+      if (!message) return;
+      if (action === 'copy') {
+        const copied = await copyTextToClipboard(message.content);
+        if (copied) showToast('Response copied.', 'content_copy');
+        else showManualCopy(message.content);
+        return;
+      }
+      if (action === 'share') { await shareTextContent(message.content); return; }
+      if (action === 'send') openAiSendToChat(message.content);
+    }
+
+    let pendingAiChatText = '';
+    function openAiSendToChat(text) {
+      pendingAiChatText = String(text || '').trim();
+      if (!pendingAiChatText) return;
+      const teamIds = Object.keys(state.conversations || {});
+      const preview = document.getElementById('ctc-ai-send-preview');
+      if (preview) preview.textContent = pendingAiChatText.slice(0, 600);
+      const select = document.getElementById('ctc-ai-send-team');
+      if (select) {
+        select.innerHTML = teamIds.map(teamId => {
+          const team = chatPeerTeam(teamId);
+          return `<option value="${escapeHtml(teamId)}">${escapeHtml(team?.name || 'Team')}</option>`;
+        }).join('') || '<option value="">No team conversations yet</option>';
+      }
+      const send = document.getElementById('ctc-ai-send-confirm');
+      if (send) send.disabled = !teamIds.length;
+      openModal('ctc-ai-send-modal');
+    }
+
+    async function confirmAiSendToChat() {
+      const teamId = document.getElementById('ctc-ai-send-team')?.value;
+      if (!teamId || !pendingAiChatText) return;
+      if (!(await chatGuidelinesAcceptedNow())) { renderChatRulesModal(); return; }
+      const button = document.getElementById('ctc-ai-send-confirm');
+      if (button) button.disabled = true;
+      try {
+        await sendChatPayload({
+          v: 2,
+          kind: 'text',
+          text: pendingAiChatText,
+          senderName: state.userProfile?.name || '',
+          senderTeam: state.myTeam?.name || '',
+          sentAt: new Date().toISOString()
+        }, { v: 2, kind: 'text' }, { teamId });
+        closeModal('ctc-ai-send-modal');
+        pendingAiChatText = '';
+        showToast('Sent to the team chat.', 'send');
+      } catch (error) {
+        console.error('Could not send the AI response to chat.', error);
+        showToast(error.message || 'The message could not be sent.', 'error');
+      } finally {
+        if (button) button.disabled = false;
+      }
     }
 
     function renderQActionMessages() {
@@ -8269,9 +8249,20 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
             ${message.retryPrompt ? `<button type="button" onclick="retryQAction('${message.id}')" class="mt-2 inline-flex items-center gap-1 rounded-full bg-[#0F2342] px-3 py-1 font-label text-[11px] text-white"><span class="material-symbols-outlined text-[13px]">refresh</span>Retry</button>` : ''}
           </div>`;
         }
+        const collapsed = !qActionExpanded.has(message.id) &&
+          (message.content.length > 620 || /tap for details/i.test(message.content));
+        const visibleContent = collapsed
+          ? message.content.slice(0, 600).replace(/\s+\S*$/, '') + '…'
+          : message.content;
         return `<div class="max-w-[94%] rounded-2xl rounded-bl-md border border-[#E2E8F0] bg-white px-3.5 py-2.5 font-body text-[13px] leading-relaxed text-[#0F172A] [&_p]:my-0.5">
           <p class="mb-1 flex items-center gap-1 font-label text-[10px] font-bold uppercase tracking-[0.12em] text-[#64748B]"><span class="material-symbols-outlined text-[13px] text-[#0F2342]">bolt</span>Q Action</p>
-          ${renderQActionMarkdown(message.content)}
+          ${renderQActionMarkdown(visibleContent)}
+          ${collapsed || qActionExpanded.has(message.id) ? `<button type="button" onclick="toggleQActionDetails('${message.id}')" class="mt-1 inline-flex items-center gap-1 rounded-full bg-[#F1F5F9] px-2.5 py-1 font-label text-[10.5px] font-semibold text-[#0F2342] hover:bg-[#E2E8F0]"><span class="material-symbols-outlined text-[13px]">${collapsed ? 'expand_more' : 'expand_less'}</span>${collapsed ? 'Tap for details' : 'Show less'}</button>` : ''}
+          <div class="mt-1.5 flex flex-wrap items-center gap-1 border-t border-[#EEF2F7] pt-1.5">
+            <button type="button" onclick="qActionMessageAction('${message.id}','copy')" class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-label text-[10.5px] text-slate-500 hover:bg-[#F1F5F9] hover:text-[#0F2342]"><span class="material-symbols-outlined text-[13px]">content_copy</span>Copy</button>
+            <button type="button" onclick="qActionMessageAction('${message.id}','send')" class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-label text-[10.5px] text-slate-500 hover:bg-[#F1F5F9] hover:text-[#0F2342]"><span class="material-symbols-outlined text-[13px]">send</span>Send to Chat</button>
+            <button type="button" onclick="qActionMessageAction('${message.id}','share')" class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-label text-[10.5px] text-slate-500 hover:bg-[#F1F5F9] hover:text-[#0F2342]"><span class="material-symbols-outlined text-[13px]">share</span>Share</button>
+          </div>
         </div>`;
       }).join('');
       list.scrollTop = list.scrollHeight;
@@ -15011,15 +15002,21 @@ function renderOwnedTeamsPanel() {
     }
 
     function renderChatView() {
-      const tab = state.chatTab === 'info' ? 'info' : 'chats';
-      const pane = state.mobileChatPane || 'list';
+      const pane = state.mobileChatPane === 'chat' || state.mobileChatPane === 'info' ? state.mobileChatPane : 'list';
+      const tab = pane === 'info' ? 'info' : 'chats';
       const activeTeam = state.activeChatTeamId ? chatPeerTeam(state.activeChatTeamId) : null;
+      // Each pane is a dedicated full page: the conversation is never a side
+      // panel next to the list. The list page carries the Chats/Team Info tabs.
+      const content = pane === 'chat'
+        ? (activeTeam ? renderChatConversationPane(activeTeam) : renderChatEmptyConversation())
+        : pane === 'info'
+          ? renderChatInfoPane(activeTeam)
+          : renderChatListPane('list', tab);
       return `
         <div class="ctc-chat-root flex min-h-0 flex-col gap-2.5">
-          ${renderChatTabs(tab)}
-          <div class="flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[340px_1fr] md:gap-4">
-            ${renderChatListPane(pane, tab)}
-            ${tab === 'info' ? renderChatInfoPane(activeTeam) : (activeTeam ? renderChatConversationPane(activeTeam) : renderChatEmptyConversation())}
+          ${pane === 'list' ? renderChatTabs(tab) : ''}
+          <div class="flex min-h-0 flex-1 flex-col">
+            ${content}
           </div>
         </div>`;
     }
@@ -15122,7 +15119,7 @@ function renderOwnedTeamsPanel() {
 
     function renderChatEmptyConversation() {
       return `
-        <section class="hidden min-h-0 flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-8 text-center shadow-[0_2px_8px_rgba(15,23,42,0.04)] md:flex">
+        <section class="flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-8 text-center shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
           <span class="material-symbols-outlined text-5xl text-[#0F2342]/70">forum</span>
           <h2 class="mt-3 font-display text-[18px] font-extrabold text-[#0F172A]">Select a conversation</h2>
           <p class="mt-1 max-w-xs font-body text-[13px] text-slate-500">Open a team chat from the list or browse teams to start a new one.</p>
@@ -15149,25 +15146,24 @@ function renderOwnedTeamsPanel() {
       return `
         <section id="ctc-conversation-pane" class="${pane === 'chat' ? 'flex' : 'hidden'} min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_2px_8px_rgba(15,23,42,0.04)] md:flex">
           <header class="relative flex items-center gap-2.5 border-b border-[#EEF2F7] bg-white px-3 py-2.5">
-            <button type="button" onclick="chatGoBackToList()" aria-label="Back to chats" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#0F2342] hover:bg-[#F1F5F9] md:hidden"><span class="material-symbols-outlined text-[20px]">arrow_back</span></button>
-            <div class="relative shrink-0">
-              <div class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-[#0F2342] font-display text-[14px] text-white ring-2 ring-[#E2E8F0]">${teamAvatarMarkup(team) || escapeHtml((team.short || team.name || '?').slice(0, 2).toUpperCase())}</div>
+            <button type="button" onclick="chatGoBackToList()" aria-label="Back to chats" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#0F2342] hover:bg-[#F1F5F9]"><span class="material-symbols-outlined text-[20px]">arrow_back</span></button>
+            <button type="button" onclick="openChatTeamInfo()" aria-label="Open team information" class="relative shrink-0">
+              <span class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-[#0F2342] font-display text-[14px] text-white ring-2 ring-[#E2E8F0]">${teamAvatarMarkup(team) || escapeHtml((team.short || team.name || '?').slice(0, 2).toUpperCase())}</span>
               <span data-online-dot="${escapeHtml(teamId)}" class="absolute -bottom-0.5 -right-0.5 flex h-3 w-3 items-center justify-center rounded-full border-2 border-white">
                 ${online ? '<span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75"></span><span class="relative inline-flex h-3 w-3 rounded-full bg-emerald-500"></span>' : '<span class="relative inline-flex h-3 w-3 rounded-full bg-slate-400"></span>'}
               </span>
-            </div>
-            <div class="min-w-0 flex-1">
+            </button>
+            <button type="button" onclick="openChatTeamInfo()" class="min-w-0 flex-1 text-left">
               <p class="truncate font-display text-[15.5px] font-extrabold tracking-tight text-[#0F172A]">${escapeHtml(team.name)}</p>
               <p id="ctc-chat-presence-label" class="truncate font-body text-[11px] ${online ? 'text-emerald-600' : 'text-slate-500'}">${online ? 'Online' : 'Offline'}${captain ? ' • Captain ' + escapeHtml(captain) : ''}</p>
-            </div>
+            </button>
             <div class="flex shrink-0 items-center gap-1">
-              <button type="button" onclick="callTeamContact()" aria-label="Call captain" title="Call captain" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#0F2342] transition-colors hover:bg-[#F1F5F9]"><span class="material-symbols-outlined text-[19px]">call</span></button>
+              <button type="button" onclick="requestTeamCall()" aria-label="Call captain" title="Call captain" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#0F2342] transition-colors hover:bg-[#F1F5F9]"><span class="material-symbols-outlined text-[19px]">call</span></button>
               <button type="button" onclick="openChatTeamInfo()" aria-label="Team info" title="Team info" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#0F2342] transition-colors hover:bg-[#F1F5F9]"><span class="material-symbols-outlined text-[19px]">info</span></button>
               <button type="button" onclick="openQActionPanel()" aria-label="Q Action assistant" title="Q Action" class="inline-flex h-9 items-center gap-1 rounded-full bg-[#0F2342] px-2.5 text-white transition-colors hover:bg-[#16345E]"><span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1">bolt</span><span class="hidden font-label text-[11px] font-semibold sm:inline">Q Action</span></button>
               <button type="button" onclick="toggleChatHeaderMenu()" aria-label="More chat options" aria-expanded="${chatHeaderMenuOpen}" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#0F2342] transition-colors hover:bg-[#F1F5F9]"><span class="material-symbols-outlined text-[19px]">more_vert</span></button>
             </div>
             <div id="ctc-chat-header-menu" class="${chatHeaderMenuOpen ? '' : 'hidden'} absolute right-2 top-full z-30 mt-1 w-52 rounded-xl border border-[#E2E8F0] bg-white p-1.5 shadow-xl">
-              <button type="button" onclick="toggleChatHeaderMenu(false); openChatSafetyNumber()" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left font-body text-[12.5px] text-[#0F172A] hover:bg-[#F1F5F9]"><span class="material-symbols-outlined text-[17px]">lock</span>Encryption &amp; keys</button>
               <button type="button" onclick="toggleChatHeaderMenu(false); clearTeamChat()" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left font-body text-[12.5px] text-[#0F172A] hover:bg-[#F1F5F9]"><span class="material-symbols-outlined text-[17px]">delete_sweep</span>Clear chat</button>
               <button type="button" onclick="toggleChatHeaderMenu(false); openTeamReportModal('${escapeHtml(teamId)}')" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left font-body text-[12.5px] text-red-600 hover:bg-red-50"><span class="material-symbols-outlined text-[17px]">flag</span>Report team</button>
             </div>
@@ -15189,10 +15185,9 @@ function renderOwnedTeamsPanel() {
           ${!conv.otherDeviceCount ? `<div class="mx-2.5 mb-1 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2">
             <span class="material-symbols-outlined text-[17px] text-amber-600">lock_clock</span>
             <div class="min-w-0 flex-1">
-              <p class="font-label text-[11.5px] font-bold text-amber-900">Waiting for ${escapeHtml(team.name)}'s device</p>
-              <p class="font-body text-[10.5px] leading-snug text-amber-800">They have not registered an encryption key yet. Messages send once they open BATZILO chat.</p>
+              <p class="font-label text-[11.5px] font-bold text-amber-900">Waiting for ${escapeHtml(team.name)}</p>
+              <p class="font-body text-[10.5px] leading-snug text-amber-800">They need to open BATZILO chat on their device once before secure messages can be sent.</p>
             </div>
-            <button type="button" onclick="openChatEncryptionSetup()" class="shrink-0 rounded-full border border-amber-300 px-2.5 py-1 font-label text-[10px] font-semibold text-amber-900">Setup</button>
           </div>` : ''}
 
           <div class="relative border-t border-[#EEF2F7] bg-white px-2.5 py-2.5">
@@ -15254,7 +15249,7 @@ function renderOwnedTeamsPanel() {
         <section id="ctc-team-info-pane" class="${pane === 'info' ? 'flex' : 'hidden'} min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] shadow-[0_2px_8px_rgba(15,23,42,0.04)] md:flex">
           <div class="border-b border-[#E2E8F0] bg-white px-3 pb-2.5 pt-2.5">
             <div class="flex items-center gap-2">
-              <button type="button" onclick="setMobileChatPane('list')" aria-label="Back to chats" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#0F2342] hover:bg-[#F1F5F9] md:hidden"><span class="material-symbols-outlined text-[19px]">arrow_back</span></button>
+              <button type="button" onclick="chatInfoBack()" aria-label="Back" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#0F2342] hover:bg-[#F1F5F9]"><span class="material-symbols-outlined text-[19px]">arrow_back</span></button>
               <h2 class="font-display text-[15px] font-extrabold tracking-tight text-[#0F172A]">Team Info</h2>
               <span class="ml-auto truncate font-label text-[10.5px] text-slate-400">${team ? escapeHtml(team.name) : 'No team selected'}</span>
             </div>
@@ -15275,7 +15270,7 @@ function renderOwnedTeamsPanel() {
               <div class="flex flex-col items-center text-center">
                 <div class="relative">
                   <div class="flex h-[68px] w-[68px] items-center justify-center overflow-hidden rounded-full bg-[#0F2342] font-display text-[26px] font-extrabold text-white">${teamAvatarMarkup(team) || escapeHtml(initial)}</div>
-                  <span title="${conv.safetyVerified ? 'Encryption verified on this device' : 'Device encryption registered'}" class="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white ${conv.safetyVerified ? 'bg-emerald-500' : 'bg-emerald-500/80'} text-white"><span class="material-symbols-outlined text-[12px]">check</span></span>
+                  <span title="Verified team" class="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-emerald-500 text-white"><span class="material-symbols-outlined text-[12px]">check</span></span>
                 </div>
                 <h3 class="mt-2 font-display text-[20px] font-extrabold tracking-tight text-[#0F172A]">${escapeHtml(team.name)}</h3>
                 <p class="mt-0.5 flex items-center gap-1 font-body text-[12.5px] text-slate-500"><span class="material-symbols-outlined text-[15px]">location_on</span>${escapeHtml(team.location || 'Location not listed')}</p>
@@ -15298,7 +15293,7 @@ function renderOwnedTeamsPanel() {
                 <p class="font-body text-[11.5px] text-slate-500">${online ? 'Online now' : (conv.peerLastSeenAt ? 'Last seen ' + new Date(conv.peerLastSeenAt).toLocaleString() : 'Usually replies when online')}</p>
                 <div class="mt-2.5 flex items-center gap-2 border-t border-[#EEF2F7] pt-2.5">
                   <p class="min-w-0 flex-1 truncate font-mono text-[12px] ${conv.contactAuthorized ? 'text-[#0F2342]' : 'text-slate-400'}">${conv.contactAuthorized ? 'Number unlocked' : '•••••••••• hidden'}</p>
-                  <button type="button" onclick="callTeamContact()" ${conv.contactAuthorized ? '' : 'disabled'} class="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#E2E8F0] px-2.5 py-1.5 font-label text-[11px] font-semibold ${conv.contactAuthorized ? 'text-[#0F2342] hover:bg-[#F1F5F9]' : 'cursor-not-allowed bg-slate-100 text-slate-400'}"><span class="material-symbols-outlined text-[14px]">call</span>Call</button>
+                  <button type="button" onclick="requestTeamCall()" class="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#E2E8F0] px-2.5 py-1.5 font-label text-[11px] font-semibold ${conv.contactAuthorized ? 'text-[#0F2342] hover:bg-[#F1F5F9]' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}"><span class="material-symbols-outlined text-[14px]">call</span>Call</button>
                   <button type="button" onclick="sendCallRequest()" ${pendingCall ? 'disabled' : ''} class="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#0F2342] px-2.5 py-1.5 font-label text-[11px] font-semibold text-white disabled:opacity-60"><span class="material-symbols-outlined text-[14px]">person_add</span>${pendingCall ? 'Requested' : 'Request Contact'}</button>
                 </div>
               </div>
@@ -15308,6 +15303,7 @@ function renderOwnedTeamsPanel() {
                 ${chatInfoRow('stadium', 'Preferred Ground', escapeHtml(team.preferredGround || peer.preferred_ground || 'Not listed'))}
                 ${chatInfoRow('event', 'Match Date & Time', escapeHtml(related ? chatScheduleLine(related) : 'To be agreed'))}
                 ${chatInfoRow('handshake', 'Match Terms', `${escapeHtml(team.ballType || peer.ball_type || 'Ball type not listed')} • ${escapeHtml(terms)}`)}
+                ${chatInfoRow('event_available', 'Availability', (team.availableDates || []).length ? team.availableDates.slice(0, 4).map(formatIndiaDateLong).join(', ') : (team.available ? 'Available to play' : 'Not published'))}
               </div>
 
               ${(conv.callRequests || []).length ? `<div class="mt-3 flex flex-col gap-2">
@@ -15327,9 +15323,12 @@ function renderOwnedTeamsPanel() {
                 <p class="mt-1 max-w-[240px] font-body text-[12px] text-slate-500">Start a conversation from the Chats tab to see the opponent team's details here.</p>
               </div>`}
           </div>
-          ${team ? `<div class="flex items-center gap-2 border-t border-[#E2E8F0] bg-white px-3 py-2.5">
-            <button type="button" onclick="setMobileChatPane('chat')" class="flex-1 rounded-full border border-[#0F2342]/30 px-3 py-2.5 font-label text-[12px] font-semibold text-[#0F2342] hover:bg-[#F1F5F9]">Message Captain</button>
-            <button type="button" onclick="openTeamProfileModal('${escapeHtml(team.id)}')" class="flex-1 rounded-full bg-[#0F2342] px-3 py-2.5 font-label text-[12px] font-semibold text-white hover:bg-[#16345E]">View Full Team Profile</button>
+          ${team ? `<div class="border-t border-[#E2E8F0] bg-white px-3 py-2.5">
+            <button type="button" onclick="chatRequestFromInfo('${escapeHtml(team.id)}')" class="w-full rounded-full bg-[#0F2342] px-3 py-2.5 font-label text-[12px] font-semibold text-white hover:bg-[#16345E]">${pendingRequest ? 'View pending request' : 'Send Match Request'}</button>
+            <div class="mt-2 flex items-center gap-2">
+              <button type="button" onclick="setMobileChatPane('chat')" class="flex-1 rounded-full border border-[#0F2342]/30 px-3 py-2.5 font-label text-[12px] font-semibold text-[#0F2342] hover:bg-[#F1F5F9]">Message Captain</button>
+              <button type="button" onclick="openTeamProfileModal('${escapeHtml(team.id)}')" class="flex-1 rounded-full border border-[#E2E8F0] px-3 py-2.5 font-label text-[12px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9]">View Full Team Profile</button>
+            </div>
           </div>` : ''}
         </section>`;
     }
@@ -15339,6 +15338,12 @@ function renderOwnedTeamsPanel() {
         <span class="material-symbols-outlined mt-0.5 text-[18px] text-slate-400">${icon}</span>
         <div class="min-w-0"><p class="font-label text-[10.5px] font-semibold uppercase tracking-[0.06em] text-slate-400">${escapeHtml(label)}</p><p class="font-body text-[13px] font-semibold text-[#0F172A]">${value}</p></div>
       </div>`;
+    }
+
+    function chatRequestFromInfo(teamId) {
+      const pending = (state.matchRequests || []).find(request => request.teamId === teamId && request.status === 'Pending');
+      if (pending) { navigateTo('requests'); return; }
+      openSendRequestModal(teamId);
     }
 
     async function selectChatInfoTeam(teamId) {
@@ -15353,6 +15358,8 @@ function renderOwnedTeamsPanel() {
     function setChatTab(tab) {
       state.chatTab = tab === 'info' ? 'info' : 'chats';
       state.mobileChatPane = state.chatTab === 'info' ? 'info' : 'list';
+      chatInfoReturnPane = 'list';
+      pushChatHistory(state.mobileChatPane);
       if (state.chatTab === 'info') {
         if (!state.activeChatTeamId) state.activeChatTeamId = Object.keys(state.conversations)[0] || null;
         if (state.activeChatTeamId) loadChatPeerInfo(state.activeChatTeamId).catch(() => {});
@@ -15394,6 +15401,29 @@ function renderOwnedTeamsPanel() {
 
     window.addEventListener('resize', () => { if (state.currentView === 'chat') syncChatViewport(); });
     if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { if (state.currentView === 'chat') syncChatViewport(); });
+
+    // Inactivity: stop broadcasting typing and close transient menus. No chat
+    // message or conversation record is ever deleted automatically.
+    const CHAT_IDLE_MS = 10 * 60 * 1000;
+    let chatIdleTimer = null;
+    function resetChatIdleTimer() {
+      clearTimeout(chatIdleTimer);
+      if (state.currentView !== 'chat') return;
+      chatIdleTimer = setTimeout(() => {
+        publishChatTyping(false);
+        if (chatQuickActionsOpen) toggleChatQuickActions(false);
+        if (chatHeaderMenuOpen) toggleChatHeaderMenu(false);
+      }, CHAT_IDLE_MS);
+    }
+    ['pointerdown', 'keydown', 'scroll'].forEach(eventName => {
+      document.addEventListener(eventName, () => { if (state.currentView === 'chat') resetChatIdleTimer(); }, { passive: true, capture: true });
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (state.currentView !== 'chat') return;
+      if (document.visibilityState === 'hidden') { publishChatTyping(false); return; }
+      resetChatIdleTimer();
+      if (state.activeChatTeamId) resyncChat(state.activeChatTeamId);
+    });
 
     function markAllNotificationsRead() {
       state.notifications.forEach(n => { n.read = true; n.readAt = n.readAt || new Date().toISOString(); });
@@ -17004,7 +17034,9 @@ function renderOwnedTeamsPanel() {
       reportMessageContext = {
         messageId: String(message.id || ''),
         conversationId: conversation.conversationId || null,
-        local: true
+        // Server-stored messages are reported against their real message and
+        // conversation rows; local-only ones fall back to the team report.
+        local: !(isUuidValue(message.id) && isUuidValue(conversation.conversationId))
       };
       const reason = document.getElementById('report-reason'); if (reason) reason.value = 'abusive-conduct';
       const description = document.getElementById('report-description');
@@ -17836,6 +17868,13 @@ function renderOwnedTeamsPanel() {
             try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
           } else {
             navigateTo(view);
+          }
+          // Restore the exact chat page (list / conversation / team info).
+          if (view === 'chat' && event.state && event.state.ctcChatPane) {
+            state.mobileChatPane = event.state.ctcChatPane;
+            state.chatTab = event.state.ctcChatPane === 'info' ? 'info' : 'chats';
+            if (event.state.ctcChatTeam) state.activeChatTeamId = event.state.ctcChatTeam;
+            renderCurrentView();
           }
         } catch (e) { console.error('Could not restore in-app navigation.', e); }
         window.__ctcSuppressHistory = false;
