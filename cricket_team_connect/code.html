@@ -18405,11 +18405,13 @@ function renderOwnedTeamsPanel() {
     }
 
     function teardownChatInbox() {
-      if (chatInboxChannel) {
-        removeRealtimeChannelSafe(chatInboxChannel);
-        chatInboxChannel = null;
-      }
+      // Detach first: removeChannel triggers the channel's CLOSED callback,
+      // which calls teardownChatInbox again. Clearing the reference before
+      // removal makes that re-entry a no-op instead of infinite recursion.
+      const channel = chatInboxChannel;
+      chatInboxChannel = null;
       chatInboxUserId = null;
+      if (channel) removeRealtimeChannelSafe(channel);
     }
 
     function ensureChatInboxChannel() {
