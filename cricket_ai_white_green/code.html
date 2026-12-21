@@ -2753,6 +2753,17 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
       msgs.appendChild(response); wgDedupeMessageControls(); scrollWgSmooth();
     }
 
+    // When this assistant is embedded in the BATZILO app, report request state
+    // and moderation outcomes to the host page so it can show its own
+    // scanning overlay and enforcement dialogs. Standalone use is unchanged.
+    function postWgHostMessage(type, payload) {
+      if (window.parent === window) return;
+      try {
+        const origin = window.location.origin;
+        window.parent.postMessage(Object.assign({ type }, payload || {}), origin && origin !== 'null' ? origin : '*');
+      } catch (error) {}
+    }
+
     async function sendWgPrompt(text, isRetry, requestId, source) {
       if (wgSendingRequest) return;
       wgStopSpeech();
@@ -2773,6 +2784,7 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
         return;
       }
       wgLastPrompt = text;
+      postWgHostMessage('ctc-ai-request-start', { text: String(text || '').slice(0, 900) });
       triggerSendRipple();
       setWgSending(true);
       document.getElementById('wg-welcome').classList.add('hidden');
@@ -2831,6 +2843,20 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
         scrollWgSmooth();
         } catch (error) {
           if (error.conversationId) wgActiveChatId = error.conversationId;
+          if (['MODERATION_BLOCKED', 'CONTENT_BLOCKED', 'ACCOUNT_SUSPENDED', 'ACCOUNT_PERMANENTLY_SUSPENDED'].includes(error.code)) {
+            postWgHostMessage('ctc-ai-moderation', {
+              text: String(text || '').slice(0, 900),
+              error: {
+                code: error.code || '', message: error.message || '',
+                flags: error.flags || error.categories || [], categories: error.categories || [],
+                warningNumber: error.warningNumber || null, action: error.action || null,
+                suspension: error.suspension || null, permanent: error.permanent || null,
+                clientId: error.clientId || chatRequestId || null,
+                violationId: error.violationId || null, severity: error.severity || null,
+                requiresReview: Boolean(error.requiresReview)
+              }
+            });
+          }
           if (error.code === 'MODERATION_BLOCKED' || error.code === 'CONTENT_BLOCKED') {
             // Content was rejected before Gemini; nothing was saved remotely.
             // Remove the optimistic local rendering + local history entry.
@@ -2845,12 +2871,17 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
             msgs.lastElementChild?.remove();
             removeLastWgUserHistoryMessage(text);
             showWgRequestError(error.message || 'Your account is temporarily suspended.', null, null);
+          } else if (error.code === 'ACCOUNT_PERMANENTLY_SUSPENDED') {
+            msgs.lastElementChild?.remove();
+            removeLastWgUserHistoryMessage(text);
+            showWgRequestError('Your account has been permanently suspended. Contact support if you believe this is an error.', null, null);
           } else {
             showWgRequestError(error.message || 'The AI request failed. Please retry.', text, chatRequestId);
           }
         } finally {
           setWgSending(false);
           wgSendingRequest = false;
+          postWgHostMessage('ctc-ai-request-end', {});
         }
       }, 0);
     }

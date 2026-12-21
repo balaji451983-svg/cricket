@@ -288,10 +288,11 @@ Deno.serve(async (request: Request) => {
     const verdict = (moderation.data || {}) as Record<string, unknown>;
     if (verdict.allowed !== true) {
       const code = typeof verdict.code === "string" ? verdict.code : "CONTENT_BLOCKED";
+      const restricted = code === "ACCOUNT_SUSPENDED" || code === "ACCOUNT_PERMANENTLY_SUSPENDED";
       return publicError(
         code,
         typeof verdict.message === "string" ? verdict.message : "Sensitive or inappropriate content detected. Please follow our community guidelines.",
-        code === "ACCOUNT_SUSPENDED" ? 403 : 400,
+        restricted ? 403 : 400,
         {
           requestId,
           clientId: (verdict.client_id as string) || requestId,
@@ -299,6 +300,11 @@ Deno.serve(async (request: Request) => {
           confidence: verdict.confidence ?? null,
           requiresReview: Boolean(verdict.requires_review),
           action: (verdict.action as string) || null,
+          flags: Array.isArray(verdict.flags) ? verdict.flags : [],
+          severity: (verdict.severity as string) || null,
+          warningNumber: Number(verdict.warning_number) > 0 ? Number(verdict.warning_number) : null,
+          suspension: verdict.suspension ?? null,
+          permanent: verdict.permanent ?? null,
         },
       );
     }

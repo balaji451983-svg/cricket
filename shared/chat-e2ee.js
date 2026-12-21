@@ -475,24 +475,42 @@
     };
   }
 
+  // Client-side pre-send check only. Team chat is end-to-end encrypted, so the
+  // server never sees plaintext; the same categories the server RPC uses are
+  // mirrored here so a blocked message is never encrypted or uploaded.
   function moderationFlags(text) {
     const raw = String(text || '').toLowerCase();
-    const value = raw.replace(/(.)\1{2,}/g, '$1$1');
+    const value = raw
+      .replace(/[01345$@7]/g, ch => ({ '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '$': 's', '@': 'a', '7': 't' }[ch] || ch))
+      .replace(/(.)\1{2,}/g, '$1$1');
     const flags = [];
-    if (/(kill|murder|stab|shoot|beat)\s+(you|u|him|her|them)\b/.test(value) ||
-        /\bkys\b/.test(value) || /go\s+die/.test(value) ||
-        /(unna|unai|nee|ne)\s+(konnu|kolruven|adippen)/.test(value) ||
-        /(உன்னை|உனை)\s*(கொல்வேன்|அடிப்பேன்)/.test(raw)) {
-      flags.push('threat');
-    }
-    if (/\b(fuck|fucking|motherfuck|bitch|bastard|cunt|asshole|dickhead|shithead|whore|slut|thayoli|tayoli|otha|kootha|naaye|pottai|loosu)\b/.test(value) ||
-        /(தாயோளி|ஓத்தா|கூதா|நாயே|பொட்டை|லூசு)/.test(raw)) {
-      flags.push('abusive');
-    }
-    if (/\b(nigg|faggot|retard|chink|kike|tranny)\b/.test(value)) flags.push('hate');
-    if (/(send|show|want|need)\s+(me\s+)?(your\s+)?(nude|nudes|porn|naked)|sexting|blowjob|handjob|sex\s+chat/.test(value)) flags.push('sexual');
-    if (/(bit\.ly|tinyurl\.com|t\.me\/|wa\.me\/|free\s+money|earn\s+money|loan\s+offer|click\s+here\s+to\s+win|double\s+your\s+money)/.test(value)) flags.push('spam');
-    if (/(no\s+one\s+wants\s+you|you\s+are\s+(worthless|useless|trash|a\s+loser)|nobody\s+likes\s+you|shut\s+up\s+(idiot|moron))/.test(value)) flags.push('harassment');
+    const directThreat = /(?:kill|murder|stab|shoot)\s*(?:you|u|him|her|them|yourself)\b/.test(value) ||
+      /\bbeat\s+(?:you|u|him|her|them)\s+up\b/.test(value) ||
+      /\bkys\b/.test(value) || /go\s+die/.test(value) || /i\s+will\s+find\s+you/.test(value) ||
+      /threaten\s+to\s+(?:kill|hurt|attack)/.test(value) ||
+      /(?:unna|unai|nee|ne|you|u)\s+(?:konnu|kolruven|kolren|adippen|veturen)/.test(value) ||
+      /(உன்னை|உனை)\s*(கொல்வேன்|அடிப்பேன்)/.test(raw) ||
+      /(?:we|i)\s+will\s+(?:beat|hurt|attack)\s+(?:you|u)\b/.test(value);
+    // Common asterisk-masked profanity ("f**k", "sh*t", "b**ch") after the
+    // repeated-character normalization above.
+    const maskedAbuse = /(?:f\*+k?(?:ing|er|ed|s)?|sh\*+t|b\*+t?ch|a\*+hole|c\*+nt)/.test(value);
+    const abuse = maskedAbuse || /(?:fuck|fucking|motherfuck|bitch|bastard|cunt|asshole|dickhead|shithead|whore|slut|thaayoli|tayoli|thayoli|othaa|otha|kootha|kotha|naaye|naayey|pottai|pottaiyan|loosu)/.test(value) ||
+      /(தாயோளி|ஓத்தா|கூதா|நாயே|பொட்டை|லூசு)/.test(raw);
+    const hate = /(?:nigg|faggot|retard|chink|kike|tranny|paki\s+scum)/.test(value);
+    const sexual = /(?:send|show|want|need)\s+(?:me\s+)?(?:your\s+)?(?:nude|nudes|porn|naked)|(?:sexting|sexual\s+favou?rs|blowjob|handjob|sex\s+chat)|nude\s+(?:photo|pic|pics)?\s*anuppu|unnoda\s+nude/.test(value);
+    const spam = /(bit\.ly|tinyurl\.com|t\.me\/|wa\.me\/|free\s+money|earn\s+money|loan\s+offer|investment\s+plan|click\s+here\s+to\s+win|double\s+your\s+money)/.test(value);
+    const harassment = /(no\s+one\s+wants\s+you|you\s+are\s+(?:worthless|useless|trash|a\s+loser)|shut\s+up\s+(?:idiot|moron|loser|fool|cheat)|nobody\s+likes\s+you|loosu\s+payale|loosu\s+paiyan|nee\s+oru\s+loosu|unaku\s+brain\s+illai|brain\s+illa\s+nee|useless\s+(?:cheats?|players?|team|losers?|bat(?:sman)?|bowlers?)|(?:you|u|ye)\s+(?:guys|all|both)\s+are\s+(?:useless|cheats?|trash|frauds?|losers?|pathetic)|match\s*fixing\s+(?:idiots?|cheats?|frauds?|scum)|(?:you|u|they|these)\s+(?:are|r)\s+match\s*fixing|fixing\s+matches|cheating\s+frauds?|trash\s+(?:your|ur|their|his|her|our)\s+team|don'?t\s+show\s+your\s+face|regret\s+playing|(?:you|u)\s+will\s+regret|wipe\s+the\s+floor\s+with\s+(?:you|u|your\s+team)|(?:we|i)\s+will\s+trash\s+(?:you|your\s+team))/.test(value);
+    // Educational / quoted questions about a word are allowed, matching the
+    // server-side classifier, unless there is a direct threat.
+    const educational = /(what does|what is the meaning|meaning of|means what|enna artham|artham enna|definition|explain|for example|example:|quoted|quote:|i love you|love you|kill a process|process in programming|how do i kill a process)/.test(value);
+    if (educational && !directThreat) return flags;
+    const friendlyExclamation = /^\s*(fuck yeah|hell yeah|damn\s+good|shit[,\s]+(good|great|nice))/.test(value);
+    if (directThreat) flags.push('threat');
+    if (abuse && !(friendlyExclamation && !directThreat && !hate && !sexual && !harassment)) flags.push('abusive');
+    if (hate) flags.push('hate');
+    if (sexual) flags.push('sexual');
+    if (spam) flags.push('spam');
+    if (harassment) flags.push('harassment');
     return flags;
   }
 

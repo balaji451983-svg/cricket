@@ -957,6 +957,28 @@
     return null;
   }
 
+  function applyFailureDetails(failure, details) {
+    if (!details || typeof details !== "object") return failure;
+    failure.details = details;
+    if (details.conversationId) failure.conversationId = details.conversationId;
+    if (details.clientId) failure.clientId = details.clientId;
+    if (details.violationId) failure.violationId = details.violationId;
+    if (details.requestId) failure.requestId = details.requestId;
+    if (details.confidence !== undefined) failure.confidence = details.confidence;
+    if (details.requiresReview !== undefined) failure.requiresReview = Boolean(details.requiresReview);
+    if (details.action) failure.action = details.action;
+    if (Array.isArray(details.flags)) failure.flags = details.flags;
+    if (Array.isArray(details.categories)) failure.categories = details.categories;
+    if (details.severity) failure.severity = details.severity;
+    const warningNumber = Number(details.warningNumber ?? details.warning_number);
+    if (Number.isFinite(warningNumber) && warningNumber > 0) failure.warningNumber = warningNumber;
+    if (details.suspension) failure.suspension = details.suspension;
+    if (details.permanent) failure.permanent = details.permanent;
+    if (details.semanticCategory) failure.semanticCategory = details.semanticCategory;
+    if (details.retryAfterSeconds !== undefined) failure.retryAfterSeconds = details.retryAfterSeconds;
+    return failure;
+  }
+
   async function invoke(action, body) {
     const { data, error } = await client.functions.invoke("cricket-ai", {
       body: Object.assign({ action: action }, body || {}),
@@ -969,13 +991,13 @@
       const details = payload && payload.error;
       const failure = new Error(details && details.message ? details.message : error.message);
       failure.code = details && details.code ? details.code : "EDGE_FUNCTION_ERROR";
-      if (details && details.conversationId) failure.conversationId = details.conversationId;
+      applyFailureDetails(failure, details);
       throw failure;
     }
     if (data && data.error) {
       const failure = new Error(data.error.message || "The request failed.");
       failure.code = data.error.code || "REQUEST_FAILED";
-      if (data.error.conversationId) failure.conversationId = data.error.conversationId;
+      applyFailureDetails(failure, data.error);
       throw failure;
     }
     return data;
@@ -1194,6 +1216,12 @@
       });
       if (moderation.error) {
         const message = moderation.error.message || "";
+        if (/ACCOUNT_PERMANENTLY_SUSPENDED/.test(message)) {
+          const failure = new Error("Your account has been permanently suspended for serious or repeated violations of the Community Guidelines.");
+          failure.code = "ACCOUNT_PERMANENTLY_SUSPENDED";
+          failure.permanent = { reference_code: message.split(":")[1] || "BZ-PERM", irrevocable: true };
+          throw failure;
+        }
         if (/ACCOUNT_SUSPENDED/.test(message)) {
           const failure = new Error("Your account is temporarily suspended.");
           failure.code = "ACCOUNT_SUSPENDED";
@@ -1219,13 +1247,22 @@
           }
         }
         const failure = new Error(caseMessage);
-        failure.code = "MODERATION_BLOCKED";
-        failure.categories = verdict.flags || [];
+        const verdictCode = typeof verdict.code === "string" ? verdict.code : "";
+        failure.code = verdictCode === "ACCOUNT_PERMANENTLY_SUSPENDED" || verdictCode === "ACCOUNT_SUSPENDED"
+          ? verdictCode
+          : "MODERATION_BLOCKED";
+        failure.categories = verdictFlags;
+        failure.flags = verdictFlags;
+        failure.severity = verdict.severity || null;
+        failure.warningNumber = Number(verdict.warning_number) > 0 ? Number(verdict.warning_number) : null;
         failure.clientId = verdict.client_id || moderationRequestId;
         failure.violationId = verdict.violation_id || null;
         failure.confidence = verdict.confidence ?? null;
         failure.requiresReview = Boolean(verdict.requires_review);
         failure.action = verdict.action || null;
+        failure.suspension = verdict.suspension || null;
+        failure.permanent = verdict.permanent || null;
+        failure.verdict = verdict;
         throw failure;
       }
       // Only a bounded slice of the current browser-session conversation is

@@ -36,9 +36,6 @@ create policy user_notification_state_update_own on public.user_notification_sta
   for update to authenticated using (user_id = (select auth.uid()))
   with check (user_id = (select auth.uid()));
 
--- Add a comment
+-- Add a comment (COMMENT ON accepts one string literal, not an expression).
 comment on table public.user_notification_state is
-'Persistent per-user notification state for home page "Ready for Next Match?" notification. ' ||
-'Enforces 3-hour minimum interval and 3-per-calendar-day maximum using Asia/Kolkata date boundaries. ' ||
-'State survives browser refresh, logout/login, and cross-browser sessions. ' ||
-'dismissed_at preserves dismissal permanently per notification ID.';
+'Persistent per-user notification state for home page "Ready for Next Match?" notification. Enforces 3-hour minimum interval and 3-per-calendar-day maximum using Asia/Kolkata date boundaries. State survives browser refresh, logout/login, and cross-browser sessions. dismissed_at preserves dismissal permanently per notification ID.';
