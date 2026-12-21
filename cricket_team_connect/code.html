@@ -10902,25 +10902,6 @@ body.ctc-portal-page #ctc-home-notification, body.ctc-suspended #ctc-home-notifi
       return true;
     }
 
-    function getIstMidnightDateString() {
-      // Get today's date at IST midnight as YYYY-MM-DD
-      const now = new Date();
-      const utc = now.getTime() + now.getTimezoneOffset() * 60000;
-      const ist = utc + 5.5 * 60 * 60 * 1000;
-      const date = new Date(ist);
-      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-    }
-
-    function getIstMidresetDateString(lastResetIso) {
-      // Convert the last_reset ISO date to IST date string for comparison
-      if (!lastResetIso) return null;
-      const dt = new Date(lastResetIso);
-      const utc = dt.getTime() + dt.getTimezoneOffset() * 60000;
-      const ist = utc + 5.5 * 60 * 60 * 1000;
-      const date = new Date(ist);
-      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-    }
-
     function updateNotificationState(shown, prevState) {
       if (!activeUser) return;
       const c = window.CRIC_SUPABASE_CLIENT;
