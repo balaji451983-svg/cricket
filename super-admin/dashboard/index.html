@@ -396,22 +396,60 @@
         </section>
 
         <section id="page-ai" class="section">
-          <div class="card panel">
-            <div class="panel-head"><div><h2>Gemini AI Assistant</h2><p>Uses the existing Gemini integration (server-side). Admin-only. Sensitive actions require confirmation in UI.</p></div><div class="toolbar"><button class="btn" onclick="aiStatus()">Check AI Status</button></div></div>
-            <div id="aiStatusMsg" class="msg info" style="margin-bottom:12px">This panel reuses the existing `cricket-ai` Supabase Edge Function / Gemini configuration. No API key is exposed in frontend.</div>
-            <div class="split">
-              <div class="card" style="padding:16px">
-                <h3 style="margin:0 0 10px;font-size:15px">Admin Query</h3>
-                <div class="field" style="margin-top:0"><label>Ask (use real IDs/emails from DB)</label><textarea id="aiPrompt" class="input" rows="5" placeholder="e.g. Summarize pending appeals. Find user by ID ... Show recent moderation activity."></textarea></div>
-                <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
-                  <button class="btn primary" onclick="runAiAssistant()">Run with Gemini</button>
-                  <button class="btn" onclick="runAiLocal()">Run Local DB Summary</button>
+          <div class="card panel" style="padding:0;overflow:hidden">
+            <div style="padding:20px 20px 0">
+              <div class="panel-head" style="margin-bottom:10px">
+                <div>
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                    <h2 style="margin:0">Gemini AI Assistant</h2>
+                    <span id="aiOnlinePill" class="pill" style="background:#ECFDF5;color:#047857"><span style="width:8px;height:8px;border-radius:50%;background:#10B981;display:inline-block"></span>AI Online</span>
+                  </div>
+                  <p>Ask questions about users, appeals, moderation, and support using real admin data.</p>
                 </div>
-                <p class="muted" style="font-size:12px;margin-top:10px">Local DB Summary uses real admin RPCs (no Gemini). Gemini mode calls existing server-side function and may be limited by deployed function capabilities.</p>
+                <div class="toolbar"><button class="btn sm" onclick="aiStatus()">Check Status</button></div>
               </div>
-              <div class="card" style="padding:16px">
-                <h3 style="margin:0 0 10px;font-size:15px">Result</h3>
-                <div id="aiResult" style="white-space:pre-wrap;font-size:13px;line-height:1.6;color:#0F172A;background:#F8FAFC;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:220px">No query yet.</div>
+              <div id="aiStatusMsg" class="msg info" style="margin-bottom:14px">Server-side Gemini integration. No API keys are exposed in the browser.</div>
+            </div>
+
+            <div style="padding:0 20px 20px;display:grid;gap:16px">
+              <div class="card" style="padding:18px;box-shadow:none">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+                  <div>
+                    <div style="font-size:14px;font-weight:800;color:var(--text)">Admin Query</div>
+                    <div id="aiModeHelp" class="muted" style="font-size:12px;margin-top:4px">AI Smart Analysis uses Gemini for summaries and insights from your prompt.</div>
+                  </div>
+                  <div id="aiModeSwitch" style="display:inline-flex;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap">
+                    <button type="button" class="ai-mode-btn active" data-mode="gemini" onclick="setAiMode('gemini')" style="border:0;background:#fff;padding:9px 12px;border-radius:9px;font:inherit;font-size:12px;font-weight:800;color:var(--text);box-shadow:0 1px 2px rgba(15,23,42,.06);cursor:pointer">? AI Smart Analysis</button>
+                    <button type="button" class="ai-mode-btn" data-mode="local" onclick="setAiMode('local')" style="border:0;background:transparent;padding:9px 12px;border-radius:9px;font:inherit;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer">? Quick Database Lookup</button>
+                  </div>
+                </div>
+
+                <div class="field" style="margin:0">
+                  <label for="aiPrompt" style="font-size:12px;color:var(--muted)">Ask a question</label>
+                  <textarea id="aiPrompt" class="input" rows="5" style="min-height:130px;resize:vertical" placeholder="Ask anything about users, pending appeals, or moderation activity..."></textarea>
+                </div>
+
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+                  <button type="button" class="btn sm" onclick="setAiPrompt('Summarize pending appeals and what needs review.')">Summarize pending appeals</button>
+                  <button type="button" class="btn sm" onclick="setAiPrompt('Check user by ID / Email: ')">Check user by ID / Email</button>
+                  <button type="button" class="btn sm" onclick="setAiPrompt('Show recent moderation logs and important actions.')">Recent moderation logs</button>
+                </div>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px">
+                  <div class="muted" style="font-size:12px">Uses real backend data. Sensitive actions still require confirmation.</div>
+                  <button id="aiAskBtn" class="btn primary" onclick="runAiSelected()"><span class="material-symbols-outlined" style="font-size:18px">auto_awesome</span>Ask Assistant</button>
+                </div>
+              </div>
+
+              <div class="card" style="padding:18px;box-shadow:none">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+                  <div>
+                    <h3 style="margin:0;font-size:15px">Result</h3>
+                    <p class="muted" style="margin:4px 0 0;font-size:12px">AI summaries and database results appear here.</p>
+                  </div>
+                  <button class="btn sm" onclick="clearAiResult()">Clear</button>
+                </div>
+                <div id="aiResult" style="white-space:pre-wrap;font-size:13px;line-height:1.7;color:var(--text);background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:220px"><div style="color:var(--muted)">No query yet. Choose a mode, ask a question, or use a quick action.</div></div>
               </div>
             </div>
           </div>
@@ -951,15 +989,40 @@
     function closeSidebar(){ const sb=document.getElementById('adminSidebar'); const ov=document.getElementById('sidebarOverlay'); if(sb) sb.classList.remove('open'); if(ov) ov.classList.remove('show'); }
     window.addEventListener('resize', ()=>{ if(window.innerWidth>900) closeSidebar(); });
 
+    let aiMode = 'gemini';
+    function setAiMode(mode){
+      aiMode = mode === 'local' ? 'local' : 'gemini';
+      document.querySelectorAll('.ai-mode-btn').forEach(btn=>{
+        const active = btn.dataset.mode === aiMode;
+        btn.style.background = active ? '#FFFFFF' : 'transparent';
+        btn.style.color = active ? 'var(--text)' : 'var(--muted)';
+        btn.style.fontWeight = active ? '800' : '700';
+        btn.style.boxShadow = active ? '0 1px 2px rgba(15,23,42,.06)' : 'none';
+      });
+      const help = document.getElementById('aiModeHelp');
+      if (help) help.textContent = aiMode === 'gemini'
+        ? 'AI Smart Analysis uses Gemini for summaries and insights from your prompt.'
+        : 'Quick Database Lookup uses real admin RPC data directly (no Gemini).';
+      const btn = document.getElementById('aiAskBtn');
+      if (btn) btn.innerHTML = aiMode === 'gemini'
+        ? '<span class="material-symbols-outlined" style="font-size:18px">auto_awesome</span>Ask Assistant'
+        : '<span class="material-symbols-outlined" style="font-size:18px">database</span>Run Lookup';
+    }
+    function setAiPrompt(text){ const el=document.getElementById('aiPrompt'); if(!el) return; el.value=text; el.focus(); }
+    function clearAiResult(){ const el=document.getElementById('aiResult'); if(el) el.innerHTML='<div style="color:var(--muted)">No query yet. Choose a mode, ask a question, or use a quick action.</div>'; }
+    async function runAiSelected(){ return aiMode === 'local' ? runAiLocal() : runAiAssistant(); }
     async function aiStatus(){
       const el = document.getElementById('aiResult');
+      const pill = document.getElementById('aiOnlinePill');
       el.textContent = 'Checking existing Gemini integration...';
       try {
         const { data, error } = await sb.functions.invoke('cricket-ai', { body: { action: 'status' } });
         if (error) throw error;
         el.textContent = JSON.stringify(data, null, 2);
+        if (pill) pill.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:#10B981;display:inline-block"></span>AI Online';
       } catch (e) {
         el.textContent = 'Status check failed: ' + (e.message || String(e));
+        if (pill) pill.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:#EF4444;display:inline-block"></span>AI Unavailable';
       }
     }
     async function runAiAssistant(){
