@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Admin Login - BATZILO</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0" rel="stylesheet" />
+  <style>
+    :root{--bg:#F4F7FB;--surface:#FFFFFF;--line:#E5EAF2;--text:#0F172A;--muted:#64748B;--primary:#123B7A;--shadow:0 8px 28px rgba(15,23,42,.06)}
+    *{box-sizing:border-box} body{margin:0;font-family:Manrope,system-ui,sans-serif;background:linear-gradient(180deg,#F4F7FB,#EAF1FB);color:var(--text)}
+    .wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
+    .card{width:min(460px,100%);background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:28px}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}.badge{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#2E7BFF,#123B7A);display:grid;place-items:center;color:#fff;font-weight:800}
+    h1{margin:0;font-size:28px} p{margin:8px 0 0;color:var(--muted);font-size:14px}
+    .field{display:flex;flex-direction:column;gap:6px;margin-top:14px} label{font-size:13px;font-weight:700;color:#334155}
+    .input{padding:11px 12px;border:1px solid #D7DFEA;border-radius:10px;font:inherit}
+    .row{display:flex;gap:8px}.row .input{flex:1}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;border:1px solid #D7DFEA;background:#fff;font:inherit;font-weight:700;cursor:pointer}
+    .btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:13px;border:1px solid transparent}.err{background:#FEF2F2;color:#B91C1C;border-color:#FECACA}.ok{background:#ECFDF5;color:#047857;border-color:#A7F3D0}.info{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}.hidden{display:none}
+    .small{margin-top:18px;font-size:12px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="brand"><div class="badge">B</div><div><div style="font-size:12px;font-weight:800;color:#1D5FD6;letter-spacing:.08em;text-transform:uppercase">BATZILO</div><div style="font-size:13px;color:var(--muted)">Super Admin Access</div></div></div>
+      <h1>Super Admin Login</h1>
+      <p>Authorized Super Admin only. Access is verified server-side.</p>
+      <div id="msg" class="msg err hidden"></div>
+      <form id="loginForm">
+        <div class="field"><label for="email">Login Email ID</label><input id="email" class="input" type="email" autocomplete="username" required placeholder="admin@batzilo.com" /></div>
+        <div class="field"><label for="password">Authentication Password</label><div class="row"><input id="password" class="input" type="password" autocomplete="current-password" required placeholder="Enter password" /><button id="togglePw" class="btn" type="button">Show</button></div></div>
+        <div class="actions">
+          <button id="loginBtn" class="btn primary" type="submit"><span class="material-symbols-outlined" style="font-size:18px">login</span>Login</button>
+          <button id="forgotBtn" class="btn" type="button">Forgot Password</button>
+        </div>
+      </form>
+      <p class="small">This route is protected. Normal users/supervisors cannot access Super Admin data. If no admin is initialized, use <a href="/admin/">/admin</a> first-time setup flow.</p>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../shared/supabase-config.js"></script>
+  <script>
+    const sb = window.supabase.createClient(window.CRIC_SUPABASE_CONFIG.url, window.CRIC_SUPABASE_CONFIG.publishableKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage } });
+    const msg = document.getElementById('msg');
+    function show(text, type='err'){ msg.className='msg '+type; msg.textContent=text; }
+    function clearMsg(){ msg.className='msg err hidden'; msg.textContent=''; }
+    document.getElementById('togglePw').addEventListener('click', ()=>{ const p=document.getElementById('password'); p.type=p.type==='password'?'text':'password'; document.getElementById('togglePw').textContent=p.type==='password'?'Show':'Hide'; });
+    async function checkAdminAndRedirect(){
+      const { data: { user } } = await sb.auth.getUser();
+      if(!user) return false;
+      const { data, error } = await sb.rpc('get_my_admin_profile', {});
+      const isAllowed = data && (data.is_active === true || data.is_admin === true) && data.role === 'super_admin';
+      if (error || !isAllowed) {
+        await sb.auth.signOut();
+        show('Access denied: this account is not the authorized Super Admin.');
+        return false;
+      }
+      window.location.href = '/super-admin/dashboard/';
+      return true;
+    }
+    document.getElementById('loginForm').addEventListener('submit', async (e)=>{
+      e.preventDefault(); clearMsg();
+      const btn=document.getElementById('loginBtn'); btn.disabled=true; btn.textContent='Signing in...';
+      try {
+        const email=document.getElementById('email').value.trim();
+        const password=document.getElementById('password').value;
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        await checkAdminAndRedirect();
+      } catch (err) {
+        console.error(err);
+        show((err && err.message) ? err.message : 'Login failed.');
+        try { await sb.auth.signOut(); } catch(_) {}
+      } finally { btn.disabled=false; btn.innerHTML='<span class="material-symbols-outlined" style="font-size:18px">login</span>Login'; }
+    });
+    document.getElementById('forgotBtn').addEventListener('click', async ()=>{
+      const email=document.getElementById('email').value.trim();
+      if(!email){ show('Enter your admin email first, then click Forgot Password.'); return; }
+      show('Sending password reset request...', 'info');
+      try {
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/super-admin/login/' });
+        if (error) throw error;
+        show('If this email is registered and email delivery is configured, a reset link was sent. (Delivery depends on Supabase Auth SMTP config.)', 'ok');
+      } catch(err) {
+        console.error(err);
+        show('Password reset failed: ' + ((err && err.message) || 'unknown error'));
+      }
+    });
+    checkAdminAndRedirect().catch(()=>{});
+  </script>
+</body>
+</html>

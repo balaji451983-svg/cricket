@@ -11,6 +11,30 @@
     {
       "source": "/account-suspended",
       "destination": "/cricket_team_connect/code.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/admin/",
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/super-admin/login",
+      "destination": "/super-admin/login/index.html"
+    },
+    {
+      "source": "/super-admin/login/",
+      "destination": "/super-admin/login/index.html"
+    },
+    {
+      "source": "/super-admin/dashboard",
+      "destination": "/super-admin/dashboard/index.html"
+    },
+    {
+      "source": "/super-admin/dashboard/",
+      "destination": "/super-admin/dashboard/index.html"
     }
   ]
 }

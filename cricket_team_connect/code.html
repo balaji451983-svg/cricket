@@ -91,7 +91,7 @@
       },
     };
   </script>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=DM+Sans:wght@400;500;600;700&amp;family=Noto+Sans+Tamil:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=DM+Sans:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@600;700;800&amp;family=Noto+Sans+Tamil:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>
     .material-symbols-outlined {
@@ -1676,27 +1676,31 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
 
 /* ==== AI Auto-Moderation & Account Safety (scoped dark experience) ==== */
 .ctc-mod {
+  /* Shared with the public BATZILO landing page design tokens. */
   --mod-bg: #090D16;
-  --mod-bg-2: #0B1220;
+  --mod-bg-2: #0B0F19;
   --mod-panel: #0F172A;
-  --mod-panel-2: #131D33;
-  --mod-line: rgba(148, 163, 184, 0.18);
-  --mod-line-strong: rgba(148, 163, 184, 0.32);
-  --mod-text: #E2E8F0;
-  --mod-bright: #F8FAFC;
+  --mod-panel-2: #111A2E;
+  --mod-line: rgba(148, 163, 184, 0.16);
+  --mod-line-strong: rgba(148, 163, 184, 0.28);
+  --mod-text: #EEF2F8;
+  --mod-bright: #EEF2F8;
   --mod-muted: #94A3B8;
+  --mod-dim: #64748B;
   --mod-crimson: #F43F5E;
   --mod-red: #EF4444;
   --mod-amber: #F59E0B;
+  --mod-gold: #F5B83D;
   --mod-orange: #FB923C;
-  --mod-emerald: #10B981;
-  --mod-teal: #2DD4BF;
-  --mod-blue: #60A5FA;
+  --mod-emerald: #10D9A0;
+  --mod-teal: #14B8A6;
+  --mod-blue: #38BDF8;
   color: var(--mod-text);
   font-family: 'Manrope', 'DM Sans', 'Noto Sans Tamil', sans-serif;
   color-scheme: dark;
   -webkit-font-smoothing: antialiased;
 }
+.ctc-mod .ctc-mod-display, .ctc-mod .ctc-mod-h1, .ctc-mod .ctc-mod-h2, .ctc-mod .ctc-mod-brand__name, .ctc-mod .ctc-mod-scan__title, .ctc-mod .ctc-mod-strike__title { font-family: 'Barlow Condensed', 'Manrope', sans-serif; letter-spacing: 0.015em; }
 .ctc-mod *, .ctc-mod *::before, .ctc-mod *::after { box-sizing: border-box; }
 .ctc-mod button, .ctc-mod input, .ctc-mod select, .ctc-mod textarea { font-family: inherit; }
 .ctc-mod [hidden] { display: none !important; }
@@ -1733,8 +1737,8 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
 /* ---- brand / pills / buttons / inputs ---- */
 .ctc-mod-brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
 .ctc-mod-brand__mark { width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(145deg, #F59E0B, #B45309); box-shadow: 0 6px 18px -6px rgba(245, 158, 11, 0.6); flex: none; }
-.ctc-mod-brand__name { font-weight: 800; font-size: 17px; letter-spacing: 0.02em; color: var(--mod-bright); line-height: 1.1; }
-.ctc-mod-brand__sub { font-size: 11px; color: var(--mod-muted); margin-top: 2px; line-height: 1.2; }
+.ctc-mod-brand__name { font-weight: 800; font-size: 20px; letter-spacing: 0.05em; color: var(--mod-bright); line-height: 1.1; }
+.ctc-mod-brand__sub { font-size: 9.5px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mod-muted); margin-top: 2px; line-height: 1.2; }
 .ctc-mod-pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 5px 10px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.25; border: 1px solid var(--mod-line-strong); background: rgba(148, 163, 184, 0.08); color: #CBD5E1; white-space: nowrap; }
 .ctc-mod-pill.is-amber { color: #FCD34D; background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.45); }
 .ctc-mod-pill.is-orange { color: #FDBA74; background: rgba(251, 146, 60, 0.13); border-color: rgba(251, 146, 60, 0.48); }
@@ -1754,7 +1758,7 @@ body.ctc-chat-focus #ctc-top-search-wrap { display: none; }
 .ctc-mod-btn.is-amber { background: linear-gradient(180deg, #FBBF24, #F59E0B); color: #1C1204; box-shadow: 0 10px 26px -12px rgba(245, 158, 11, 0.75); }
 .ctc-mod-btn.is-orange { background: linear-gradient(180deg, #FB923C, #F97316); color: #1F1004; box-shadow: 0 10px 26px -12px rgba(249, 115, 22, 0.75); }
 .ctc-mod-btn.is-red { background: linear-gradient(180deg, #F43F5E, #E11D48); color: #fff; box-shadow: 0 10px 26px -12px rgba(244, 63, 94, 0.75); }
-.ctc-mod-btn.is-emerald { background: linear-gradient(180deg, #34D399, #10B981); color: #042116; box-shadow: 0 10px 26px -12px rgba(16, 185, 129, 0.75); }
+.ctc-mod-btn.is-emerald { background: linear-gradient(135deg, #12E0A6, #059669); color: #04150E; box-shadow: 0 10px 26px -12px rgba(16, 217, 160, 0.5); }
 .ctc-mod-btn.is-ghost { border-color: var(--mod-line-strong); color: var(--mod-text); background: rgba(255, 255, 255, 0.02); }
 .ctc-mod-btn.is-ghost:hover { background: rgba(255, 255, 255, 0.06); border-color: rgba(148, 163, 184, 0.5); }
 .ctc-mod-btn.is-ghost-red { border-color: rgba(244, 63, 94, 0.45); color: #FDA4AF; background: rgba(244, 63, 94, 0.06); }
@@ -2125,19 +2129,58 @@ body.ctc-portal-page #ctc-app-shell { background: #070B14; }
 .ctc-mod-perm-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
 
 /* ---- penalty matrix ---- */
-.ctc-mod-matrix { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-.ctc-mod-matrix__row { display: grid; grid-template-columns: 128px minmax(0, 1.15fr) minmax(0, 1fr) 84px; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--mod-line); background: rgba(8, 12, 22, 0.55); font-size: 12px; }
-.ctc-mod-matrix__row.is-head { background: transparent; border-color: transparent; padding: 0 12px; font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mod-muted); }
-.ctc-mod-matrix__tier { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 11.5px; }
-.ctc-mod-matrix__tier i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
-.ctc-mod-matrix__tier.is-amber { color: #FBBF24; } .ctc-mod-matrix__tier.is-orange { color: #FB923C; }
-.ctc-mod-matrix__tier.is-red { color: #FB7185; } .ctc-mod-matrix__tier.is-crimson { color: #F43F5E; }
-.ctc-mod-matrix__trigger { color: #CBD5E1; line-height: 1.45; }
-.ctc-mod-matrix__trigger small { display: block; color: var(--mod-muted); font-size: 10.5px; margin-top: 1px; }
-.ctc-mod-matrix__appeal { font-size: 11px; color: #94A3B8; text-align: center; }
-@media (max-width: 700px) { .ctc-mod-matrix__row:not(.is-head) { grid-template-columns: 1fr 1fr; } .ctc-mod-matrix__row.is-head { display: none; } .ctc-mod-matrix__appeal { text-align: left; } }
+.ctc-mod-matrix-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; align-items: start; }
+.ctc-mod-matrix-col { border: 1px solid var(--mod-line); border-radius: 16px; padding: 14px; background: linear-gradient(180deg, rgba(18, 27, 48, 0.95), rgba(10, 16, 30, 0.96)); }
+.ctc-mod-matrix-col.is-amber { border-color: rgba(245, 158, 11, 0.45); box-shadow: 0 0 44px -26px rgba(245, 158, 11, 0.55); }
+.ctc-mod-matrix-col.is-reports { border-color: rgba(251, 146, 60, 0.5); box-shadow: 0 0 44px -26px rgba(249, 115, 22, 0.55); }
+.ctc-mod-matrix-col.is-permanent { border-color: rgba(244, 63, 94, 0.55); box-shadow: 0 0 44px -26px rgba(244, 63, 94, 0.6); }
+.ctc-mod-matrix-col__head { display: flex; flex-direction: column; gap: 3px; padding-bottom: 10px; border-bottom: 1px solid var(--mod-line); }
+.ctc-mod-matrix-col__title { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--mod-bright); }
+.ctc-mod-matrix-col__title .material-symbols-outlined { font-size: 18px; }
+.ctc-mod-matrix-col.is-amber .ctc-mod-matrix-col__title .material-symbols-outlined { color: #FBBF24; }
+.ctc-mod-matrix-col.is-reports .ctc-mod-matrix-col__title .material-symbols-outlined { color: #FB923C; }
+.ctc-mod-matrix-col.is-permanent .ctc-mod-matrix-col__title .material-symbols-outlined { color: #FB7185; }
+.ctc-mod-matrix-col__sub { font-size: 11px; color: var(--mod-muted); line-height: 1.45; }
+.ctc-mod-matrix-item { padding: 10px 0 9px; border-bottom: 1px solid rgba(148, 163, 184, 0.12); }
+.ctc-mod-matrix-item:last-of-type { border-bottom: 0; }
+.ctc-mod-matrix-item__level { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; color: var(--mod-dim); margin-bottom: 4px; }
+.ctc-mod-matrix-item__tier { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 12.5px; line-height: 1.25; }
+.ctc-mod-matrix-item__tier i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.ctc-mod-matrix-item__tier.is-amber { color: #FBBF24; } .ctc-mod-matrix-item__tier.is-orange { color: #FB923C; }
+.ctc-mod-matrix-item__tier.is-red { color: #FB7185; } .ctc-mod-matrix-item__tier.is-crimson { color: #F43F5E; }
+.ctc-mod-matrix-item__title { display: block; margin-top: 4px; font-size: 12px; font-weight: 700; line-height: 1.45; color: #E2E8F0; }
+.ctc-mod-matrix-item__sub { display: block; margin-top: 2px; font-size: 11px; line-height: 1.5; color: var(--mod-muted); }
+.ctc-mod-matrix-item__action { display: block; margin-top: 5px; font-size: 11.5px; font-weight: 700; line-height: 1.45; color: var(--mod-bright); }
+.ctc-mod-matrix-item__appeal { display: inline-block; margin-top: 6px; font-size: 10px; font-weight: 800; letter-spacing: 0.04em; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--mod-line-strong); color: var(--mod-muted); }
+.ctc-mod-matrix-item__appeal.is-yes { color: #6EE7B7; border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.08); }
+.ctc-mod-matrix-col__foot { margin: 10px 0 0; padding: 10px 11px; border-radius: 11px; font-size: 11px; line-height: 1.55; color: var(--mod-muted); background: rgba(8, 12, 22, 0.55); border: 1px solid rgba(148, 163, 184, 0.14); }
+.ctc-mod-matrix-col__foot ul { margin: 0; padding-left: 15px; display: grid; gap: 3px; }
+.ctc-mod-matrix-banner { margin-top: 14px; border-radius: 12px; border: 1px solid rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.07); padding: 11px 13px; font-size: 12px; line-height: 1.55; color: #CBD5E1; }
+.ctc-mod-matrix-banner strong { color: #6EE7B7; text-transform: uppercase; letter-spacing: 0.04em; }
+.ctc-mod-matrix-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ctc-mod-matrix-actions .ctc-mod-btn { flex: 1 1 220px; }
+@media (max-width: 860px) { .ctc-mod-matrix-cols { grid-template-columns: 1fr; } }
 
 /* ---- support center ---- */
+.ctc-mod-support-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; align-items: start; }
+@media (max-width: 860px) { .ctc-mod-support-cols { grid-template-columns: 1fr; } }
+.ctc-mod-support-card { border: 1px solid var(--mod-line); border-radius: 16px; padding: 14px; background: linear-gradient(180deg, rgba(18, 27, 48, 0.95), rgba(10, 16, 30, 0.96)); }
+.ctc-mod-support-card.is-amber { border-color: rgba(245, 158, 11, 0.4); }
+.ctc-mod-support-card.is-teal { border-color: rgba(20, 184, 166, 0.45); }
+.ctc-mod-support-card h3 { margin: 0 0 10px; font-size: 12px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--mod-bright); }
+.ctc-mod-support-contact-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid rgba(148, 163, 184, 0.14); }
+.ctc-mod-support-contact-row:first-of-type { border-top: 0; padding-top: 2px; }
+.ctc-mod-support-contact-row > .material-symbols-outlined { font-size: 20px; color: #FBBF24; flex: none; margin-top: 1px; }
+.ctc-mod-support-contact-row a { color: var(--mod-bright); font-weight: 800; font-size: 12.5px; overflow-wrap: anywhere; }
+.ctc-mod-support-contact-row a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ctc-mod-support-contact-row strong { display: block; font-size: 12.5px; color: var(--mod-bright); font-weight: 800; }
+.ctc-mod-support-contact-row .is-sub { display: block; font-size: 11px; color: var(--mod-muted); margin-top: 2px; line-height: 1.5; overflow-wrap: anywhere; }
+.ctc-mod-support-iconbtn { flex: none; width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--mod-line-strong); background: rgba(255, 255, 255, 0.03); color: var(--mod-muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; text-decoration: none; }
+.ctc-mod-support-iconbtn:hover { color: var(--mod-bright); border-color: rgba(96, 165, 250, 0.5); background: rgba(96, 165, 250, 0.08); }
+.ctc-mod-support-iconbtn .material-symbols-outlined { font-size: 16px; }
+.ctc-mod-support-mascot { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.06); }
+.ctc-mod-support-mascot strong { display: block; font-size: 12.5px; color: var(--mod-bright); }
+.ctc-mod-support-mascot span { font-size: 11.5px; color: var(--mod-muted); line-height: 1.5; }
 .ctc-mod-support-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
 @media (max-width: 560px) { .ctc-mod-support-grid { grid-template-columns: 1fr; } }
 .ctc-mod-support-item { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 12px; border: 1px solid var(--mod-line); background: rgba(8, 12, 22, 0.5); text-align: left; color: inherit; cursor: pointer; width: 100%; }
@@ -2200,6 +2243,28 @@ body.ctc-suspended #ctc-mod-report-modal { z-index: 235 !important; }
 .ctc-mod-logout-line .ctc-mod-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(244, 63, 94, 0.3); border-top-color: #FB7185; animation: ctcModSpin 0.8s linear infinite; display: inline-block; flex: none; }
 .ctc-mod-callout { border-radius: 12px; border: 1px solid var(--mod-line); background: rgba(8, 12, 22, 0.55); padding: 12px 14px; font-size: 12px; line-height: 1.55; color: #CBD5E1; }
 .ctc-mod-callout strong { color: var(--mod-bright); }
+.ctc-mod-timeline-banner { display: flex; align-items: center; gap: 14px; padding: 13px 15px; border-radius: 14px; border: 1px solid rgba(244, 63, 94, 0.38); background: radial-gradient(420px 160px at 0% 0%, rgba(244, 63, 94, 0.12), transparent 65%), rgba(8, 12, 22, 0.6); }
+.ctc-mod-timeline-banner strong { display: block; font-size: 13px; line-height: 1.45; color: var(--mod-bright); text-transform: uppercase; letter-spacing: 0.03em; }
+.ctc-mod-timeline-banner p { margin: 3px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--mod-muted); }
+.ctc-mod-timeline-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+@media (max-width: 760px) { .ctc-mod-timeline-detail-grid { grid-template-columns: 1fr; } }
+.ctc-mod-timeline-box { border-radius: 12px; border: 1px solid var(--mod-line); background: rgba(8, 12, 22, 0.55); padding: 12px 13px; font-size: 12px; line-height: 1.6; color: #CBD5E1; }
+.ctc-mod-timeline-box h3 { margin: 0 0 7px; font-size: 11px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: var(--mod-bright); }
+.ctc-mod-timeline-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.ctc-mod-timeline-actions .ctc-mod-btn { flex: 1 1 200px; }
+.ctc-mod-viewer__footbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; background: #0B1220; border-top: 1px solid var(--mod-line); }
+.ctc-mod-viewer__footbar .ctc-mod-btn { flex: 1 1 220px; }
+.ctc-mod-scan__corners { position: absolute; inset: 7px; z-index: 2; pointer-events: none; }
+.ctc-mod-scan__corners i { position: absolute; width: 16px; height: 16px; border-color: rgba(253, 230, 138, 0.85); border-style: solid; border-width: 0; }
+.ctc-mod-scan__corners i:nth-child(1) { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 7px; }
+.ctc-mod-scan__corners i:nth-child(2) { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 7px; }
+.ctc-mod-scan__corners i:nth-child(3) { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 7px; }
+.ctc-mod-scan__corners i:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 7px; }
+.ctc-mod-scan__wave { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 3px; height: 16px; margin-bottom: 8px; }
+.ctc-mod-scan__wave i { width: 3px; height: 14px; transform-origin: bottom center; border-radius: 2px; background: linear-gradient(180deg, #FDE68A, #F59E0B); opacity: 0.8; animation: ctcModWave 1s ease-in-out infinite; }
+.ctc-mod-scan__wave i:nth-child(3n) { animation-delay: 0.18s; }
+.ctc-mod-scan__wave i:nth-child(3n+2) { animation-delay: 0.36s; }
+@keyframes ctcModWave { 0%, 100% { transform: scaleY(0.55); } 50% { transform: scaleY(1); } }
 .ctc-mod-callout.is-emerald { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.07); }
 .ctc-mod-callout.is-red { border-color: rgba(244, 63, 94, 0.4); background: rgba(244, 63, 94, 0.07); }
 .ctc-mod-center-hero .ctc-mod-sub { max-width: 620px; margin-left: auto; margin-right: auto; }
@@ -3115,17 +3180,17 @@ body.ctc-portal-page #ctc-home-notification, body.ctc-suspended #ctc-home-notifi
 
   <!-- MODAL: PENALTY MATRIX -->
   <div id="ctc-mod-matrix-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-mod-matrix-title" onclick="if (event.target === this) closeModal('ctc-mod-matrix-modal')" class="ctc-mod ctc-mod-overlay is-top hidden">
-    <section class="ctc-mod-modal is-wide">
+    <section class="ctc-mod-modal is-xl">
       <div class="ctc-mod-modal__head">
         <div class="ctc-mod-brand">
           <span class="ctc-mod-brand__mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 19.5 15 9" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="m14.2 6.6 3.2 3.2 2.1-2.1c.5-.5.5-1.4 0-1.9l-1.3-1.3c-.5-.5-1.4-.5-1.9 0l-2.1 2.1Z" fill="#fff"/><circle cx="18.6" cy="18.6" r="2.6" fill="#DC2626" stroke="#fff" stroke-width="1.2"/></svg></span>
-          <div><div class="ctc-mod-brand__name" style="font-size:15px">BATZILO</div><div class="ctc-mod-brand__sub">Cricket Team Connect</div></div>
+          <div><div class="ctc-mod-brand__name" style="font-size:15px">BAT<span style="color:var(--mod-emerald)">ZILO</span></div><div class="ctc-mod-brand__sub">Policy Center · Moderation &amp; Safety</div></div>
         </div>
         <button type="button" class="ctc-mod-x" aria-label="Close penalty matrix" onclick="closeModal('ctc-mod-matrix-modal')"><span class="material-symbols-outlined">close</span></button>
       </div>
       <div class="ctc-mod-modal__body" style="padding-bottom:18px">
-        <h2 id="ctc-mod-matrix-title" class="ctc-mod-h1" style="font-size:22px;text-transform:uppercase">Penalty Matrix</h2>
-        <p class="ctc-mod-sub" style="margin-top:4px">How BATZILO's AI Auto-Moderation and Supervisor team enforce the Community Guidelines. Enforcement is applied by the server, not this device.</p>
+        <h2 id="ctc-mod-matrix-title" class="ctc-mod-h1" style="font-size:22px;text-transform:uppercase">BATZILO Security — Suspension Levels &amp; Penalty Matrix</h2>
+        <p class="ctc-mod-sub" style="margin-top:4px">Overview of platform policy enforcement tiers, warning thresholds, and account restrictions. Enforcement is applied by the server, not this device.</p>
         <div id="ctc-mod-matrix-body"></div>
       </div>
     </section>
@@ -3133,17 +3198,17 @@ body.ctc-portal-page #ctc-home-notification, body.ctc-suspended #ctc-home-notifi
 
   <!-- MODAL: SUPPORT / HELP CENTER -->
   <div id="ctc-mod-support-modal" role="dialog" aria-modal="true" aria-labelledby="ctc-mod-support-title" onclick="if (event.target === this) closeModal('ctc-mod-support-modal')" class="ctc-mod ctc-mod-overlay is-top hidden">
-    <section class="ctc-mod-modal">
+    <section class="ctc-mod-modal is-xl">
       <div class="ctc-mod-modal__head">
         <div class="ctc-mod-brand">
           <span class="ctc-mod-brand__mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 19.5 15 9" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="m14.2 6.6 3.2 3.2 2.1-2.1c.5-.5.5-1.4 0-1.9l-1.3-1.3c-.5-.5-1.4-.5-1.9 0l-2.1 2.1Z" fill="#fff"/><circle cx="18.6" cy="18.6" r="2.6" fill="#DC2626" stroke="#fff" stroke-width="1.2"/></svg></span>
-          <div><div class="ctc-mod-brand__name" style="font-size:15px">BATZILO</div><div class="ctc-mod-brand__sub">Help &amp; Support Center</div></div>
+          <div><div class="ctc-mod-brand__name" style="font-size:15px">BAT<span style="color:var(--mod-emerald)">ZILO</span></div><div class="ctc-mod-brand__sub">Customer Support &amp; Help Center</div></div>
         </div>
         <button type="button" class="ctc-mod-x" aria-label="Close help and support" onclick="closeModal('ctc-mod-support-modal')"><span class="material-symbols-outlined">close</span></button>
       </div>
       <div class="ctc-mod-modal__body" style="padding-bottom:18px">
-        <h2 id="ctc-mod-support-title" class="ctc-mod-h1" style="font-size:22px;text-transform:uppercase">How can we help?</h2>
-        <p class="ctc-mod-sub" style="margin-top:4px">Support for account restrictions, appeals, community guidelines and general BATZILO questions.</p>
+        <h2 id="ctc-mod-support-title" class="ctc-mod-h1" style="font-size:22px;text-transform:uppercase">Need Help With Your Suspension?</h2>
+        <p class="ctc-mod-sub" style="margin-top:4px">If you believe your account was restricted incorrectly, contact our official support team or review community policies.</p>
         <div id="ctc-mod-support-body"></div>
       </div>
     </section>
@@ -5422,7 +5487,7 @@ body.ctc-portal-page #ctc-home-notification, body.ctc-suspended #ctc-home-notifi
     const CTC_SUPPORT_CONTACT = {
       phone: '+91 63822 10379',
       telHref: 'tel:+916382210379',
-      hours: '9:00 AM to 8:00 PM India time, every day'
+      hours: '9:00 AM to 9:00 PM IST, Monday to Sunday'
     };
 
     (function syncSupportContactLinks() {
@@ -9138,7 +9203,7 @@ body.ctc-portal-page #ctc-home-notification, body.ctc-suspended #ctc-home-notifi
         const trailing = full.slice(raw.length);
         let href = raw;
         if (/^www\./i.test(raw)) href = 'https://' + raw;
-        else if (/^[A-Za-z0-9._%+-]+@/.test(raw)) href = 'mailto:' + raw;
+        else if (/^[A-Za-z0-9._%+-]+@/.test(raw)) href = '';
         else if (!/^https?:/i.test(raw) && !/^tel:/i.test(raw)) href = 'tel:' + raw.replace(/[^\d+]/g, '');
         out += `<a href="${href}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#1D4ED8] underline decoration-[#1D4ED8]/40 underline-offset-2 break-words">${raw}</a>${trailing}`;
         last = match.index + full.length;
@@ -16766,7 +16831,7 @@ function renderOwnedTeamsPanel() {
       return `<div class="ctc-mod-brand">
         <span class="ctc-mod-brand__mark" aria-hidden="true">${ctcModBatIcon()}</span>
         <div>
-          <div class="ctc-mod-brand__name"${o.compact ? ' style="font-size:15px"' : ''}>BATZILO</div>
+          <div class="ctc-mod-brand__name"${o.compact ? ' style="font-size:17px"' : ''}>BAT<span style="color:var(--mod-emerald)">ZILO</span></div>
           <div class="ctc-mod-brand__sub">${escapeHtml(o.sub || 'Cricket Team Connect')}</div>
         </div>
       </div>`;
@@ -16978,7 +17043,7 @@ function renderOwnedTeamsPanel() {
       el.innerHTML = `<div class="ctc-mod-scan__card" role="group" aria-labelledby="ctc-mod-scan-title">
         <div class="ctc-mod-scan__top">
           ${ctcModBrand({ sub: 'Cricket Team Connect', compact: true })}
-          <span class="ctc-mod-pill is-blue"><span class="ctcModScanLive" aria-hidden="true"></span> REAL-TIME POLICY CHECK ACTIVE</span>
+          <span class="ctc-mod-pill is-blue"><span class="ctcModScanLive" aria-hidden="true"></span> AI AUTO-MODERATION SYSTEM • REAL-TIME SCANNING</span>
         </div>
         <div class="ctc-mod-scan__head">
           <div>
@@ -17001,18 +17066,25 @@ function renderOwnedTeamsPanel() {
           <span class="ctc-mod-detected__label" style="margin:0">${isEncryptedChat ? 'MESSAGE PREVIEW · THIS DEVICE ONLY' : 'AI REQUEST PREVIEW'}</span>
           <span class="ctc-mod-scan__scope ${scopeClass}"><span class="material-symbols-outlined" style="font-size:14px">${isEncryptedChat ? 'encrypted' : 'cloud_sync'}</span>${scopeLabel}</span>
         </div>
-        <div class="ctc-mod-scan__message"><p class="ctc-mod-scan__message-text">${safePreview}</p></div>
+        <div class="ctc-mod-scan__message"><span class="ctc-mod-scan__corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="ctc-mod-scan__wave" aria-hidden="true">${Array.from({ length: 18 }, () => '<i></i>').join('')}</span><p class="ctc-mod-scan__message-text">${safePreview}</p></div>
         <div class="ctc-mod-scan__checks" aria-label="Safety check stages">
-          <div class="ctc-mod-scan__check"><span class="material-symbols-outlined">policy</span><span>Policy scope <strong>· verifying</strong></span></div>
-          <div class="ctc-mod-scan__check"><span class="material-symbols-outlined">menu_book</span><span>Community Guidelines <strong>· checking</strong></span></div>
-          <div class="ctc-mod-scan__check is-active"><span class="material-symbols-outlined">shield_with_heart</span><span>Safety signals <strong>· evaluating</strong></span></div>
-          <div class="ctc-mod-scan__check"><span class="material-symbols-outlined">fact_check</span><span>Send decision <strong>· pending</strong></span></div>
+          <div class="ctc-mod-scan__check"><span class="material-symbols-outlined">policy</span><span>Policy Verification <strong>· CHECKING COMPLIANCE</strong></span></div>
+          <div class="ctc-mod-scan__check"><span class="material-symbols-outlined">menu_book</span><span>Community Guidelines Check <strong>· EVALUATING HARASSMENT &amp; ABUSE</strong></span></div>
+          <div class="ctc-mod-scan__check is-active"><span class="material-symbols-outlined">shield_with_heart</span><span>Security &amp; Safety Scan <strong>· VERIFYING INTENT</strong></span></div>
+          <div class="ctc-mod-scan__check"><span class="material-symbols-outlined">gpp_maybe</span><span>Antisocial / Threat Detection <strong>· PROCESSING</strong></span></div>
         </div>
-        <div class="ctc-mod-scan__status"><span>SCANNING &amp; VERIFYING CONTENT…</span><span class="ctc-mod-scan__dots" aria-hidden="true"><span></span><span></span><span></span></span></div>
+        <div class="ctc-mod-scan__status"><span>SCANNING &amp; VERIFYING CONTENT… <strong id="ctc-mod-scan-pct" style="color:#FDE68A">0% COMPLETE</strong></span><span class="ctc-mod-scan__dots" aria-hidden="true"><span></span><span></span><span></span></span></div>
         <div class="ctc-mod-scan__bar" role="progressbar" aria-label="Safety check in progress" aria-valuemin="0" aria-valuemax="100"><span></span></div>
         <p class="ctc-mod-scan__foot">${footnote}</p>
       </div>`;
       el.classList.remove('hidden');
+      clearInterval(window.__ctcModScanProgressTimer);
+      window.__ctcModScanProgressTimer = setInterval(() => {
+        const pctEl = document.getElementById('ctc-mod-scan-pct');
+        if (!pctEl) { clearInterval(window.__ctcModScanProgressTimer); window.__ctcModScanProgressTimer = null; return; }
+        const elapsed = Date.now() - token.at;
+        pctEl.textContent = Math.min(94, Math.floor(elapsed / 14)) + '% COMPLETE';
+      }, 90);
       return token;
     }
     async function hideModerationScan(token) {
@@ -17021,7 +17093,11 @@ function renderOwnedTeamsPanel() {
         const wait = Math.max(0, 420 - (Date.now() - token.at));
         if (wait) await new Promise(resolve => setTimeout(resolve, wait));
       }
-      if (__ctcModScanCount === 0) document.getElementById('ctc-mod-scan')?.classList.add('hidden');
+      if (__ctcModScanCount === 0) {
+        clearInterval(window.__ctcModScanProgressTimer);
+        window.__ctcModScanProgressTimer = null;
+        document.getElementById('ctc-mod-scan')?.classList.add('hidden');
+      }
     }
     function ctcModerationPause(ms) { return new Promise(resolve => setTimeout(resolve, ms || 420)); }
 
@@ -17137,7 +17213,7 @@ function renderOwnedTeamsPanel() {
             : 'This is your first confirmed warning. Repeated violations will lead to a final warning and then temporary account suspension. Please keep conversations respectful.';
         modal.dataset.blocking = '0';
         modal.innerHTML = `<section class="ctc-mod-modal is-amber" role="document">
-          ${brandHead('<span class="ctc-mod-pill is-amber">Level 1 · Warning</span>', true)}
+          ${brandHead('<span class="ctc-mod-pill is-amber">AI Automatic Moderation</span>', true)}
           <div class="ctc-mod-modal__body ctc-mod-strike__hero">
             <div class="ctc-mod-strike__hero-copy">
               <h2 id="ctc-strike-title" class="ctc-mod-strike__title is-amber">POLICY VIOLATION DETECTED</h2>
@@ -17150,6 +17226,7 @@ function renderOwnedTeamsPanel() {
               <div class="ctc-mod-detected is-amber"><span class="ctc-mod-detected__label">Detected message</span>${escapeHtml(detected)}</div>
               <div class="ctc-mod-strike__meta">
                 <div class="ctc-mod-strike__meta-row"><span class="material-symbols-outlined">gpp_maybe</span><div><strong>Violation Category</strong><span class="is-sub">${escapeHtml(cat.label)} · ${escapeHtml(cat.section)}</span></div></div>
+                <div class="ctc-mod-strike__meta-row"><span class="material-symbols-outlined">warning</span><div><strong>Warning Level</strong><span class="is-sub is-warn">${provisional ? 'CONTENT BLOCKED · REVIEW LOG' : 'FIRST WARNING (Level 1/2)'}</span></div></div>
                 <div class="ctc-mod-strike__meta-row"><span class="material-symbols-outlined">shield</span><div><strong>Detection</strong><span class="is-sub">${escapeHtml(sourceLabel)}</span></div></div>
                 <div class="ctc-mod-strike__meta-row"><span class="material-symbols-outlined">schedule</span><div><strong>Date &amp; Time</strong><span class="is-sub">${escapeHtml(nowLabel)}</span></div></div>
               </div>
@@ -17160,7 +17237,7 @@ function renderOwnedTeamsPanel() {
             </div>
           </div>
           <div class="ctc-mod-modal__foot">
-            <button type="button" class="ctc-mod-btn is-amber is-block is-lg" onclick="strikeAcknowledgeAndClose()">OK, I UNDERSTAND</button>
+            <button type="button" class="ctc-mod-btn is-amber is-block is-lg" onclick="strikeAcknowledgeAndClose()"><span class="material-symbols-outlined">check</span>OK, I UNDERSTAND</button>
             <button type="button" class="ctc-mod-btn is-quiet ctc-mod-footlink" style="justify-content:center" onclick="strikeOpenGuidelines()">Read Community Guidelines</button>
           </div>
         </section>`;
@@ -17170,7 +17247,7 @@ function renderOwnedTeamsPanel() {
           : '';
         modal.dataset.blocking = '0';
         modal.innerHTML = `<section class="ctc-mod-modal is-orange" role="document">
-          ${brandHead('<span class="ctc-mod-pill is-orange">Level 2 · Final Warning</span>', true)}
+          ${brandHead('<span class="ctc-mod-pill is-orange">AI Moderation — Final Notice</span>', true)}
           <div class="ctc-mod-modal__body ctc-mod-strike__hero">
             <div class="ctc-mod-strike__hero-copy">
               <h2 id="ctc-strike-title" class="ctc-mod-strike__title is-orange">SECOND VIOLATION DETECTED</h2>
@@ -17180,12 +17257,12 @@ function renderOwnedTeamsPanel() {
           </div>
           <div class="ctc-mod-modal__body" style="padding-top:0">
             <div class="ctc-mod-strike__body">
-              <div class="ctc-mod-detected is-orange"><span class="ctc-mod-detected__label">Detected content</span>${escapeHtml(detected)}</div>
+              <div class="ctc-mod-detected is-orange"><span class="ctc-mod-detected__label">Detected message (blocked)</span>${escapeHtml(detected)}</div>
               <div class="ctc-mod-strike__meta">
                 <div class="ctc-mod-strike__meta-row"><span class="material-symbols-outlined">gpp_maybe</span><div><strong>Violation Category</strong><span class="is-sub">${escapeHtml(cat.label)} · ${escapeHtml(cat.section)}</span></div></div>
                 <div class="ctc-mod-strike__meta-row"><span class="material-symbols-outlined">warning</span><div><strong>Warning Level</strong><span class="is-sub is-warn">SECOND VIOLATION (FINAL WARNING — 2 of 2)</span></div></div>
                 <div class="ctc-mod-strike__meta-row"><span class="material-symbols-outlined">schedule</span><div><strong>Date &amp; Time</strong><span class="is-sub">${escapeHtml(nowLabel)}</span></div></div>
-                <div class="ctc-mod-strike__meta-row"><span class="material-symbols-outlined">history</span><div><strong>Warning History</strong>${historyHtml || '<span class="is-sub">No earlier warning on record.</span>'}<span class="is-sub" style="margin-top:4px">${escapeHtml(sourceLabel)}</span></div></div>
+                <div class="ctc-mod-strike__meta-row"><span class="material-symbols-outlined">history</span><div><strong>Warning History</strong>${historyHtml || '<span class="is-sub">No earlier warning on record.</span>'}<span class="is-sub" style="margin-top:4px">Current Violation: 2nd Incident (Final Stage)</span><span class="is-sub" style="margin-top:2px">${escapeHtml(sourceLabel)}</span></div></div>
               </div>
               <div class="ctc-mod-note is-orange">
                 <div class="ctc-mod-row" style="margin-bottom:6px"><span class="ctc-mod-pill is-orange">Final Warning</span></div>
@@ -17194,7 +17271,7 @@ function renderOwnedTeamsPanel() {
             </div>
           </div>
           <div class="ctc-mod-modal__foot">
-            <button id="ctc-strike-ok" type="button" class="ctc-mod-btn is-orange is-block is-lg" onclick="strikeAcknowledgeAndClose()">UNDERSTOOD (10s)</button>
+            <button id="ctc-strike-ok" type="button" class="ctc-mod-btn is-orange is-block is-lg" onclick="strikeAcknowledgeAndClose()"><span class="material-symbols-outlined">warning</span>UNDERSTOOD (10s)</button>
             <button type="button" class="ctc-mod-btn is-quiet ctc-mod-footlink" style="justify-content:center" onclick="strikeOpenGuidelines()">View Community Guidelines &amp; Policies</button>
           </div>
         </section>`;
@@ -17203,7 +17280,7 @@ function renderOwnedTeamsPanel() {
         window.__strikeCountdown = setInterval(() => {
           secondsLeft -= 1;
           const button = document.getElementById('ctc-strike-ok');
-          if (button) button.textContent = 'UNDERSTOOD (' + Math.max(0, secondsLeft) + 's)';
+          if (button) button.innerHTML = '<span class="material-symbols-outlined">warning</span>UNDERSTOOD (' + Math.max(0, secondsLeft) + 's)';
           if (secondsLeft <= 0) {
             clearInterval(window.__strikeCountdown);
             window.__strikeCountdown = null;
@@ -17221,19 +17298,23 @@ function renderOwnedTeamsPanel() {
         const forceCopy = o.source === 'chat' && !suspension && !isPermanent
           ? 'Team chat is end-to-end encrypted, so this 3-strike lockout runs on this device. Your session is ending and you will be taken to the account status screen. Server-visible AI and Q Action content is enforced separately by the server.'
           : 'Your session will be ended and you will be taken to the account status screen. Sign in again only after the restriction has ended.';
+        const heroSub = (suspension || isPermanent) ? 'Your active session is being forcefully terminated.' : 'Your session on this device is being forcefully terminated.';
         modal.dataset.blocking = '1';
         modal.innerHTML = `<section class="ctc-mod-modal is-red" role="document">
           <div class="ctc-mod-modal__head" style="align-items:center;flex-direction:column;gap:10px;padding-bottom:12px">
             <span class="ctc-mod-pill is-solid-red">CRITICAL: SESSION TERMINATED · FORCE LOGOUT</span>
             <div class="ctc-mod-row is-between" style="width:100%">
               ${ctcModBrand({ sub: 'AI Auto-Moderation', compact: true })}
-              <span class="ctc-mod-pill is-red">Level 3 · Enforcement</span>
+              <div class="ctc-mod-row" style="gap:6px">
+                <span class="ctc-mod-pill is-red">Level 3 · Enforcement</span>
+                <button type="button" class="ctc-mod-x" disabled aria-label="Close disabled during forced logout" title="Close disabled during forced logout"><span class="material-symbols-outlined" style="color:#FB7185">lock</span></button>
+              </div>
             </div>
           </div>
           <div class="ctc-mod-modal__body ctc-mod-strike__hero">
             <div class="ctc-mod-strike__hero-copy">
-              <h2 id="ctc-strike-title" class="ctc-mod-strike__title is-red">3RD VIOLATION DETECTED</h2>
-              <p class="ctc-mod-strike__sub" style="color:#FDA4AF;font-weight:800;letter-spacing:0.06em;text-transform:uppercase">${escapeHtml(subline)}</p>
+              <h2 id="ctc-strike-title" class="ctc-mod-strike__title is-red">3RD VIOLATION DETECTED — ${escapeHtml(subline)}</h2>
+              <p class="ctc-mod-strike__sub" style="color:#FDA4AF;font-weight:800;letter-spacing:0.06em;text-transform:uppercase">${escapeHtml(heroSub)}</p>
             </div>
             <div class="ctc-mod-strike__mascot" aria-hidden="true">${ctcModRobot(78, 'red', 'alert')}<span class="ctc-mod-strike__mascot-badge"><span class="material-symbols-outlined">lock</span></span></div>
           </div>
@@ -17252,7 +17333,7 @@ function renderOwnedTeamsPanel() {
             </div>
           </div>
           <div class="ctc-mod-modal__foot">
-            <button id="ctc-strike-force" type="button" class="ctc-mod-btn is-red is-block is-lg" onclick="forceLogoutFromStrike()">FORCE LOGGING OUT NOW...</button>
+            <button id="ctc-strike-force" type="button" class="ctc-mod-btn is-red is-block is-lg" onclick="forceLogoutFromStrike()"><span class="material-symbols-outlined">logout</span>FORCE LOGGING OUT NOW...</button>
             <p class="ctc-mod-tiny" style="text-align:center;margin:0">Do not close this window. You will be signed out automatically.</p>
           </div>
         </section>`;
@@ -17700,6 +17781,11 @@ function renderOwnedTeamsPanel() {
           </span>
         </div>
         <div class="ctc-mod-viewer__stage"><div class="ctc-mod-viewer__paper">${ctcModReportPaperHtml(model, { thumb: false })}</div></div>
+        <div class="ctc-mod-viewer__footbar">
+          <button type="button" class="ctc-mod-btn is-red" onclick="downloadViolationReportPdf('${src}', this)"><span class="material-symbols-outlined">picture_as_pdf</span>Download PDF Report</button>
+          <button type="button" class="ctc-mod-btn is-ghost" onclick="closeViolationReportViewer(); openSupportCenter('report')"><span class="material-symbols-outlined">support_agent</span>Back to Support</button>
+          <span class="ctc-mod-tiny" style="flex:1 1 220px">Generated locally from your live moderation record. This preview is not a public lookup page.</span>
+        </div>
       </section>`;
       modal.classList.remove('hidden');
     }
@@ -17856,29 +17942,45 @@ function renderOwnedTeamsPanel() {
     // ---- Penalty matrix modal ----
     function ctcModPenaltyRows() {
       return [
-        { tone: 'amber', tier: 'Warning 1', title: 'First confirmed violation', sub: '1st confirmed violation in the rolling violation window', action: 'Message blocked · First warning issued', appeal: 'No' },
-        { tone: 'orange', tier: 'Warning 2', title: 'Second confirmed violation', sub: 'Repeated violation after a first warning', action: 'Message blocked · Final warning issued', appeal: 'No' },
-        { tone: 'red', tier: '3 min 30 sec', title: 'Third confirmed violation', sub: 'No prior automatic suspension on record', action: 'Temporary suspension · 3 min 30 sec', appeal: 'No' },
-        { tone: 'crimson', tier: '1 day', title: 'Violation after a prior automatic suspension', sub: 'First prior automatic suspension on record', action: 'Temporary suspension · 24 hours', appeal: 'Yes' },
-        { tone: 'crimson', tier: '3 days', title: 'Further violation after a 1-day suspension', sub: 'Two or more prior automatic suspensions', action: 'Temporary suspension · 3 days', appeal: 'Yes' },
-        { tone: 'red', tier: 'Permanent', title: 'Severe or repeated violations escalated to a Supervisor', sub: 'Supervisor decision under Trust & Safety review', action: 'Permanent suspension (irrevocable)', appeal: 'Contact support' }
+        { group: 'chat', level: 'Level 1', tone: 'amber', tier: '1st Confirmed Violation', title: 'First Warning Popup', sub: '1st confirmed violation in the rolling violation window', action: 'Message blocked · First warning issued', appeal: 'No' },
+        { group: 'chat', level: 'Level 2', tone: 'orange', tier: '2nd Confirmed Violation', title: 'Final Warning Popup', sub: 'Repeated violation after a first warning', action: 'Message blocked · Serious alert issued', appeal: 'No' },
+        { group: 'chat', level: 'Level 3', tone: 'red', tier: '3rd Confirmed Violation', title: '3 Minutes 30 Seconds Suspension & Force Logout', sub: 'No prior automatic suspension on record', action: 'Temporary suspension · 3 min 30 sec', appeal: 'No' },
+        { group: 'chat', level: 'Level 4', tone: 'crimson', tier: 'Next Confirmed Violation', title: 'Violation after a prior automatic suspension', sub: 'First prior automatic suspension on record', action: 'Temporary suspension · 1 day (24h lockout)', appeal: 'Yes' },
+        { group: 'chat', level: 'Level 5', tone: 'crimson', tier: 'Further Confirmed Violation', title: 'Further violation after a 1-day suspension', sub: 'Two or more prior automatic suspensions', action: 'Temporary suspension · 3 days (72h lockout)', appeal: 'Yes' },
+        { group: 'reports', level: 'Threshold 1', tone: 'orange', tier: '3 Verified Reports', title: 'Official Account Warning', sub: 'Verified by a Supervisor from evidence; unverified reports never count', action: 'Official account warning', appeal: 'No' },
+        { group: 'reports', level: 'Threshold 2', tone: 'red', tier: '5 Verified Reports', title: '48-Hour Account Suspension', sub: 'Same account reported by distinct opposing teams', action: 'Temporary suspension · 48 hours (automatic lock)', appeal: 'Yes' },
+        { group: 'permanent', level: 'Supervisor Enforced', tone: 'crimson', tier: 'Permanent Account Suspension', title: 'Permanent Account Restriction & Lockout', sub: 'Severe or repeated violations escalated to a Supervisor', action: 'Permanent suspension (irrevocable)', appeal: 'Contact support' }
       ];
     }
 
     function openPenaltyMatrix() {
       const host = document.getElementById('ctc-mod-matrix-body');
       if (host) {
-        host.innerHTML = `<div class="ctc-mod-matrix">
-          <div class="ctc-mod-matrix__row is-head"><span>Enforcement tier</span><span>Trigger</span><span>Server action</span><span>Appeal</span></div>
-          ${ctcModPenaltyRows().map(row => `<div class="ctc-mod-matrix__row">
-            <span class="ctc-mod-matrix__tier is-${row.tone}"><i></i>${escapeHtml(row.tier)}</span>
-            <span class="ctc-mod-matrix__trigger">${escapeHtml(row.title)}<small>${escapeHtml(row.sub)}</small></span>
-            <span class="ctc-mod-c-bright" style="font-size:11.5px;line-height:1.45">${escapeHtml(row.action)}</span>
-            <span class="ctc-mod-matrix__appeal">${escapeHtml(row.appeal)}</span>
-          </div>`).join('')}
+        const rows = ctcModPenaltyRows();
+        const itemHtml = row => `<div class="ctc-mod-matrix-item">
+          <span class="ctc-mod-matrix-item__level">${escapeHtml(row.level)}</span>
+          <span class="ctc-mod-matrix-item__tier is-${row.tone}"><i></i>${escapeHtml(row.tier)}</span>
+          <span class="ctc-mod-matrix-item__title">${escapeHtml(row.title)}</span>
+          <span class="ctc-mod-matrix-item__sub">${escapeHtml(row.sub)}</span>
+          <span class="ctc-mod-matrix-item__action">${escapeHtml(row.action)}</span>
+          <span class="ctc-mod-matrix-item__appeal${row.appeal === 'Yes' ? ' is-yes' : ''}">${row.appeal === 'Yes' ? 'Appeal Eligible' : row.appeal === 'Contact support' ? 'Contact Support' : 'No Appeal'}</span>
+        </div>`;
+        const colHtml = (toneClass, icon, title, sub, group, foot) => `<section class="ctc-mod-matrix-col ${toneClass}">
+          <div class="ctc-mod-matrix-col__head"><h3 class="ctc-mod-matrix-col__title"><span class="material-symbols-outlined">${icon}</span>${escapeHtml(title)}</h3><span class="ctc-mod-matrix-col__sub">${escapeHtml(sub)}</span></div>
+          ${rows.filter(row => row.group === group).map(itemHtml).join('')}${foot || ''}
+        </section>`;
+        host.innerHTML = `<div class="ctc-mod-matrix-cols">
+          ${colHtml('is-amber', 'forum', 'Chat Violations (Progressive Enforcement)', 'Message checks, warnings, then escalating suspensions', 'chat', '')}
+          ${colHtml('is-reports', 'flag', 'Verified Reports (Team & Player Reports)', 'Supervisor-verified evidence only', 'reports', '<div class="ctc-mod-matrix-col__foot">Verified reports must come from unique opposing teams with evidence (no-shows, match tampering, harassment).</div>')}
+          ${colHtml('is-permanent', 'gpp_bad', 'Permanent Suspension (Supervisor Enforced)', 'Manual Supervisor audit required · Non-automatic threshold', 'permanent', '<div class="ctc-mod-matrix-col__foot"><ul><li>Extreme violations (fraud, threats of physical harm, severe cheating, match tampering)</li><li>Repeated violations following a 3-day suspension</li><li>Official Support Verification Only</li></ul></div>')}
+        </div>
+        <div class="ctc-mod-matrix-banner"><strong>Supervisor Overview:</strong> All enforcements above Level 2 are logged server-side. Appeals can be submitted for suspensions of 1 day or longer.</div>
+        <div class="ctc-mod-matrix-actions">
+          <button type="button" class="ctc-mod-btn is-ghost" onclick="closeModal('ctc-mod-matrix-modal'); openPolicyModal('community-guidelines')">View Complete Community Guidelines</button>
+          <button type="button" class="ctc-mod-btn is-emerald" onclick="closeModal('ctc-mod-matrix-modal'); openPolicyModal('appeal')">View Appeal Policy</button>
         </div>
         <div class="ctc-mod-callout" style="margin-top:14px">
-          <strong>Where this applies.</strong> Team chat is end-to-end encrypted, so team-chat messages are checked on your device before encryption and the server never sees plaintext. The server-side ladder above applies to server-visible content — the BATZILO AI Assistant, Quick Action, voice prompts and supervisor review. Every suspension timer, reference code, appeal and permanent suspension is written by the server, never by this page.
+          <strong>Where this applies.</strong> Team chat is end-to-end encrypted, so team-chat messages are checked on your device before encryption and the server never sees plaintext. The chat ladder above is also applied on-device for team chat; server-side enforcement applies to server-visible content — the BATZILO AI Assistant, Quick Action, voice prompts and supervisor review. Every suspension timer, reference code, appeal and permanent suspension is written by the server, never by this page.
         </div>
         <div class="ctc-mod-card is-soft" style="margin-top:12px">
           <h3 class="ctc-mod-h2">Categories checked</h3>
@@ -17914,25 +18016,107 @@ function renderOwnedTeamsPanel() {
       };
     }
 
-    function ctcModSupportMailto(ctx, topic) {
-      const params = new URLSearchParams();
-      params.set('subject', ['BATZILO Account Support', topic || '', ctx.reference ? 'Ref ' + ctx.reference : ''].filter(Boolean).join(' — '));
-      const lines = ['Hello BATZILO Support,', '', 'I need help with my BATZILO account' + (topic ? ' (' + topic + ')' : '') + '.'];
-      if (ctx.reference) lines.push('Reference: ' + ctx.reference);
-      if (ctx.appealReference) lines.push('Appeal reference: ' + ctx.appealReference);
-      if (ctx.cricketUserId) lines.push('Cricket User ID: ' + ctx.cricketUserId);
-      if (ctx.uid) lines.push('User UID: ' + ctx.uid);
-      if (ctx.email) lines.push('Registered email: ' + ctx.email);
-      lines.push('', 'What happened / what I need help with:', '');
-      params.set('body', lines.join('\n'));
-      return 'mailto:' + CTC_SUPPORT_EMAIL + '?' + params.toString();
+    async function ctcModCopyText(text, label) {
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('clipboard unavailable');
+        await navigator.clipboard.writeText(text);
+        showToast((label || 'Text') + ' copied.', 'content_copy');
+      } catch (error) {
+        showToast('Copy is unavailable in this browser.', 'error');
+      }
+    }
+
+    function ctcSupportClientId() {
+      const key = 'ctc_support_client_id';
+      try {
+        let id = localStorage.getItem(key);
+        if (!id) {
+          id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('ctc-' + Date.now() + '-' + Math.random().toString(16).slice(2));
+          localStorage.setItem(key, id);
+        }
+        return id;
+      } catch (error) {
+        return 'ctc-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+      }
+    }
+
+    async function ctcSubmitSupportForm(source) {
+      const form = document.getElementById('ctc-support-submit-form');
+      const msgEl = document.getElementById('ctc-support-message');
+      const subjectEl = document.getElementById('ctc-support-subject');
+      const statusEl = document.getElementById('ctc-support-status');
+      const submitBtn = document.getElementById('ctc-support-submit-btn');
+      if (!form || !msgEl || !statusEl || !submitBtn) return;
+      const message = String(msgEl.value || '').trim();
+      const subject = String((subjectEl && subjectEl.value) || '').trim() || 'Support request';
+      const topic = String(form.dataset.topic || 'account');
+      const reference = String(form.dataset.reference || '');
+      const appealReference = String(form.dataset.appealReference || '');
+      const cricketUserId = String(form.dataset.cricketUserId || '');
+      if (message.length < 10) {
+        statusEl.style.color = '#B91C1C';
+        statusEl.textContent = 'Please describe your issue (at least 10 characters).';
+        msgEl.focus();
+        return;
+      }
+      if (message.length > 4000) {
+        statusEl.style.color = '#B91C1C';
+        statusEl.textContent = 'Message is too long (max 4000 characters).';
+        return;
+      }
+      const client = window.CRIC_SUPABASE_CLIENT;
+      if (!client || typeof client.rpc !== 'function') {
+        statusEl.style.color = '#B91C1C';
+        statusEl.textContent = 'Support service is unavailable right now. Please try again later.';
+        return;
+      }
+      const dedupeKey = ['support', topic, reference, message.toLowerCase()].join('|');
+      if (form.dataset.lastKey === dedupeKey && form.dataset.lastRef) {
+        statusEl.style.color = '#047857';
+        statusEl.textContent = 'This request was already submitted. Reference: ' + form.dataset.lastRef;
+        return;
+      }
+      submitBtn.disabled = true;
+      submitBtn.dataset.loading = 'true';
+      submitBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:18px">progress_activity</span>Submitting...';
+      statusEl.style.color = '#475569';
+      statusEl.textContent = 'Submitting your request...';
+      try {
+        const payload = { topic: topic, reference: reference || null, appeal_reference: appealReference || null, cricket_user_id: cricketUserId || null, source: source || 'support_center' };
+        const { data, error } = await client.rpc('submit_form_submission', {
+          p_form_type: topic === 'appeal' ? 'appeal' : 'support',
+          p_subject: subject,
+          p_message: message,
+          p_payload: payload,
+          p_client_id: ctcSupportClientId()
+        });
+        if (error) throw error;
+        const row = Array.isArray(data) ? data[0] : data;
+        const ref = (row && (row.reference_code || row.referenceCode)) || 'submitted';
+        form.dataset.lastKey = dedupeKey;
+        form.dataset.lastRef = ref;
+        msgEl.value = '';
+        statusEl.style.color = '#047857';
+        statusEl.textContent = (row && row.duplicate ? 'This request was already submitted.' : 'Your request has been submitted successfully.') + ' Reference: ' + ref;
+        showToast('Support request submitted.', 'check_circle');
+      } catch (error) {
+        console.error('Support submission failed', error);
+        statusEl.style.color = '#B91C1C';
+        const raw = String((error && (error.message || error.details)) || '');
+        const friendly = raw.indexOf('DUPLICATE_FORM_SUBMISSION') >= 0 ? 'A similar request was already submitted recently. Please wait before sending it again.' : 'Could not submit your request right now. Please try again.';
+        statusEl.textContent = friendly;
+        showToast('Submission failed. Please try again.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.dataset.loading = 'false';
+        submitBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:18px">send</span>Submit Request';
+      }
     }
 
     function openSupportCenter(topic, extras) {
       const host = document.getElementById('ctc-mod-support-body');
       const ctx = ctcModSupportContext(Object.assign({ topic: topic || '' }, extras || {}));
       const topicLabel = ({ permanent: 'Permanent Suspension', appeal: 'Suspension Appeal', report: 'Violation Report', suspension: 'Account Restriction', account: 'Account Support' })[topic] || topic || 'Account Support';
-      const mailto = ctcModSupportMailto(ctx, topicLabel);
       if (host) {
         const mod = activeUser ? (state.moderation || {}) : (state.portalResult || state.suspensionContext || {});
         const suspension = mod.suspension || state.suspensionLogin || null;
@@ -17941,40 +18125,71 @@ function renderOwnedTeamsPanel() {
         const activeTemp = Boolean(activeUser && !permanent && suspension && Number(suspension.duration_minutes) >= 1440 && Date.parse(suspension.expires_at) > serverNow());
         const appealPending = Boolean(appeal && ['Submitted', 'Under Review'].includes(appeal.status));
         const canOpenAppeal = Boolean(activeTemp && !appealPending);
+        const inLock = document.body.classList.contains('ctc-suspended');
+        const reportSource = activeUser ? 'lock' : 'portal';
         host.innerHTML = `
           <div class="ctc-mod-callout" style="margin-top:12px">
-            <strong>${escapeHtml(topicLabel)}</strong>${ctx.reference ? ` · Reference <span class="ctc-mod-mono">${escapeHtml(ctx.reference)}</span>` : ''}<br>
+            <strong>${escapeHtml(topicLabel)}</strong>${ctx.reference ? ` &bull; Reference <span class="ctc-mod-mono">${escapeHtml(ctx.reference)}</span>` : ''}<br>
             Include your reference code${ctx.cricketUserId ? ` and Cricket User ID <span class="ctc-mod-mono">${escapeHtml(ctx.cricketUserId)}</span>` : ''} so support can locate your case quickly.
           </div>
-          <div class="ctc-mod-support-grid">
-            <a class="ctc-mod-support-item" href="${escapeHtml(mailto)}">
-              <span class="material-symbols-outlined">mail</span>
-              <span><strong>Email Support</strong><span class="is-sub">${escapeHtml(CTC_SUPPORT_EMAIL)}<br>Opens a pre-filled email with your reference details.</span></span>
-            </a>
-            <a class="ctc-mod-support-item" href="${escapeHtml(CTC_SUPPORT_CONTACT.telHref)}">
-              <span class="material-symbols-outlined">call</span>
-              <span><strong>Call Support</strong><span class="is-sub">${escapeHtml(CTC_SUPPORT_CONTACT.phone)}<br>${escapeHtml(CTC_SUPPORT_CONTACT.hours)}</span></span>
-            </a>
-            <button type="button" class="ctc-mod-support-item" onclick="closeModal('ctc-mod-support-modal'); openPolicyModal('community-guidelines')">
-              <span class="material-symbols-outlined">menu_book</span>
-              <span><strong>Community Guidelines</strong><span class="is-sub">Read the rules, prohibited conduct and enforcement overview.</span></span>
-            </button>
-            <button type="button" class="ctc-mod-support-item" onclick="closeModal('ctc-mod-support-modal'); openPenaltyMatrix()">
-              <span class="material-symbols-outlined">balance</span>
-              <span><strong>Penalty Matrix</strong><span class="is-sub">See each warning, suspension tier and appeal eligibility.</span></span>
-            </button>
-            <button type="button" class="ctc-mod-support-item" onclick="closeModal('ctc-mod-support-modal'); openPolicyModal('account-suspension')">
-              <span class="material-symbols-outlined">gavel</span>
-              <span><strong>Account Suspension Policy</strong><span class="is-sub">How temporary and permanent restrictions work.</span></span>
-            </button>
-            ${canOpenAppeal
-              ? `<button type="button" class="ctc-mod-support-item" onclick="closeModal('ctc-mod-support-modal'); openAppealPanel()"><span class="material-symbols-outlined">edit_document</span><span><strong>Submit an Appeal</strong><span class="is-sub">Your active ${escapeHtml(ctcModDurationLabel(suspension.duration_minutes))} suspension is eligible for appeal.</span></span></button>`
-              : appealPending
-                ? (activeUser
-                    ? `<button type="button" class="ctc-mod-support-item" onclick="closeModal('ctc-mod-support-modal'); openAppealTracking()"><span class="material-symbols-outlined">fact_check</span><span><strong>Track Your Appeal</strong><span class="is-sub">${escapeHtml(appealStatusLabel(appeal.status))}${appeal.reference_code ? ' · ' + escapeHtml(appeal.reference_code) : ''}</span></span></button>`
-                    : `<button type="button" class="ctc-mod-support-item" onclick="closeModal('ctc-mod-support-modal'); openCtcSignIn()"><span class="material-symbols-outlined">login</span><span><strong>Track Your Appeal</strong><span class="is-sub">Sign in to view your appeal (${escapeHtml(appealStatusLabel(appeal.status))}${appeal.reference_code ? ' · ' + escapeHtml(appeal.reference_code) : ''}).</span></span></button>`)
-                : `<button type="button" class="ctc-mod-support-item" onclick="closeModal('ctc-mod-support-modal'); openPolicyModal('appeal')"><span class="material-symbols-outlined">fact_check</span><span><strong>Appeals &amp; Recovery</strong><span class="is-sub">Appeals require a verified sign-in and apply to suspensions of 1 day or longer.</span></span></button>`}
-            ${!activeUser ? `<button type="button" class="ctc-mod-support-item" onclick="closeModal('ctc-mod-support-modal'); if (window.CricSupabaseIntegration) window.CricSupabaseIntegration.openAuth('Recover access to your account.', 'reset-password')"><span class="material-symbols-outlined">lock_reset</span><span><strong>Account Recovery Center</strong><span class="is-sub">Reset your password or recover sign-in access.</span></span></button>` : ''}
+          <div class="ctc-mod-support-cols">
+            <section class="ctc-mod-support-card is-amber">
+              <h3>Official Support Contact</h3>
+              <div class="ctc-mod-support-contact-row">
+                <span class="material-symbols-outlined">call</span>
+                <div style="flex:1;min-width:0"><strong>Support Phone / WhatsApp</strong><a href="${escapeHtml(CTC_SUPPORT_CONTACT.telHref)}">${escapeHtml(CTC_SUPPORT_CONTACT.phone)}</a><span class="is-sub">Official BATZILO Cricket Support</span></div>
+                <button type="button" class="ctc-mod-support-iconbtn" aria-label="Copy support phone number" onclick="ctcModCopyText('${escapeHtml(CTC_SUPPORT_CONTACT.phone)}','Support phone')"><span class="material-symbols-outlined">content_copy</span></button>
+                <a class="ctc-mod-support-iconbtn" href="${escapeHtml(CTC_SUPPORT_CONTACT.telHref)}" aria-label="Call support"><span class="material-symbols-outlined">call</span></a>
+              </div>
+              <p class="ctc-mod-tiny" style="margin:10px 0 0"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:-2px">schedule</span> Available hours: ${escapeHtml(CTC_SUPPORT_CONTACT.hours)}.</p>
+              <p class="ctc-mod-tiny" style="margin:10px 0 0">For account help, use the support request form. BATZILO Support will never ask for your password or a one-time verification code.</p>
+            </section>
+            <section class="ctc-mod-support-card is-teal">
+              <h3>Submit Support Request</h3>
+              <p class="ctc-mod-tiny" style="margin:0">Send your request directly to the BATZILO support team. No email address is required.</p>
+              <form id="ctc-support-submit-form" data-topic="${escapeHtml(topic || 'account')}" data-reference="${escapeHtml(ctx.reference || '')}" data-appeal-reference="${escapeHtml(ctx.appealReference || '')}" data-cricket-user-id="${escapeHtml(ctx.cricketUserId || '')}" onsubmit="event.preventDefault(); ctcSubmitSupportForm('${escapeHtml(reportSource)}');" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+                <label class="ctc-mod-tiny" style="display:flex;flex-direction:column;gap:4px;font-weight:700;color:#334155">Subject
+                  <input id="ctc-support-subject" type="text" maxlength="120" value="${escapeHtml(topicLabel)}" style="width:100%;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px;font:inherit;font-size:13px;color:#0F172A;background:#fff" />
+                </label>
+                <label class="ctc-mod-tiny" style="display:flex;flex-direction:column;gap:4px;font-weight:700;color:#334155">Message <span style="color:#DC2626">*</span>
+                  <textarea id="ctc-support-message" required minlength="10" maxlength="4000" rows="5" placeholder="Describe what happened and what help you need..." style="width:100%;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px;font:inherit;font-size:13px;color:#0F172A;background:#fff;resize:vertical"></textarea>
+                </label>
+                <p class="ctc-mod-tiny" style="margin:0;color:#64748B">Your reference details are attached automatically${ctx.reference ? ` (<span class="ctc-mod-mono">${escapeHtml(ctx.reference)}</span>)` : ''}.</p>
+                <div id="ctc-support-status" class="ctc-mod-tiny" style="min-height:18px;margin:0;color:#475569" aria-live="polite"></div>
+                <button id="ctc-support-submit-btn" type="submit" class="ctc-mod-btn is-emerald is-block" style="white-space:normal"><span class="material-symbols-outlined" style="font-size:18px">send</span>Submit Request</button>
+              </form>
+              <button type="button" class="ctc-mod-link" style="margin-top:10px" onclick="downloadViolationReportPdf('${reportSource}', this)">Download Violation PDF (optional reference)</button>
+            </section>
+            <section class="ctc-mod-support-card">
+              <h3>Policy &amp; Guideline Resources</h3>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <button type="button" class="ctc-mod-support-item" onclick="closeModal('ctc-mod-support-modal'); openPolicyModal('community-guidelines')">
+                  <span class="material-symbols-outlined">menu_book</span>
+                  <span><strong>View Community Guidelines</strong><span class="is-sub">Full rules, prohibited conduct and enforcement overview.</span></span>
+                </button>
+                <button type="button" class="ctc-mod-support-item" onclick="closeModal('ctc-mod-support-modal'); openPolicyModal('account-suspension')">
+                  <span class="material-symbols-outlined">gavel</span>
+                  <span><strong>Read Suspension Policy</strong><span class="is-sub">Enforcement tiers, durations and restriction rules.</span></span>
+                </button>
+                <button type="button" class="ctc-mod-support-item" onclick="closeModal('ctc-mod-support-modal'); openPenaltyMatrix()">
+                  <span class="material-symbols-outlined">balance</span>
+                  <span><strong>Suspension Levels &amp; Penalty Matrix</strong><span class="is-sub">See each warning, suspension tier and appeal eligibility.</span></span>
+                </button>
+                ${inLock ? '' : `<button type="button" class="ctc-mod-support-item" onclick="closeModal('ctc-mod-support-modal'); navigateTo('faq')"><span class="material-symbols-outlined">help</span><span><strong>FAQ &amp; Help Articles</strong><span class="is-sub">Frequently Asked Questions across BATZILO features.</span></span></button>`}
+                ${canOpenAppeal
+                  ? `<button type="button" class="ctc-mod-support-item" onclick="closeModal('ctc-mod-support-modal'); openAppealPanel()"><span class="material-symbols-outlined">edit_document</span><span><strong>Submit an Appeal</strong><span class="is-sub">Your active ${escapeHtml(ctcModDurationLabel(suspension.duration_minutes))} suspension is eligible for appeal.</span></span></button>`
+                  : appealPending
+                    ? (activeUser
+                        ? `<button type="button" class="ctc-mod-support-item" onclick="closeModal('ctc-mod-support-modal'); openAppealTracking()"><span class="material-symbols-outlined">fact_check</span><span><strong>Track Your Appeal</strong><span class="is-sub">${escapeHtml(appealStatusLabel(appeal.status))}${appeal.reference_code ? ' &bull; ' + escapeHtml(appeal.reference_code) : ''}</span></span></button>`
+                        : `<button type="button" class="ctc-mod-support-item" onclick="closeModal('ctc-mod-support-modal'); openCtcSignIn()"><span class="material-symbols-outlined">login</span><span><strong>Track Your Appeal</strong><span class="is-sub">Sign in to view your appeal (${escapeHtml(appealStatusLabel(appeal.status))}${appeal.reference_code ? ' &bull; ' + escapeHtml(appeal.reference_code) : ''}).</span></span></button>`)
+                    : `<button type="button" class="ctc-mod-support-item" onclick="closeModal('ctc-mod-support-modal'); openPolicyModal('appeal')"><span class="material-symbols-outlined">fact_check</span><span><strong>Appeals &amp; Recovery</strong><span class="is-sub">Appeals require a verified sign-in and apply to suspensions of 1 day or longer.</span></span></button>`}
+                ${!activeUser ? `<button type="button" class="ctc-mod-support-item" onclick="closeModal('ctc-mod-support-modal'); if (window.CricSupabaseIntegration) window.CricSupabaseIntegration.openAuth('Recover access to your account.', 'reset-password')"><span class="material-symbols-outlined">lock_reset</span><span><strong>Account Recovery Center</strong><span class="is-sub">ID verification &amp; login recovery.</span></span></button>` : ''}
+              </div>
+            </section>
+          </div>
+          <div class="ctc-mod-support-mascot">
+            ${ctcModRobot(64, 'emerald', 'happy')}
+            <div><strong>BATZILO Fair Play Moderation</strong><span>Committed to respectful cricket coordination. If you believe a restriction is incorrect, submit the details above and our team will review your case.</span></div>
           </div>
           <p class="ctc-mod-tiny" style="margin:12px 0 0">Support replies during support hours (${escapeHtml(CTC_SUPPORT_CONTACT.hours)}). BATZILO Support will never ask for your password or a one-time verification code.</p>
           <div class="ctc-mod-softbar"><button type="button" class="ctc-mod-btn is-ghost is-block" onclick="closeModal('ctc-mod-support-modal')">CLOSE</button></div>`;
@@ -20168,16 +20383,26 @@ function renderOwnedTeamsPanel() {
       }).join('')}</div></div>`;
     }
 
-    function ctcModSuspensionSteps(suspension, active) {
+    function ctcModSuspensionSteps(suspension, active, moderation) {
+      const mod = moderation || {};
       const duration = suspensionDurationLabel(suspension && suspension.duration_minutes);
       const activeNow = active !== false;
+      const violations = Array.isArray(mod.violations) ? mod.violations.filter(v => v && v.created_at) : [];
+      const warningCount = Number(mod.warning_count) || violations.filter(v => String(v.action_taken || '').indexOf('warning') === 0).length;
+      const violationCount = Number(mod.violation_count) || violations.length;
+      const remaining = suspension ? formatSuspensionCountdown(suspensionRemainingMs(suspension.expires_at)) : '';
+      const sorted = violations.slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+      const firstAt = sorted.length ? ctcModDate(sorted[0].created_at) : (mod.last_violation_at ? ctcModDate(mod.last_violation_at) : 'Moderation record');
+      const warningAt = sorted.find(v => String(v.action_taken || '').indexOf('warning') === 0);
+      const repeatedAt = sorted.length >= 2 ? ctcModDate(sorted[sorted.length - 1].created_at) : (mod.last_violation_at ? ctcModDate(mod.last_violation_at) : '');
       return [
-        { title: '1st Violation: Warning', sub: 'Warning issued', state: 'done' },
-        { title: '2nd Violation: Final Warning', sub: 'Final warning issued', state: 'done' },
-        { title: '3rd Violation: Suspended', sub: 'Restriction applied', state: 'done' },
-        { title: 'Cooldown Active', sub: activeNow ? duration + ' cooldown' : 'Cooldown finished', state: activeNow ? 'active' : 'done' },
-        { title: 'Suspension Expired', sub: 'Automatic on expiry', state: 'todo' },
-        { title: 'Access Restored', sub: 'Sign in after expiry', state: 'todo' }
+        { title: 'Violation Detected', sub: firstAt, state: 'done' },
+        { title: 'Warning Issued', sub: warningAt ? ctcModDate(warningAt.created_at) : (warningCount ? warningCount + ' warning(s)' : 'No warning rows attached'), state: warningCount ? 'done' : 'todo' },
+        { title: 'Repeated Violation', sub: repeatedAt || (violationCount ? violationCount + ' recorded violation(s)' : 'No repeated violation recorded'), state: violationCount >= 2 ? 'done' : 'todo' },
+        { title: 'Account Temporarily Suspended', sub: suspension && suspension.starts_at ? ctcModDate(suspension.starts_at) : duration, state: 'done' },
+        { title: 'Suspension Active', sub: activeNow ? (remaining ? remaining + ' remaining' : 'Active now') : 'Suspension ended', state: activeNow ? 'active' : 'done', tone: 'amber' },
+        { title: 'Suspension Expired', sub: suspension && suspension.expires_at ? ctcModDate(suspension.expires_at) : (activeNow ? 'Automatic on expiry' : 'Expired'), state: activeNow ? 'todo' : 'done' },
+        { title: 'Access Restored', sub: activeNow ? 'Sign in after expiry' : 'Sign in to continue', state: activeNow ? 'todo' : 'done' }
       ];
     }
 
@@ -20252,13 +20477,13 @@ function renderOwnedTeamsPanel() {
           <header class="ctc-mod-lockhead">
             ${ctcModBrand({ sub: 'Account Safety & Enforcement' })}
             <div class="ctc-mod-lockhead__right">
-              <span class="ctc-mod-pill is-red"><span class="material-symbols-outlined" style="font-size:14px">lock</span>Secure lockout · Active restriction</span>
+              <span class="ctc-mod-pill is-red"><span class="material-symbols-outlined" style="font-size:14px">lock</span>Account Suspended</span>
               ${displayUserId ? `<span class="ctc-mod-pill">User ID: ${escapeHtml(displayUserId)}</span>` : ''}
             </div>
           </header>
           <div class="ctc-mod-hero">
             <span class="ctc-mod-eyebrow"><span class="material-symbols-outlined" style="font-size:15px;color:#FB7185">gpp_maybe</span>Account enforcement · Status</span>
-            <h1 class="ctc-mod-h1" style="margin-top:8px"><span class="ctc-mod-c-redstrong">ACCOUNT TEMPORARILY</span> SUSPENDED</h1>
+            <h1 class="ctc-mod-h1" style="margin-top:8px">YOUR ACCOUNT HAS BEEN <span class="ctc-mod-c-redstrong">TEMPORARILY SUSPENDED</span></h1>
             <p class="ctc-mod-sub">${escapeHtml(suspensionMessage(suspension.duration_minutes))}</p>
           </div>
           <div class="ctc-mod-grid">
@@ -20271,7 +20496,7 @@ function renderOwnedTeamsPanel() {
                     <div class="ctc-mod-led__caption">Time remaining</div>
                   </div>
                   <div>
-                    <div class="ctc-mod-row" style="margin-bottom:10px"><span class="ctc-mod-pill is-red">Account Status</span><span class="ctc-mod-pill">Temporary Suspension</span></div>
+                    <div class="ctc-mod-row" style="margin-bottom:10px"><span class="ctc-mod-pill is-red">Account Status: Temporarily Suspended</span></div>
                     <div class="ctc-mod-lockstatus__meta">
                       <div><span class="ctc-mod-kv__k">Duration</span><span class="ctc-mod-kv__v">${escapeHtml(durationLabel)}</span></div>
                       <div><span class="ctc-mod-kv__k">Reference ID</span><span class="ctc-mod-kv__v is-mono">${escapeHtml(suspension.reference_code || suspension.id || '—')}</span></div>
@@ -20335,12 +20560,6 @@ function renderOwnedTeamsPanel() {
                   <button type="button" class="ctc-mod-btn is-quiet" style="justify-content:center" onclick="openViolationReportViewer('lock')">View full report</button>
                 </div>
               </section>
-              <section class="ctc-mod-card is-flush">
-                <div style="padding:16px 16px 8px">
-                  <span class="ctc-mod-eyebrow"><span class="material-symbols-outlined" style="font-size:15px">timeline</span>Enforcement timeline</span>
-                  ${ctcModRail(ctcModSuspensionSteps(suspension, true), 6)}
-                </div>
-              </section>
               <section class="ctc-mod-card is-soft">
                 <div class="ctc-mod-stack" style="gap:8px">
                   <button type="button" class="ctc-mod-btn is-red is-block" onclick="${primaryAction}">${primaryLabel} <span class="material-symbols-outlined">arrow_forward</span></button>
@@ -20351,6 +20570,36 @@ function renderOwnedTeamsPanel() {
               </section>
             </div>
           </div>
+          <section class="ctc-mod-card is-red" style="margin-top:16px">
+            <div class="ctc-mod-timeline-banner">
+              ${ctcModRobot(56, 'red', 'warn')}
+              <div>
+                <span class="ctc-mod-eyebrow"><span class="material-symbols-outlined" style="font-size:15px;color:#FB7185">timeline</span>Account Suspension Timeline</span>
+                <strong>Current Status: Account Temporarily Suspended • <span data-expiry="${escapeHtml(suspension.expires_at)}" data-led="1" data-led-size="ctc-mod-led--md">${ctcModLed(remaining, 'ctc-mod-led--md')}</span> Remaining</strong>
+                <p>Track the progressive enforcement history, current restriction status, and countdown to access restoration.</p>
+              </div>
+            </div>
+            ${ctcModRail(ctcModSuspensionSteps(suspension, true, mod), 7)}
+            <div class="ctc-mod-timeline-detail-grid">
+              <div class="ctc-mod-timeline-box">
+                <h3>Violation Details Summary</h3>
+                <span class="ctc-mod-kv__k">Reference</span><span class="ctc-mod-kv__v is-mono">${escapeHtml(suspension.reference_code || suspension.id || '—')}</span>
+                <span class="ctc-mod-kv__k" style="margin-top:8px">Category</span><span class="ctc-mod-kv__v">${escapeHtml(cat.label)} · ${escapeHtml(cat.section)}</span>
+                <span class="ctc-mod-kv__k" style="margin-top:8px">Duration</span><span class="ctc-mod-kv__v">${escapeHtml(durationLabel)}</span>
+                <span class="ctc-mod-kv__k" style="margin-top:8px">Detected</span><span class="ctc-mod-kv__v">${escapeHtml(latest ? ctcModDate(latest.created_at) : startsAt)}</span>
+              </div>
+              <div class="ctc-mod-timeline-box">
+                <h3>Automatic Restoration Policy</h3>
+                <p style="margin:0">Access will unlock automatically at <strong style="color:var(--mod-bright)">${escapeHtml(expiresAt)}</strong> without requiring Supervisor action. Sign in again after expiry to continue.</p>
+                <p style="margin:8px 0 0" class="ctc-mod-tiny">Incident history: ${Number(mod.warning_count) || 0} warning(s) · ${Number(mod.violation_count) || violations.length || 0} recorded violation(s).</p>
+              </div>
+            </div>
+            <div class="ctc-mod-timeline-actions">
+              <button type="button" class="ctc-mod-btn is-ghost-red" onclick="downloadViolationReportPdf('lock', this)"><span class="material-symbols-outlined">picture_as_pdf</span>Download Violation Report (PDF)</button>
+              <button type="button" class="ctc-mod-btn is-ghost" onclick="openSupportCenter('suspension')"><span class="material-symbols-outlined">support_agent</span>Contact Support</button>
+              <button type="button" class="ctc-mod-btn is-quiet" style="color:#FB7185" onclick="signOutCtc()"><span class="material-symbols-outlined">logout</span>Sign Out</button>
+            </div>
+          </section>
           <footer class="ctc-mod-lockfoot">
             <div class="ctc-mod-lockfoot__note">Appeals are available for suspensions of 1 day or longer. All timers, references and enforcement are set by the server, not this device.</div>
             <div class="ctc-mod-row">
@@ -20390,7 +20639,7 @@ function renderOwnedTeamsPanel() {
       } else if (canAppeal) {
         const rejectedNote = appealStatus === 'Rejected' ? ' Your previous appeal was reviewed and rejected; you may submit a new appeal with new information.' : '';
         banner = `<div class="ctc-mod-eligible">
-          <div class="ctc-mod-eligible__copy"><span class="material-symbols-outlined">verified_user</span><div><div class="ctc-mod-eligible__title">Eligible for Appeal</div><div class="ctc-mod-eligible__sub">This suspension is 1 day or longer. Submit your reason, statement and optional evidence for Supervisor review.${escapeHtml(rejectedNote)}</div></div></div>
+          <div class="ctc-mod-eligible__copy"><span class="material-symbols-outlined">verified_user</span><div><div class="ctc-mod-eligible__title">Eligible for Appeal</div><div class="ctc-mod-eligible__sub">This suspension is 1 day or longer. Submit your reason, statement and optional evidence for Supervisor review — appeals submitted with evidence are reviewed against the chat context and proof you provide.${escapeHtml(rejectedNote)}</div></div></div>
           <div class="ctc-mod-eligible__actions"><button type="button" class="ctc-mod-btn is-emerald" onclick="openAppealPanel()">SUBMIT AN APPEAL <span class="material-symbols-outlined">arrow_forward</span></button><button type="button" class="ctc-mod-btn is-quiet is-sm" onclick="openSupportCenter('appeal')">Contact Customer Support</button></div>
         </div>`;
       } else {
@@ -20406,6 +20655,7 @@ function renderOwnedTeamsPanel() {
             ${ctcModBrand({ sub: 'Suspension Center' })}
             <div class="ctc-mod-row">
               <span class="ctc-mod-pill is-red">Case #${escapeHtml(suspension.reference_code || suspension.id || '—')}</span>
+              ${profile.cricket_user_id ? `<span class="ctc-mod-pill">User ID: ${escapeHtml(profile.cricket_user_id)}</span>` : ''}
               <button type="button" class="ctc-mod-btn is-sm is-ghost" onclick="setSuspensionPanel('status')"><span class="material-symbols-outlined">arrow_back</span>Back to status</button>
             </div>
           </div>
@@ -20456,6 +20706,7 @@ function renderOwnedTeamsPanel() {
               <div class="ctc-mod-history-chips">
                 <span>Warning history:</span><strong>${Number(mod.warning_count) || 0}</strong>
                 <span>·</span><strong>${Number(mod.violation_count) || (mod.violations || []).length || 0}</strong><span>violation(s)</span>
+                <button type="button" class="ctc-mod-link" onclick="openPolicyModal('community-guidelines')">Read Full Community Guidelines</button>
                 <button type="button" class="ctc-mod-link" onclick="openViolationReportViewer('lock')">View violation report</button>
               </div>
             </div>
@@ -20482,6 +20733,10 @@ function renderOwnedTeamsPanel() {
       const category = permanent.category || 'Severe or Repeated Violations';
       const reason = permanent.reason || 'Permanent suspension for severe or repeated violations of the BATZILO Community Guidelines.';
       const history = `${Number(mod.warning_count) || 0} warning(s) · ${Number(mod.violation_count) || (Array.isArray(mod.violations) ? mod.violations.length : 0) || 0} recorded violation(s)`;
+      const timelineRows = Array.isArray(mod.violations) ? mod.violations.slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at)).slice(-5) : [];
+      const timeline = timelineRows.length
+        ? timelineRows.map(v => ctcModDate(v.created_at) + ' · ' + (v.action_taken === 'suspension' ? 'Temporary Suspension' : v.action_taken === 'permanent_suspension' ? 'Permanent Suspension' : ctcModActionLabel(v.action_taken))).join(' | ')
+        : history;
       return `
         <div class="ctc-mod-perm-hero">
           <div class="ctc-mod-perm-hero__art" aria-hidden="true">${ctcModRobot(112, 'red', 'lock')}${ctcModShield(88, 'red', 'ban')}</div>
@@ -20498,9 +20753,10 @@ function renderOwnedTeamsPanel() {
             <div><span class="ctc-mod-kv__k">Category</span><span class="ctc-mod-kv__v">${escapeHtml(category)}</span></div>
             <div><span class="ctc-mod-kv__k">Profile</span><span class="ctc-mod-kv__v">${escapeHtml(profile.display_name || (state.userProfile && state.userProfile.name) || 'BATZILO User')}${profile.cricket_user_id ? ' · ' + escapeHtml(profile.cricket_user_id) : ''}</span></div>
             <div><span class="ctc-mod-kv__k">Enforcement history</span><span class="ctc-mod-kv__v">${escapeHtml(history)}</span></div>
+            <div style="grid-column:1/-1"><span class="ctc-mod-kv__k">History Timeline Summary</span><span class="ctc-mod-kv__v">${escapeHtml(timeline)}</span></div>
             <div style="grid-column:1/-1"><span class="ctc-mod-kv__k">Reason</span><span class="ctc-mod-kv__v">${escapeHtml(reason)}</span></div>
           </div>
-          <div class="ctc-mod-perm-note">Permanent suspensions are irrevocable through the standard appeal form. If you believe this enforcement was applied in error, contact Customer Support with your reference code. Your official violation report can be downloaded from this device for your records.</div>
+          <div class="ctc-mod-perm-note">Permanent suspensions are irrevocable through the standard appeal form. All matchmaking, team creation, chat, and tournament features are permanently disabled for this account, and creating bypass accounts is strictly prohibited. If you believe this enforcement was applied in error, contact Customer Support with your reference code. Your official violation report can be downloaded from this device for your records.</div>
           <div class="ctc-mod-perm-actions">
             <button type="button" class="ctc-mod-btn is-ghost" onclick="openSupportCenter('permanent')"><span class="material-symbols-outlined">support_agent</span>Contact Customer Support</button>
             <button type="button" class="ctc-mod-btn is-red" onclick="downloadViolationReportPdf('${source}', this)"><span class="material-symbols-outlined">picture_as_pdf</span>Download Violation Report (PDF)</button>
@@ -20727,7 +20983,7 @@ function renderOwnedTeamsPanel() {
             <div><span class="ctc-mod-kv__k">Appeal ID</span><span class="ctc-mod-kv__v is-mono">${escapeHtml(appeal.reference_code || '—')}</span></div>
             <div><span class="ctc-mod-kv__k">Submitted on</span><span class="ctc-mod-kv__v">${escapeHtml(ctcModDate(appeal.submitted_at))}</span></div>
             <div><span class="ctc-mod-kv__k">Last updated</span><span class="ctc-mod-kv__v">${escapeHtml(ctcModDate(appeal.reviewed_at || appeal.submitted_at))}</span></div>
-            <div><span class="ctc-mod-kv__k">Assigned reviewer</span><span class="ctc-mod-kv__v">${escapeHtml(appeal.reviewed_at ? 'BATZILO Supervisor' : 'Trust & Safety Panel')}</span></div>
+            <div><span class="ctc-mod-kv__k">Assigned reviewer</span><span class="ctc-mod-kv__v">${escapeHtml(appeal.reviewed_at ? 'BATZILO Supervisor' : 'Awaiting Supervisor assignment')}</span></div>
             <div><span class="ctc-mod-kv__k">Status</span><span class="ctc-mod-kv__v">${escapeHtml(appealStatusLabel(appeal.status))}</span></div>
           </div>
           ${ctcModRail(ctcModAppealSteps(appeal), 6)}
@@ -20750,7 +21006,7 @@ function renderOwnedTeamsPanel() {
               <dt>Suspension</dt><dd>${suspension ? escapeHtml(ctcModDurationLabel(suspension.duration_minutes) + ' suspension (' + (suspension.reference_code || suspension.id) + ')') : '—'}</dd>
               <dt>Reason</dt><dd>${escapeHtml(appeal.reason_category || 'Not specified')}</dd>
               ${appeal.additional_context ? `<dt>Additional context</dt><dd>${escapeHtml(appeal.additional_context)}</dd>` : ''}
-              <dt>Evidence attached</dt><dd>${evidence.length ? evidence.map(item => escapeHtml(item.name || item.path || 'evidence')).join('<br>') : 'None'}</dd>
+              <dt>Evidence attached</dt><dd>${evidence.length ? evidence.map(item => escapeHtml((item.name || item.path || 'evidence') + (item.size ? ' (' + ctcModEvidenceSizeLabel(item.size) + ')' : ''))).join('<br>') : 'None'}</dd>
               <dt>Reviewed at</dt><dd>${appeal.reviewed_at ? escapeHtml(ctcModDate(appeal.reviewed_at)) : 'Pending'}</dd>
             </dl>
           </section>
@@ -20777,7 +21033,8 @@ function renderOwnedTeamsPanel() {
 
     function renderPermanentLock(permanent) {
       const mod = state.moderation || {};
-      return `<div class="ctc-mod-lock__wrap is-narrow">
+      return `<div class="ctc-mod-topstrip"><span class="material-symbols-outlined" style="font-size:16px">lock</span>Account Permanently Suspended</div>
+      <div class="ctc-mod-lock__wrap is-narrow">
         <div class="ctc-mod-center-top">
           ${ctcModBrand({ sub: 'Account Safety & Enforcement' })}
           <div class="ctc-mod-row">
@@ -21042,7 +21299,7 @@ function renderOwnedTeamsPanel() {
           <h1 class="ctc-mod-h1" style="text-align:center;margin-top:8px;font-size:clamp(22px,3vw,30px)">ACCOUNT RESTRICTED — VERIFY IDENTITY</h1>
           <p class="ctc-mod-sub" style="text-align:center">Your account access may have been restricted due to community guidelines enforcement.</p>
           <div class="ctc-mod-note is-red" style="margin-top:12px">
-            <div class="ctc-mod-row" style="margin-bottom:4px"><span class="ctc-mod-pill is-red">Status check only</span><span class="ctc-mod-pill">Password not required</span></div>
+            <div class="ctc-mod-row" style="margin-bottom:4px"><span class="ctc-mod-pill is-red">Password Not Required • Status Check Only</span></div>
             To check your temporary suspension status, remaining cooldown time, or download your official violation report, enter your Cricket User ID and registered email below.
           </div>
           <div class="ctc-mod-lookup__grid">
@@ -21056,7 +21313,7 @@ function renderOwnedTeamsPanel() {
             </label>
           </div>
           <div id="ctc-portal-lookup-error" class="ctc-mod-lookup__error hidden" role="alert"></div>
-          <p class="ctc-mod-tiny" style="margin-top:8px">Your Cricket User ID is shown on your profile or termination notice. Both fields must match the same BATZILO account.</p>
+          <p class="ctc-mod-tiny" style="margin-top:8px">Your Cricket User ID is shown on your profile or termination notice. Both fields must match the same BATZILO account. Forgot your Cricket User ID? <button type="button" class="ctc-mod-link" onclick="openSupportCenter('account')">Contact Support</button></p>
           <button id="ctc-portal-lookup-btn" type="button" class="ctc-mod-btn is-red is-block is-lg" style="margin-top:14px" onclick="lookupSuspensionStatus()">CHECK SUSPENSION STATUS &amp; TIMER <span class="material-symbols-outlined">arrow_forward</span></button>
         </section>
         ${ctcModPortalFoot('<button type="button" class="ctc-mod-btn is-sm is-quiet" onclick="exitSuspensionPortal()">Exit portal</button>')}`;

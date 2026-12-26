@@ -1,0 +1,1042 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BATZILO Admin Panel</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0" rel="stylesheet" />
+  <style>
+    :root{--bg:#F4F7FB;--surface:#FFFFFF;--surface2:#F8FAFC;--line:#E5EAF2;--text:#0F172A;--muted:#64748B;--primary:#123B7A;--primary2:#1D5FD6;--danger:#DC2626;--ok:#059669;--warn:#D97706;--shadow:0 8px 28px rgba(15,23,42,.06);--radius:16px}
+    html[data-theme="dark"]{--bg:#0B1220;--surface:#121A2B;--surface2:#172235;--line:#24324A;--text:#EAF1FF;--muted:#9FB0C9;--primary:#4C8DFF;--primary2:#7AB0FF;--shadow:0 8px 28px rgba(0,0,0,.28)}
+    html[data-theme="night"]{--bg:#060B14;--surface:#0D1524;--surface2:#121C2E;--line:#1E2A40;--text:#E6EEFB;--muted:#93A6C2;--primary:#5A95FF;--primary2:#8CB9FF;--shadow:0 8px 28px rgba(0,0,0,.35)}
+    *{box-sizing:border-box} html,body{margin:0;padding:0;font-family:Manrope,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
+    button,input,select,textarea{font:inherit} button{cursor:pointer}
+    .hidden{display:none!important}
+    .app{display:flex;min-height:100vh}
+    .sidebar{width:280px;background:#0F2347;color:#EAF1FF;display:flex;flex-direction:column;padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+    .brand{display:flex;align-items:center;gap:12px;padding:8px 10px 18px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:14px}
+    .brand-badge{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#2E7BFF,#123B7A);display:grid;place-items:center;font-weight:800}
+    .brand h1{margin:0;font-size:18px;line-height:1.1}.brand p{margin:2px 0 0;font-size:12px;color:#B8CAE8}
+    .nav-group{margin:10px 0 4px;padding:0 10px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#8FA8CC;text-transform:uppercase}
+    .nav-btn{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#D7E6FF;text-align:left;font-size:14px;font-weight:600}
+    .nav-btn:hover{background:rgba(255,255,255,.08)} .nav-btn.active{background:rgba(96,165,250,.18);color:#fff}
+    .nav-btn .material-symbols-outlined{font-size:20px;color:#9FC1FF}.nav-btn.active .material-symbols-outlined{color:#fff}
+    .sidebar-foot{margin-top:auto;padding:14px 10px 0;border-top:1px solid rgba(255,255,255,.12);font-size:12px;color:#B8CAE8}
+    .main{flex:1;min-width:0;display:flex;flex-direction:column}
+    .topbar{height:72px;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:10}
+    .topbar-left{display:flex;align-items:center;gap:14px}.page-title{font-size:22px;font-weight:800;margin:0}
+    .topbar-right{display:flex;align-items:center;gap:12px}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#EEF4FF;color:var(--primary);font-size:12px;font-weight:700}
+    .admin-chip{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}
+    .avatar{width:34px;height:34px;border-radius:10px;background:#DBEAFE;color:var(--primary);display:grid;place-items:center;font-weight:800;font-size:13px}
+    .admin-meta{line-height:1.2}.admin-meta strong{display:block;font-size:13px}.admin-meta span{font-size:11px;color:var(--muted);text-transform:capitalize}
+    .content{padding:24px;display:flex;flex-direction:column;gap:20px}
+    .grid{display:grid;gap:16px}.grid.stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .stat{padding:18px}.stat .label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}.stat .value{margin-top:8px;font-size:30px;font-weight:800}.stat .sub{margin-top:6px;font-size:12px;color:var(--muted)}
+    .panel{padding:18px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}.panel-head h2{margin:0;font-size:16px;font-weight:800}.panel-head p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .input,.select,textarea.input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);min-height:42px}
+    html[data-theme="dark"] .topbar, html[data-theme="night"] .topbar{background:rgba(18,26,43,.92)}
+    html[data-theme="dark"] table, html[data-theme="night"] table, html[data-theme="dark"] th, html[data-theme="night"] th {background:var(--surface);color:var(--text)}
+    html[data-theme="dark"] tr:hover td, html[data-theme="night"] tr:hover td{background:var(--surface2)}
+    html[data-theme="dark"] .btn, html[data-theme="night"] .btn{background:var(--surface2);color:var(--text);border-color:var(--line)}
+    html[data-theme="dark"] .login-card, html[data-theme="night"] .login-card{background:var(--surface);color:var(--text)}
+    .input:focus,.select:focus,textarea.input:focus{outline:2px solid #BFDBFE;border-color:#93C5FD}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;border:1px solid #D7DFEA;background:#fff;color:var(--text);font-weight:700;font-size:13px}
+    .btn:hover{background:#F8FAFC}.btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}.btn.primary:hover{background:#0F3368}
+    .btn.danger{background:#FEF2F2;color:#B91C1C;border-color:#FECACA}.btn.ok{background:#ECFDF5;color:#047857;border-color:#A7F3D0}.btn.warn{background:#FFFBEB;color:#B45309;border-color:#FDE68A}
+    .btn.sm{padding:7px 10px;font-size:12px}.btn:disabled{opacity:.6;cursor:not-allowed}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+    table{width:100%;border-collapse:collapse;min-width:760px;background:#fff}
+    th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;vertical-align:top}
+    th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:#F8FAFC;font-weight:800}
+    tr:hover td{background:#FAFCFF}
+    .badge{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}
+    .b-active,.b-resolved,.b-approved,.b-closed{background:#ECFDF5;color:#047857}.b-suspended,.b-open,.b-submitted,.b-pending,.b-under_review,.b-under-review{background:#FFFBEB;color:#B45309}
+    .b-permanent,.b-permanently_suspended,.b-rejected,.b-banned{background:#FEF2F2;color:#B91C1C}.b-deactivated,.b-inactive,.b-archived{background:#F1F5F9;color:#475569}
+    .muted{color:var(--muted)} .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+    .empty{padding:28px;text-align:center;color:var(--muted);font-size:14px}
+    .split{display:grid;grid-template-columns:1.4fr .9fr;gap:16px}
+    .detail{padding:18px}.detail h3{margin:0 0 10px;font-size:15px}.kv{display:grid;grid-template-columns:160px 1fr;gap:8px 12px;font-size:13px}.kv .k{color:var(--muted);font-weight:700}
+    .stack{display:flex;flex-direction:column;gap:10px}
+    .msg{padding:12px 14px;border-radius:12px;font-size:13px;border:1px solid transparent}.msg.err{background:#FEF2F2;color:#B91C1C;border-color:#FECACA}.msg.ok{background:#ECFDF5;color:#047857;border-color:#A7F3D0}.msg.info{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}
+    .login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(180deg,#F4F7FB,#EAF1FB)}
+    .login-card{width:min(460px,100%);background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:28px}
+    .login-card h2{margin:0;font-size:28px}.login-card p{margin:8px 0 0;color:var(--muted);font-size:14px}
+    .field{display:flex;flex-direction:column;gap:6px;margin-top:14px}.field label{font-size:13px;font-weight:700;color:#334155}
+    .login-actions{margin-top:18px;display:flex;gap:10px;align-items:center}
+    .section{display:none}.section.active{display:block}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+    .modal-backdrop.show{display:flex}
+    .modal{width:min(760px,100%);max-height:calc(100vh - 40px);overflow:auto;background:#fff;border-radius:20px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(15,23,42,.2)}
+    .modal-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .modal-head h3{margin:0;font-size:18px}.modal-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+    .modal-body{padding:20px}.modal-foot{padding:16px 20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width:1100px){.grid.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.split{grid-template-columns:1fr}}
+    @media (max-width:800px){.app{flex-direction:column}.sidebar{width:100%;height:auto;position:relative}.topbar{padding:0 16px}.content{padding:16px}.grid.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.kv{grid-template-columns:1fr}}
+    @media (max-width:520px){.grid.stats{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+        <div class="brand-badge" style="width:48px;height:48px;border-radius:14px;color:#fff">B</div>
+        <div>
+          <div style="font-size:12px;font-weight:800;color:#1D5FD6;letter-spacing:.08em;text-transform:uppercase">BATZILO</div>
+          <div id="setupSub" style="font-size:13px;color:var(--muted)">Secure Admin Access</div>
+        </div>
+      </div>
+      <h2 id="authTitle">Admin Panel</h2>
+      <p id="authDesc">Sign in with the authorized Super Admin account.</p>
+      <div id="loginMsg" class="msg err hidden" style="margin-top:14px"></div>
+
+      <div id="setupKeyStep" class="hidden">
+        <div class="msg info" style="margin-top:14px">First-time setup: verify the server-side setup key. This key is validated by backend RPC and never stored in the browser.</div>
+        <div class="field"><label for="setupKey">Initial Setup API Key</label>
+          <div style="display:flex;gap:8px"><input id="setupKey" class="input" type="password" autocomplete="off" placeholder="Enter setup key" style="flex:1" /><button id="toggleSetupKey" class="btn" type="button">Show</button></div>
+        </div>
+        <div class="login-actions"><button id="verifySetupKeyBtn" class="btn primary" type="button"><span class="material-symbols-outlined" style="font-size:18px">key</span>Verify API Key</button></div>
+      </div>
+
+      <form id="setupCreateStep" class="hidden">
+        <div class="msg info" style="margin-top:14px">Setup key verified. Create the single Super Admin account. This can only happen once.</div>
+        <div class="field"><label for="setupFullName">Full Name</label><input id="setupFullName" class="input" type="text" required placeholder="Admin full name" /></div>
+        <div class="field"><label for="setupUsername">Admin Username</label><input id="setupUsername" class="input" type="text" required placeholder="admin username" /></div>
+        <div class="field"><label for="setupEmail">Admin Email</label><input id="setupEmail" class="input" type="email" required placeholder="admin@batzilo.com" /></div>
+        <div class="field"><label for="setupPassword">Password</label><div style="display:flex;gap:8px"><input id="setupPassword" class="input" type="password" required placeholder="Strong password" style="flex:1" /><button id="toggleSetupPw" class="btn" type="button">Show</button></div></div>
+        <div class="field"><label for="setupPassword2">Confirm Password</label><input id="setupPassword2" class="input" type="password" required placeholder="Confirm password" /></div>
+        <div class="muted" style="font-size:12px;margin-top:8px">Password must be at least 10 characters and include letters and numbers.</div>
+        <div class="login-actions"><button id="createAdminBtn" class="btn primary" type="submit"><span class="material-symbols-outlined" style="font-size:18px">shield</span>Create Super Admin Account</button></div>
+      </form>
+
+      <form id="loginForm" class="hidden">
+        <div class="field"><label for="loginEmail">Admin Email</label><input id="loginEmail" class="input" type="email" autocomplete="username" required placeholder="admin@batzilo.com" /></div>
+        <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" class="input" type="password" autocomplete="current-password" required placeholder="Enter password" /></div>
+        <div class="login-actions">
+          <button id="loginBtn" class="btn primary" type="submit"><span class="material-symbols-outlined" style="font-size:18px">login</span>Sign in</button>
+          <button id="forgotPwBtn" class="btn" type="button">Forgot password</button>
+          <span id="loginBusy" class="muted hidden" style="font-size:13px">Verifying access...</span>
+        </div>
+      </form>
+      <p id="authFoot" style="margin-top:18px;font-size:12px;color:var(--muted)">Normal user accounts cannot access this panel. All admin actions are logged.</p>
+    </div>
+  </div>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">B</div>
+        <div><h1>BATZILO</h1><p>Admin Control Center</p></div>
+      </div>
+      <div class="nav-group">Overview</div>
+      <button class="nav-btn active" data-page="dashboard"><span class="material-symbols-outlined">dashboard</span>Dashboard</button>
+      <div class="nav-group">Management</div>
+      <button class="nav-btn" data-page="users"><span class="material-symbols-outlined">group</span>Users</button>
+      <button class="nav-btn" data-page="teams"><span class="material-symbols-outlined">sports_cricket</span>Teams</button>
+      <button class="nav-btn" data-page="reports"><span class="material-symbols-outlined">flag</span>Reports</button>
+      <button class="nav-btn" data-page="appeals"><span class="material-symbols-outlined">gavel</span>Appeals</button>
+      <button class="nav-btn" data-page="suspensions"><span class="material-symbols-outlined">timer</span>Suspensions</button>
+      <button class="nav-btn" data-page="warnings"><span class="material-symbols-outlined">warning</span>Warnings / Penalties</button>
+      <button class="nav-btn" data-page="restrictions"><span class="material-symbols-outlined">block</span>Restrictions</button>
+      <div class="nav-group">Support</div>
+      <button class="nav-btn" data-page="tickets"><span class="material-symbols-outlined">support_agent</span>Support Tickets</button>
+      <button class="nav-btn" data-page="submissions"><span class="material-symbols-outlined">inbox</span>Form Submissions</button>
+      <button class="nav-btn" data-page="notifications"><span class="material-symbols-outlined">notifications</span>Notifications</button>
+      <div class="nav-group">System</div>
+      <button class="nav-btn" data-page="ai"><span class="material-symbols-outlined">smart_toy</span>Gemini AI Assistant</button>
+      <button class="nav-btn" data-page="audit"><span class="material-symbols-outlined">receipt_long</span>Audit Logs</button>
+      <button class="nav-btn" data-page="admins"><span class="material-symbols-outlined">admin_panel_settings</span>Roles & Admins</button>
+      <button class="nav-btn" data-page="settings"><span class="material-symbols-outlined">settings</span>System / API Config</button>
+      <div class="sidebar-foot">
+        <div id="sidebarAdminLabel">Not signed in</div>
+        <button id="logoutBtn" class="btn sm" style="margin-top:10px;width:100%;justify-content:center;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff"><span class="material-symbols-outlined" style="font-size:16px">logout</span>Sign out</button>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button id="mobileNavBtn" class="btn sm hidden" type="button" onclick="toggleSidebar()"><span class="material-symbols-outlined">menu</span></button>
+          <div><h2 id="pageTitle" class="page-title">Dashboard</h2><div id="pageSub" class="muted" style="font-size:13px">Real-time moderation and operations overview.</div></div>
+        </div>
+        <div class="topbar-right">
+          <select id="themeSelect" class="select" style="min-height:36px;padding:6px 10px" title="Theme">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="night">Night</option>
+          </select>
+          <span id="envPill" class="pill"><span class="material-symbols-outlined" style="font-size:16px">verified_user</span>Server-verified access</span>
+          <div class="admin-chip"><div class="avatar" id="adminAvatar">A</div><div class="admin-meta"><strong id="adminName">Admin</strong><span id="adminRole">role</span></div></div>
+        </div>
+      </div>
+      <div class="content">
+        <div id="globalMsg" class="msg err hidden"></div>
+
+        <section id="page-dashboard" class="section active">
+          <div class="grid stats" id="statsGrid"></div>
+          <div class="split">
+            <div class="card panel">
+              <div class="panel-head"><div><h2>Recent Form Submissions</h2><p>Latest website/support submissions stored in the database.</p></div><button class="btn sm" onclick="loadDashboard()">Refresh</button></div>
+              <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Type</th><th>Subject</th><th>Status</th><th>Created</th></tr></thead><tbody id="dashSubmissions"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody></table></div>
+            </div>
+            <div class="card panel">
+              <div class="panel-head"><div><h2>Recent Moderation Activity</h2><p>Latest admin/moderation audit actions.</p></div></div>
+              <div class="table-wrap"><table><thead><tr><th>Action</th><th>Target</th><th>When</th></tr></thead><tbody id="dashActivity"><tr><td colspan="3" class="empty">Loading...</td></tr></tbody></table></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-users" class="section">
+          <div class="card panel">
+            <div class="panel-head"><div><h2>User Management</h2><p>Search users, inspect status, and take audited moderation actions.</p></div>
+              <div class="toolbar">
+                <input id="userSearch" class="input" placeholder="Search name, ID, email, UUID" />
+                <select id="userStatusFilter" class="select"><option value="all">All statuses</option><option value="active">Active</option><option value="under_review">Under Review</option><option value="suspended">Suspended</option><option value="permanent">Permanently Banned</option><option value="deactivated">Deactivated</option></select>
+                <button class="btn" onclick="loadUsers()">Search</button>
+              </div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>User</th><th>Cricket ID</th><th>Status</th><th>Warnings</th><th>Reports/Violations</th><th>Created</th><th>Action</th></tr></thead><tbody id="usersTbody"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody></table></div>
+          </div>
+          <div id="userDetailWrap" class="card detail hidden"></div>
+        </section>
+
+        <section id="page-teams" class="section">
+          <div class="card panel">
+            <div class="panel-head"><div><h2>Teams</h2><p>Review teams and archive abusive/invalid teams (soft archive).</p></div>
+              <div class="toolbar"><input id="teamSearch" class="input" placeholder="Search team / owner" /><label style="font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center"><input type="checkbox" id="teamArchived"/> Archived</label><button class="btn" onclick="loadTeams()">Search</button></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Team</th><th>Owner</th><th>Players</th><th>Reports</th><th>Status</th><th>Created</th><th>Action</th></tr></thead><tbody id="teamsTbody"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody></table></div>
+          </div>
+        </section>
+
+        <section id="page-reports" class="section">
+          <div class="card panel">
+            <div class="panel-head"><div><h2>Reports & AI Moderation</h2><p>Player/team reports and chat moderation records.</p></div>
+              <div class="toolbar">
+                <select id="reportKind" class="select"><option value="all">All kinds</option><option value="player">Player</option><option value="team">Team</option><option value="chat_violation">Chat violation</option></select>
+                <select id="reportStatus" class="select"><option value="all">All statuses</option><option value="pending">Pending</option><option value="reviewed">Reviewed</option><option value="resolved">Resolved</option><option value="dismissed">Dismissed</option><option value="warning">Warning</option><option value="blocked">Blocked</option></select>
+                <input id="reportSearch" class="input" placeholder="Search reason/label/ID" />
+                <button class="btn" onclick="loadReports()">Filter</button>
+              </div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Kind</th><th>Target</th><th>Reason</th><th>Status</th><th>Severity</th><th>Created</th></tr></thead><tbody id="reportsTbody"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody></table></div>
+          </div>
+        </section>
+
+        <section id="page-appeals" class="section">
+          <div class="card panel">
+            <div class="panel-head"><div><h2>Appeals</h2><p>Review and decide user appeals. Decisions are audited.</p></div>
+              <div class="toolbar"><select id="appealStatus" class="select"><option value="all">All</option><option value="Submitted">Submitted</option><option value="Under Review">Under Review</option><option value="Approved">Approved</option><option value="Rejected">Rejected</option></select><input id="appealSearch" class="input" placeholder="Search ref/user" /><button class="btn" onclick="loadAppeals()">Filter</button></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Reference</th><th>User</th><th>Status</th><th>Reason</th><th>Submitted</th><th>Action</th></tr></thead><tbody id="appealsTbody"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody></table></div>
+          </div>
+        </section>
+
+        <section id="page-suspensions" class="section">
+          <div class="card panel">
+            <div class="panel-head"><div><h2>Suspensions</h2><p>Active and historical suspensions.</p></div>
+              <div class="toolbar"><select id="suspStatus" class="select"><option value="all">All</option><option value="active">Active</option><option value="expired">Expired</option><option value="revoked">Revoked</option></select><input id="suspSearch" class="input" placeholder="Search ref/user/reason" /><button class="btn" onclick="loadSuspensions()">Filter</button></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Reference</th><th>User</th><th>Reason</th><th>Duration</th><th>Status</th><th>Ends</th></tr></thead><tbody id="suspTbody"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody></table></div>
+          </div>
+        </section>
+
+        <section id="page-warnings" class="section">
+          <div class="card panel">
+            <div class="panel-head"><div><h2>Warnings & Penalties</h2><p>Warning/penalty records (including legacy warnings/suspensions).</p></div>
+              <div class="toolbar"><select id="penaltyType" class="select"><option value="all">All</option><option value="warning">Warning</option><option value="suspension">Suspension</option><option value="permanent_ban">Permanent ban</option></select><input id="penaltySearch" class="input" placeholder="Search user/reason" /><button class="btn" onclick="loadPenalties()">Filter</button></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>User</th><th>Type</th><th>Status</th><th>Reason</th><th>Created</th></tr></thead><tbody id="penaltiesTbody"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody></table></div>
+          </div>
+        </section>
+
+        <section id="page-restrictions" class="section">
+          <div class="card panel">
+            <div class="panel-head"><div><h2>Account Restrictions</h2><p>Granular account restrictions and blocks.</p></div>
+              <div class="toolbar"><select id="restrictionActive" class="select"><option value="">All</option><option value="true">Active</option><option value="false">Inactive</option></select><input id="restrictionSearch" class="input" placeholder="Search user/type/reason" /><button class="btn" onclick="loadRestrictions()">Filter</button></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>User</th><th>Type</th><th>Active</th><th>Reason</th><th>Created</th></tr></thead><tbody id="restrictionsTbody"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody></table></div>
+          </div>
+        </section>
+
+        <section id="page-tickets" class="section">
+          <div class="card panel">
+            <div class="panel-head"><div><h2>Support Tickets</h2><p>Support tickets created by authenticated users.</p></div>
+              <div class="toolbar"><select id="ticketStatus" class="select"><option value="all">All</option><option value="open">Open</option><option value="in_review">In review</option><option value="resolved">Resolved</option><option value="closed">Closed</option></select><input id="ticketSearch" class="input" placeholder="Search ref/subject/user" /><button class="btn" onclick="loadTickets()">Filter</button></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Reference</th><th>User</th><th>Subject</th><th>Status</th><th>Updated</th><th>Action</th></tr></thead><tbody id="ticketsTbody"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody></table></div>
+          </div>
+          <div id="ticketDetailWrap" class="card detail hidden"></div>
+        </section>
+
+        <section id="page-submissions" class="section">
+          <div class="card panel">
+            <div class="panel-head"><div><h2>Form Submissions</h2><p>Website form submissions stored in DB (no email field required).</p></div>
+              <div class="toolbar"><select id="submissionStatus" class="select"><option value="all">All</option><option value="submitted">Submitted</option><option value="reviewed">Reviewed</option><option value="resolved">Resolved</option><option value="rejected">Rejected</option></select><select id="submissionType" class="select"><option value="all">All types</option><option value="support">Support</option><option value="appeal">Appeal</option><option value="contact">Contact</option></select><input id="submissionSearch" class="input" placeholder="Search ref/subject" /><button class="btn" onclick="loadSubmissions()">Filter</button></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Type</th><th>Subject</th><th>Status</th><th>Created</th><th>Action</th></tr></thead><tbody id="submissionsTbody"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody></table></div>
+          </div>
+          <div id="submissionDetailWrap" class="card detail hidden"></div>
+        </section>
+
+        <section id="page-notifications" class="section">
+          <div class="card panel">
+            <div class="panel-head"><div><h2>Notifications</h2><p>Recent notification records. Admins can send targeted notifications.</p></div>
+              <div class="toolbar"><input id="notifSearch" class="input" placeholder="Search title/body/user" /><button class="btn" onclick="loadNotifications()">Filter</button><button class="btn primary" onclick="openSendNotification()">Send Notification</button></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>User</th><th>Title</th><th>Read</th><th>Created</th></tr></thead><tbody id="notificationsTbody"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody></table></div>
+          </div>
+        </section>
+
+        <section id="page-audit" class="section">
+          <div class="card panel">
+            <div class="panel-head"><div><h2>Audit Logs</h2><p>Admin/moderation activity trail (server-recorded).</p></div>
+              <div class="toolbar"><input id="auditAction" class="input" placeholder="Action contains..." /><input id="auditSearch" class="input" placeholder="Search details" /><button class="btn" onclick="loadAudit()">Filter</button></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody id="auditTbody"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody></table></div>
+          </div>
+        </section>
+
+        <section id="page-admins" class="section">
+          <div class="card panel">
+            <div class="panel-head"><div><h2>Admin Roles & Access</h2><p>Super Admin can assign admin roles. Roles are enforced server-side.</p></div>
+              <div class="toolbar"><button class="btn" onclick="loadAdmins()">Refresh</button></div>
+            </div>
+            <div id="adminRoleMsg" class="msg info" style="margin-bottom:12px">Single-admin mode is enforced by the database: only one active Super Admin account is allowed. Attempts to create/activate additional admins are blocked server-side and audited.</div>
+            <div class="card" style="padding:14px;margin-bottom:14px;border-style:dashed">
+              <div class="two">
+                <div class="field" style="margin:0"><label>User ID (UUID)</label><input id="roleUserId" class="input" placeholder="User UUID" /></div>
+                <div class="field" style="margin:0"><label>Role</label><select id="roleValue" class="select"><option value="read_only">Read only</option><option value="support_manager">Support manager</option><option value="moderator">Moderator</option><option value="admin">Admin</option><option value="super_admin">Super Admin</option></select></div>
+              </div>
+              <div class="field"><label>Reason / note</label><input id="roleReason" class="input" placeholder="Reason for role change" /></div>
+              <div style="margin-top:12px;display:flex;gap:10px"><button class="btn primary" onclick="assignRole(true)">Assign / Update</button><button class="btn danger" onclick="assignRole(false)">Deactivate Admin Access</button></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Admin</th><th>Email</th><th>Role</th><th>Active</th><th>Last Login</th></tr></thead><tbody id="adminsTbody"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody></table></div>
+          </div>
+        </section>
+
+        <section id="page-ai" class="section">
+          <div class="card panel">
+            <div class="panel-head"><div><h2>Gemini AI Assistant</h2><p>Uses the existing Gemini integration (server-side). Admin-only. Sensitive actions require confirmation in UI.</p></div><div class="toolbar"><button class="btn" onclick="aiStatus()">Check AI Status</button></div></div>
+            <div id="aiStatusMsg" class="msg info" style="margin-bottom:12px">This panel reuses the existing `cricket-ai` Supabase Edge Function / Gemini configuration. No API key is exposed in frontend.</div>
+            <div class="split">
+              <div class="card" style="padding:16px">
+                <h3 style="margin:0 0 10px;font-size:15px">Admin Query</h3>
+                <div class="field" style="margin-top:0"><label>Ask (use real IDs/emails from DB)</label><textarea id="aiPrompt" class="input" rows="5" placeholder="e.g. Summarize pending appeals. Find user by ID ... Show recent moderation activity."></textarea></div>
+                <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
+                  <button class="btn primary" onclick="runAiAssistant()">Run with Gemini</button>
+                  <button class="btn" onclick="runAiLocal()">Run Local DB Summary</button>
+                </div>
+                <p class="muted" style="font-size:12px;margin-top:10px">Local DB Summary uses real admin RPCs (no Gemini). Gemini mode calls existing server-side function and may be limited by deployed function capabilities.</p>
+              </div>
+              <div class="card" style="padding:16px">
+                <h3 style="margin:0 0 10px;font-size:15px">Result</h3>
+                <div id="aiResult" style="white-space:pre-wrap;font-size:13px;line-height:1.6;color:#0F172A;background:#F8FAFC;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:220px">No query yet.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-settings" class="section">
+          <div class="card panel">
+            <div class="panel-head"><div><h2>System Settings</h2><p>Non-secret settings and cooldown configuration.</p></div><button class="btn" onclick="loadSettings()">Refresh</button></div>
+            <div id="settingsMsg" class="msg info" style="margin-bottom:12px">API secrets are never shown. Configure secrets via Supabase/Vercel server-side env or the secure backend process.</div>
+            <div class="split">
+              <div class="card" style="padding:16px">
+                <h3 style="margin:0 0 10px;font-size:15px">Cooldown / Penalty Settings</h3>
+                <div class="table-wrap"><table><thead><tr><th>Setting</th><th>Duration (seconds)</th><th>Status</th><th>Save</th></tr></thead><tbody id="cooldownsTbody"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody></table></div>
+              </div>
+              <div class="card" style="padding:16px">
+                <h3 style="margin:0 0 10px;font-size:15px">API Configuration (metadata only)</h3>
+                <div class="field" style="margin-top:0"><label>Provider</label><select id="apiProvider" class="select"><option value="gemini_api">Gemini</option><option value="smtp">SMTP / Email</option><option value="supabase">Supabase</option></select></div>
+                <div class="field"><label>Status</label><select id="apiStatus" class="select"><option value="disabled">Disabled / not configured</option><option value="enabled">Enabled (secret stored server-side)</option></select></div>
+                <div class="field"><label>Masked hint (last chars only)</label><input id="apiMasked" class="input" maxlength="16" placeholder="e.g. ****1234" /></div>
+                <div class="field"><label>Managed via</label><input id="apiNotes" class="input" placeholder="server_env" readonly /></div>
+                <div style="margin-top:12px;display:flex;gap:10px"><button class="btn primary" onclick="saveApiConfig()">Save Metadata</button><button class="btn" onclick="testApiConfig()">Test / Check</button></div>
+                <div id="apiConfigMeta" class="muted" style="margin-top:10px;font-size:12px"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <div class="modal-head"><div><h3 id="modalTitle">Modal</h3><p id="modalSub"></p></div><button class="btn sm" onclick="closeModal()">Close</button></div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFoot" class="modal-foot"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../shared/supabase-config.js"></script>
+  <script>
+    const sb = window.supabase.createClient(window.CRIC_SUPABASE_CONFIG.url, window.CRIC_SUPABASE_CONFIG.publishableKey, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage }
+    });
+    const state = { admin: null, user: null, page: 'dashboard', selectedUserId: null, selectedTicketId: null, selectedSubmissionId: null, cache: {} };
+
+    function esc(v){ return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+    function fmtDate(v){ if(!v) return '-'; const d=new Date(v); return isNaN(d.getTime()) ? String(v) : d.toLocaleString(); }
+    function badge(status){ const s=String(status||'unknown'); const cls='b-'+s.toLowerCase().replace(/[^a-z0-9]+/g,'_'); return `<span class="badge ${cls}">${esc(s)}</span>`; }
+    function showGlobal(msg, type='err'){ const el=document.getElementById('globalMsg'); el.className='msg '+(type==='ok'?'ok':type==='info'?'info':'err'); el.textContent=msg; el.classList.remove('hidden'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.add('hidden'), 5000); }
+    function setBusy(btn, busy, label){ if(!btn) return; btn.disabled=!!busy; if(busy){ btn.dataset._label=btn.innerHTML; btn.innerHTML = label||'Working...'; } else if(btn.dataset._label){ btn.innerHTML=btn.dataset._label; } }
+
+    async function rpc(name, args={}){ const { data, error } = await sb.rpc(name, args); if(error) throw error; return data; }
+    function requireRole(minRole){
+      const rank={read_only:1,support_manager:2,moderator:3,admin:4,super_admin:5};
+      return (rank[(state.admin&&state.admin.role)||'read_only']||0) >= (rank[minRole]||99);
+    }
+
+    function setPage(page){
+      state.page = page;
+      document.querySelectorAll('.nav-btn[data-page]').forEach(b=>b.classList.toggle('active', b.dataset.page===page));
+      document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active', s.id==='page-'+page));
+      const titles = {dashboard:['Dashboard','Real-time moderation and operations overview.'],users:['User Management','Search users, inspect status, and take audited moderation actions.'],teams:['Teams','Review and archive teams.'],reports:['Reports','Player/team reports and AI moderation records.'],appeals:['Appeals','Review and decide appeals.'],suspensions:['Suspensions','Active and historical suspensions.'],warnings:['Warnings / Penalties','Warnings and penalty records.'],restrictions:['Restrictions','Account restrictions.'],tickets:['Support Tickets','Support ticket queue and replies.'],submissions:['Form Submissions','Website form submissions stored in DB.'],notifications:['Notifications','Notification records.'],audit:['Audit Logs','Server-recorded admin activity.'],admins:['Roles & Admins','Admin role assignments.'],ai:['Gemini AI Assistant','Server-side Gemini integration (existing) + real DB summaries.'],settings:['System / API Config','Non-secret settings and API metadata.']};
+      const t=titles[page]||[page,'']; document.getElementById('pageTitle').textContent=t[0]; document.getElementById('pageSub').textContent=t[1];
+      loadPage(page);
+    }
+    document.querySelectorAll('.nav-btn[data-page]').forEach(btn=>btn.addEventListener('click', ()=>setPage(btn.dataset.page)));
+
+    async function loadPage(page){
+      try {
+        if(page==='dashboard') return loadDashboard();
+        if(page==='users') return loadUsers();
+        if(page==='teams') return loadTeams();
+        if(page==='reports') return loadReports();
+        if(page==='appeals') return loadAppeals();
+        if(page==='suspensions') return loadSuspensions();
+        if(page==='warnings') return loadPenalties();
+        if(page==='restrictions') return loadRestrictions();
+        if(page==='tickets') return loadTickets();
+        if(page==='submissions') return loadSubmissions();
+        if(page==='notifications') return loadNotifications();
+        if(page==='audit') return loadAudit();
+        if(page==='admins') return loadAdmins();
+        if(page==='settings') return loadSettings();
+      } catch(e){ console.error(e); showGlobal(e.message || 'Failed to load page.'); }
+    }
+
+    function statCard(label,value,sub){ return `<div class="card stat"><div class="label">${esc(label)}</div><div class="value">${esc(value)}</div><div class="sub">${esc(sub||'')}</div></div>`; }
+    async function loadDashboard(){
+      const d = await rpc('admin_dashboard_stats', {});
+      const cards = [
+        ['Total Users', d.total_users, 'All profiles'],
+        ['Active Users', d.active_users, 'No active suspension/deactivation'],
+        ['Suspended', d.suspended_users, 'Active temporary suspensions'],
+        ['Permanent Bans', d.permanently_banned_users, 'Permanent restrictions'],
+        ['Deactivated', d.deactivated_users, 'Admin deactivated accounts'],
+        ['Pending Appeals', d.pending_appeals, 'Need review'],
+        ['Open Tickets', d.open_support_tickets, 'Support queue'],
+        ['Pending Reports', d.pending_reports, 'Player/team reports pending'],
+        ['Total Teams', d.total_teams, 'Not archived'],
+        ['Form Submissions', d.pending_form_submissions, 'Submitted / pending review']
+      ];
+      document.getElementById('statsGrid').innerHTML = cards.map(c=>statCard(c[0],c[1],c[2])).join('');
+      const subs = Array.isArray(d.recent_submissions)?d.recent_submissions:[];
+      document.getElementById('dashSubmissions').innerHTML = subs.length ? subs.map(s=>`<tr><td class="mono">${esc(s.reference_code)}</td><td>${esc(s.form_type)}</td><td>${esc(s.subject)}</td><td>${badge(s.status)}</td><td>${esc(fmtDate(s.created_at))}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">No submissions yet.</td></tr>';
+      const acts = Array.isArray(d.recent_moderation)?d.recent_moderation:[];
+      document.getElementById('dashActivity').innerHTML = acts.length ? acts.map(a=>`<tr><td>${esc(a.action)}</td><td class="mono">${esc((a.target_user_id||'').slice(0,8))}${a.target_user_id?'...':''}</td><td>${esc(fmtDate(a.created_at))}</td></tr>`).join('') : '<tr><td colspan="3" class="empty">No recent activity.</td></tr>';
+    }
+    // user list
+    async function loadUsers(){
+      const q = document.getElementById('userSearch').value.trim();
+      const status = document.getElementById('userStatusFilter').value;
+      const res = await rpc('admin_list_users', { p_search:q, p_status:status, p_page:1, p_page_size:50 });
+      const items = res.items || [];
+      document.getElementById('usersTbody').innerHTML = items.length ? items.map(u=>`<tr>
+        <td><div style="font-weight:700">${esc(u.display_name||'Unnamed')}</div><div class="muted mono">${esc(u.user_id)}</div></td>
+        <td class="mono">${esc(u.cricket_user_id||'-')}</td>
+        <td>${badge(u.status)}</td>
+        <td>${esc(u.warning_count||0)}</td>
+        <td>${esc(u.violation_count||0)}</td>
+        <td>${esc(fmtDate(u.created_at))}</td>
+        <td><button class="btn sm" onclick="openUser('${esc(u.user_id)}')">Open</button></td>
+      </tr>`).join('') : '<tr><td colspan="7" class="empty">No users found.</td></tr>';
+    }
+
+    async function openUser(userId){
+      state.selectedUserId = userId;
+      const wrap = document.getElementById('userDetailWrap');
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = '<div class="empty">Loading user details...</div>';
+      const d = await rpc('admin_get_user_detail', { p_user_id: userId });
+      const p = d.profile || {}; const m = d.moderation || {};
+      const status = m.status || 'Active';
+      wrap.innerHTML = `
+        <div class="panel-head"><div><h2>${esc(p.display_name||'User')}</h2><p class="mono">${esc(p.id||userId)} ${p.cricket_user_id?` Â· ${esc(p.cricket_user_id)}`:''}</p></div><div class="toolbar"><button class="btn sm" onclick="openUser('${esc(userId)}')">Refresh</button></div></div>
+        <div class="split">
+          <div>
+            <div class="kv">
+              <div class="k">Status</div><div>${badge(status)} ${m.deactivated_at?'<span class="muted">(deactivated)</span>':''}</div>
+              <div class="k">Email</div><div>${esc(p.email||'-')}</div>
+              <div class="k">Phone</div><div>${esc(p.phone||'-')}</div>
+              <div class="k">Role/Experience</div><div>${esc(p.role||'-')} / ${esc(p.experience||'-')}</div>
+              <div class="k">Warnings</div><div>${esc(m.warning_count||0)}</div>
+              <div class="k">Violations</div><div>${esc(m.violation_count||0)} ${m.last_violation_at?`(last ${esc(fmtDate(m.last_violation_at))})`:''}</div>
+              <div class="k">Created</div><div>${esc(fmtDate(p.created_at))}</div>
+            </div>
+            <h3 style="margin-top:18px">Recent Status History</h3>
+            <div class="table-wrap"><table><thead><tr><th>When</th><th>Action</th><th>From</th><th>To</th><th>Reason</th></tr></thead><tbody>
+              ${(d.status_history||[]).slice(0,8).map(h=>`<tr><td>${esc(fmtDate(h.created_at))}</td><td>${esc(h.action)}</td><td>${esc(h.from_status||'-')}</td><td>${esc(h.to_status||'-')}</td><td>${esc(h.reason||'-')}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">No history.</td></tr>'}
+            </tbody></table></div>
+          </div>
+          <div class="stack">
+            <div class="card" style="padding:14px"><h3>Moderation Actions</h3><p class="muted" style="font-size:12px;margin-top:-4px">All actions require a reason and are audit logged.</p>
+              <div class="stack">
+                <button class="btn warn" onclick="actionWarn('${esc(userId)}')">Warn user</button>
+                <button class="btn warn" onclick="actionSuspend('${esc(userId)}')">Suspend user</button>
+                <button class="btn" onclick="actionUnsuspend('${esc(userId)}')">Unsuspend / restore</button>
+                <button class="btn danger" onclick="actionBan('${esc(userId)}')">Permanent ban</button>
+                <button class="btn danger" onclick="actionDeactivate('${esc(userId)}', true)">Deactivate account</button>
+                <button class="btn ok" onclick="actionDeactivate('${esc(userId)}', false)">Reactivate account</button>
+                <button class="btn" onclick="actionRestrict('${esc(userId)}')">Apply restriction</button>
+              </div>
+            </div>
+            <div class="card" style="padding:14px"><h3>Appeals</h3>
+              ${(d.appeals||[]).length ? (d.appeals||[]).slice(0,4).map(a=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><span class="mono">${esc(a.reference_code||'')}</span>${badge(a.status)}</div><div class="muted" style="font-size:12px;margin-top:4px">${esc((a.message||'').slice(0,120))}</div>${['Submitted','Under Review'].includes(a.status)?`<div style="margin-top:8px;display:flex;gap:8px"><button class="btn sm ok" onclick="decideAppeal('${esc(a.id)}','Approved')">Approve</button><button class="btn sm danger" onclick="decideAppeal('${esc(a.id)}','Rejected')">Reject</button></div>`:''}</div>`).join('') : '<div class="muted" style="font-size:13px">No appeals.</div>'}
+            </div>
+          </div>
+        </div>
+        <h3 style="margin-top:18px">Reports Against User</h3>
+        <div class="table-wrap"><table><thead><tr><th>Kind</th><th>Reason</th><th>Status</th><th>When</th></tr></thead><tbody>
+          ${(d.reports_against||[]).slice(0,10).map(r=>`<tr><td>${esc(r.kind)}</td><td>${esc(r.reason||'-')}</td><td>${badge(r.status)}</td><td>${esc(fmtDate(r.created_at))}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">No reports.</td></tr>'}
+        </tbody></table></div>`;
+      wrap.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+
+    function promptReason(title, def=''){ return window.prompt(title, def); }
+    async function actionWarn(userId){
+      if(!requireRole('moderator')) return showGlobal('Moderator role required.');
+      const reason = promptReason('Reason for warning (required):'); if(!reason) return;
+      await rpc('admin_warn_user', { p_user_id:userId, p_reason:reason, p_source:'admin_panel' });
+      showGlobal('Warning recorded.', 'ok'); openUser(userId);
+    }
+    async function actionSuspend(userId){
+      if(!requireRole('moderator')) return showGlobal('Moderator role required.');
+      const minutes = Number(promptReason('Suspension duration in minutes (e.g. 60, 1440, 10080):', '1440'));
+      if(!minutes || minutes < 1) return;
+      const reason = promptReason('Reason for suspension (required):'); if(!reason) return;
+      await rpc('admin_set_suspension', { p_user_id:userId, p_reason:reason, p_duration_minutes:minutes, p_policy_slug:'manual_admin', p_admin_note:'Admin panel action' });
+      showGlobal('Suspension applied.', 'ok'); openUser(userId);
+    }
+    async function actionUnsuspend(userId){
+      if(!requireRole('moderator')) return showGlobal('Moderator role required.');
+      const reason = promptReason('Reason for unsuspension/reactivation (required):'); if(!reason) return;
+      await rpc('admin_unsuspend_user', { p_user_id:userId, p_reason:reason, p_admin_note:'Admin panel action' });
+      showGlobal('User unsuspended/reactivated where applicable.', 'ok'); openUser(userId);
+    }
+    async function actionBan(userId){
+      if(!requireRole('admin')) return showGlobal('Admin role required.');
+      const reason = promptReason('Reason for PERMANENT BAN (required):'); if(!reason) return;
+      const confirmText = promptReason('Type BAN to confirm permanent ban:'); if(confirmText !== 'BAN') return showGlobal('Ban cancelled (confirmation did not match).');
+      await rpc('admin_set_permanent_ban', { p_user_id:userId, p_reason:reason, p_policy_slug:'manual_permanent_ban', p_admin_note:'Admin panel action' });
+      showGlobal('Permanent ban applied.', 'ok'); openUser(userId);
+    }
+    async function actionDeactivate(userId, deactivate){
+      if(!requireRole('admin')) return showGlobal('Admin role required.');
+      const reason = promptReason(`Reason to ${deactivate?'deactivate':'reactivate'} account (required):`); if(!reason) return;
+      await rpc('admin_set_deactivation', { p_user_id:userId, p_deactivate:deactivate, p_reason:reason });
+      showGlobal(deactivate?'Account deactivated.':'Account reactivated.', 'ok'); openUser(userId);
+    }
+    async function actionRestrict(userId){
+      if(!requireRole('moderator')) return showGlobal('Moderator role required.');
+      const type = promptReason('Restriction type (e.g. messaging, posting, match_requests):','messaging'); if(!type) return;
+      const reason = promptReason('Reason for restriction (required):'); if(!reason) return;
+      await rpc('admin_set_account_restriction', { p_user_id:userId, p_restriction_type:type, p_active:true, p_reason:reason, p_detail:{} });
+      showGlobal('Restriction applied.', 'ok'); openUser(userId);
+    }
+    async function decideAppeal(appealId, decision){
+      if(!requireRole('moderator')) return showGlobal('Moderator role required.');
+      const note = promptReason(`${decision} note (required):`); if(!note) return;
+      await rpc('admin_decide_appeal', { p_appeal_id:appealId, p_decision:decision, p_note:note });
+      showGlobal(`Appeal ${decision.toLowerCase()}.`, 'ok');
+      if(state.selectedUserId) openUser(state.selectedUserId); loadAppeals().catch(()=>{});
+    }
+
+    async function loadTeams(){
+      const q=document.getElementById('teamSearch').value.trim(); const archived=document.getElementById('teamArchived').checked;
+      const res = await rpc('admin_list_teams', { p_search:q, p_archived:archived, p_page:1, p_page_size:50 });
+      const items = res.items||[];
+      document.getElementById('teamsTbody').innerHTML = items.length ? items.map(t=>`<tr>
+        <td><div style="font-weight:700">${esc(t.name||'Team')}</div><div class="muted mono">${esc(t.id)}</div></td>
+        <td>${esc(t.owner_name||'-')} <span class="muted mono">${esc(t.owner_cricket_user_id||'')}</span></td>
+        <td>${esc(t.roster_count||0)}</td>
+        <td>${esc(t.report_count||0)} (${esc(t.pending_reports||0)} pending)</td>
+        <td>${t.archived_at?badge('archived'):badge('active')}</td>
+        <td>${esc(fmtDate(t.created_at))}</td>
+        <td>${t.archived_at ? `<button class="btn sm" onclick="archiveTeam('${esc(t.id)}', false)">Unarchive</button>` : `<button class="btn sm danger" onclick="archiveTeam('${esc(t.id)}', true)">Archive</button>`}</td>
+      </tr>`).join('') : '<tr><td colspan="7" class="empty">No teams found.</td></tr>';
+    }
+    async function archiveTeam(teamId, archive){
+      if(!requireRole('moderator')) return showGlobal('Moderator role required.');
+      const reason = promptReason(`Reason to ${archive?'archive':'unarchive'} team (required):`); if(!reason) return;
+      await rpc('admin_archive_team', { p_team_id:teamId, p_archive:archive, p_reason:reason });
+      showGlobal(archive?'Team archived.':'Team unarchived.', 'ok'); loadTeams();
+    }
+
+    async function loadReports(){
+      const res = await rpc('admin_list_reports', { p_kind:document.getElementById('reportKind').value, p_status:document.getElementById('reportStatus').value, p_search:document.getElementById('reportSearch').value.trim(), p_page:1, p_page_size:50 });
+      const items = res.items||[];
+      document.getElementById('reportsTbody').innerHTML = items.length ? items.map(r=>`<tr>
+        <td>${esc(r.kind)}</td><td>${esc(r.reported_label||'-')}<div class="muted mono">${esc(r.reported_user_id||'')}</div></td><td>${esc(r.reason||'-')}<div class="muted" style="font-size:12px">${esc((r.description||'').slice(0,120))}</div></td><td>${badge(r.status||'pending')}</td><td>${esc(r.ai_severity||'-')}</td><td>${esc(fmtDate(r.created_at))}</td>
+      </tr>`).join('') : '<tr><td colspan="6" class="empty">No reports found.</td></tr>';
+    }
+
+    async function loadAppeals(){
+      const res = await rpc('admin_list_appeals', { p_status:document.getElementById('appealStatus').value, p_search:document.getElementById('appealSearch').value.trim(), p_page:1, p_page_size:50 });
+      const items = res.items||[];
+      document.getElementById('appealsTbody').innerHTML = items.length ? items.map(a=>`<tr>
+        <td class="mono">${esc(a.reference_code||a.id)}</td>
+        <td>${esc(a.display_name||'-')}<div class="muted mono">${esc(a.cricket_user_id||a.user_id||'')}</div></td>
+        <td>${badge(a.status)}</td>
+        <td>${esc(a.reason_category||'-')}<div class="muted" style="font-size:12px">${esc((a.message||'').slice(0,120))}</div></td>
+        <td>${esc(fmtDate(a.submitted_at))}</td>
+        <td>${['Submitted','Under Review'].includes(a.status) ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm ok" onclick="decideAppeal('${esc(a.id)}','Approved')">Approve</button><button class="btn sm danger" onclick="decideAppeal('${esc(a.id)}','Rejected')">Reject</button></div>` : '<span class="muted">-</span>'}</td>
+      </tr>`).join('') : '<tr><td colspan="6" class="empty">No appeals found.</td></tr>';
+    }
+
+    async function loadSuspensions(){
+      const res = await rpc('admin_list_suspensions', { p_status:document.getElementById('suspStatus').value, p_search:document.getElementById('suspSearch').value.trim(), p_page:1, p_page_size:50 });
+      const items=res.items||[];
+      document.getElementById('suspTbody').innerHTML = items.length ? items.map(s=>`<tr>
+        <td class="mono">${esc(s.reference_code||s.id)}</td><td>${esc(s.display_name||'-')}<div class="muted mono">${esc(s.cricket_user_id||'')}</div></td><td>${esc(s.reason||'-')}</td><td>${esc(s.duration_minutes||'-')} min</td><td>${badge(s.status)}</td><td>${esc(fmtDate(s.expires_at))}</td>
+      </tr>`).join('') : '<tr><td colspan="6" class="empty">No suspensions found.</td></tr>';
+    }
+
+    async function loadPenalties(){
+      const res = await rpc('admin_list_penalties', { p_type:document.getElementById('penaltyType').value, p_search:document.getElementById('penaltySearch').value.trim(), p_page:1, p_page_size:50 });
+      const items=res.items||[];
+      document.getElementById('penaltiesTbody').innerHTML = items.length ? items.map(p=>`<tr><td>${esc(p.display_name||'-')}<div class="muted mono">${esc(p.cricket_user_id||p.user_id||'')}</div></td><td>${esc(p.penalty_type)}</td><td>${badge(p.status||'active')}</td><td>${esc(p.reason||'-')}</td><td>${esc(fmtDate(p.created_at))}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">No penalty records found.</td></tr>';
+    }
+
+    async function loadRestrictions(){
+      const activeVal = document.getElementById('restrictionActive').value;
+      const p_active = activeVal === '' ? null : activeVal === 'true';
+      const res = await rpc('admin_list_restrictions', { p_active, p_search:document.getElementById('restrictionSearch').value.trim(), p_page:1, p_page_size:50 });
+      const items=res.items||[];
+      document.getElementById('restrictionsTbody').innerHTML = items.length ? items.map(r=>`<tr><td>${esc(r.display_name||'-')}<div class="muted mono">${esc(r.cricket_user_id||r.user_id||'')}</div></td><td>${esc(r.restriction_type)}</td><td>${r.is_active?badge('active'):badge('inactive')}</td><td>${esc(r.reason||'-')}</td><td>${esc(fmtDate(r.created_at))}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">No restrictions found.</td></tr>';
+    }
+
+    async function loadTickets(){
+      const res = await rpc('admin_list_support_tickets', { p_status:document.getElementById('ticketStatus').value, p_search:document.getElementById('ticketSearch').value.trim(), p_page:1, p_page_size:50 });
+      const items=res.items||[];
+      document.getElementById('ticketsTbody').innerHTML = items.length ? items.map(t=>`<tr><td class="mono">${esc(t.reference_code||t.id)}</td><td>${esc(t.display_name||'-')}</td><td>${esc(t.subject||'-')}</td><td>${badge(t.status)}</td><td>${esc(fmtDate(t.updated_at||t.created_at))}</td><td><button class="btn sm" onclick="openTicket('${esc(t.id)}')">Open</button></td></tr>`).join('') : '<tr><td colspan="6" class="empty">No tickets found.</td></tr>';
+    }
+    async function openTicket(id){
+      const res = await rpc('admin_get_support_ticket', { p_ticket_id:id });
+      const t = res.ticket || res || {};
+      const msgs = res.messages || t.messages || [];
+      const wrap = document.getElementById('ticketDetailWrap'); wrap.classList.remove('hidden');
+      wrap.innerHTML = `<div class="panel-head"><div><h2>Ticket ${esc(t.reference_code||id)}</h2><p>${esc(t.subject||'')} Â· ${badge(t.status)}</p></div></div>
+        <div class="kv" style="margin-bottom:14px"><div class="k">User</div><div>${esc(t.display_name||'-')} <span class="muted mono">${esc(t.cricket_user_id||t.user_id||'')}</span></div><div class="k">Category</div><div>${esc(t.category||'-')}</div><div class="k">Created</div><div>${esc(fmtDate(t.created_at))}</div></div>
+        <h3>Messages</h3>
+        <div class="stack" style="margin-bottom:14px">${msgs.length?msgs.map(m=>`<div style="padding:12px;border:1px solid var(--line);border-radius:12px;background:${m.sender_role==='admin'?'#EFF6FF':'#F8FAFC'}"><div style="font-size:12px;color:var(--muted);margin-bottom:4px">${esc(m.sender_role||'user')} Â· ${esc(fmtDate(m.created_at))}</div><div style="white-space:pre-wrap">${esc(m.message||'')}</div></div>`).join(''):'<div class="muted">No messages.</div>'}</div>
+        <div class="field"><label>Reply / internal note</label><textarea id="ticketReply" class="input" rows="4" placeholder="Type a reply..."></textarea></div>
+        <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap"><select id="ticketNextStatus" class="select"><option value="in_review">In review</option><option value="resolved">Resolved</option><option value="closed">Closed</option><option value="open">Open</option></select><button class="btn primary" onclick="updateTicket('${esc(id)}')">Update ticket</button></div>`;
+      wrap.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    async function updateTicket(id){
+      if(!requireRole('support_manager')) return showGlobal('Support/Admin role required.');
+      const msg = document.getElementById('ticketReply').value.trim();
+      const status = document.getElementById('ticketNextStatus').value;
+      await rpc('admin_update_support_ticket', { p_ticket_id:id, p_status:status, p_admin_note:null, p_message: msg || null });
+      showGlobal('Ticket updated.', 'ok'); openTicket(id); loadTickets();
+    }
+
+    async function loadSubmissions(){
+      const res = await rpc('admin_list_form_submissions', { p_form_type:document.getElementById('submissionType').value, p_status:document.getElementById('submissionStatus').value, p_search:document.getElementById('submissionSearch').value.trim(), p_page:1, p_page_size:50 });
+      const items=res.items||[];
+      document.getElementById('submissionsTbody').innerHTML = items.length ? items.map(s=>`<tr><td class="mono">${esc(s.reference_code||s.id)}</td><td>${esc(s.form_type)}</td><td>${esc(s.subject||'-')}</td><td>${badge(s.status)}</td><td>${esc(fmtDate(s.created_at))}</td><td><button class="btn sm" onclick="openSubmission('${esc(s.id)}')">Open</button></td></tr>`).join('') : '<tr><td colspan="6" class="empty">No submissions found.</td></tr>';
+    }
+    async function openSubmission(id){
+      const s = await rpc('admin_get_form_submission', { p_id:id });
+      const wrap = document.getElementById('submissionDetailWrap'); wrap.classList.remove('hidden');
+      wrap.innerHTML = `<div class="panel-head"><div><h2>Submission ${esc(s.reference_code||id)}</h2><p>${esc(s.form_type||'')} Â· ${badge(s.status)}</p></div></div>
+        <div class="kv" style="margin-bottom:14px"><div class="k">Subject</div><div>${esc(s.subject||'-')}</div><div class="k">Created</div><div>${esc(fmtDate(s.created_at))}</div><div class="k">User</div><div class="mono">${esc(s.user_id||'-')}</div><div class="k">Message</div><div style="white-space:pre-wrap">${esc(s.message||'-')}</div><div class="k">Payload</div><div><pre style="margin:0;white-space:pre-wrap;font-size:12px;background:#F8FAFC;padding:10px;border-radius:10px;border:1px solid var(--line)">${esc(JSON.stringify(s.payload||{}, null, 2))}</pre></div></div>
+        <div class="two"><div class="field" style="margin:0"><label>Status</label><select id="submissionNextStatus" class="select"><option value="reviewed">Reviewed</option><option value="resolved">Resolved</option><option value="submitted">Submitted</option><option value="rejected">Rejected</option></select></div><div class="field" style="margin:0"><label>Internal note</label><input id="submissionNote" class="input" placeholder="Internal note" value="${esc(s.internal_note||'')}" /></div></div>
+        <div style="margin-top:10px"><button class="btn primary" onclick="updateSubmission('${esc(id)}')">Update submission</button></div>`;
+      wrap.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    async function updateSubmission(id){
+      if(!requireRole('support_manager')) return showGlobal('Support/Admin role required.');
+      const status = document.getElementById('submissionNextStatus').value;
+      const note = document.getElementById('submissionNote').value.trim();
+      await rpc('admin_update_form_submission', { p_id:id, p_status:status, p_internal_note:note || null });
+      showGlobal('Submission updated.', 'ok'); openSubmission(id); loadSubmissions();
+    }
+
+    async function loadNotifications(){
+      const res = await rpc('admin_list_notifications', { p_search:document.getElementById('notifSearch').value.trim(), p_page:1, p_page_size:50 });
+      const items=res.items||[];
+      document.getElementById('notificationsTbody').innerHTML = items.length ? items.map(n=>`<tr><td>${esc(n.display_name||'-')}<div class="muted mono">${esc(n.cricket_user_id||n.user_id||'')}</div></td><td><div style="font-weight:700">${esc(n.title||'-')}</div><div class="muted" style="font-size:12px">${esc((n.body||'').slice(0,120))}</div></td><td>${n.read_at?badge('read'):badge('unread')}</td><td>${esc(fmtDate(n.created_at))}</td></tr>`).join('') : '<tr><td colspan="4" class="empty">No notifications.</td></tr>';
+    }
+    function openSendNotification(){
+      if(!requireRole('support_manager')) return showGlobal('Support/Admin role required.');
+      openModal('Send Notification','Send an in-app notification to a specific user.');
+      document.getElementById('modalBody').innerHTML = `
+        <div class="field"><label>User ID (UUID)</label><input id="notifUserId" class="input" placeholder="Target user UUID" /></div>
+        <div class="field"><label>Title</label><input id="notifTitle" class="input" placeholder="Notification title" /></div>
+        <div class="field"><label>Body</label><textarea id="notifBody" class="input" rows="4" placeholder="Message body"></textarea></div>`;
+      document.getElementById('modalFoot').innerHTML = `<button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="sendNotification()">Send</button>`;
+    }
+    async function sendNotification(){
+      const userId=document.getElementById('notifUserId').value.trim();
+      const title=document.getElementById('notifTitle').value.trim();
+      const body=document.getElementById('notifBody').value.trim();
+      if(!userId||!title||!body) return showGlobal('User ID, title and body are required.');
+      await rpc('admin_send_notification', { p_user_id:userId, p_title:title, p_body:body, p_payload:{} });
+      closeModal(); showGlobal('Notification sent.', 'ok'); loadNotifications();
+    }
+
+    async function loadAudit(){
+      const res = await rpc('admin_list_audit_logs', { p_action:document.getElementById('auditAction').value.trim()||null, p_search:document.getElementById('auditSearch').value.trim(), p_page:1, p_page_size:100 });
+      const items=res.items||[];
+      document.getElementById('auditTbody').innerHTML = items.length ? items.map(a=>`<tr><td>${esc(fmtDate(a.created_at))}</td><td class="mono">${esc((a.actor_id||'-').slice(0,8))}${a.actor_id?'...':''}</td><td>${esc(a.action||'-')}</td><td class="mono">${esc((a.target_user_id||'-').slice(0,8))}${a.target_user_id&&a.target_user_id!=='-'?'...':''}</td><td><div style="max-width:420px;white-space:pre-wrap">${esc(JSON.stringify(a.detail||{}, null, 0)).slice(0,280)}</div></td></tr>`).join('') : '<tr><td colspan="5" class="empty">No audit logs found.</td></tr>';
+    }
+
+    async function loadAdmins(){
+      if(!requireRole('admin')){
+        document.getElementById('adminsTbody').innerHTML = '<tr><td colspan="5" class="empty">Admin role required to view admin list.</td></tr>';
+        return;
+      }
+      const items = await rpc('admin_list_admins', {});
+      const rows = Array.isArray(items) ? items : (items.items||[]);
+      document.getElementById('adminsTbody').innerHTML = rows.length ? rows.map(a=>`<tr><td>${esc(a.display_name||'-')}<div class="muted mono">${esc(a.user_id||'')}</div></td><td>${esc(a.email||'-')}</td><td>${badge(a.role)}</td><td>${a.is_active?badge('active'):badge('inactive')}</td><td>${esc(fmtDate(a.last_login_at))}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">No admin records.</td></tr>';
+    }
+    async function assignRole(active){
+      if(!requireRole('super_admin')) return showGlobal('Super Admin role required.');
+      const userId=document.getElementById('roleUserId').value.trim();
+      const role=document.getElementById('roleValue').value;
+      const reason=document.getElementById('roleReason').value.trim();
+      if(!userId) return showGlobal('User ID is required.');
+      if(!reason) return showGlobal('Reason is required.');
+      await rpc('admin_assign_admin_role', { p_user_id:userId, p_role:role, p_active:active, p_reason:reason });
+      showGlobal(active?'Admin role assigned.':'Admin access deactivated.','ok'); loadAdmins();
+    }
+
+    async function loadSettings(){
+      const res = await rpc('admin_list_cooldown_settings', {});
+      const rows = Array.isArray(res) ? res : (res.settings || res.items || []);
+      document.getElementById('cooldownsTbody').innerHTML = rows.length ? rows.map(c=>`<tr>
+        <td><div style="font-weight:700">${esc(c.label||c.key||'-')}</div><div class="muted mono">${esc(c.key||'')}</div></td>
+        <td><input class="input" style="min-width:100px" id="cd-${esc(c.key)}" value="${esc(c.duration_seconds ?? '')}" /></td>
+        <td>${esc(c.enabled ? 'enabled' : 'disabled')} ${c.limit_count!=null?`/ limit ${esc(c.limit_count)}`:''}</td>
+        <td><button class="btn sm" onclick="saveCooldown('${esc(c.key)}')">Save</button></td>
+      </tr>`).join('') : '<tr><td colspan="4" class="empty">No cooldown settings found.</td></tr>';
+      loadApiConfig();
+    }
+    async function saveCooldown(key){
+      if(!requireRole('super_admin')) return showGlobal('Super Admin role required.');
+      const val = Number(document.getElementById('cd-'+key).value);
+      if(!Number.isFinite(val) || val < 0) return showGlobal('Invalid cooldown value.');
+      await rpc('admin_update_cooldown_setting', { p_key:key, p_duration_seconds: Math.floor(val), p_limit_count: null, p_enabled: true });
+      showGlobal('Cooldown updated.', 'ok'); loadSettings();
+    }
+    async function loadApiConfig(){
+      try {
+        const provider = document.getElementById('apiProvider').value;
+        const res = await rpc('admin_get_api_config', {});
+        const providers = Array.isArray(res) ? res : (res.providers || []);
+        const cfg = providers.find(p => p.provider === provider) || {};
+        document.getElementById('apiStatus').value = cfg.enabled ? 'enabled' : 'disabled';
+        document.getElementById('apiMasked').value = cfg.masked_hint || '';
+        document.getElementById('apiNotes').value = cfg.managed_via || 'server_env';
+        document.getElementById('apiConfigMeta').textContent = (cfg.updated_at ? `Last updated: ${fmtDate(cfg.updated_at)}. ` : '') + (res.note || 'No secret stored in frontend.');
+      } catch(e) { document.getElementById('apiConfigMeta').textContent = 'Could not load API config: ' + (e.message||e); }
+    }
+    async function saveApiConfig(){
+      if(!requireRole('super_admin')) return showGlobal('Super Admin role required.');
+      const provider = document.getElementById('apiProvider').value;
+      const enabled = document.getElementById('apiStatus').value === 'enabled';
+      const masked = document.getElementById('apiMasked').value.trim();
+      if(masked && masked.length > 16) return showGlobal('Masked hint is too long (max 16 chars).');
+      await rpc('admin_set_api_integration', { p_provider:provider, p_enabled:enabled, p_masked_hint: masked || null });
+      showGlobal('API config metadata saved (no secret stored).', 'ok'); loadApiConfig();
+    }
+    async function testApiConfig(){
+      await loadApiConfig();
+      showGlobal('Config metadata loaded. Real secret connectivity must be tested server-side (Supabase Edge Function/Vercel env).', 'info');
+    }
+    document.getElementById('apiProvider').addEventListener('change', loadApiConfig);
+
+    function openModal(title, sub){ document.getElementById('modalTitle').textContent=title; document.getElementById('modalSub').textContent=sub||''; document.getElementById('modalBackdrop').classList.add('show'); }
+    function closeModal(){ document.getElementById('modalBackdrop').classList.remove('show'); }
+    function toggleSidebar(){ document.querySelector('.sidebar').classList.toggle('hidden'); }
+
+    async function aiStatus(){
+      const el = document.getElementById('aiResult');
+      el.textContent = 'Checking existing Gemini integration...';
+      try {
+        const { data, error } = await sb.functions.invoke('cricket-ai', { body: { action: 'status' } });
+        if (error) throw error;
+        el.textContent = JSON.stringify(data, null, 2);
+      } catch (e) {
+        el.textContent = 'Status check failed: ' + (e.message || String(e));
+      }
+    }
+    async function runAiAssistant(){
+      const prompt = document.getElementById('aiPrompt').value.trim();
+      const el = document.getElementById('aiResult');
+      if(!prompt){ el.textContent = 'Enter a question.'; return; }
+      el.textContent = 'Running Gemini request via existing server-side function...';
+      try {
+        const { data, error } = await sb.functions.invoke('cricket-ai', { body: { action:'chat', text: prompt, requestId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())), language:'en', history: [] } });
+        if (error) throw error;
+        el.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+      } catch (e) {
+        console.error(e);
+        el.textContent = 'Gemini call failed: ' + (e.message || String(e)) + '\n\nUse "Run Local DB Summary" for real DB-backed admin data, or deploy/update the cricket-ai function for admin-specific prompts.';
+      }
+    }
+    async function runAiLocal(){
+      const el = document.getElementById('aiResult');
+      el.textContent = 'Loading real DB summary...';
+      try {
+        const [stats, appeals, submissions, tickets] = await Promise.all([
+          rpc('admin_dashboard_stats', {}),
+          rpc('admin_list_appeals', { p_status:'Submitted', p_search:'', p_page:1, p_page_size:10 }),
+          rpc('admin_list_form_submissions', { p_form_type:'all', p_status:'all', p_search:'', p_page:1, p_page_size:10 }),
+          rpc('admin_list_support_tickets', { p_status:'all', p_search:'', p_page:1, p_page_size:10 })
+        ]);
+        el.textContent = JSON.stringify({ dashboard: stats, pending_appeals: appeals.items || [], recent_submissions: submissions.items || [], recent_tickets: tickets.items || [] }, null, 2);
+      } catch (e) {
+        console.error(e);
+        el.textContent = 'Local DB summary failed: ' + (e.message || String(e));
+      }
+    }
+
+    function showMsg(text, type='err'){ const msg=document.getElementById('loginMsg'); msg.className='msg '+(type==='ok'?'ok':type==='info'?'info':'err'); msg.textContent=text; msg.classList.remove('hidden'); }
+    function clearMsg(){ const msg=document.getElementById('loginMsg'); msg.classList.add('hidden'); msg.textContent=''; }
+    function showStep(step){
+      document.getElementById('setupKeyStep').classList.toggle('hidden', step!=='key');
+      document.getElementById('setupCreateStep').classList.toggle('hidden', step!=='create');
+      document.getElementById('loginForm').classList.toggle('hidden', step!=='login');
+      const map = {
+        key: ['Welcome to Super Admin Setup','Verify the initial setup key to continue. This is required only once.','Secure First-Time Setup'],
+        create: ['Create Super Admin Account','Set up the single authorized Super Admin account.','Secure First-Time Setup'],
+        login: ['Admin Panel','Sign in with the authorized Super Admin account.','Secure Admin Access']
+      };
+      const m = map[step] || map.login;
+      document.getElementById('authTitle').textContent = m[0];
+      document.getElementById('authDesc').textContent = m[1];
+      document.getElementById('setupSub').textContent = m[2];
+    }
+
+    function applyTheme(theme){
+      const t = ['light','dark','night'].includes(theme) ? theme : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('batzilo_admin_theme', t);
+      const sel = document.getElementById('themeSelect'); if(sel) sel.value = t;
+    }
+
+    async function boot(){
+      applyTheme(localStorage.getItem('batzilo_admin_theme') || 'light');
+      document.getElementById('themeSelect').addEventListener('change', (e)=>applyTheme(e.target.value));
+      document.getElementById('toggleSetupKey').addEventListener('click', ()=>{ const i=document.getElementById('setupKey'); i.type=i.type==='password'?'text':'password'; document.getElementById('toggleSetupKey').textContent=i.type==='password'?'Show':'Hide'; });
+      document.getElementById('toggleSetupPw').addEventListener('click', ()=>{ const i=document.getElementById('setupPassword'); i.type=i.type==='password'?'text':'password'; document.getElementById('toggleSetupPw').textContent=i.type==='password'?'Show':'Hide'; });
+
+      document.getElementById('verifySetupKeyBtn').addEventListener('click', async ()=>{
+        clearMsg();
+        const key = document.getElementById('setupKey').value.trim();
+        if(!key){ showMsg('Enter the setup API key.'); return; }
+        const btn = document.getElementById('verifySetupKeyBtn'); btn.disabled=true; btn.textContent='Verifying...';
+        try {
+          const res = await rpc('verify_admin_setup_key', { p_key: key });
+          if(!res || !res.setup_token) throw new Error('SETUP_KEY_VERIFICATION_FAILED');
+          state.setupToken = res.setup_token;
+          document.getElementById('setupKey').value='';
+          showMsg('Setup key verified. Create your Super Admin account.', 'ok');
+          showStep('create');
+        } catch(err) {
+          console.error(err);
+          const m = String(err && (err.message||err) || '');
+          if (m.includes('SETUP_ALREADY_COMPLETED') || m.includes('ADMIN_ALREADY_INITIALIZED')) { showMsg('Setup is already completed. Please sign in.', 'info'); showStep('login'); }
+          else if (m.includes('SETUP_KEY_NOT_CONFIGURED')) showMsg('Setup key is not configured on the server. Ask the owner to set ADMIN_SETUP_KEY_HASH in Supabase (see setup instructions).');
+          else if (m.includes('INVALID_SETUP_KEY')) showMsg('Invalid setup API key.');
+          else showMsg('Could not verify setup key: ' + (err.message||'unknown error'));
+        } finally { btn.disabled=false; btn.innerHTML='<span class="material-symbols-outlined" style="font-size:18px">key</span>Verify API Key'; }
+      });
+
+      document.getElementById('setupCreateStep').addEventListener('submit', async (e)=>{
+        e.preventDefault(); clearMsg();
+        if(!state.setupToken){ showMsg('Setup key verification is required first.'); showStep('key'); return; }
+        const fullName = document.getElementById('setupFullName').value.trim();
+        const username = document.getElementById('setupUsername').value.trim();
+        const email = document.getElementById('setupEmail').value.trim();
+        const password = document.getElementById('setupPassword').value;
+        const password2 = document.getElementById('setupPassword2').value;
+        if(!fullName || !username || !email) { showMsg('Full name, username, and email are required.'); return; }
+        if(password.length < 10 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) { showMsg('Password must be at least 10 characters and include letters and numbers.'); return; }
+        if(password !== password2) { showMsg('Passwords do not match.'); return; }
+        const btn = document.getElementById('createAdminBtn'); btn.disabled=true; btn.textContent='Creating account...';
+        try {
+          // Create real Supabase Auth account
+          const { data: signUpData, error: signUpError } = await sb.auth.signUp({
+            email,
+            password,
+            options: { data: { full_name: fullName, username, display_name: fullName } }
+          });
+          if (signUpError) throw signUpError;
+          // Ensure we have a session (email confirmation settings may affect this)
+          let session = signUpData && signUpData.session;
+          if (!session) {
+            const { data: signInData, error: signInError } = await sb.auth.signInWithPassword({ email, password });
+            if (signInError) {
+              throw new Error('Account created, but sign-in requires email confirmation. Disable email confirmation for admin setup or confirm the email, then sign in and initialization will continue.');
+            }
+            session = signInData.session;
+          }
+          // Backend-enforced single-super-admin bootstrap (requires valid setup token)
+          const bootRes = await rpc('bootstrap_first_super_admin', { p_setup_token: state.setupToken });
+          state.setupToken = null;
+          showMsg('Super Admin account created and setup locked.', 'ok');
+          await afterAuth();
+        } catch(err) {
+          console.error(err);
+          const m = String(err && (err.message||err) || '');
+          if (m.includes('ADMIN_ALREADY_INITIALIZED') || m.includes('SETUP_ALREADY_COMPLETED')) {
+            state.setupToken = null; showMsg('Setup is already completed. Please sign in.', 'info'); showStep('login');
+          } else if (m.includes('SETUP_TOKEN')) {
+            showMsg('Setup verification expired or invalid. Please verify the setup key again.'); showStep('key');
+          } else {
+            showMsg((err && err.message) ? err.message : 'Account creation failed.');
+          }
+        } finally { btn.disabled=false; btn.innerHTML='<span class="material-symbols-outlined" style="font-size:18px">shield</span>Create Super Admin Account'; }
+      });
+
+      document.getElementById('loginForm').addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        clearMsg();
+        const btn = document.getElementById('loginBtn'); const busy = document.getElementById('loginBusy');
+        btn.disabled = true; busy.classList.remove('hidden');
+        try {
+          const email = document.getElementById('loginEmail').value.trim();
+          const password = document.getElementById('loginPassword').value;
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          await afterAuth();
+        } catch(err) {
+          console.error(err);
+          showMsg((err && err.message) ? err.message : 'Sign-in failed.');
+          try { await sb.auth.signOut(); } catch(_) {}
+        } finally { btn.disabled = false; busy.classList.add('hidden'); }
+      });
+      document.getElementById('logoutBtn').addEventListener('click', async ()=>{ await sb.auth.signOut(); location.reload(); });
+      document.getElementById('forgotPwBtn').addEventListener('click', async ()=>{
+        const email = document.getElementById('loginEmail').value.trim();
+        if(!email){ showMsg('Enter your admin email first, then click Forgot password.'); return; }
+        showMsg('Sending password reset request...', 'info');
+        try {
+          const redirectTo = window.location.origin + window.location.pathname;
+          const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+          if (error) throw error;
+          showMsg('If this email is registered and email delivery is configured, a password reset link was sent. (Delivery depends on Supabase Auth email/SMTP configuration.)', 'ok');
+        } catch (err) {
+          console.error(err);
+          showMsg('Password reset request failed: ' + ((err && err.message) || 'unknown error') + '. Check Supabase Auth email/SMTP configuration.');
+        }
+      });
+
+      // Initial route
+      try {
+        const st = await rpc('admin_setup_status', {});
+        state.setupStatus = st;
+        if (st && st.setup_completed) {
+          showStep('login');
+        } else {
+          showStep('key');
+          if (st && st.key_configured === false) {
+            showMsg('Setup key is not configured on the server. Owner must set setup key hash in Supabase SQL editor before first-time setup.', 'info');
+          }
+        }
+      } catch (e) {
+        // fallback: show login
+        showStep('login');
+      }
+
+      const { data } = await sb.auth.getSession();
+      if (data && data.session) { await afterAuth(); }
+    }
+
+    async function afterAuth(){
+      const { data: { user } } = await sb.auth.getUser();
+      if(!user) return;
+      state.user = user;
+      let admin;
+      try {
+        admin = await rpc('get_my_admin_profile', {});
+      } catch (err) {
+        console.error(err);
+        await sb.auth.signOut();
+        try {
+          const st = await rpc('admin_setup_status', {});
+          if (st && !st.setup_completed) { showStep('key'); showMsg('Setup is not completed. Verify the setup key to create the single Super Admin account.', 'info'); return; }
+        } catch (_) {}
+        showStep('login');
+        showMsg('Access denied: this account is not the authorized Super Admin.');
+        return;
+      }
+      const isAllowed = admin && (admin.is_active === true || admin.is_admin === true);
+      if(!isAllowed){
+        await sb.auth.signOut();
+        showStep('login');
+        showMsg('Access denied: no active admin role assigned.');
+        return;
+      }
+      state.admin = admin;
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      document.getElementById('adminName').textContent = admin.display_name || user.email || 'Admin';
+      document.getElementById('adminRole').textContent = admin.role || 'admin';
+      document.getElementById('adminAvatar').textContent = String(admin.display_name || user.email || 'A').trim().charAt(0).toUpperCase();
+      document.getElementById('sidebarAdminLabel').textContent = (admin.display_name || user.email || 'Admin') + ' (' + (admin.role||'admin') + ')';
+      setPage('dashboard');
+    }
+
+    function showBootstrap(user){
+      const card = document.querySelector('.login-card');
+      card.innerHTML = `
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+          <div class="brand-badge" style="width:48px;height:48px;border-radius:14px;color:#fff">B</div>
+          <div><div style="font-size:12px;font-weight:800;color:#1D5FD6;letter-spacing:.08em;text-transform:uppercase">BATZILO</div><div style="font-size:13px;color:var(--muted)">Secure First-Time Setup</div></div>
+        </div>
+        <h2>Initialize Admin</h2>
+        <p>No admin account exists. The currently signed-in account can be initialized as the <strong>single Super Admin</strong>. This action is one-time and will be permanently locked after setup.</p>
+        <div class="msg info" style="margin-top:14px">Signed in as <strong>${esc(user.email||user.id)}</strong>. Only this account will become admin. No other admin accounts can be created.</div>
+        <div id="bootstrapMsg" class="msg err hidden" style="margin-top:12px"></div>
+        <label style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:13px;color:#334155"><input id="bootstrapConfirm" type="checkbox" style="margin-top:3px" /> I understand this creates exactly one Super Admin and cannot be repeated.</label>
+        <div class="login-actions" style="margin-top:16px">
+          <button id="bootstrapBtn" class="btn primary" type="button"><span class="material-symbols-outlined" style="font-size:18px">shield</span>Initialize Super Admin</button>
+          <button id="bootstrapCancel" class="btn" type="button">Cancel</button>
+        </div>`;
+      document.getElementById('bootstrapCancel').onclick = async ()=>{ await sb.auth.signOut(); location.reload(); };
+      document.getElementById('bootstrapBtn').onclick = async ()=>{
+        const msg = document.getElementById('bootstrapMsg'); msg.classList.add('hidden');
+        if(!document.getElementById('bootstrapConfirm').checked){ msg.textContent='Please confirm the one-time setup.'; msg.classList.remove('hidden'); return; }
+        const btn = document.getElementById('bootstrapBtn'); btn.disabled=true; btn.textContent='Initializing...';
+        try {
+          await rpc('bootstrap_first_super_admin', {});
+          location.reload();
+        } catch(e) {
+          console.error(e);
+          msg.textContent = (e && e.message) ? e.message : 'Initialization failed.';
+          msg.classList.remove('hidden');
+          btn.disabled=false; btn.innerHTML='<span class="material-symbols-outlined" style="font-size:18px">shield</span>Initialize Super Admin';
+        }
+      };
+    }
+
+    boot().catch(err=>{ console.error(err); const msg=document.getElementById('loginMsg'); msg.textContent = 'Failed to initialize admin panel.'; msg.classList.remove('hidden'); });
+  </script>
+</body>
+</html>
+
