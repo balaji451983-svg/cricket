@@ -61,6 +61,25 @@
     .b-permanent,.b-permanently_suspended,.b-rejected,.b-banned{background:#FEF2F2;color:#B91C1C}.b-deactivated,.b-inactive,.b-archived{background:#F1F5F9;color:#475569}
     .muted{color:var(--muted)} .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
     .empty{padding:28px;text-align:center;color:var(--muted);font-size:14px}
+    .spinner{width:28px;height:28px;border:3px solid rgba(18,59,122,.12);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite;display:inline-block;vertical-align:middle;flex:0 0 auto}
+    .loading-wrap{display:flex;align-items:center;justify-content:center;gap:12px;padding:24px;color:var(--muted);font-size:13px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .err-box{padding:14px 16px;border:1px solid #FECACA;background:#FEF2F2;color:#B91C1C;border-radius:12px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    html[data-theme="dark"] .err-box, html[data-theme="night"] .err-box{background:#3A1218;color:#FCA5A5;border-color:#7F1D1D}
+    .chart-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px}
+    .chart-card{padding:16px}.chart-card h3{margin:0 0 4px;font-size:14px;font-weight:800}.chart-card p{margin:0 0 12px;font-size:12px;color:var(--muted)}
+    .bar-chart{display:flex;align-items:flex-end;gap:6px;height:170px;padding-top:10px}
+    .bar-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+    .bar-stack{width:100%;max-width:28px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:140px}
+    .bar-seg{width:100%;border-radius:6px 6px 0 0;min-height:1px}
+    .bar-lbl{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+    .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:11px;color:var(--muted)}
+    .legend span{display:inline-flex;align-items:center;gap:6px}.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+    .donut-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.donut{width:140px;height:140px;border-radius:50%;position:relative;flex:0 0 auto}
+    .donut::after{content:'';position:absolute;inset:22px;background:var(--surface);border-radius:50%}
+    .donut-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:1;font-size:11px;color:var(--muted)}
+    .donut-center strong{font-size:20px;color:var(--text)}
+    @media (max-width:1100px){.chart-grid{grid-template-columns:1fr}}
     .split{display:grid;grid-template-columns:1.4fr .9fr;gap:16px}
     .detail{padding:18px}.detail h3{margin:0 0 10px;font-size:15px}.kv{display:grid;grid-template-columns:160px 1fr;gap:8px 12px;font-size:13px}.kv .k{color:var(--muted);font-weight:700}
     .stack{display:flex;flex-direction:column;gap:10px}
@@ -180,6 +199,23 @@
 
         <section id="page-dashboard" class="section active">
           <div class="grid stats" id="statsGrid"></div>
+          <div class="chart-grid">
+            <div class="card chart-card">
+              <h3>User Analytics</h3>
+              <p>Real account status distribution from database.</p>
+              <div id="chartUsers" class="donut-wrap"><div class="loading-wrap"><span class="spinner"></span><span>Loading chart...</span></div></div>
+            </div>
+            <div class="card chart-card">
+              <h3>Reports & Moderation</h3>
+              <p>Real report/appeal/suspension counts.</p>
+              <div id="chartModeration" class="donut-wrap"><div class="loading-wrap"><span class="spinner"></span><span>Loading chart...</span></div></div>
+            </div>
+            <div class="card chart-card">
+              <h3>30-Day Activity Trend</h3>
+              <p>Registrations, submissions, reports, tickets (real daily data).</p>
+              <div id="chartTrend" style="min-height:190px"><div class="loading-wrap"><span class="spinner"></span><span>Loading chart...</span></div></div>
+            </div>
+          </div>
           <div class="split">
             <div class="card panel">
               <div class="panel-head"><div><h2>Recent Form Submissions</h2><p>Latest website/support submissions stored in the database.</p></div><button class="btn sm" onclick="loadDashboard()">Refresh</button></div>
@@ -387,10 +423,24 @@
     function esc(v){ return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
     function fmtDate(v){ if(!v) return '-'; const d=new Date(v); return isNaN(d.getTime()) ? String(v) : d.toLocaleString(); }
     function badge(status){ const s=String(status||'unknown'); const cls='b-'+s.toLowerCase().replace(/[^a-z0-9]+/g,'_'); return `<span class="badge ${cls}">${esc(s)}</span>`; }
-    function showGlobal(msg, type='err'){ const el=document.getElementById('globalMsg'); el.className='msg '+(type==='ok'?'ok':type==='info'?'info':'err'); el.textContent=msg; el.classList.remove('hidden'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.add('hidden'), 5000); }
+    function showGlobal(msg, type='err', timeoutMs=6000){ const el=document.getElementById('globalMsg'); el.className='msg '+(type==='ok'?'ok':type==='info'?'info':'err'); el.textContent=msg; el.classList.remove('hidden'); clearTimeout(el._t); if(timeoutMs>0) el._t=setTimeout(()=>el.classList.add('hidden'), timeoutMs); }
     function setBusy(btn, busy, label){ if(!btn) return; btn.disabled=!!busy; if(busy){ btn.dataset._label=btn.innerHTML; btn.innerHTML = label||'Working...'; } else if(btn.dataset._label){ btn.innerHTML=btn.dataset._label; } }
 
-    async function rpc(name, args={}){ const { data, error } = await sb.rpc(name, args); if(error) throw error; return data; }
+    async function rpc(name, args={}, timeoutMs=15000){
+      const p = sb.rpc(name, args);
+      const timeout = new Promise((_,rej)=>setTimeout(()=>rej(new Error('Request timed out. Please retry.')), timeoutMs));
+      const { data, error } = await Promise.race([p, timeout]);
+      if(error) throw error;
+      return data;
+    }
+    function loadingRow(cols, label='Loading data...'){
+      return `<tr><td colspan="${cols}"><div class="loading-wrap"><span class="spinner"></span><span>${esc(label)}</span></div></td></tr>`;
+    }
+    function errorRow(cols, message, retryFnName){
+      const retry = retryFnName ? `<button class="btn sm" onclick="${esc(retryFnName)}()">Retry</button>` : '';
+      return `<tr><td colspan="${cols}"><div class="err-box"><span>${esc(message||'Failed to load data.')}</span>${retry}</div></td></tr>`;
+    }
+    function setLoading(tbodyId, cols, label){ const el=document.getElementById(tbodyId); if(el) el.innerHTML = loadingRow(cols, label); }
     function requireRole(minRole){
       const rank={read_only:1,support_manager:2,moderator:3,admin:4,super_admin:5};
       return (rank[(state.admin&&state.admin.role)||'read_only']||0) >= (rank[minRole]||99);
@@ -406,26 +456,92 @@
     }
     document.querySelectorAll('.nav-btn[data-page]').forEach(btn=>btn.addEventListener('click', ()=>setPage(btn.dataset.page)));
 
+    const pageLoaders = {
+      dashboard: loadDashboard, users: loadUsers, teams: loadTeams, reports: loadReports, appeals: loadAppeals,
+      suspensions: loadSuspensions, warnings: loadPenalties, restrictions: loadRestrictions, tickets: loadTickets,
+      submissions: loadSubmissions, notifications: loadNotifications, audit: loadAudit, admins: loadAdmins, settings: loadSettings
+    };
+    const pageLoadingConfig = {
+      dashboard: null,
+      users: ['usersTbody',7,'Loading users...'],
+      teams: ['teamsTbody',7,'Loading teams...'],
+      reports: ['reportsTbody',6,'Loading reports...'],
+      appeals: ['appealsTbody',6,'Loading appeals...'],
+      suspensions: ['suspTbody',6,'Loading suspensions...'],
+      warnings: ['penaltiesTbody',5,'Loading warnings/penalties...'],
+      restrictions: ['restrictionsTbody',5,'Loading restrictions...'],
+      tickets: ['ticketsTbody',6,'Loading support tickets...'],
+      submissions: ['submissionsTbody',6,'Loading form submissions...'],
+      notifications: ['notificationsTbody',4,'Loading notifications...'],
+      audit: ['auditTbody',5,'Loading audit logs...'],
+      admins: ['adminsTbody',5,'Loading admin roles...'],
+      settings: ['cooldownsTbody',4,'Loading settings...']
+    };
     async function loadPage(page){
+      const cfg = pageLoadingConfig[page];
+      if (cfg) setLoading(cfg[0], cfg[1], cfg[2]);
+      if (page === 'dashboard') {
+        const stats = document.getElementById('statsGrid'); if(stats) stats.innerHTML = `<div class="card stat"><div class="loading-wrap"><span class="spinner"></span><span>Loading dashboard analytics...</span></div></div>`;
+        setLoading('dashSubmissions',5,'Loading recent submissions...');
+        setLoading('dashActivity',3,'Loading recent activity...');
+      }
       try {
-        if(page==='dashboard') return loadDashboard();
-        if(page==='users') return loadUsers();
-        if(page==='teams') return loadTeams();
-        if(page==='reports') return loadReports();
-        if(page==='appeals') return loadAppeals();
-        if(page==='suspensions') return loadSuspensions();
-        if(page==='warnings') return loadPenalties();
-        if(page==='restrictions') return loadRestrictions();
-        if(page==='tickets') return loadTickets();
-        if(page==='submissions') return loadSubmissions();
-        if(page==='notifications') return loadNotifications();
-        if(page==='audit') return loadAudit();
-        if(page==='admins') return loadAdmins();
-        if(page==='settings') return loadSettings();
-      } catch(e){ console.error(e); showGlobal(e.message || 'Failed to load page.'); }
+        const fn = pageLoaders[page];
+        if (fn) return await fn();
+      } catch(e){
+        console.error(e);
+        const msg = (e && e.message) ? e.message : 'Failed to load page.';
+        showGlobal(msg);
+        if (cfg) {
+          const el = document.getElementById(cfg[0]);
+          if (el) el.innerHTML = errorRow(cfg[1], msg, `() => loadPage('${page}')`);
+        }
+        if (page === 'dashboard') {
+          const stats = document.getElementById('statsGrid'); if(stats) stats.innerHTML = `<div class="card stat"><div class="err-box"><span>${esc(msg)}</span><button class="btn sm" onclick="loadPage('dashboard')">Retry</button></div></div>`;
+          document.getElementById('dashSubmissions').innerHTML = errorRow(5, msg, "() => loadPage('dashboard')");
+          document.getElementById('dashActivity').innerHTML = errorRow(3, msg, "() => loadPage('dashboard')");
+        }
+      }
     }
 
     function statCard(label,value,sub){ return `<div class="card stat"><div class="label">${esc(label)}</div><div class="value">${esc(value)}</div><div class="sub">${esc(sub||'')}</div></div>`; }
+    function renderDonut(containerId, parts, title){
+      const el = document.getElementById(containerId); if(!el) return;
+      const total = parts.reduce((s,p)=>s + (Number(p.value)||0), 0);
+      let acc = 0;
+      const stops = parts.map(p=>{
+        const v = Number(p.value)||0; const start = (acc/Math.max(total,1))*360; acc += v; const end = (acc/Math.max(total,1))*360;
+        return `${p.color} ${start}deg ${end}deg`;
+      }).join(', ');
+      const gradient = total > 0 ? `conic-gradient(${stops})` : 'conic-gradient(#CBD5E1 0deg 360deg)';
+      el.innerHTML = `
+        <div class="donut" style="background:${gradient}"><div class="donut-center"><strong>${esc(total)}</strong><span>${esc(title||'Total')}</span></div></div>
+        <div style="min-width:160px;flex:1">
+          ${parts.map(p=>`<div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;margin:6px 0"><span class="legend"><span><span class="dot" style="background:${p.color}"></span>${esc(p.label)}</span></span><strong>${esc(p.value||0)}</strong></div>`).join('')}
+        </div>`;
+    }
+    function renderTrend(containerId, series){
+      const el = document.getElementById(containerId); if(!el) return;
+      const rows = Array.isArray(series) ? series.slice(-14) : [];
+      if(!rows.length){ el.innerHTML = '<div class="empty">No trend data available yet.</div>'; return; }
+      const keys = [
+        {k:'registrations', label:'Registrations', color:'#2E7BFF'},
+        {k:'submissions', label:'Submissions', color:'#7C3AED'},
+        {k:'reports', label:'Reports', color:'#F59E0B'},
+        {k:'tickets', label:'Tickets', color:'#10B981'}
+      ];
+      const max = Math.max(1, ...rows.map(r=>keys.reduce((s,k)=>s + (Number(r[k.k])||0),0)));
+      el.innerHTML = `
+        <div class="bar-chart">
+          ${rows.map(r=>{
+            const total = keys.reduce((s,k)=>s + (Number(r[k.k])||0),0);
+            const bars = keys.map(k=>{ const v=Number(r[k.k])||0; const h = Math.round((v/max)*140); return v?`<div class="bar-seg" style="height:${h}px;background:${k.color}" title="${esc(k.label)}: ${v}"></div>`:''; }).join('');
+            const d = String(r.day||'').slice(5);
+            return `<div class="bar-col"><div class="bar-stack" title="${esc(r.day||'')} total ${total}">${bars || '<div class="bar-seg" style="height:2px;background:#CBD5E1"></div>'}</div><div class="bar-lbl">${esc(d)}</div></div>`;
+          }).join('')}
+        </div>
+        <div class="legend">${keys.map(k=>`<span><span class="dot" style="background:${k.color}"></span>${esc(k.label)}</span>`).join('')}</div>`;
+    }
     async function loadDashboard(){
       const d = await rpc('admin_dashboard_stats', {});
       const cards = [
@@ -441,6 +557,21 @@
         ['Form Submissions', d.pending_form_submissions, 'Submitted / pending review']
       ];
       document.getElementById('statsGrid').innerHTML = cards.map(c=>statCard(c[0],c[1],c[2])).join('');
+
+      renderDonut('chartUsers', [
+        {label:'Active', value:Number(d.active_users||0), color:'#10B981'},
+        {label:'Suspended', value:Number(d.suspended_users||0), color:'#F59E0B'},
+        {label:'Permanent bans', value:Number(d.permanently_banned_users||0), color:'#EF4444'},
+        {label:'Deactivated', value:Number(d.deactivated_users||0), color:'#64748B'}
+      ], 'Users');
+      renderDonut('chartModeration', [
+        {label:'Pending reports', value:Number(d.pending_reports||0), color:'#F59E0B'},
+        {label:'Pending appeals', value:Number(d.pending_appeals||0), color:'#3B82F6'},
+        {label:'Open tickets', value:Number(d.open_support_tickets||0), color:'#8B5CF6'},
+        {label:'Pending forms', value:Number(d.pending_form_submissions||0), color:'#10B981'}
+      ], 'Items');
+      renderTrend('chartTrend', d.series || []);
+
       const subs = Array.isArray(d.recent_submissions)?d.recent_submissions:[];
       document.getElementById('dashSubmissions').innerHTML = subs.length ? subs.map(s=>`<tr><td class="mono">${esc(s.reference_code)}</td><td>${esc(s.form_type)}</td><td>${esc(s.subject)}</td><td>${badge(s.status)}</td><td>${esc(fmtDate(s.created_at))}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">No submissions yet.</td></tr>';
       const acts = Array.isArray(d.recent_moderation)?d.recent_moderation:[];
@@ -627,7 +758,9 @@
     }
 
     async function loadTickets(){
-      const res = await rpc('admin_list_support_tickets', { p_status:document.getElementById('ticketStatus').value, p_search:document.getElementById('ticketSearch').value.trim(), p_page:1, p_page_size:50 });
+      const status = document.getElementById('ticketStatus').value;
+      const search = document.getElementById('ticketSearch').value.trim();
+      const res = await rpc('admin_list_support_tickets', { p_search: search, p_status: status, p_page:1, p_page_size:50 });
       const items=res.items||[];
       document.getElementById('ticketsTbody').innerHTML = items.length ? items.map(t=>`<tr><td class="mono">${esc(t.reference_code||t.id)}</td><td>${esc(t.display_name||'-')}</td><td>${esc(t.subject||'-')}</td><td>${badge(t.status)}</td><td>${esc(fmtDate(t.updated_at||t.created_at))}</td><td><button class="btn sm" onclick="openTicket('${esc(t.id)}')">Open</button></td></tr>`).join('') : '<tr><td colspan="6" class="empty">No tickets found.</td></tr>';
     }
@@ -698,7 +831,10 @@
     }
 
     async function loadAudit(){
-      const res = await rpc('admin_list_audit_logs', { p_action:document.getElementById('auditAction').value.trim()||null, p_search:document.getElementById('auditSearch').value.trim(), p_page:1, p_page_size:100 });
+      const action = document.getElementById('auditAction').value.trim();
+      const search = document.getElementById('auditSearch').value.trim();
+      const q = [action, search].filter(Boolean).join(' ');
+      const res = await rpc('admin_list_audit_logs', { p_search:q, p_page:1, p_page_size:100 });
       const items=res.items||[];
       document.getElementById('auditTbody').innerHTML = items.length ? items.map(a=>`<tr><td>${esc(fmtDate(a.created_at))}</td><td class="mono">${esc((a.actor_id||'-').slice(0,8))}${a.actor_id?'...':''}</td><td>${esc(a.action||'-')}</td><td class="mono">${esc((a.target_user_id||'-').slice(0,8))}${a.target_user_id&&a.target_user_id!=='-'?'...':''}</td><td><div style="max-width:420px;white-space:pre-wrap">${esc(JSON.stringify(a.detail||{}, null, 0)).slice(0,280)}</div></td></tr>`).join('') : '<tr><td colspan="5" class="empty">No audit logs found.</td></tr>';
     }
@@ -708,9 +844,9 @@
         document.getElementById('adminsTbody').innerHTML = '<tr><td colspan="5" class="empty">Admin role required to view admin list.</td></tr>';
         return;
       }
-      const items = await rpc('admin_list_admins', {});
-      const rows = Array.isArray(items) ? items : (items.items||[]);
-      document.getElementById('adminsTbody').innerHTML = rows.length ? rows.map(a=>`<tr><td>${esc(a.display_name||'-')}<div class="muted mono">${esc(a.user_id||'')}</div></td><td>${esc(a.email||'-')}</td><td>${badge(a.role)}</td><td>${a.is_active?badge('active'):badge('inactive')}</td><td>${esc(fmtDate(a.last_login_at))}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">No admin records.</td></tr>';
+      const res = await rpc('admin_list_admins', {});
+      const rows = Array.isArray(res) ? res : (res.admins || res.items || []);
+      document.getElementById('adminsTbody').innerHTML = rows.length ? rows.map(a=>`<tr><td>${esc(a.display_name||'-')}<div class="muted mono">${esc(a.user_id||'')}</div></td><td>${esc(a.email||'-')}</td><td>${badge(a.role)}</td><td>${a.is_active?badge('active'):badge('inactive')}</td><td>${esc(fmtDate(a.last_login_at || a.updated_at || a.created_at))}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">No admin records.</td></tr>';
     }
     async function assignRole(active){
       if(!requireRole('super_admin')) return showGlobal('Super Admin role required.');
