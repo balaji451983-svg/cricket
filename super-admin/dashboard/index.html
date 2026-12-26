@@ -119,6 +119,7 @@
       .mobile-nav-btn{display:inline-flex !important}
       .users-desktop{display:none !important}
       .users-mobile{display:grid !important}
+      .support-chat-grid{grid-template-columns:1fr !important}
       .sidebar{position:fixed;left:0;top:0;bottom:0;height:100vh;width:min(290px,86vw);transform:translateX(-105%);box-shadow:0 20px 40px rgba(0,0,0,.25)}
       .sidebar.open{transform:translateX(0)}
       .main{width:100%}
@@ -387,6 +388,12 @@
         </section>
 
         <section id="page-supportQueue" class="section">
+          <div class="grid stats" style="margin-bottom:16px">
+            <div class="card stat"><div class="k">Waiting Requests</div><div id="saWaiting" class="v">-</div><div class="s">Need agent</div></div>
+            <div class="card stat"><div class="k">Active Chats</div><div id="saActive" class="v">-</div><div class="s">Connected now</div></div>
+            <div class="card stat"><div class="k">Resolved</div><div id="saResolved" class="v">-</div><div class="s">Completed</div></div>
+            <div class="card stat"><div class="k">Avg Rating</div><div id="saRating" class="v">-</div><div class="s">Customer feedback</div></div>
+          </div>
           <div class="card panel">
             <div class="panel-head"><div><h2>Incoming Human Support Requests</h2><p>Real user requests from AI Assistant. Accept to connect, reject with reason.</p></div>
               <div class="toolbar">
@@ -602,7 +609,24 @@
       return (rank[(state.admin&&state.admin.role)||'read_only']||0) >= (rank[minRole]||99);
     }
 
+    function applyRoleNav(){
+      const role = state?.profile?.role;
+      const supportOnly = role === 'support_agent';
+      document.querySelectorAll('.nav-btn[data-page]').forEach(btn=>{
+        const p = btn.dataset.page;
+        const allowed = ['supportQueue','tickets','notifications','ai','dashboard'];
+        btn.style.display = (supportOnly && !allowed.includes(p)) ? 'none' : '';
+      });
+      if (supportOnly && !['supportQueue','tickets','notifications','ai','dashboard'].includes(state.page)) {
+        state.page = 'supportQueue';
+      }
+    }
     function setPage(page){
+      const role = state?.profile?.role;
+      if (role === 'support_agent') {
+        const allowed = ['supportQueue','tickets','notifications','settings','ai','dashboard'];
+        if (!allowed.includes(page)) page = 'supportQueue';
+      }
       state.page = page;
       document.querySelectorAll('.nav-btn[data-page]').forEach(b=>b.classList.toggle('active', b.dataset.page===page));
       document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active', s.id==='page-'+page));
@@ -1081,10 +1105,20 @@ tickets: ['ticketsTbody',6,'Loading support tickets...'],
 
     async function loadSupportQueue(){
       const status = document.getElementById('supportReqStatus').value;
-      const res = await rpc('admin_list_support_requests', { p_status: status });
+      const [res, analytics] = await Promise.all([
+        rpc('admin_list_support_requests', { p_status: status }),
+        rpc('admin_support_analytics', {}).catch(()=>null)
+      ]);
       const items = res.items || [];
       const waiting = items.filter(r=>r.status==='waiting' || r.status==='submitted').length;
-      const badge = document.getElementById('navSupportReqBadge'); if (badge) badge.textContent = String(waiting);
+      const badgeEl = document.getElementById('navSupportReqBadge'); if (badgeEl) badgeEl.textContent = String(waiting);
+      if (analytics) {
+        const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=String(v??'-');};
+        set('saWaiting', analytics.waiting_requests ?? waiting);
+        set('saActive', analytics.active_conversations ?? 0);
+        set('saResolved', analytics.resolved_requests ?? 0);
+        set('saRating', (analytics.avg_rating ?? 0) + (analytics.ratings_count ? ` (${analytics.ratings_count})` : ''));
+      }
       document.getElementById('supportQueueTbody').innerHTML = items.length ? items.map(r=>`<tr>
         <td class="mono">${esc(r.reference_code||r.id)}</td>
         <td><div style="font-weight:700">${esc(r.display_name||'User')}</div><div class="muted mono">${esc(r.email||r.user_id||'')}</div></td>
@@ -1109,6 +1143,7 @@ tickets: ['ticketsTbody',6,'Loading support tickets...'],
       try { await rpc('admin_reject_support_request', { p_request_id: id, p_reason: reason.trim() }); showGlobal('Request rejected.', 'ok'); loadSupportQueue(); }
       catch(e){ showGlobal(e.message||'Failed to reject request.'); }
     }
+    let supportChatChannel = null;
     async function openSupportChat(requestId){
       const wrap = document.getElementById('supportChatWrap');
       wrap.classList.remove('hidden');
@@ -1120,17 +1155,55 @@ tickets: ['ticketsTbody',6,'Loading support tickets...'],
         wrap.innerHTML = `
           <div class="panel-head"><div><h2>Support Chat ${esc(req.reference_code||'')}</h2><p>${esc(req.display_name||'User')} â€¢ ${badge(req.status||'')} â€¢ ${esc(req.subject||'')}</p></div>
           <div class="toolbar"><button class="btn sm" onclick="openSupportChat('${esc(requestId)}')">Refresh</button>${req.status!=='resolved'&&req.status!=='closed'?`<button class="btn sm ok" onclick="resolveSupportRequest('${esc(requestId)}')">Resolve</button>`:''}</div></div>
-          <div id="supportChatMsgs" style="max-height:360px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:8px 0;margin-bottom:12px">
-            ${msgs.length ? msgs.map(m=>`<div style="max-width:80%;padding:10px 12px;border-radius:14px;${m.sender_role==='agent'?'align-self:flex-end;background:#DBEAFE;color:#1E3A8A':m.sender_role==='system'?'align-self:center;background:#F1F5F9;color:#475569':'align-self:flex-start;background:#F8FAFC;border:1px solid var(--line)'}"><div style="font-size:11px;opacity:.8;margin-bottom:4px">${esc(m.sender_role)} â€¢ ${esc(fmtDate(m.created_at))}</div><div style="white-space:pre-wrap">${esc(m.message)}</div></div>`).join('') : '<div class="empty">No messages yet.</div>'}
-          </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <input id="supportChatInput" class="input" style="flex:1;min-width:220px" placeholder="Type a reply to the user..." onkeydown="if(event.key==='Enter'){event.preventDefault(); sendSupportChatMessage('${esc(requestId)}');}" />
-            <button class="btn primary" onclick="sendSupportChatMessage('${esc(requestId)}')">Send</button>
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:14px" class="support-chat-grid">
+            <div>
+              <div id="supportChatMsgs" style="max-height:360px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:8px 0;margin-bottom:12px">
+                ${msgs.length ? msgs.map(m=>`<div style="max-width:85%;padding:10px 12px;border-radius:14px;${m.sender_role==='agent'?'align-self:flex-end;background:#DBEAFE;color:#1E3A8A':m.sender_role==='system'?'align-self:center;background:#F1F5F9;color:#475569':'align-self:flex-start;background:#F8FAFC;border:1px solid var(--line)'}"><div style="font-size:11px;opacity:.8;margin-bottom:4px">${esc(m.sender_role)} â€¢ ${esc(fmtDate(m.created_at))}</div><div style="white-space:pre-wrap">${esc(m.message)}</div></div>`).join('') : '<div class="empty">No messages yet.</div>'}
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <input id="supportChatInput" class="input" style="flex:1;min-width:220px" placeholder="Type a reply to the user..." onkeydown="if(event.key==='Enter'){event.preventDefault(); sendSupportChatMessage('${esc(requestId)}');}" />
+                <button class="btn primary" onclick="sendSupportChatMessage('${esc(requestId)}')">Send</button>
+              </div>
+            </div>
+            <div style="border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface2)">
+              <div style="font-weight:700;margin-bottom:8px">Internal Notes</div>
+              <div id="supportNotesList" class="muted" style="font-size:12px;margin-bottom:10px">Loading notes...</div>
+              <textarea id="supportNoteInput" class="input" rows="3" placeholder="Private note (staff only)"></textarea>
+              <button class="btn sm" style="margin-top:8px" onclick="addSupportNote('${esc(requestId)}')">Add Note</button>
+            </div>
           </div>`;
         const box = document.getElementById('supportChatMsgs'); if(box) box.scrollTop = box.scrollHeight;
+        loadSupportNotes(requestId).catch(()=>{});
+        setupSupportChatRealtime(requestId);
       } catch(e) {
         wrap.innerHTML = `<div class="err-box"><span>${esc(e.message||'Failed to load conversation.')}</span><button class="btn sm" onclick="openSupportChat('${esc(requestId)}')">Retry</button></div>`;
       }
+    }
+    function setupSupportChatRealtime(requestId){
+      try {
+        if (supportChatChannel) { sb.removeChannel(supportChatChannel); supportChatChannel=null; }
+        supportChatChannel = sb.channel('support-chat-'+requestId)
+          .on('postgres_changes', { event:'INSERT', schema:'public', table:'support_chat_messages', filter:`request_id=eq.${requestId}` }, () => {
+            openSupportChat(requestId).catch(()=>{});
+          })
+          .subscribe();
+      } catch(e) { console.warn('Realtime unavailable', e); }
+    }
+    async function loadSupportNotes(requestId){
+      const el = document.getElementById('supportNotesList');
+      if(!el) return;
+      try {
+        const res = await rpc('admin_list_support_internal_notes', { p_request_id: requestId });
+        const items = res.items || [];
+        el.innerHTML = items.length ? items.map(n=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div style="font-weight:600">${esc(n.display_name||'Staff')}</div><div>${esc(n.note)}</div><div class="muted" style="font-size:11px">${esc(fmtDate(n.created_at))}</div></div>`).join('') : '<div class="muted">No internal notes.</div>';
+      } catch(e) { el.innerHTML = '<div class="muted">Notes unavailable.</div>'; }
+    }
+    async function addSupportNote(requestId){
+      const input = document.getElementById('supportNoteInput');
+      const note = (input?.value||'').trim();
+      if(!note) return;
+      try { await rpc('admin_add_support_internal_note', { p_request_id: requestId, p_note: note }); input.value=''; loadSupportNotes(requestId); }
+      catch(e){ showGlobal(e.message||'Failed to add note.'); }
     }
     async function sendSupportChatMessage(requestId){
       const input = document.getElementById('supportChatInput');
