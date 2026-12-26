@@ -853,7 +853,7 @@ tickets: ['ticketsTbody',6,'Loading support tickets...'],
 
     function statCard(label,value,sub,onclick='',accent='#4F46E5'){
       const click = onclick ? `onclick="${onclick}"` : '';
-      return `<div class="card stat" ${click} style="cursor:pointer;border-top:3px solid ${accent}"><div class="label">${esc(label)}</div><div class="value" style="color:${accent}">${esc(value)}</div><div class="sub">${esc(sub||'')}</div></div>`;
+      return `<div class="card stat" ${click} style="cursor:pointer;border-top:3px solid ${accent};background:linear-gradient(180deg,#FFFFFF 0%,#FBFDFF 100%)"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div class="label">${esc(label)}</div><div style="width:10px;height:10px;border-radius:999px;background:${accent};box-shadow:0 0 0 4px ${accent}22"></div></div><div class="value" style="color:${accent};margin-top:10px">${esc(value)}</div><div class="sub">${esc(sub||'')}</div></div>`;
     }
     function donutHtml(parts, title, type='donut', showLegend=true){
       const total = parts.reduce((s,p)=>s + (Number(p.value)||0), 0);
