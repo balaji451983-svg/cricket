@@ -22803,9 +22803,15 @@ function renderOwnedTeamsPanel() {
         <button type="button" onclick="toggleAiChatPanel(false)" aria-label="Minimize AI assistant" class="inline-flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container">
           <span class="material-symbols-outlined">remove</span>
         </button>
-        <button type="button" onclick="toggleAiChatPanel(false)" aria-label="Close AI assistant" class="inline-flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container">
-          <span class="material-symbols-outlined">close</span>
-        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openHumanSupportModal()" class="inline-flex items-center gap-2 rounded-full bg-primary px-3 py-2 text-white text-sm font-semibold">
+            <span class="material-symbols-outlined" style="font-size:18px">support_agent</span>
+            Talk to Human Support
+          </button>
+          <button type="button" onclick="toggleAiChatPanel(false)" aria-label="Close AI assistant" class="inline-flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
       </header>
       <iframe id="ctc-ai-frame" title="Cricket AI Assistant chat" src="about:blank" data-src="../cricket_ai_white_green/code.html?embed=1" class="min-h-0 flex-1 border-0 bg-surface"></iframe>
     </div>
@@ -22901,4 +22907,80 @@ function renderOwnedTeamsPanel() {
   </script>
   <script src="../shared/chat-e2ee.js"></script>
   <script src="../shared/cricket-supabase.js"></script>
+
+  <!-- Human Support Modal -->
+  <div id="humanSupportModal" class="hidden fixed inset-0 z-[80] items-center justify-center bg-scrim/50 p-4" onclick="if(event.target===this) closeHumanSupportModal()">
+    <div class="w-full max-w-2xl rounded-3xl bg-white shadow-2xl border border-outline-variant/60 overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-outline-variant/60 bg-surface">
+        <div><div class="font-display text-title-md text-on-surface">Talk to Customer Support</div><div class="text-sm text-on-surface-variant">Connect with a real support agent</div></div>
+        <button type="button" onclick="closeHumanSupportModal()" class="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-surface-container"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div class="p-5 overflow-auto space-y-4">
+        <div id="hsMsg" class="hidden rounded-2xl px-4 py-3 text-sm"></div>
+        <div id="hsCreateView" class="space-y-4">
+          <div class="rounded-2xl bg-primary-container/30 border border-primary/10 p-4 text-sm text-on-surface">Would you like to continue with AI assistance or talk to a human support agent? Submitting a request will notify the support team.</div>
+          <div class="grid gap-4 md:grid-cols-2">
+            <label class="block"><span class="text-sm font-semibold text-on-surface">Issue Category</span>
+              <select id="hsCategory" class="mt-1 w-full rounded-2xl border border-outline-variant px-4 py-3 bg-white"><option value="account">Account</option><option value="match">Match / Team</option><option value="appeal">Appeal / Moderation</option><option value="technical">Technical issue</option><option value="other" selected>Other</option></select>
+            </label>
+            <label class="block"><span class="text-sm font-semibold text-on-surface">Subject</span>
+              <input id="hsSubject" class="mt-1 w-full rounded-2xl border border-outline-variant px-4 py-3" placeholder="Short subject" maxlength="120"/>
+            </label>
+          </div>
+          <label class="block"><span class="text-sm font-semibold text-on-surface">Describe your issue</span>
+            <textarea id="hsDescription" rows="4" class="mt-1 w-full rounded-2xl border border-outline-variant px-4 py-3" placeholder="Explain the issue clearly..." maxlength="2000"></textarea>
+          </label>
+          <div class="flex flex-wrap gap-3">
+            <button type="button" onclick="submitHumanSupportRequest()" id="hsSubmitBtn" class="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-white font-semibold"><span class="material-symbols-outlined" style="font-size:18px">send</span>Submit Support Request</button>
+            <button type="button" onclick="closeHumanSupportModal(); toggleAiChatPanel(true)" class="inline-flex items-center gap-2 rounded-full border border-outline-variant px-5 py-3 font-semibold text-on-surface">Continue with AI Assistant</button>
+          </div>
+        </div>
+        <div id="hsStatusView" class="hidden space-y-4">
+          <div class="rounded-2xl border border-outline-variant/60 p-4 bg-surface-container-low">
+            <div class="flex flex-wrap items-center justify-between gap-2"><div><div class="text-xs text-on-surface-variant">Support Request</div><div id="hsReqRef" class="font-mono font-bold text-on-surface"></div></div><span id="hsReqStatus" class="rounded-full px-3 py-1 text-xs font-bold bg-amber-100 text-amber-800">Waiting</span></div>
+            <div id="hsReqMeta" class="mt-3 text-sm text-on-surface-variant"></div>
+          </div>
+          <div id="hsWaitingBox" class="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900">Your request has been received. Please wait while a support agent becomes available.</div>
+          <div id="hsChatBox" class="hidden space-y-3">
+            <div class="flex items-center justify-between gap-2"><div class="font-semibold text-on-surface">Live Support Chat</div><button type="button" onclick="refreshHumanSupportChat()" class="text-sm text-primary font-semibold">Refresh</button></div>
+            <div id="hsChatMsgs" class="h-72 overflow-auto rounded-2xl border border-outline-variant/60 bg-surface-container-low p-3 space-y-2"></div>
+            <div class="flex gap-2"><input id="hsChatInput" class="flex-1 rounded-2xl border border-outline-variant px-4 py-3" placeholder="Type your message..." onkeydown="if(event.key==='Enter'){event.preventDefault(); sendHumanSupportMessage();}"/><button type="button" onclick="sendHumanSupportMessage()" class="rounded-2xl bg-primary px-4 py-3 text-white font-semibold">Send</button></div>
+          </div>
+          <div id="hsRatingBox" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50 p-4 space-y-3">
+            <div class="font-semibold text-emerald-900">How was your Customer Support experience?</div>
+            <div class="flex gap-2" id="hsStars"></div>
+            <textarea id="hsFeedback" rows="3" class="w-full rounded-2xl border border-emerald-200 px-4 py-3" placeholder="Optional feedback..."></textarea>
+            <label class="flex items-center gap-2 text-sm text-emerald-900"><input type="checkbox" id="hsIssueResolved" checked/> Issue was resolved</label>
+            <button type="button" onclick="submitHumanSupportRating()" class="rounded-full bg-emerald-700 px-5 py-3 text-white font-semibold">Submit Rating</button>
+          </div>
+          <div class="flex flex-wrap gap-3"><button type="button" onclick="refreshHumanSupportStatus()" class="rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold">Refresh Status</button><button type="button" onclick="newHumanSupportRequest()" class="rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold">New Request</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    const sb = window.__batziloSupabase;
+    let currentRequestId = null; let currentRating = 5; let pollTimer = null;
+    function msg(text,type){const el=document.getElementById('hsMsg'); if(!el) return; el.className='rounded-2xl px-4 py-3 text-sm '+(type==='error'?'bg-red-50 text-red-700 border border-red-200':'bg-emerald-50 text-emerald-800 border border-emerald-200'); el.textContent=text; el.classList.remove('hidden');}
+    function clearMsg(){const el=document.getElementById('hsMsg'); if(el){el.classList.add('hidden'); el.textContent='';}}
+    function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+    window.openHumanSupportModal = async function(){ clearMsg(); const m=document.getElementById('humanSupportModal'); m.classList.remove('hidden'); m.style.display='flex'; renderStars(); await refreshHumanSupportStatus(true); }
+    window.closeHumanSupportModal = function(){ const el=document.getElementById('humanSupportModal'); el.classList.add('hidden'); el.style.display='none'; if(pollTimer){clearInterval(pollTimer); pollTimer=null;} }
+    window.newHumanSupportRequest = function(){ currentRequestId=null; document.getElementById('hsCreateView').classList.remove('hidden'); document.getElementById('hsStatusView').classList.add('hidden'); document.getElementById('hsChatBox').classList.add('hidden'); document.getElementById('hsRatingBox').classList.add('hidden'); clearMsg(); }
+    function renderStars(){ const el=document.getElementById('hsStars'); if(!el) return; el.innerHTML=[1,2,3,4,5].map(n=>`<button type="button" onclick="window.__hsSetRating(${n})" style="font-size:28px;line-height:1;color:${n<=currentRating?'#F59E0B':'#CBD5E1'};background:none;border:0;padding:0">★</button>`).join(''); }
+    window.__hsSetRating=function(n){ currentRating=n; renderStars(); };
+    async function ensureAuth(){ if(!sb) throw new Error('Support service unavailable. Please refresh.'); const {data:{session}}=await sb.auth.getSession(); if(!session) throw new Error('Please log in to contact human support.'); return session; }
+    window.submitHumanSupportRequest = async function(){ clearMsg(); const btn=document.getElementById('hsSubmitBtn'); try{ btn.disabled=true; btn.textContent='Submitting...'; await ensureAuth(); const category=document.getElementById('hsCategory').value; const subject=document.getElementById('hsSubject').value.trim()||'Live support request'; const description=document.getElementById('hsDescription').value.trim(); if(!description) throw new Error('Please describe your issue.'); const {data,error}=await sb.rpc('create_support_request',{p_category:category,p_subject:subject,p_description:description,p_ai_context:{source:'ai_assistant_modal'}}); if(error) throw error; const req=data?.request||data; currentRequestId=req?.id; document.getElementById('hsCreateView').classList.add('hidden'); document.getElementById('hsStatusView').classList.remove('hidden'); msg('Support request submitted. A support agent will be notified.','ok'); await refreshHumanSupportStatus(); startPolling(); } catch(e){ msg(e.message||'Failed to submit support request.','error'); } finally { btn.disabled=false; btn.innerHTML='<span class="material-symbols-outlined" style="font-size:18px">send</span>Submit Support Request'; } };
+    function statusLabel(s){ return ({submitted:'Request Submitted',waiting:'Waiting for Support Agent',assigned:'Agent Assigned',connected:'Connected',in_conversation:'In Conversation',waiting_for_user:'Waiting for User',resolved:'Resolved',closed:'Closed',rejected:'Rejected',cancelled:'Cancelled'})[s]||s||'Unknown'; }
+    window.refreshHumanSupportStatus = async function(silent){ if(!sb) return; try{ const {data:{session}}=await sb.auth.getSession(); if(!session){ if(!silent) msg('Please log in to contact human support.','error'); return;} if(!currentRequestId){ const {data,error}=await sb.rpc('get_my_support_requests'); if(error) throw error; const items=data?.items||[]; const active=items.find(r=>!['closed','cancelled'].includes(r.status))||items[0]; if(active) currentRequestId=active.id; else { if(!silent){} return; } } await loadRequest(currentRequestId); } catch(e){ if(!silent) msg(e.message||'Failed to load support status.','error'); } };
+    async function loadRequest(requestId){ const {data,error}=await sb.rpc('get_support_conversation',{p_request_id:requestId}); if(error) throw error; const req=data?.request||{}; const msgs=data?.messages||[]; currentRequestId=req.id||requestId; document.getElementById('hsCreateView').classList.add('hidden'); document.getElementById('hsStatusView').classList.remove('hidden'); document.getElementById('hsReqRef').textContent=req.reference_code||req.id||'-'; const st=document.getElementById('hsReqStatus'); st.textContent=statusLabel(req.status); st.className='rounded-full px-3 py-1 text-xs font-bold '+(req.status==='resolved'?'bg-emerald-100 text-emerald-800':(req.status==='rejected'?'bg-red-100 text-red-700':'bg-amber-100 text-amber-800')); document.getElementById('hsReqMeta').textContent=(req.subject||'Support request')+' • '+(req.category||'general')+(req.created_at?' • '+new Date(req.created_at).toLocaleString():''); const waitingBox=document.getElementById('hsWaitingBox'); const chatBox=document.getElementById('hsChatBox'); const ratingBox=document.getElementById('hsRatingBox'); if(['waiting','submitted'].includes(req.status)){ waitingBox.classList.remove('hidden'); waitingBox.textContent='Your request has been received. Please wait while a support agent becomes available.'; chatBox.classList.add('hidden'); ratingBox.classList.add('hidden'); } else if(req.status==='rejected'){ waitingBox.classList.remove('hidden'); waitingBox.textContent='Your request was rejected. '+(req.rejection_reason?('Reason: '+req.rejection_reason):'')+' You can submit a new request.'; chatBox.classList.add('hidden'); ratingBox.classList.add('hidden'); } else { waitingBox.classList.add('hidden'); chatBox.classList.remove('hidden'); renderMessages(msgs); if(req.status==='resolved') ratingBox.classList.remove('hidden'); else ratingBox.classList.add('hidden'); } }
+    function renderMessages(msgs){ const box=document.getElementById('hsChatMsgs'); if(!box) return; if(!msgs.length){ box.innerHTML='<div class="text-sm text-on-surface-variant">Connected. You can start messaging the support agent.</div>'; return; } box.innerHTML=msgs.map(m=>{ const mine=m.sender_role==='user'; const sys=m.sender_role==='system'; if(sys) return `<div class="text-center text-xs text-on-surface-variant py-1">${esc(m.message)}</div>`; return `<div class="flex ${mine?'justify-end':'justify-start'}"><div class="max-w-[85%] rounded-2xl px-3 py-2 text-sm ${mine?'bg-primary text-white':'bg-white border border-outline-variant/60 text-on-surface'}"><div class="text-[11px] opacity-75 mb-1">${mine?'You':'Support Agent'} • ${m.created_at?new Date(m.created_at).toLocaleTimeString():''}</div><div class="whitespace-pre-wrap">${esc(m.message)}</div></div></div>`; }).join(''); box.scrollTop=box.scrollHeight; }
+    window.refreshHumanSupportChat = async function(){ if(currentRequestId) await loadRequest(currentRequestId); };
+    window.sendHumanSupportMessage = async function(){ const input=document.getElementById('hsChatInput'); const text=(input?.value||'').trim(); if(!text||!currentRequestId) return; try{ await ensureAuth(); const {error}=await sb.rpc('post_support_chat_message',{p_request_id:currentRequestId,p_message:text}); if(error) throw error; input.value=''; await loadRequest(currentRequestId); } catch(e){ msg(e.message||'Failed to send message.','error'); } };
+    window.submitHumanSupportRating = async function(){ if(!currentRequestId) return; try{ await ensureAuth(); const feedback=document.getElementById('hsFeedback').value.trim(); const issueResolved=document.getElementById('hsIssueResolved').checked; const {error}=await sb.rpc('submit_support_rating',{p_request_id:currentRequestId,p_rating:currentRating,p_feedback:feedback,p_issue_resolved:issueResolved}); if(error) throw error; msg('Thank you. Your rating was submitted.','ok'); document.getElementById('hsRatingBox').classList.add('hidden'); } catch(e){ msg(e.message||'Failed to submit rating.','error'); } };
+    function startPolling(){ if(pollTimer) clearInterval(pollTimer); pollTimer=setInterval(()=>{ if(currentRequestId && !document.getElementById('humanSupportModal').classList.contains('hidden')) loadRequest(currentRequestId).catch(()=>{}); }, 5000); }
+  })();
+  </script>
 </body></html>
+

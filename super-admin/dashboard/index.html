@@ -219,7 +219,8 @@
       <button class="nav-btn" data-page="warnings"><span class="material-symbols-outlined">warning</span>Warnings / Penalties</button>
       <button class="nav-btn" data-page="restrictions"><span class="material-symbols-outlined">block</span>Restrictions</button>
       <div class="nav-group">Support</div>
-      <button class="nav-btn" data-page="tickets"><span class="material-symbols-outlined">support_agent</span>Support Tickets <span id="navTicketsBadge" style="margin-left:auto;background:#EF4444;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;min-width:20px;text-align:center">0</span></button>
+      <button class="nav-btn" data-page="supportQueue"><span class="material-symbols-outlined">support_agent</span>Incoming Requests <span id="navSupportReqBadge" style="margin-left:auto;background:#EF4444;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;min-width:20px;text-align:center">0</span></button>
+      <button class="nav-btn" data-page="tickets"><span class="material-symbols-outlined">confirmation_number</span>Support Tickets <span id="navTicketsBadge" style="margin-left:auto;background:#4F46E5;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;min-width:20px;text-align:center">0</span></button>
       <button class="nav-btn" data-page="submissions"><span class="material-symbols-outlined">inbox</span>Form Submissions</button>
       <button class="nav-btn" data-page="notifications"><span class="material-symbols-outlined">notifications</span>Notifications</button>
       <div class="nav-group">System</div>
@@ -383,6 +384,19 @@
             </div>
             <div class="table-wrap"><table><thead><tr><th>User</th><th>Type</th><th>Active</th><th>Reason</th><th>Created</th></tr></thead><tbody id="restrictionsTbody"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody></table></div>
           </div>
+        </section>
+
+        <section id="page-supportQueue" class="section">
+          <div class="card panel">
+            <div class="panel-head"><div><h2>Incoming Human Support Requests</h2><p>Real user requests from AI Assistant. Accept to connect, reject with reason.</p></div>
+              <div class="toolbar">
+                <select id="supportReqStatus" class="select"><option value="all">All</option><option value="waiting">Waiting</option><option value="connected">Connected</option><option value="in_conversation">In conversation</option><option value="resolved">Resolved</option><option value="rejected">Rejected</option></select>
+                <button class="btn" onclick="loadSupportQueue()">Refresh</button>
+              </div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Reference</th><th>User</th><th>Category</th><th>Issue</th><th>Status</th><th>Requested</th><th>Action</th></tr></thead><tbody id="supportQueueTbody"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody></table></div>
+          </div>
+          <div id="supportChatWrap" class="card detail hidden"></div>
         </section>
 
         <section id="page-tickets" class="section">
@@ -592,7 +606,8 @@
       state.page = page;
       document.querySelectorAll('.nav-btn[data-page]').forEach(b=>b.classList.toggle('active', b.dataset.page===page));
       document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active', s.id==='page-'+page));
-      const titles = {dashboard:['Dashboard','Live operations & moderation command center.'],users:['User Management','Search users, inspect status, and take audited moderation actions.'],teams:['Teams','Review and archive teams.'],reports:['Reports','Player/team reports and moderation records.'],appeals:['Appeals','Review and decide appeals.'],suspensions:['Suspensions','Active and historical suspensions.'],warnings:['Warnings / Penalties','Warnings and penalty records.'],restrictions:['Restrictions','Account restrictions.'],tickets:['Support Tickets','Support ticket queue and replies.'],submissions:['Form Submissions','Website form submissions stored in DB.'],notifications:['Notifications','Notification records.'],audit:['Audit Logs','Server-recorded admin activity.'],admins:['Roles & Admins','Admin role assignments.'],ai:['AI Assistant','Search users and view real database records. AI analysis is optional when a server provider is configured.'],settings:['System / API Config','Non-secret settings and API metadata.']};
+      const titles = {dashboard:['Dashboard','Live operations & moderation command center.'],users:['User Management','Search users, inspect status, and take audited moderation actions.'],teams:['Teams','Review and archive teams.'],reports:['Reports','Player/team reports and moderation records.'],appeals:['Appeals','Review and decide appeals.'],suspensions:['Suspensions','Active and historical suspensions.'],warnings:['Warnings / Penalties','Warnings and penalty records.'],restrictions:['Restrictions','Account restrictions.'],supportQueue:['Incoming Requests','Real human support requests from users.'],
+tickets:['Support Tickets','Support ticket queue and replies.'],submissions:['Form Submissions','Website form submissions stored in DB.'],notifications:['Notifications','Notification records.'],audit:['Audit Logs','Server-recorded admin activity.'],admins:['Roles & Admins','Admin role assignments.'],ai:['AI Assistant','Search users and view real database records. AI analysis is optional when a server provider is configured.'],supportQueue:['Incoming Requests','Real human support requests from users.'], settings:['System / API Config','Non-secret settings and API metadata.']};
       const t=titles[page]||[page,'']; document.getElementById('pageTitle').textContent=t[0]; document.getElementById('pageSub').textContent=t[1];
       const robot = document.getElementById('aiRobotBtn');
       if (robot) { const show = page === 'dashboard'; robot.classList.toggle('hidden', !show); robot.style.display = show ? 'inline-flex' : 'none'; }
@@ -628,7 +643,8 @@
 
     const pageLoaders = {
       dashboard: loadDashboard, users: loadUsers, teams: loadTeams, reports: loadReports, appeals: loadAppeals,
-      suspensions: loadSuspensions, warnings: loadPenalties, restrictions: loadRestrictions, tickets: loadTickets,
+      suspensions: loadSuspensions, warnings: loadPenalties, restrictions: loadRestrictions, supportQueue: loadSupportQueue,
+      tickets: loadTickets,
       submissions: loadSubmissions, notifications: loadNotifications, audit: loadAudit, admins: loadAdmins, settings: loadSettings
     };
     const pageLoadingConfig = {
@@ -640,7 +656,8 @@
       suspensions: ['suspTbody',6,'Loading suspensions...'],
       warnings: ['penaltiesTbody',5,'Loading warnings/penalties...'],
       restrictions: ['restrictionsTbody',5,'Loading restrictions...'],
-      tickets: ['ticketsTbody',6,'Loading support tickets...'],
+      supportQueue: ['supportQueueTbody',7,'Loading support requests...'],
+tickets: ['ticketsTbody',6,'Loading support tickets...'],
       submissions: ['submissionsTbody',6,'Loading form submissions...'],
       notifications: ['notificationsTbody',4,'Loading notifications...'],
       audit: ['auditTbody',5,'Loading audit logs...'],
@@ -1060,6 +1077,72 @@
       const res = await rpc('admin_list_restrictions', { p_active, p_search:document.getElementById('restrictionSearch').value.trim(), p_page:1, p_page_size:50 });
       const items=res.items||[];
       document.getElementById('restrictionsTbody').innerHTML = items.length ? items.map(r=>`<tr><td>${esc(r.display_name||'-')}<div class="muted mono">${esc(r.cricket_user_id||r.user_id||'')}</div></td><td>${esc(r.restriction_type)}</td><td>${r.is_active?badge('active'):badge('inactive')}</td><td>${esc(r.reason||'-')}</td><td>${esc(fmtDate(r.created_at))}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">No restrictions found.</td></tr>';
+    }
+
+    async function loadSupportQueue(){
+      const status = document.getElementById('supportReqStatus').value;
+      const res = await rpc('admin_list_support_requests', { p_status: status });
+      const items = res.items || [];
+      const waiting = items.filter(r=>r.status==='waiting' || r.status==='submitted').length;
+      const badge = document.getElementById('navSupportReqBadge'); if (badge) badge.textContent = String(waiting);
+      document.getElementById('supportQueueTbody').innerHTML = items.length ? items.map(r=>`<tr>
+        <td class="mono">${esc(r.reference_code||r.id)}</td>
+        <td><div style="font-weight:700">${esc(r.display_name||'User')}</div><div class="muted mono">${esc(r.email||r.user_id||'')}</div></td>
+        <td>${esc(r.category||'-')}</td>
+        <td><div style="font-weight:600">${esc(r.subject||'-')}</div><div class="muted" style="font-size:12px">${esc((r.description||'').slice(0,90))}</div></td>
+        <td>${badge(r.status)}</td>
+        <td>${esc(fmtDate(r.requested_at))}</td>
+        <td><div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${(r.status==='waiting'||r.status==='submitted') ? `<button class="btn sm ok" onclick="acceptSupportRequest('${esc(r.id)}')">Accept</button><button class="btn sm danger" onclick="rejectSupportRequest('${esc(r.id)}')">Reject</button>` : ''}
+          ${(r.status==='connected'||r.status==='in_conversation'||r.status==='resolved') ? `<button class="btn sm primary" onclick="openSupportChat('${esc(r.id)}')">Open Chat</button>` : ''}
+          ${r.status==='in_conversation' ? `<button class="btn sm" onclick="resolveSupportRequest('${esc(r.id)}')">Resolve</button>` : ''}
+        </div></td>
+      </tr>`).join('') : '<tr><td colspan="7" class="empty">No support requests found.</td></tr>';
+    }
+    async function acceptSupportRequest(id){
+      try { await rpc('admin_accept_support_request', { p_request_id: id }); showGlobal('Request accepted. Chat is ready.', 'ok'); loadSupportQueue(); openSupportChat(id); }
+      catch(e){ showGlobal(e.message||'Failed to accept request.'); }
+    }
+    async function rejectSupportRequest(id){
+      const reason = prompt('Reason for rejection (required):');
+      if(!reason || !reason.trim()) return;
+      try { await rpc('admin_reject_support_request', { p_request_id: id, p_reason: reason.trim() }); showGlobal('Request rejected.', 'ok'); loadSupportQueue(); }
+      catch(e){ showGlobal(e.message||'Failed to reject request.'); }
+    }
+    async function openSupportChat(requestId){
+      const wrap = document.getElementById('supportChatWrap');
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = '<div class="loading-wrap"><span class="spinner"></span><span>Loading conversation...</span></div>';
+      try {
+        const data = await rpc('get_support_conversation', { p_request_id: requestId });
+        const req = data.request || {};
+        const msgs = data.messages || [];
+        wrap.innerHTML = `
+          <div class="panel-head"><div><h2>Support Chat ${esc(req.reference_code||'')}</h2><p>${esc(req.display_name||'User')} â€¢ ${badge(req.status||'')} â€¢ ${esc(req.subject||'')}</p></div>
+          <div class="toolbar"><button class="btn sm" onclick="openSupportChat('${esc(requestId)}')">Refresh</button>${req.status!=='resolved'&&req.status!=='closed'?`<button class="btn sm ok" onclick="resolveSupportRequest('${esc(requestId)}')">Resolve</button>`:''}</div></div>
+          <div id="supportChatMsgs" style="max-height:360px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:8px 0;margin-bottom:12px">
+            ${msgs.length ? msgs.map(m=>`<div style="max-width:80%;padding:10px 12px;border-radius:14px;${m.sender_role==='agent'?'align-self:flex-end;background:#DBEAFE;color:#1E3A8A':m.sender_role==='system'?'align-self:center;background:#F1F5F9;color:#475569':'align-self:flex-start;background:#F8FAFC;border:1px solid var(--line)'}"><div style="font-size:11px;opacity:.8;margin-bottom:4px">${esc(m.sender_role)} â€¢ ${esc(fmtDate(m.created_at))}</div><div style="white-space:pre-wrap">${esc(m.message)}</div></div>`).join('') : '<div class="empty">No messages yet.</div>'}
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <input id="supportChatInput" class="input" style="flex:1;min-width:220px" placeholder="Type a reply to the user..." onkeydown="if(event.key==='Enter'){event.preventDefault(); sendSupportChatMessage('${esc(requestId)}');}" />
+            <button class="btn primary" onclick="sendSupportChatMessage('${esc(requestId)}')">Send</button>
+          </div>`;
+        const box = document.getElementById('supportChatMsgs'); if(box) box.scrollTop = box.scrollHeight;
+      } catch(e) {
+        wrap.innerHTML = `<div class="err-box"><span>${esc(e.message||'Failed to load conversation.')}</span><button class="btn sm" onclick="openSupportChat('${esc(requestId)}')">Retry</button></div>`;
+      }
+    }
+    async function sendSupportChatMessage(requestId){
+      const input = document.getElementById('supportChatInput');
+      const msg = (input?.value||'').trim();
+      if(!msg) return;
+      try { await rpc('post_support_chat_message', { p_request_id: requestId, p_message: msg }); input.value=''; openSupportChat(requestId); }
+      catch(e){ showGlobal(e.message||'Failed to send message.'); }
+    }
+    async function resolveSupportRequest(requestId){
+      const summary = prompt('Resolution summary (optional):') || '';
+      try { await rpc('resolve_support_request', { p_request_id: requestId, p_summary: summary }); showGlobal('Request resolved.', 'ok'); loadSupportQueue(); openSupportChat(requestId); }
+      catch(e){ showGlobal(e.message||'Failed to resolve request.'); }
     }
 
     async function loadTickets(){
