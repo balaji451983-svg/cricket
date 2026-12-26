@@ -40,7 +40,8 @@
     .content{padding:24px;display:flex;flex-direction:column;gap:20px;min-width:0}
     .grid{display:grid;gap:16px}.grid.stats{grid-template-columns:repeat(5,minmax(0,1fr))}
     .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
-    .stat{padding:18px}.stat .label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}.stat .value{margin-top:8px;font-size:30px;font-weight:800}.stat .sub{margin-top:6px;font-size:12px;color:var(--muted)}
+    .stat{padding:18px;transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease}.stat:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(15,23,42,.10)}.stat .label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}.stat .value{margin-top:8px;font-size:30px;font-weight:800}.stat .sub{margin-top:6px;font-size:12px;color:var(--muted)}
+    .stat.active-kpi{border-color:#4F46E5;box-shadow:0 0 0 2px rgba(79,70,229,.12),0 10px 28px rgba(79,70,229,.12)}
     .panel{padding:18px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}.panel-head h2{margin:0;font-size:16px;font-weight:800}.panel-head p{margin:4px 0 0;font-size:13px;color:var(--muted)}
     .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
     .input,.select,textarea.input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);min-height:42px}
@@ -202,7 +203,7 @@
       <button class="nav-btn" data-page="warnings"><span class="material-symbols-outlined">warning</span>Warnings / Penalties</button>
       <button class="nav-btn" data-page="restrictions"><span class="material-symbols-outlined">block</span>Restrictions</button>
       <div class="nav-group">Support</div>
-      <button class="nav-btn" data-page="tickets"><span class="material-symbols-outlined">support_agent</span>Support Tickets</button>
+      <button class="nav-btn" data-page="tickets"><span class="material-symbols-outlined">support_agent</span>Support Tickets <span id="navTicketsBadge" style="margin-left:auto;background:#EF4444;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;min-width:20px;text-align:center">0</span></button>
       <button class="nav-btn" data-page="submissions"><span class="material-symbols-outlined">inbox</span>Form Submissions</button>
       <button class="nav-btn" data-page="notifications"><span class="material-symbols-outlined">notifications</span>Notifications</button>
       <div class="nav-group">System</div>
@@ -256,7 +257,7 @@
           <div class="split">
             <div class="card panel">
               <div class="panel-head"><div><h2>Recent Form Submissions</h2><p>Latest website/support submissions stored in the database.</p></div><button class="btn sm" onclick="loadDashboard()">Refresh</button></div>
-              <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Type</th><th>Subject</th><th>Status</th><th>Created</th></tr></thead><tbody id="dashSubmissions"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody></table></div>
+              <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Type</th><th>Subject</th><th>Status</th><th>Created</th><th>Action</th></tr></thead><tbody id="dashSubmissions"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody></table></div>
             </div>
             <div class="card panel">
               <div class="panel-head"><div><h2>Recent Moderation Activity</h2><p>Latest admin/moderation audit actions.</p></div></div>
@@ -519,7 +520,7 @@
       if (cfg) setLoading(cfg[0], cfg[1], cfg[2]);
       if (page === 'dashboard') {
         const stats = document.getElementById('statsGrid'); if(stats) stats.innerHTML = `<div class="card stat"><div class="loading-wrap"><span class="spinner"></span><span>Loading dashboard analytics...</span></div></div>`;
-        setLoading('dashSubmissions',5,'Loading recent submissions...');
+        setLoading('dashSubmissions',6,'Loading recent submissions...');
         setLoading('dashActivity',3,'Loading recent activity...');
       }
       try {
@@ -535,13 +536,13 @@
         }
         if (page === 'dashboard') {
           const stats = document.getElementById('statsGrid'); if(stats) stats.innerHTML = `<div class="card stat"><div class="err-box"><span>${esc(msg)}</span><button class="btn sm" onclick="loadPage('dashboard')">Retry</button></div></div>`;
-          document.getElementById('dashSubmissions').innerHTML = errorRow(5, msg, "() => loadPage('dashboard')");
+          document.getElementById('dashSubmissions').innerHTML = errorRow(6, msg, "() => loadPage('dashboard')");
           document.getElementById('dashActivity').innerHTML = errorRow(3, msg, "() => loadPage('dashboard')");
         }
       }
     }
 
-    function statCard(label,value,sub){ return `<div class="card stat"><div class="label">${esc(label)}</div><div class="value">${esc(value)}</div><div class="sub">${esc(sub||'')}</div></div>`; }
+    function statCard(label,value,sub,onclick=''){ const click = onclick ? `onclick="${onclick}" style="cursor:pointer"` : ''; return `<div class="card stat" ${click}><div class="label">${esc(label)}</div><div class="value">${esc(value)}</div><div class="sub">${esc(sub||'')}</div></div>`; }
     function renderDonut(containerId, parts, title){
       const el = document.getElementById(containerId); if(!el) return;
       const total = parts.reduce((s,p)=>s + (Number(p.value)||0), 0);
@@ -582,18 +583,20 @@
     async function loadDashboard(){
       const d = await rpc('admin_dashboard_stats', {});
       const cards = [
-        ['Total Users', d.total_users, 'All profiles'],
-        ['Active Users', d.active_users, 'No active suspension/deactivation'],
-        ['Suspended', d.suspended_users, 'Active temporary suspensions'],
-        ['Permanent Bans', d.permanently_banned_users, 'Permanent restrictions'],
-        ['Deactivated', d.deactivated_users, 'Admin deactivated accounts'],
-        ['Pending Appeals', d.pending_appeals, 'Need review'],
-        ['Open Tickets', d.open_support_tickets, 'Support queue'],
-        ['Pending Reports', d.pending_reports, 'Player/team reports pending'],
-        ['Total Teams', d.total_teams, 'Not archived'],
-        ['Form Submissions', d.pending_form_submissions, 'Submitted / pending review']
+        ['Total Users', d.total_users, 'All profiles', "setPage('users')"],
+        ['Active Users', d.active_users, 'No active suspension/deactivation', "setPage('users')"],
+        ['Suspended', d.suspended_users, 'Active temporary suspensions', "setPage('suspensions')"],
+        ['Permanent Bans', d.permanently_banned_users, 'Permanent restrictions', "setPage('suspensions')"],
+        ['Deactivated', d.deactivated_users, 'Admin deactivated accounts', "setPage('users')"],
+        ['Pending Appeals', d.pending_appeals, 'Need review', "setPage('appeals')"],
+        ['Open Tickets', d.open_support_tickets, 'Support queue', "setPage('tickets')"],
+        ['Pending Reports', d.pending_reports, 'Player/team reports pending', "setPage('reports')"],
+        ['Total Teams', d.total_teams, 'Not archived', "setPage('teams')"],
+        ['Form Submissions', d.pending_form_submissions, 'Submitted / pending review', "setPage('submissions')"]
       ];
-      document.getElementById('statsGrid').innerHTML = cards.map(c=>statCard(c[0],c[1],c[2])).join('');
+      document.getElementById('statsGrid').innerHTML = cards.map((c,i)=>statCard(c[0],c[1],c[2],c[3]).replace('class="card stat"','class="card stat'+(i===0?' active-kpi':'')+'"')).join('');
+      const tBadge=document.getElementById('navTicketsBadge'); if(tBadge) tBadge.textContent = String(d.open_support_tickets||0);
+      const sBadge=document.getElementById('navSubsBadge'); if(sBadge) sBadge.textContent = String(d.pending_form_submissions||0);
 
       renderDonut('chartUsers', [
         {label:'Active', value:Number(d.active_users||0), color:'#4F46E5'},
@@ -610,9 +613,10 @@
       renderTrend('chartTrend', d.series || []);
 
       const subs = Array.isArray(d.recent_submissions)?d.recent_submissions:[];
-      document.getElementById('dashSubmissions').innerHTML = subs.length ? subs.map(s=>`<tr><td class="mono">${esc(s.reference_code)}</td><td>${esc(s.form_type)}</td><td>${esc(s.subject)}</td><td>${badge(s.status)}</td><td>${esc(fmtDate(s.created_at))}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">No submissions yet.</td></tr>';
+      document.getElementById('dashSubmissions').innerHTML = subs.length ? subs.map(s=>`<tr><td class="mono">${esc(s.reference_code)}</td><td>${esc(s.form_type)}</td><td>${esc(s.subject)}</td><td>${badge(s.status)}</td><td>${esc(fmtDate(s.created_at))}</td><td><button class="btn sm primary" onclick="setPage('submissions')">Open</button></td></tr>`).join('') : '<tr><td colspan="6" class="empty">No submissions yet.</td></tr>';
       const acts = Array.isArray(d.recent_moderation)?d.recent_moderation:[];
-      document.getElementById('dashActivity').innerHTML = acts.length ? acts.map(a=>`<tr><td>${esc(a.action)}</td><td class="mono">${esc((a.target_user_id||'').slice(0,8))}${a.target_user_id?'...':''}</td><td>${esc(fmtDate(a.created_at))}</td></tr>`).join('') : '<tr><td colspan="3" class="empty">No recent activity.</td></tr>';
+      const actionLabel = (a)=>{ const m={message_report_submitted:'Message Report Submitted',team_report_submitted:'Team Report Submitted',player_report_submitted:'Player Report Submitted',cooldown_updated:'Cooldown Updated',admin_bootstrap_sql:'Admin Bootstrap',admin_login:'Admin Login'}; return m[a] || String(a||'-').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()); };
+      document.getElementById('dashActivity').innerHTML = acts.length ? acts.map(a=>`<tr><td style="font-weight:700">${esc(actionLabel(a.action))}</td><td class="mono">${esc((a.target_user_id||'').slice(0,8))}${a.target_user_id?'...':'-'}</td><td>${esc(fmtDate(a.created_at))}</td></tr>`).join('') : '<tr><td colspan="3" class="empty">No recent activity.</td></tr>';
     }
     // user list
     async function loadUsers(){
