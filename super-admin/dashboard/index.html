@@ -378,7 +378,7 @@
 
         <section id="page-reports" class="section">
           <div class="card panel" style="background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
-            <div class="panel-head"><div><h2>Reports & AI Moderation</h2><p>Player/team reports and chat moderation records.</p></div>
+            <div class="panel-head"><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">Moderation</div><h2 style="margin:0">Reports & AI Moderation</h2><p class="muted" style="margin:0;font-size:13px">Player/team reports and chat moderation records.</p></div>
               <div class="toolbar">
                 <select id="reportKind" class="select"><option value="all">All kinds</option><option value="player">Player</option><option value="team">Team</option><option value="chat_violation">Chat violation</option></select>
                 <select id="reportStatus" class="select"><option value="all">All statuses</option><option value="pending">Pending</option><option value="reviewed">Reviewed</option><option value="resolved">Resolved</option><option value="dismissed">Dismissed</option><option value="warning">Warning</option><option value="blocked">Blocked</option></select>
@@ -392,7 +392,7 @@
 
         <section id="page-appeals" class="section">
           <div class="card panel" style="background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
-            <div class="panel-head"><div><h2>Appeals</h2><p>Review and decide user appeals. Decisions are audited.</p></div>
+            <div class="panel-head"><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">Moderation</div><h2 style="margin:0">Appeals</h2><p class="muted" style="margin:0;font-size:13px">Review and decide user appeals. Decisions are audited.</p></div>
               <div class="toolbar"><select id="appealStatus" class="select"><option value="all">All</option><option value="Submitted">Submitted</option><option value="Under Review">Under Review</option><option value="Approved">Approved</option><option value="Rejected">Rejected</option></select><input id="appealSearch" class="input" placeholder="Search ref/user" /><button class="btn" onclick="loadAppeals()">Filter</button></div>
             </div>
             <div class="table-wrap"><table><thead><tr><th>Reference</th><th>User</th><th>Status</th><th>Reason</th><th>Submitted</th><th>Action</th></tr></thead><tbody id="appealsTbody"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody></table></div>
@@ -401,7 +401,7 @@
 
         <section id="page-suspensions" class="section">
           <div class="card panel" style="background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
-            <div class="panel-head"><div><h2>Suspensions</h2><p>Active and historical suspensions.</p></div>
+            <div class="panel-head"><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">Moderation</div><h2 style="margin:0">Suspensions</h2><p class="muted" style="margin:0;font-size:13px">Active and historical suspensions.</p></div>
               <div class="toolbar"><select id="suspStatus" class="select"><option value="all">All</option><option value="active">Active</option><option value="expired">Expired</option><option value="revoked">Revoked</option></select><input id="suspSearch" class="input" placeholder="Search ref/user/reason" /><button class="btn" onclick="loadSuspensions()">Filter</button></div>
             </div>
             <div class="table-wrap"><table><thead><tr><th>Reference</th><th>User</th><th>Reason</th><th>Duration</th><th>Status</th><th>Ends</th></tr></thead><tbody id="suspTbody"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody></table></div>
@@ -410,7 +410,7 @@
 
         <section id="page-warnings" class="section">
           <div class="card panel" style="background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
-            <div class="panel-head"><div><h2>Warnings & Penalties</h2><p>Warning/penalty records (including legacy warnings/suspensions).</p></div>
+            <div class="panel-head"><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">Warnings & Penalties</div><h2 style="margin:0">Warnings & Penalties</h2><p class="muted" style="margin:0;font-size:13px">Warning/penalty records (including legacy warnings/suspensions).</p></div>
               <div class="toolbar"><select id="penaltyType" class="select"><option value="all">All</option><option value="warning">Warning</option><option value="suspension">Suspension</option><option value="permanent_ban">Permanent ban</option></select><input id="penaltySearch" class="input" placeholder="Search user/reason" /><button class="btn" onclick="loadPenalties()">Filter</button></div>
             </div>
             <div class="table-wrap"><table><thead><tr><th>User</th><th>Type</th><th>Status</th><th>Reason</th><th>Created</th></tr></thead><tbody id="penaltiesTbody"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody></table></div>
@@ -419,7 +419,7 @@
 
         <section id="page-restrictions" class="section">
           <div class="card panel" style="background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
-            <div class="panel-head"><div><h2>Account Restrictions</h2><p>Granular account restrictions and blocks.</p></div>
+            <div class="panel-head"><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">Account Restrictions</div><h2 style="margin:0">Account Restrictions</h2><p class="muted" style="margin:0;font-size:13px">Granular account restrictions and blocks.</p></div>
               <div class="toolbar"><select id="restrictionActive" class="select"><option value="">All</option><option value="true">Active</option><option value="false">Inactive</option></select><input id="restrictionSearch" class="input" placeholder="Search user/type/reason" /><button class="btn" onclick="loadRestrictions()">Filter</button></div>
             </div>
             <div class="table-wrap"><table><thead><tr><th>User</th><th>Type</th><th>Active</th><th>Reason</th><th>Created</th></tr></thead><tbody id="restrictionsTbody"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody></table></div>
@@ -430,7 +430,7 @@
           <div class="card panel" style="margin-bottom:16px;background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
             <div class="panel-head" style="align-items:flex-start">
               <div>
-                <div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">BATZILO Live Support</div>
+                <div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">Live Support</div>
                 <h2 style="margin:0 0 6px">Customer Support Workspace</h2>
                 <p style="margin:0">Manage live human support requests, chat with users, resolve issues, and review ratings. Real data from Supabase.</p>
               </div>
@@ -545,7 +545,7 @@
 
         <section id="page-audit" class="section">
           <div class="card panel" style="margin-bottom:16px;background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
-            <div class="panel-head" style="margin-bottom:0"><div><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">System</div><h2>Audit Logs</h2><p>Track admin actions and moderation history.</p></div></div>
+            <div class="panel-head" style="margin-bottom:0"><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">Audit Logs</div><h2 style="margin:0">Audit Logs</h2><p>Track admin actions and moderation history.</p></div></div>
           </div>
           <div class="card panel">
             <div class="panel-head"><div><h2>Activity Trail</h2><p>Admin/moderation activity trail (server-recorded).</p></div>
@@ -557,7 +557,7 @@
 
         <section id="page-admins" class="section">
           <div class="card panel" style="background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
-            <div class="panel-head"><div><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">System</div><h2>Admin Roles & Access</h2><p>Super Admin can assign admin roles. Roles are enforced server-side.</p></div>
+            <div class="panel-head"><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">Super Admin</div><h2 style="margin:0">Admin Roles & Access</h2><p>Super Admin can assign admin roles. Roles are enforced server-side.</p></div>
               <div class="toolbar"><button class="btn" onclick="loadAdmins()">Refresh</button></div>
             </div>
             <div id="adminRoleMsg" class="msg info" style="margin-bottom:12px">Single-admin mode is enforced by the database: only one active Super Admin account is allowed. Attempts to create/activate additional admins are blocked server-side and audited.</div>
@@ -575,7 +575,7 @@
 
         <section id="page-ai" class="section">
           <div class="card panel" style="margin-bottom:16px;background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
-            <div class="panel-head" style="margin-bottom:0"><div><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">System</div><h2>AI Assistant</h2><p>Admin AI tools and configuration.</p></div></div>
+            <div class="panel-head" style="margin-bottom:0"><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">AI Assistant</div><h2 style="margin:0">AI Assistant</h2><p>Admin AI tools and configuration.</p></div></div>
           </div>
           <div class="card panel" style="padding:0;overflow:hidden">
             <div style="padding:20px 20px 0">
@@ -639,7 +639,7 @@
 
         <section id="page-security" class="section">
           <div class="card panel" style="margin-bottom:16px;background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
-            <div class="panel-head" style="margin-bottom:0"><div><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">System</div><h2>Security & Backend</h2><p>Read-only overview of how the admin panel is secured. No secrets are exposed.</p></div></div>
+            <div class="panel-head" style="margin-bottom:0"><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">Security & Backend</div><h2 style="margin:0">Security & Backend</h2><p>Read-only overview of how the admin panel is secured. No secrets are exposed.</p></div></div>
           </div>
           <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
             <div class="card panel"><div class="panel-head"><div><h2>Authentication</h2><p>Admin access control</p></div></div>
