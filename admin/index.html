@@ -419,7 +419,7 @@
 
         <section id="page-restrictions" class="section">
           <div class="card panel" style="background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
-            <div class="panel-head"><div><h2>Account Restrictions</h2><p>Granular account restrictions and blocks.</p></div>
+            <div class="panel-head"><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">Account Restrictions</div><h2 style="margin:0">Account Restrictions</h2><p class="muted" style="margin:0;font-size:13px">Granular account restrictions and blocks.</p></div>
               <div class="toolbar"><select id="restrictionActive" class="select"><option value="">All</option><option value="true">Active</option><option value="false">Inactive</option></select><input id="restrictionSearch" class="input" placeholder="Search user/type/reason" /><button class="btn" onclick="loadRestrictions()">Filter</button></div>
             </div>
             <div class="table-wrap"><table><thead><tr><th>User</th><th>Type</th><th>Active</th><th>Reason</th><th>Created</th></tr></thead><tbody id="restrictionsTbody"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody></table></div>
