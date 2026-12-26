@@ -219,7 +219,7 @@
       <div class="topbar">
         <div class="topbar-left">
           <button id="mobileNavBtn" class="btn sm mobile-nav-btn" type="button" onclick="toggleSidebar()" aria-label="Open menu"><span class="material-symbols-outlined">menu</span></button>
-          <div><h2 id="pageTitle" class="page-title">Dashboard</h2><div id="pageSub" class="muted" style="font-size:13px">Real-time moderation and operations overview.</div></div>
+          <div><h2 id="pageTitle" class="page-title">Dashboard</h2><div id="pageSub" class="muted" style="font-size:13px">Live operations & moderation command center.</div></div>
         </div>
         <div class="topbar-right">
           <select id="themeSelect" class="select" style="min-height:36px;padding:6px 10px" title="Theme">
@@ -227,7 +227,7 @@
             <option value="dark">Dark</option>
             <option value="night">Night</option>
           </select>
-          <span id="envPill" class="pill"><span class="material-symbols-outlined" style="font-size:16px">verified_user</span>Server-verified access</span>
+          <span id="envPill" class="pill" style="background:#ECFDF5;color:#047857"><span class="material-symbols-outlined" style="font-size:16px">verified_user</span>Server Verified</span>
           <div class="admin-chip"><div class="avatar" id="adminAvatar">A</div><div class="admin-meta"><strong id="adminName">Admin</strong><span id="adminRole">role</span></div></div>
         </div>
       </div>
@@ -487,7 +487,7 @@
       state.page = page;
       document.querySelectorAll('.nav-btn[data-page]').forEach(b=>b.classList.toggle('active', b.dataset.page===page));
       document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active', s.id==='page-'+page));
-      const titles = {dashboard:['Dashboard','Real-time moderation and operations overview.'],users:['User Management','Search users, inspect status, and take audited moderation actions.'],teams:['Teams','Review and archive teams.'],reports:['Reports','Player/team reports and AI moderation records.'],appeals:['Appeals','Review and decide appeals.'],suspensions:['Suspensions','Active and historical suspensions.'],warnings:['Warnings / Penalties','Warnings and penalty records.'],restrictions:['Restrictions','Account restrictions.'],tickets:['Support Tickets','Support ticket queue and replies.'],submissions:['Form Submissions','Website form submissions stored in DB.'],notifications:['Notifications','Notification records.'],audit:['Audit Logs','Server-recorded admin activity.'],admins:['Roles & Admins','Admin role assignments.'],ai:['Gemini AI Assistant','Server-side Gemini integration (existing) + real DB summaries.'],settings:['System / API Config','Non-secret settings and API metadata.']};
+      const titles = {dashboard:['Dashboard','Live operations & moderation command center.'],users:['User Management','Search users, inspect status, and take audited moderation actions.'],teams:['Teams','Review and archive teams.'],reports:['Reports','Player/team reports and AI moderation records.'],appeals:['Appeals','Review and decide appeals.'],suspensions:['Suspensions','Active and historical suspensions.'],warnings:['Warnings / Penalties','Warnings and penalty records.'],restrictions:['Restrictions','Account restrictions.'],tickets:['Support Tickets','Support ticket queue and replies.'],submissions:['Form Submissions','Website form submissions stored in DB.'],notifications:['Notifications','Notification records.'],audit:['Audit Logs','Server-recorded admin activity.'],admins:['Roles & Admins','Admin role assignments.'],ai:['Gemini AI Assistant','Server-side Gemini integration (existing) + real DB summaries.'],settings:['System / API Config','Non-secret settings and API metadata.']};
       const t=titles[page]||[page,'']; document.getElementById('pageTitle').textContent=t[0]; document.getElementById('pageSub').textContent=t[1];
       loadPage(page);
     }
@@ -562,10 +562,10 @@
       const rows = Array.isArray(series) ? series.slice(-14) : [];
       if(!rows.length){ el.innerHTML = '<div class="empty">No trend data available yet.</div>'; return; }
       const keys = [
-        {k:'registrations', label:'Registrations', color:'#2E7BFF'},
-        {k:'submissions', label:'Submissions', color:'#7C3AED'},
+        {k:'registrations', label:'Registrations', color:'#4F46E5'},
+        {k:'submissions', label:'Submissions', color:'#06B6D4'},
         {k:'reports', label:'Reports', color:'#F59E0B'},
-        {k:'tickets', label:'Tickets', color:'#10B981'}
+        {k:'tickets', label:'Tickets', color:'#F43F5E'}
       ];
       const max = Math.max(1, ...rows.map(r=>keys.reduce((s,k)=>s + (Number(r[k.k])||0),0)));
       el.innerHTML = `
@@ -596,16 +596,16 @@
       document.getElementById('statsGrid').innerHTML = cards.map(c=>statCard(c[0],c[1],c[2])).join('');
 
       renderDonut('chartUsers', [
-        {label:'Active', value:Number(d.active_users||0), color:'#10B981'},
+        {label:'Active', value:Number(d.active_users||0), color:'#4F46E5'},
         {label:'Suspended', value:Number(d.suspended_users||0), color:'#F59E0B'},
-        {label:'Permanent bans', value:Number(d.permanently_banned_users||0), color:'#EF4444'},
+        {label:'Permanent bans', value:Number(d.permanently_banned_users||0), color:'#F43F5E'},
         {label:'Deactivated', value:Number(d.deactivated_users||0), color:'#64748B'}
       ], 'Users');
       renderDonut('chartModeration', [
         {label:'Pending reports', value:Number(d.pending_reports||0), color:'#F59E0B'},
-        {label:'Pending appeals', value:Number(d.pending_appeals||0), color:'#3B82F6'},
+        {label:'Pending appeals', value:Number(d.pending_appeals||0), color:'#06B6D4'},
         {label:'Open tickets', value:Number(d.open_support_tickets||0), color:'#8B5CF6'},
-        {label:'Pending forms', value:Number(d.pending_form_submissions||0), color:'#10B981'}
+        {label:'Pending forms', value:Number(d.pending_form_submissions||0), color:'#4F46E5'}
       ], 'Items');
       renderTrend('chartTrend', d.series || []);
 
