@@ -10,13 +10,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0" rel="stylesheet" />
   <style>
-    :root{--bg:#F4F7FB;--surface:#FFFFFF;--surface2:#F8FAFC;--line:#E5EAF2;--text:#0F172A;--muted:#64748B;--primary:#123B7A;--primary2:#1D5FD6;--danger:#DC2626;--ok:#059669;--warn:#D97706;--shadow:0 8px 28px rgba(15,23,42,.06);--radius:16px}
-    html[data-theme="dark"]{--bg:#0B1220;--surface:#121A2B;--surface2:#172235;--line:#24324A;--text:#EAF1FF;--muted:#9FB0C9;--primary:#4C8DFF;--primary2:#7AB0FF;--shadow:0 8px 28px rgba(0,0,0,.28)}
-    html[data-theme="night"]{--bg:#060B14;--surface:#0D1524;--surface2:#121C2E;--line:#1E2A40;--text:#E6EEFB;--muted:#93A6C2;--primary:#5A95FF;--primary2:#8CB9FF;--shadow:0 8px 28px rgba(0,0,0,.35)}
-    *{box-sizing:border-box} html,body{margin:0;padding:0;font-family:Manrope,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
-    button,input,select,textarea{font:inherit} button{cursor:pointer}
-    .hidden{display:none!important}
-    .app{display:flex;min-height:100vh}
+      :root{
+    --bg:#F8FAFC;--surface:#FFFFFF;--surface2:#F8FBFF;--line:#DBE4F0;--text:#0F2040;--muted:#5B6B82;
+    --primary:#2563EB;--primary2:#1D4ED8;--primary-deep:#1E3A8A;--danger:#DC2626;--ok:#059669;--warn:#D97706;
+    --shadow:0 1px 2px rgba(15,32,64,.05),0 8px 24px -12px rgba(37,99,235,.18);--radius:14px;
+    --blue:#2563eb;--blue-dark:#1d4ed8;--blue-deep:#1e3a8a;--sky:#eff6ff;--sky2:#dbeafe;--ink:#0f2040;
+  }
+    html[data-theme="dark"]{--bg:#0B1220;--surface:#121A2B;--surface2:#172235;--line:#24324A;--text:#EAF1FF;--muted:#9FB0C9;--primary:#4C8DFF;--primary2:#7AB0FF;--danger:#F87171;--ok:#34D399;--warn:#FBBF24;--shadow:0 10px 28px rgba(0,0,0,.35);--blue-deep:#9FC2FF;--ink:#EAF1FF}
+    *{box-sizing:border-box} html,body{margin:0;min-height:100%} body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none} button,input,select,textarea{font:inherit}
+    .app{display:flex;min-height:100vh;background:linear-gradient(180deg,#F8FBFF 0%,#F8FAFC 100%)}
     .sidebar{width:280px;background:#0F2347;color:#EAF1FF;display:flex;flex-direction:column;padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto;z-index:40;transition:transform .2s ease}
     .brand{display:flex;align-items:center;gap:12px;padding:8px 10px 18px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:14px}
     .brand-badge{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#2E7BFF,#123B7A);display:grid;place-items:center;font-weight:800;flex:0 0 auto}
@@ -221,6 +224,8 @@
       <button class="nav-btn" data-page="restrictions"><span class="material-symbols-outlined">block</span>Restrictions</button>
       <div class="nav-group">Support</div>
       <button class="nav-btn" data-page="supportQueue"><span class="material-symbols-outlined">support_agent</span>Incoming Requests <span id="navSupportReqBadge" style="margin-left:auto;background:#EF4444;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;min-width:20px;text-align:center">0</span></button>
+      <button class="nav-btn" data-page="supportActive"><span class="material-symbols-outlined">forum</span>Active Conversations</button>
+      <button class="nav-btn" data-page="supportResolved"><span class="material-symbols-outlined">task_alt</span>Resolved Support</button>
       <button class="nav-btn" data-page="tickets"><span class="material-symbols-outlined">confirmation_number</span>Support Tickets <span id="navTicketsBadge" style="margin-left:auto;background:#4F46E5;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;min-width:20px;text-align:center">0</span></button>
       <button class="nav-btn" data-page="submissions"><span class="material-symbols-outlined">inbox</span>Form Submissions</button>
       <button class="nav-btn" data-page="notifications"><span class="material-symbols-outlined">notifications</span>Notifications <span id="navNotifBadge" style="margin-left:auto;background:#2563EB;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;min-width:20px;text-align:center">0</span></button>
@@ -404,6 +409,24 @@
             <div class="table-wrap"><table><thead><tr><th>Reference</th><th>User</th><th>Category</th><th>Issue</th><th>Status</th><th>Requested</th><th>Action</th></tr></thead><tbody id="supportQueueTbody"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody></table></div>
           </div>
           <div id="supportChatWrap" class="card detail hidden"></div>
+          <div class="card panel" style="margin-top:16px">
+            <div class="panel-head"><div><h2>Customer Feedback & Ratings</h2><p>Recent support ratings from users (real records).</p></div><div class="toolbar"><button class="btn sm" onclick="loadSupportQueue()">Refresh</button></div></div>
+            <div id="supportRatingsList" class="table-wrap"><table><thead><tr><th>User</th><th>Rating</th><th>Feedback</th><th>Date</th></tr></thead><tbody id="supportRatingsTbody"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody></table></div>
+          </div>
+        </section>
+
+        <section id="page-supportActive" class="section">
+          <div class="card panel">
+            <div class="panel-head"><div><h2>Active Conversations</h2><p>Connected and in-conversation support requests.</p></div><div class="toolbar"><button class="btn" onclick="loadSupportActive()">Refresh</button></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Reference</th><th>User</th><th>Category</th><th>Status</th><th>Requested</th><th>Action</th></tr></thead><tbody id="supportActiveTbody"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody></table></div>
+          </div>
+        </section>
+
+        <section id="page-supportResolved" class="section">
+          <div class="card panel">
+            <div class="panel-head"><div><h2>Resolved Support</h2><p>Resolved and closed support requests with ratings.</p></div><div class="toolbar"><button class="btn" onclick="loadSupportResolved()">Refresh</button></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Reference</th><th>User</th><th>Category</th><th>Status</th><th>Resolved</th><th>Action</th></tr></thead><tbody id="supportResolvedTbody"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody></table></div>
+          </div>
         </section>
 
         <section id="page-tickets" class="section">
@@ -614,23 +637,23 @@
       const supportOnly = role === 'support_agent';
       document.querySelectorAll('.nav-btn[data-page]').forEach(btn=>{
         const p = btn.dataset.page;
-        const allowed = ['supportQueue','tickets','notifications','ai','dashboard'];
+        const allowed = ['supportQueue','supportActive','supportResolved','tickets','notifications','ai','dashboard'];
         btn.style.display = (supportOnly && !allowed.includes(p)) ? 'none' : '';
       });
-      if (supportOnly && !['supportQueue','tickets','notifications','ai','dashboard'].includes(state.page)) {
+      if (supportOnly && !['supportQueue','supportActive','supportResolved','tickets','notifications','ai','dashboard'].includes(state.page)) {
         state.page = 'supportQueue';
       }
     }
     function setPage(page){
       const role = state?.profile?.role;
       if (role === 'support_agent') {
-        const allowed = ['supportQueue','tickets','notifications','settings','ai','dashboard'];
+        const allowed = ['supportQueue','supportActive','supportResolved','tickets','notifications','settings','ai','dashboard'];
         if (!allowed.includes(page)) page = 'supportQueue';
       }
       state.page = page;
       document.querySelectorAll('.nav-btn[data-page]').forEach(b=>b.classList.toggle('active', b.dataset.page===page));
       document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active', s.id==='page-'+page));
-      const titles = {dashboard:['Dashboard','Live operations & moderation command center.'],users:['User Management','Search users, inspect status, and take audited moderation actions.'],teams:['Teams','Review and archive teams.'],reports:['Reports','Player/team reports and moderation records.'],appeals:['Appeals','Review and decide appeals.'],suspensions:['Suspensions','Active and historical suspensions.'],warnings:['Warnings / Penalties','Warnings and penalty records.'],restrictions:['Restrictions','Account restrictions.'],supportQueue:['Incoming Requests','Real human support requests from users.'],
+      const titles = {dashboard:['Dashboard','Live operations & moderation command center.'],users:['User Management','Search users, inspect status, and take audited moderation actions.'],teams:['Teams','Review and archive teams.'],reports:['Reports','Player/team reports and moderation records.'],appeals:['Appeals','Review and decide appeals.'],suspensions:['Suspensions','Active and historical suspensions.'],warnings:['Warnings / Penalties','Warnings and penalty records.'],restrictions:['Restrictions','Account restrictions.'],supportQueue:['Incoming Requests','Real human support requests from users.'], supportActive:['Active Conversations','Connected and in-conversation support requests.'], supportResolved:['Resolved Support','Resolved support requests and ratings.'],
 tickets:['Support Tickets','Support ticket queue and replies.'],submissions:['Form Submissions','Website form submissions stored in DB.'],notifications:['Notifications','Notification records.'],audit:['Audit Logs','Server-recorded admin activity.'],admins:['Roles & Admins','Admin role assignments.'],ai:['AI Assistant','Search users and view real database records. AI analysis is optional when a server provider is configured.'],supportQueue:['Incoming Requests','Real human support requests from users.'], settings:['System / API Config','Non-secret settings and API metadata.']};
       const t=titles[page]||[page,'']; document.getElementById('pageTitle').textContent=t[0]; document.getElementById('pageSub').textContent=t[1];
       const robot = document.getElementById('aiRobotBtn');
@@ -667,7 +690,7 @@ tickets:['Support Tickets','Support ticket queue and replies.'],submissions:['Fo
 
     const pageLoaders = {
       dashboard: loadDashboard, users: loadUsers, teams: loadTeams, reports: loadReports, appeals: loadAppeals,
-      suspensions: loadSuspensions, warnings: loadPenalties, restrictions: loadRestrictions, supportQueue: loadSupportQueue,
+      suspensions: loadSuspensions, warnings: loadPenalties, restrictions: loadRestrictions, supportQueue: loadSupportQueue, supportActive: loadSupportActive, supportResolved: loadSupportResolved,
       tickets: loadTickets,
       submissions: loadSubmissions, notifications: loadNotifications, audit: loadAudit, admins: loadAdmins, settings: loadSettings
     };
@@ -680,7 +703,7 @@ tickets:['Support Tickets','Support ticket queue and replies.'],submissions:['Fo
       suspensions: ['suspTbody',6,'Loading suspensions...'],
       warnings: ['penaltiesTbody',5,'Loading warnings/penalties...'],
       restrictions: ['restrictionsTbody',5,'Loading restrictions...'],
-      supportQueue: ['supportQueueTbody',7,'Loading support requests...'],
+      supportQueue: ['supportQueueTbody',7,'Loading support requests...'], supportActive:['supportActiveTbody',6,'Loading active conversations...'], supportResolved:['supportResolvedTbody',6,'Loading resolved requests...'],
 tickets: ['ticketsTbody',6,'Loading support tickets...'],
       submissions: ['submissionsTbody',6,'Loading form submissions...'],
       notifications: ['notificationsTbody',4,'Loading notifications...'],
@@ -1118,6 +1141,9 @@ tickets: ['ticketsTbody',6,'Loading support tickets...'],
         set('saActive', analytics.active_conversations ?? 0);
         set('saResolved', analytics.resolved_requests ?? 0);
         set('saRating', (analytics.avg_rating ?? 0) + (analytics.ratings_count ? ` (${analytics.ratings_count})` : ''));
+        const ratings = analytics.recent_ratings || [];
+        const rtb = document.getElementById('supportRatingsTbody');
+        if (rtb) rtb.innerHTML = ratings.length ? ratings.map(r=>`<tr><td>${esc(r.user_name||r.user_id||'-')}</td><td>${'â˜…'.repeat(Math.max(0,Math.min(5,Number(r.rating||0))))}${'â˜†'.repeat(Math.max(0,5-Math.max(0,Math.min(5,Number(r.rating||0)))))} <span class="muted">(${esc(r.rating||0)})</span></td><td>${esc(r.feedback||'-')}</td><td>${esc(fmtDate(r.created_at))}</td></tr>`).join('') : '<tr><td colspan="4" class="empty">No ratings yet.</td></tr>';
       }
       document.getElementById('supportQueueTbody').innerHTML = items.length ? items.map(r=>`<tr>
         <td class="mono">${esc(r.reference_code||r.id)}</td>
@@ -1218,6 +1244,16 @@ tickets: ['ticketsTbody',6,'Loading support tickets...'],
       catch(e){ showGlobal(e.message||'Failed to resolve request.'); }
     }
 
+    async function loadSupportActive(){
+      const res = await rpc('admin_list_support_requests', { p_status: 'all' });
+      const items = (res.items||[]).filter(r=>['connected','in_conversation','waiting_for_user','assigned'].includes(r.status));
+      document.getElementById('supportActiveTbody').innerHTML = items.length ? items.map(r=>`<tr><td class="mono">${esc(r.reference_code||r.id)}</td><td>${esc(r.display_name||'-')}<div class="muted mono">${esc(r.email||'')}</div></td><td>${esc(r.category||'-')}</td><td>${badge(r.status)}</td><td>${esc(fmtDate(r.requested_at))}</td><td><button class="btn sm primary" onclick="setPage('supportQueue'); setTimeout(()=>openSupportChat('${esc(r.id)}'),300)">Open Chat</button></td></tr>`).join('') : '<tr><td colspan="6" class="empty">No active conversations.</td></tr>';
+    }
+    async function loadSupportResolved(){
+      const res = await rpc('admin_list_support_requests', { p_status: 'all' });
+      const items = (res.items||[]).filter(r=>['resolved','closed','rejected'].includes(r.status));
+      document.getElementById('supportResolvedTbody').innerHTML = items.length ? items.map(r=>`<tr><td class="mono">${esc(r.reference_code||r.id)}</td><td>${esc(r.display_name||'-')}<div class="muted mono">${esc(r.email||'')}</div></td><td>${esc(r.category||'-')}</td><td>${badge(r.status)}</td><td>${esc(fmtDate(r.resolved_at||r.updated_at))}</td><td><button class="btn sm" onclick="setPage('supportQueue'); setTimeout(()=>openSupportChat('${esc(r.id)}'),300)">View</button></td></tr>`).join('') : '<tr><td colspan="6" class="empty">No resolved support requests.</td></tr>';
+    }
     async function loadTickets(){
       const status = document.getElementById('ticketStatus').value;
       const search = document.getElementById('ticketSearch').value.trim();
