@@ -101,9 +101,24 @@
     .modal-head h3{margin:0;font-size:18px}.modal-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
     .modal-body{padding:20px}.modal-foot{padding:16px 20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
     .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-        @media (max-width:1100px){.grid.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.split{grid-template-columns:1fr}}
+        .user-cell{display:flex;align-items:center;gap:12px}
+    .user-avatar{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#4F46E5,#06B6D4);flex:0 0 auto}
+    .id-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;background:#EEF2FF;color:#4338CA;border:1px solid #C7D2FE;font-size:11px;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+    .cricket-pill{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:#F0F9FF;color:#0369A1;border:1px solid #BAE6FD;font-size:11px;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+    .email-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;background:#F0FDFA;color:#0F766E;border:1px solid #99F6E4;font-size:11px;font-weight:700}
+    .count-pill{display:inline-flex;align-items:center;justify-content:center;min-width:28px;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800}
+    .count-zero{background:#F1F5F9;color:#64748B}.count-warn{background:#FEF3C7;color:#B45309}.count-danger{background:#FFE4E6;color:#BE123C}
+    .copy-btn{border:0;background:transparent;color:inherit;cursor:pointer;padding:0;display:inline-flex;align-items:center}
+    .users-mobile{display:none}
+    .user-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface)}
+    .user-card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}
+    .user-card-grid{display:grid;grid-template-columns:1fr;gap:8px;font-size:12px}
+    .user-card-grid .label{color:var(--muted);font-weight:700;margin-bottom:2px}
+    @media (max-width:1100px){.grid.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.split{grid-template-columns:1fr}}
     @media (max-width:900px){
       .mobile-nav-btn{display:inline-flex !important}
+      .users-desktop{display:none !important}
+      .users-mobile{display:grid !important}
       .sidebar{position:fixed;left:0;top:0;bottom:0;height:100vh;width:min(290px,86vw);transform:translateX(-105%);box-shadow:0 20px 40px rgba(0,0,0,.25)}
       .sidebar.open{transform:translateX(0)}
       .main{width:100%}
@@ -127,6 +142,7 @@
     }
     @media (max-width:430px){
       .grid.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .users-toolbar{flex-direction:column;align-items:stretch}
       .content{padding:12px}
       .topbar{padding:10px 12px}
       .page-title{font-size:18px}
@@ -294,14 +310,18 @@
 
         <section id="page-users" class="section">
           <div class="card panel">
-            <div class="panel-head"><div><h2>User Management</h2><p>Search users, inspect status, and take audited moderation actions.</p></div>
-              <div class="toolbar">
-                <input id="userSearch" class="input" placeholder="Search name, ID, email, UUID" />
-                <select id="userStatusFilter" class="select"><option value="all">All statuses</option><option value="active">Active</option><option value="under_review">Under Review</option><option value="suspended">Suspended</option><option value="permanent">Permanently Banned</option><option value="deactivated">Deactivated</option></select>
-                <button class="btn" onclick="loadUsers()">Search</button>
+            <div class="panel-head">
+              <div><p class="muted" style="margin:0;font-size:13px">Search and manage real users from Supabase. Filter by status and open a user for actions.</p></div>
+              <div class="toolbar users-toolbar" style="width:100%;justify-content:space-between">
+                <div style="display:flex;gap:10px;flex-wrap:wrap;flex:1">
+                  <input id="userSearch" class="input" style="min-width:240px;flex:1" placeholder="Search name, email, cricket ID, UUID..." oninput="debounceLoadUsers()" />
+                  <select id="userStatusFilter" class="select" onchange="loadUsers()"><option value="all">All statuses</option><option value="active">Active</option><option value="under_review">Under Review</option><option value="suspended">Suspended</option><option value="permanent">Permanently Banned</option><option value="deactivated">Deactivated</option></select>
+                </div>
+                <button class="btn primary" onclick="loadUsers()"><span class="material-symbols-outlined" style="font-size:18px">search</span>Search</button>
               </div>
             </div>
-            <div class="table-wrap"><table><thead><tr><th>User</th><th>Cricket ID</th><th>Status</th><th>Warnings</th><th>Reports/Violations</th><th>Created</th><th>Action</th></tr></thead><tbody id="usersTbody"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody></table></div>
+            <div class="users-desktop table-wrap"><table><thead><tr><th>User</th><th>Cricket ID</th><th>Email</th><th>Status</th><th>Warnings</th><th>Violations</th><th>Created</th><th>Action</th></tr></thead><tbody id="usersTbody"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody></table></div>
+            <div id="usersMobileCards" class="users-mobile" style="display:none;gap:12px"></div>
           </div>
           <div id="userDetailWrap" class="card detail hidden"></div>
         </section>
@@ -613,7 +633,7 @@
     };
     const pageLoadingConfig = {
       dashboard: null,
-      users: ['usersTbody',7,'Loading users...'],
+      users: ['usersTbody',8,'Loading users...'],
       teams: ['teamsTbody',7,'Loading teams...'],
       reports: ['reportsTbody',6,'Loading reports...'],
       appeals: ['appealsTbody',6,'Loading appeals...'],
@@ -824,20 +844,59 @@
       document.getElementById('dashActivity').innerHTML = acts.length ? acts.map(a=>`<tr><td style="font-weight:700">${esc(actionLabel(a.action))}</td><td class="mono">${esc((a.target_user_id||'').slice(0,8))}${a.target_user_id?'...':'-'}</td><td>${esc(fmtDate(a.created_at))}</td></tr>`).join('') : '<tr><td colspan="3" class="empty">No recent activity.</td></tr>';
     }
     // user list
+    function copyText(text){ navigator.clipboard?.writeText(String(text||'')).then(()=>showGlobal('Copied.', 'ok', 1500)).catch(()=>{}); }
+    let usersDebounce=null;
+    function debounceLoadUsers(){ clearTimeout(usersDebounce); usersDebounce=setTimeout(()=>loadUsers().catch(e=>{ console.error(e); showGlobal(e.message||'Failed to load users'); }), 350); }
+    function userInitials(name){ const parts=String(name||'U').trim().split(/\s+/).filter(Boolean); return ((parts[0]||'U')[0]||'U').toUpperCase() + ((parts[1]||'')[0]||'').toUpperCase(); }
+    function shortId(id){ const s=String(id||''); return s.length>12 ? s.slice(0,8)+'...'+s.slice(-4) : (s||'-'); }
+    function countPill(v, kind){ const n=Number(v||0); const cls = n<=0 ? 'count-zero' : (kind==='danger' ? 'count-danger' : 'count-warn'); return `<span class="count-pill ${cls}">${n}</span>`; }
     async function loadUsers(){
       const q = document.getElementById('userSearch').value.trim();
       const status = document.getElementById('userStatusFilter').value;
       const res = await rpc('admin_list_users', { p_search:q, p_status:status, p_page:1, p_page_size:50 });
       const items = res.items || [];
-      document.getElementById('usersTbody').innerHTML = items.length ? items.map(u=>`<tr>
-        <td><div style="font-weight:700">${esc(u.display_name||'Unnamed')}</div><div class="muted mono">${esc(u.user_id)}</div></td>
-        <td class="mono">${esc(u.cricket_user_id||'-')}</td>
-        <td>${badge(u.status)}</td>
-        <td>${esc(u.warning_count||0)}</td>
-        <td>${esc(u.violation_count||0)}</td>
-        <td>${esc(fmtDate(u.created_at))}</td>
-        <td><button class="btn sm" onclick="openUser('${esc(u.user_id)}')">Open</button></td>
-      </tr>`).join('') : '<tr><td colspan="7" class="empty">No users found.</td></tr>';
+      const rows = items.length ? items.map(u=>`
+        <tr>
+          <td>
+            <div class="user-cell">
+              <div class="user-avatar">${esc(userInitials(u.display_name))}</div>
+              <div style="min-width:0">
+                <div style="font-weight:800;color:var(--text)">${esc(u.display_name||'Unnamed')}</div>
+                <div style="margin-top:6px"><span class="id-pill">${esc(shortId(u.user_id))}<button class="copy-btn" title="Copy UUID" onclick="copyText('${esc(u.user_id)}')"><span class="material-symbols-outlined" style="font-size:14px">content_copy</span></button></span></div>
+              </div>
+            </div>
+          </td>
+          <td>${u.cricket_user_id ? `<span class="cricket-pill">${esc(u.cricket_user_id)}</span>` : '<span class="muted">-</span>'}</td>
+          <td>${u.email ? `<span class="email-pill"><span class="material-symbols-outlined" style="font-size:14px">mail</span>${esc(u.email)}</span>` : '<span class="muted">Not available</span>'}</td>
+          <td>${badge(u.status)}</td>
+          <td>${countPill(u.warning_count,'warn')}</td>
+          <td>${countPill(u.violation_count,'danger')}</td>
+          <td>${esc(fmtDate(u.created_at))}</td>
+          <td><button class="btn sm primary" onclick="openUser('${esc(u.user_id)}')">Open</button></td>
+        </tr>`).join('') : '<tr><td colspan="8" class="empty">No users found.</td></tr>';
+      document.getElementById('usersTbody').innerHTML = rows;
+      const cards = document.getElementById('usersMobileCards');
+      if (cards) {
+        cards.innerHTML = items.length ? items.map(u=>`
+          <div class="user-card">
+            <div class="user-card-top">
+              <div class="user-cell">
+                <div class="user-avatar">${esc(userInitials(u.display_name))}</div>
+                <div>
+                  <div style="font-weight:800">${esc(u.display_name||'Unnamed')}</div>
+                  <div style="margin-top:6px">${badge(u.status)}</div>
+                </div>
+              </div>
+              <button class="btn sm primary" onclick="openUser('${esc(u.user_id)}')">Open</button>
+            </div>
+            <div class="user-card-grid">
+              <div><div class="label">UUID</div><span class="id-pill">${esc(shortId(u.user_id))}<button class="copy-btn" title="Copy UUID" onclick="copyText('${esc(u.user_id)}')"><span class="material-symbols-outlined" style="font-size:14px">content_copy</span></button></span></div>
+              <div><div class="label">Cricket ID</div>${u.cricket_user_id ? `<span class="cricket-pill">${esc(u.cricket_user_id)}</span>` : '<span class="muted">-</span>'}</div>
+              <div><div class="label">Email</div>${u.email ? `<span class="email-pill"><span class="material-symbols-outlined" style="font-size:14px">mail</span>${esc(u.email)}</span>` : '<span class="muted">Not available</span>'}</div>
+              <div style="display:flex;gap:14px;flex-wrap:wrap"><div><div class="label">Warnings</div>${countPill(u.warning_count,'warn')}</div><div><div class="label">Violations</div>${countPill(u.violation_count,'danger')}</div><div><div class="label">Created</div><div>${esc(fmtDate(u.created_at))}</div></div></div>
+            </div>
+          </div>`).join('') : '<div class="empty">No users found.</div>';
+      }
     }
 
     async function openUser(userId){
