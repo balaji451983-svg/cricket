@@ -136,6 +136,10 @@
     @media (max-width:1100px){
       .support-workspace{grid-template-columns:1fr !important}
     }
+    @media (max-width:900px){
+      #loginView .login-card{grid-template-columns:1fr !important;}
+      #loginView .login-card > div{min-height:auto !important;padding:28px 22px !important;}
+    }
     @media (max-width:640px){
       .grid.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
       .two{grid-template-columns:1fr}
@@ -164,48 +168,70 @@
   </style>
 </head>
 <body>
-  <div id="loginView" class="login-wrap">
-    <div class="login-card">
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
-        <div class="brand-badge" style="width:48px;height:48px;border-radius:14px;color:#fff">B</div>
-        <div>
-          <div style="font-size:12px;font-weight:800;color:#1D5FD6;letter-spacing:.08em;text-transform:uppercase">BATZILO</div>
-          <div id="setupSub" style="font-size:13px;color:var(--muted)">Secure Admin Access</div>
+  <div id="loginView" class="login-wrap" style="min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(135deg,#0F2347 0%,#1E3A8A 45%,#2563EB 100%)">
+    <div class="login-card" style="width:min(980px,100%);padding:0;overflow:hidden;border:1px solid rgba(255,255,255,.18);border-radius:28px;box-shadow:0 24px 80px rgba(15,35,71,.35);display:grid;grid-template-columns:1.05fr .95fr;background:#fff">
+      <div style="padding:42px 36px;background:linear-gradient(180deg,#F8FBFF 0%,#EFF6FF 100%);border-right:1px solid #DBE4F0;display:flex;flex-direction:column;justify-content:center;min-height:520px">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:28px">
+          <div class="brand-badge" style="width:54px;height:54px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#2563EB,#1E3A8A);box-shadow:0 10px 24px -10px rgba(37,99,235,.8);display:grid;place-items:center;font-weight:800;font-size:22px">B</div>
+          <div>
+            <div style="font-size:26px;font-weight:900;color:#0F2040;letter-spacing:.04em;line-height:1">BATZILO</div>
+            <div id="setupSub" style="font-size:12px;color:#2563EB;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-top:6px">Super Admin Control Center</div>
+          </div>
+        </div>
+        <div style="display:inline-flex;align-items:center;gap:8px;background:#ECFDF5;color:#047857;border:1px solid #A7F3D0;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:800;width:max-content;margin-bottom:18px">
+          <span class="material-symbols-outlined" style="font-size:16px">verified_user</span>Secure Admin Access
+        </div>
+        <h2 id="authTitle" style="margin:0;font-size:38px;line-height:1.1;color:#0F2040">Admin Panel</h2>
+        <p id="authDesc" style="margin:14px 0 0;color:#5B6B82;font-size:15px;max-width:420px;line-height:1.7">Sign in with the authorized Super Admin account to manage users, moderation, support, and system operations.</p>
+        <div style="margin-top:28px;display:grid;gap:12px;max-width:420px">
+          <div style="display:flex;gap:12px;align-items:flex-start"><span class="material-symbols-outlined" style="color:#2563EB">shield</span><div><div style="font-weight:700;color:#0F2040;font-size:14px">Role-based access</div><div style="font-size:13px;color:#5B6B82">Only authorized admin roles can access this panel.</div></div></div>
+          <div style="display:flex;gap:12px;align-items:flex-start"><span class="material-symbols-outlined" style="color:#2563EB">lock</span><div><div style="font-weight:700;color:#0F2040;font-size:14px">Secure authentication</div><div style="font-size:13px;color:#5B6B82">Supabase Auth session with server-side admin verification.</div></div></div>
+          <div style="display:flex;gap:12px;align-items:flex-start"><span class="material-symbols-outlined" style="color:#2563EB">receipt_long</span><div><div style="font-weight:700;color:#0F2040;font-size:14px">Audited actions</div><div style="font-size:13px;color:#5B6B82">Admin actions are logged for accountability.</div></div></div>
         </div>
       </div>
-      <h2 id="authTitle">Admin Panel</h2>
-      <p id="authDesc">Sign in with the authorized Super Admin account.</p>
-      <div id="loginMsg" class="msg err hidden" style="margin-top:14px"></div>
 
-      <div id="setupKeyStep" class="hidden">
-        <div class="msg info" style="margin-top:14px">First-time setup: verify the server-side setup key. This key is validated by backend RPC and never stored in the browser.</div>
-        <div class="field"><label for="setupKey">Initial Setup API Key</label>
-          <div style="display:flex;gap:8px"><input id="setupKey" class="input" type="password" autocomplete="off" placeholder="Enter setup key" style="flex:1" /><button id="toggleSetupKey" class="btn" type="button">Show</button></div>
+      <div style="padding:42px 36px;display:flex;flex-direction:column;justify-content:center;background:#fff">
+        <div style="margin-bottom:8px">
+          <div style="font-size:13px;font-weight:800;color:#2563EB;text-transform:uppercase;letter-spacing:.08em">Welcome back</div>
+          <div style="font-size:24px;font-weight:800;color:#0F2040;margin-top:6px">Sign in to continue</div>
         </div>
-        <div class="login-actions"><button id="verifySetupKeyBtn" class="btn primary" type="button"><span class="material-symbols-outlined" style="font-size:18px">key</span>Verify API Key</button></div>
+        <div id="loginMsg" class="msg err hidden" style="margin-top:14px"></div>
+
+        <div id="setupKeyStep" class="hidden">
+          <div class="msg info" style="margin-top:14px">First-time setup: verify the server-side setup key. This key is validated by backend RPC and never stored in the browser.</div>
+          <div class="field"><label for="setupKey">Initial Setup API Key</label>
+            <div style="display:flex;gap:8px"><input id="setupKey" class="input" type="password" autocomplete="off" placeholder="Enter setup key" style="flex:1" /><button id="toggleSetupKey" class="btn" type="button">Show</button></div>
+          </div>
+          <div class="login-actions"><button id="verifySetupKeyBtn" class="btn primary" type="button"><span class="material-symbols-outlined" style="font-size:18px">key</span>Verify API Key</button></div>
+        </div>
+
+        <form id="setupCreateStep" class="hidden">
+          <div class="msg info" style="margin-top:14px">Setup key verified. Create the single Super Admin account. This can only happen once.</div>
+          <div class="field"><label for="setupFullName">Full Name</label><input id="setupFullName" class="input" type="text" required placeholder="Admin full name" /></div>
+          <div class="field"><label for="setupUsername">Admin Username</label><input id="setupUsername" class="input" type="text" required placeholder="admin username" /></div>
+          <div class="field"><label for="setupEmail">Admin Email</label><input id="setupEmail" class="input" type="email" required placeholder="admin@batzilo.com" /></div>
+          <div class="field"><label for="setupPassword">Password</label><div style="display:flex;gap:8px"><input id="setupPassword" class="input" type="password" required placeholder="Strong password" style="flex:1" /><button id="toggleSetupPw" class="btn" type="button">Show</button></div></div>
+          <div class="field"><label for="setupPassword2">Confirm Password</label><input id="setupPassword2" class="input" type="password" required placeholder="Confirm password" /></div>
+          <div class="muted" style="font-size:12px;margin-top:8px">Password must be at least 10 characters and include letters and numbers.</div>
+          <div class="login-actions"><button id="createAdminBtn" class="btn primary" type="submit"><span class="material-symbols-outlined" style="font-size:18px">shield</span>Create Super Admin Account</button></div>
+        </form>
+
+        <form id="loginForm" class="hidden">
+          <div class="field"><label for="loginEmail">Admin Email</label><input id="loginEmail" class="input" type="email" autocomplete="username" required placeholder="admin@batzilo.com" style="min-height:48px" /></div>
+          <div class="field"><label for="loginPassword">Password</label>
+            <div style="display:flex;gap:8px">
+              <input id="loginPassword" class="input" type="password" autocomplete="current-password" required placeholder="Enter password" style="flex:1;min-height:48px" />
+              <button id="toggleLoginPw" class="btn" type="button" onclick="(function(){var i=document.getElementById('loginPassword');var b=document.getElementById('toggleLoginPw'); if(!i||!b) return; var show=i.type==='password'; i.type=show?'text':'password'; b.textContent=show?'Hide':'Show';})()">Show</button>
+            </div>
+          </div>
+          <div class="login-actions" style="margin-top:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <button id="loginBtn" class="btn primary" type="submit" style="min-height:48px;padding:12px 20px"><span class="material-symbols-outlined" style="font-size:18px">login</span>Sign in</button>
+            <button id="forgotPwBtn" class="btn" type="button" style="min-height:48px">Forgot password</button>
+            <span id="loginBusy" class="muted hidden" style="font-size:13px"><span class="spinner" style="width:16px;height:16px;border-width:2px;margin-right:8px"></span>Verifying access...</span>
+          </div>
+        </form>
+        <p id="authFoot" style="margin-top:22px;font-size:12px;color:#5B6B82;line-height:1.6">Normal user accounts cannot access this panel. All admin actions are logged.</p>
       </div>
-
-      <form id="setupCreateStep" class="hidden">
-        <div class="msg info" style="margin-top:14px">Setup key verified. Create the single Super Admin account. This can only happen once.</div>
-        <div class="field"><label for="setupFullName">Full Name</label><input id="setupFullName" class="input" type="text" required placeholder="Admin full name" /></div>
-        <div class="field"><label for="setupUsername">Admin Username</label><input id="setupUsername" class="input" type="text" required placeholder="admin username" /></div>
-        <div class="field"><label for="setupEmail">Admin Email</label><input id="setupEmail" class="input" type="email" required placeholder="admin@batzilo.com" /></div>
-        <div class="field"><label for="setupPassword">Password</label><div style="display:flex;gap:8px"><input id="setupPassword" class="input" type="password" required placeholder="Strong password" style="flex:1" /><button id="toggleSetupPw" class="btn" type="button">Show</button></div></div>
-        <div class="field"><label for="setupPassword2">Confirm Password</label><input id="setupPassword2" class="input" type="password" required placeholder="Confirm password" /></div>
-        <div class="muted" style="font-size:12px;margin-top:8px">Password must be at least 10 characters and include letters and numbers.</div>
-        <div class="login-actions"><button id="createAdminBtn" class="btn primary" type="submit"><span class="material-symbols-outlined" style="font-size:18px">shield</span>Create Super Admin Account</button></div>
-      </form>
-
-      <form id="loginForm" class="hidden">
-        <div class="field"><label for="loginEmail">Admin Email</label><input id="loginEmail" class="input" type="email" autocomplete="username" required placeholder="admin@batzilo.com" /></div>
-        <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" class="input" type="password" autocomplete="current-password" required placeholder="Enter password" /></div>
-        <div class="login-actions">
-          <button id="loginBtn" class="btn primary" type="submit"><span class="material-symbols-outlined" style="font-size:18px">login</span>Sign in</button>
-          <button id="forgotPwBtn" class="btn" type="button">Forgot password</button>
-          <span id="loginBusy" class="muted hidden" style="font-size:13px">Verifying access...</span>
-        </div>
-      </form>
-      <p id="authFoot" style="margin-top:18px;font-size:12px;color:var(--muted)">Normal user accounts cannot access this panel. All admin actions are logged.</p>
     </div>
   </div>
 
