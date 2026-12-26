@@ -223,7 +223,7 @@
       <button class="nav-btn" data-page="supportQueue"><span class="material-symbols-outlined">support_agent</span>Incoming Requests <span id="navSupportReqBadge" style="margin-left:auto;background:#EF4444;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;min-width:20px;text-align:center">0</span></button>
       <button class="nav-btn" data-page="tickets"><span class="material-symbols-outlined">confirmation_number</span>Support Tickets <span id="navTicketsBadge" style="margin-left:auto;background:#4F46E5;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;min-width:20px;text-align:center">0</span></button>
       <button class="nav-btn" data-page="submissions"><span class="material-symbols-outlined">inbox</span>Form Submissions</button>
-      <button class="nav-btn" data-page="notifications"><span class="material-symbols-outlined">notifications</span>Notifications</button>
+      <button class="nav-btn" data-page="notifications"><span class="material-symbols-outlined">notifications</span>Notifications <span id="navNotifBadge" style="margin-left:auto;background:#2563EB;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;min-width:20px;text-align:center">0</span></button>
       <div class="nav-group">System</div>
       <button class="nav-btn" data-page="ai"><span class="material-symbols-outlined">smart_toy</span>AI Assistant</button>
       <button class="nav-btn" data-page="audit"><span class="material-symbols-outlined">receipt_long</span>Audit Logs</button>
@@ -1271,7 +1271,9 @@ tickets: ['ticketsTbody',6,'Loading support tickets...'],
     async function loadNotifications(){
       const res = await rpc('admin_list_notifications', { p_search:document.getElementById('notifSearch').value.trim(), p_page:1, p_page_size:50 });
       const items=res.items||[];
-      document.getElementById('notificationsTbody').innerHTML = items.length ? items.map(n=>`<tr><td>${esc(n.display_name||'-')}<div class="muted mono">${esc(n.cricket_user_id||n.user_id||'')}</div></td><td><div style="font-weight:700">${esc(n.title||'-')}</div><div class="muted" style="font-size:12px">${esc((n.body||'').slice(0,120))}</div>${String(n.title||'').toLowerCase().includes('support')?`<div style="margin-top:6px"><button class="btn sm" onclick="setPage('supportQueue')">Open Support Queue</button></div>`:''}</td><td>${n.read_at?badge('read'):badge('unread')}</td><td>${esc(fmtDate(n.created_at))}</td></tr>`).join('') : '<tr><td colspan="4" class="empty">No notifications.</td></tr>';
+      const unread = items.filter(n=>!n.read_at).length;
+      const nb = document.getElementById('navNotifBadge'); if (nb) nb.textContent = String(unread);
+      document.getElementById('notificationsTbody').innerHTML = items.length ? items.map(n=>`<tr><td>${esc(n.display_name||'-')}<div class="muted mono">${esc(n.cricket_user_id||n.user_id||'')}</div></td><td><div style="font-weight:700">${esc(n.title||'-')}</div><div class="muted" style="font-size:12px">${esc((n.body||'').slice(0,120))}</div>${/support/i.test(String(n.title||'')+' '+String(n.body||''))?`<div style="margin-top:6px"><button class="btn sm" onclick="setPage('supportQueue')">Open Support Queue</button></div>`:''}</td><td>${n.read_at?badge('read'):badge('unread')}</td><td>${esc(fmtDate(n.created_at))}</td></tr>`).join('') : '<tr><td colspan="4" class="empty">No notifications.</td></tr>';
     }
     function openSendNotification(){
       if(!requireRole('support_manager')) return showGlobal('Support/Admin role required.');
