@@ -485,8 +485,8 @@
         </section>
 
         <section id="page-tickets" class="section">
-          <div class="card panel">
-            <div class="panel-head"><div><h2>Support Tickets</h2><p>Support tickets created by authenticated users.</p></div>
+          <div class="card panel" style="background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
+            <div class="panel-head"><div><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">Support</div><h2>Support Tickets</h2><p>Support tickets created by authenticated users.</p></div>
               <div class="toolbar"><select id="ticketStatus" class="select"><option value="all">All</option><option value="open">Open</option><option value="in_review">In review</option><option value="resolved">Resolved</option><option value="closed">Closed</option></select><input id="ticketSearch" class="input" placeholder="Search ref/subject/user" /><button class="btn" onclick="loadTickets()">Filter</button></div>
             </div>
             <div class="table-wrap"><table><thead><tr><th>Reference</th><th>User</th><th>Subject</th><th>Status</th><th>Updated</th><th>Action</th></tr></thead><tbody id="ticketsTbody"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody></table></div>
@@ -495,8 +495,8 @@
         </section>
 
         <section id="page-submissions" class="section">
-          <div class="card panel">
-            <div class="panel-head"><div><h2>Form Submissions</h2><p>Website form submissions stored in DB (no email field required).</p></div>
+          <div class="card panel" style="background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
+            <div class="panel-head"><div><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">Support</div><h2>Form Submissions</h2><p>Website form submissions stored in DB (no email field required).</p></div>
               <div class="toolbar"><select id="submissionStatus" class="select"><option value="all">All</option><option value="submitted">Submitted</option><option value="reviewed">Reviewed</option><option value="resolved">Resolved</option><option value="rejected">Rejected</option></select><select id="submissionType" class="select"><option value="all">All types</option><option value="support">Support</option><option value="appeal">Appeal</option><option value="contact">Contact</option></select><input id="submissionSearch" class="input" placeholder="Search ref/subject" /><button class="btn" onclick="loadSubmissions()">Filter</button></div>
             </div>
             <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Type</th><th>Subject</th><th>Status</th><th>Created</th><th>Action</th></tr></thead><tbody id="submissionsTbody"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody></table></div>
@@ -505,8 +505,8 @@
         </section>
 
         <section id="page-notifications" class="section">
-          <div class="card panel">
-            <div class="panel-head"><div><h2>Notifications</h2><p>Recent notification records. Admins can send targeted notifications.</p></div>
+          <div class="card panel" style="background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
+            <div class="panel-head"><div><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">System</div><h2>Notifications</h2><p>Recent notification records. Admins can send targeted notifications.</p></div>
               <div class="toolbar"><input id="notifSearch" class="input" placeholder="Search title/body/user" /><button class="btn" onclick="loadNotifications()">Filter</button><button class="btn" onclick="setPage('supportQueue')">Open Support Queue</button><button class="btn primary" onclick="openSendNotification()">Send Notification</button></div>
             </div>
             <div class="table-wrap"><table><thead><tr><th>User</th><th>Title</th><th>Read</th><th>Created</th></tr></thead><tbody id="notificationsTbody"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody></table></div>
@@ -514,8 +514,11 @@
         </section>
 
         <section id="page-audit" class="section">
+          <div class="card panel" style="margin-bottom:16px;background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
+            <div class="panel-head" style="margin-bottom:0"><div><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">System</div><h2>Audit Logs</h2><p>Track admin actions and moderation history.</p></div></div>
+          </div>
           <div class="card panel">
-            <div class="panel-head"><div><h2>Audit Logs</h2><p>Admin/moderation activity trail (server-recorded).</p></div>
+            <div class="panel-head"><div><h2>Activity Trail</h2><p>Admin/moderation activity trail (server-recorded).</p></div>
               <div class="toolbar"><input id="auditAction" class="input" placeholder="Action contains..." /><input id="auditSearch" class="input" placeholder="Search details" /><button class="btn" onclick="loadAudit()">Filter</button></div>
             </div>
             <div class="table-wrap"><table><thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody id="auditTbody"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody></table></div>
@@ -523,8 +526,8 @@
         </section>
 
         <section id="page-admins" class="section">
-          <div class="card panel">
-            <div class="panel-head"><div><h2>Admin Roles & Access</h2><p>Super Admin can assign admin roles. Roles are enforced server-side.</p></div>
+          <div class="card panel" style="background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
+            <div class="panel-head"><div><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">System</div><h2>Admin Roles & Access</h2><p>Super Admin can assign admin roles. Roles are enforced server-side.</p></div>
               <div class="toolbar"><button class="btn" onclick="loadAdmins()">Refresh</button></div>
             </div>
             <div id="adminRoleMsg" class="msg info" style="margin-bottom:12px">Single-admin mode is enforced by the database: only one active Super Admin account is allowed. Attempts to create/activate additional admins are blocked server-side and audited.</div>
@@ -541,6 +544,9 @@
         </section>
 
         <section id="page-ai" class="section">
+          <div class="card panel" style="margin-bottom:16px;background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
+            <div class="panel-head" style="margin-bottom:0"><div><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">System</div><h2>AI Assistant</h2><p>Admin AI tools and configuration.</p></div></div>
+          </div>
           <div class="card panel" style="padding:0;overflow:hidden">
             <div style="padding:20px 20px 0">
               <div class="panel-head" style="margin-bottom:10px">
@@ -602,6 +608,9 @@
         </section>
 
         <section id="page-settings" class="section">
+          <div class="card panel" style="margin-bottom:16px;background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
+            <div class="panel-head" style="margin-bottom:0"><div><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">System</div><h2>System / API Config</h2><p>System configuration and integrations.</p></div></div>
+          </div>
           <div class="card panel">
             <div class="panel-head"><div><h2>System Settings</h2><p>Non-secret settings and cooldown configuration.</p></div><button class="btn" onclick="loadSettings()">Refresh</button></div>
             <div id="settingsMsg" class="msg info" style="margin-bottom:12px">API secrets are never shown. Configure secrets via Supabase/Vercel server-side env or the secure backend process.</div>
