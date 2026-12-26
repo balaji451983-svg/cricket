@@ -453,7 +453,7 @@
             <div class="card" style="padding:14px;margin-bottom:14px;border-style:dashed">
               <div class="two">
                 <div class="field" style="margin:0"><label>User ID (UUID)</label><input id="roleUserId" class="input" placeholder="User UUID" /></div>
-                <div class="field" style="margin:0"><label>Role</label><select id="roleValue" class="select"><option value="read_only">Read only</option><option value="support_manager">Support manager</option><option value="moderator">Moderator</option><option value="admin">Admin</option><option value="super_admin">Super Admin</option></select></div>
+                <div class="field" style="margin:0"><label>Role</label><select id="roleValue" class="select"><option value="read_only">Read only</option><option value="support_agent">Support Agent</option><option value="support_manager">Support manager</option><option value="moderator">Moderator</option><option value="admin">Admin</option><option value="super_admin">Super Admin</option></select></div>
               </div>
               <div class="field"><label>Reason / note</label><input id="roleReason" class="input" placeholder="Reason for role change" /></div>
               <div style="margin-top:12px;display:flex;gap:10px"><button class="btn primary" onclick="assignRole(true)">Assign / Update</button><button class="btn danger" onclick="assignRole(false)">Deactivate Admin Access</button></div>
@@ -605,7 +605,7 @@
     }
     function setLoading(tbodyId, cols, label){ const el=document.getElementById(tbodyId); if(el) el.innerHTML = loadingRow(cols, label); }
     function requireRole(minRole){
-      const rank={read_only:1,support_manager:2,moderator:3,admin:4,super_admin:5};
+      const rank={read_only:1,support_agent:2,support_manager:2,moderator:3,admin:4,super_admin:5};
       return (rank[(state.admin&&state.admin.role)||'read_only']||0) >= (rank[minRole]||99);
     }
 
