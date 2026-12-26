@@ -22912,27 +22912,43 @@ function renderOwnedTeamsPanel() {
   <div id="humanSupportModal" class="hidden fixed inset-0 z-[80] items-center justify-center bg-scrim/50 p-4" onclick="if(event.target===this) closeHumanSupportModal()">
     <div class="w-full max-w-2xl rounded-3xl bg-white shadow-2xl border border-outline-variant/60 overflow-hidden max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-outline-variant/60 bg-surface">
-        <div><div class="font-display text-title-md text-on-surface">Talk to Customer Support</div><div class="text-sm text-on-surface-variant">Connect with a real support agent</div></div>
+        <div><div class="font-display text-title-md text-on-surface">Batzilo Live Support</div><div class="text-sm text-on-surface-variant">Talk to a real human support agent</div></div>
         <button type="button" onclick="closeHumanSupportModal()" class="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-surface-container"><span class="material-symbols-outlined">close</span></button>
       </div>
       <div class="p-5 overflow-auto space-y-4">
         <div id="hsMsg" class="hidden rounded-2xl px-4 py-3 text-sm"></div>
         <div id="hsCreateView" class="space-y-4">
-          <div class="rounded-2xl bg-primary-container/30 border border-primary/10 p-4 text-sm text-on-surface">Would you like to continue with AI assistance or talk to a human support agent? Submitting a request will notify the support team.</div>
-          <div class="grid gap-4 md:grid-cols-2">
-            <label class="block"><span class="text-sm font-semibold text-on-surface">Issue Category</span>
-              <select id="hsCategory" class="mt-1 w-full rounded-2xl border border-outline-variant px-4 py-3 bg-white"><option value="account">Account</option><option value="match">Match / Team</option><option value="appeal">Appeal / Moderation</option><option value="technical">Technical issue</option><option value="other" selected>Other</option></select>
-            </label>
-            <label class="block"><span class="text-sm font-semibold text-on-surface">Subject</span>
-              <input id="hsSubject" class="mt-1 w-full rounded-2xl border border-outline-variant px-4 py-3" placeholder="Short subject" maxlength="120"/>
-            </label>
+          <div class="rounded-2xl bg-[#EFF6FF] border border-[#DBEAFE] p-4 text-sm text-[#0F2040]">
+            <div style="font-weight:800;font-size:16px;margin-bottom:4px;color:#0F2040">Who do you want to talk to?</div>
+            <div style="color:#5B6B85">Get instant help from AI, or connect with a real human support agent.</div>
           </div>
-          <label class="block"><span class="text-sm font-semibold text-on-surface">Describe your issue</span>
-            <textarea id="hsDescription" rows="4" class="mt-1 w-full rounded-2xl border border-outline-variant px-4 py-3" placeholder="Explain the issue clearly..." maxlength="2000"></textarea>
-          </label>
-          <div class="flex flex-wrap gap-3">
-            <button type="button" onclick="submitHumanSupportRequest()" id="hsSubmitBtn" class="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-white font-semibold"><span class="material-symbols-outlined" style="font-size:18px">send</span>Submit Support Request</button>
-            <button type="button" onclick="closeHumanSupportModal(); toggleAiChatPanel(true)" class="inline-flex items-center gap-2 rounded-full border border-outline-variant px-5 py-3 font-semibold text-on-surface">Continue with AI Assistant</button>
+          <div class="grid gap-4 md:grid-cols-2">
+            <button type="button" onclick="closeHumanSupportModal(); toggleAiChatPanel(true)" class="text-left rounded-2xl border-2 border-[#DCE6F5] bg-white p-5 hover:border-[#2563EB] hover:bg-[#EFF6FF] transition-all">
+              <div style="font-weight:800;color:#0F2040;font-size:16px;margin-bottom:6px">?? Chat with AI Assistant</div>
+              <div style="font-size:13px;color:#5B6B85;line-height:1.5">Instant answers about matches, teams, tournaments and app help.</div>
+            </button>
+            <div class="text-left rounded-2xl border-2 border-[#2563EB] bg-[#EFF6FF] p-5">
+              <div style="font-weight:800;color:#0F2040;font-size:16px;margin-bottom:6px">????? Talk to Human Support</div>
+              <div style="font-size:13px;color:#5B6B85;line-height:1.5">Submit a request and a support agent will accept and chat with you live.</div>
+            </div>
+          </div>
+          <div class="rounded-2xl border border-[#DCE6F5] bg-white p-4 space-y-4">
+            <div style="font-weight:800;color:#0F2040">Request Human Support</div>
+            <div class="grid gap-4 md:grid-cols-2">
+              <label class="block"><span class="text-sm font-semibold text-on-surface">Issue Category</span>
+                <select id="hsCategory" class="mt-1 w-full rounded-2xl border border-outline-variant px-4 py-3 bg-white"><option value="account">Account</option><option value="match">Match / Team</option><option value="appeal">Appeal / Moderation</option><option value="technical">Technical issue</option><option value="other" selected>Other</option></select>
+              </label>
+              <label class="block"><span class="text-sm font-semibold text-on-surface">Subject</span>
+                <input id="hsSubject" class="mt-1 w-full rounded-2xl border border-outline-variant px-4 py-3" placeholder="Short subject" maxlength="120"/>
+              </label>
+            </div>
+            <label class="block"><span class="text-sm font-semibold text-on-surface">Describe your issue</span>
+              <textarea id="hsDescription" rows="4" class="mt-1 w-full rounded-2xl border border-outline-variant px-4 py-3" placeholder="Explain the issue clearly..." maxlength="2000"></textarea>
+            </label>
+            <div class="flex flex-wrap gap-3">
+              <button type="button" onclick="submitHumanSupportRequest()" id="hsSubmitBtn" class="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-white font-semibold"><span class="material-symbols-outlined" style="font-size:18px">send</span>Submit Support Request</button>
+              <button type="button" onclick="closeHumanSupportModal(); toggleAiChatPanel(true)" class="inline-flex items-center gap-2 rounded-full border border-outline-variant px-5 py-3 font-semibold text-on-surface">Continue with AI Assistant</button>
+            </div>
           </div>
         </div>
         <div id="hsStatusView" class="hidden space-y-4">

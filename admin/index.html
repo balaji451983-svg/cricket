@@ -123,6 +123,7 @@
       .users-desktop{display:none !important}
       .users-mobile{display:grid !important}
       .support-chat-grid{grid-template-columns:1fr !important}
+      .support-workspace{grid-template-columns:1fr !important}
       .sidebar{position:fixed;left:0;top:0;bottom:0;height:100vh;width:min(290px,86vw);transform:translateX(-105%);box-shadow:0 20px 40px rgba(0,0,0,.25)}
       .sidebar.open{transform:translateX(0)}
       .main{width:100%}
@@ -131,6 +132,9 @@
       .grid.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
       .page-title{font-size:20px}
       .admin-meta strong{max-width:120px}
+    }
+    @media (max-width:1100px){
+      .support-workspace{grid-template-columns:1fr !important}
     }
     @media (max-width:640px){
       .grid.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -393,22 +397,73 @@
         </section>
 
         <section id="page-supportQueue" class="section">
-          <div class="grid stats" style="margin-bottom:16px">
-            <div class="card stat"><div class="k">Waiting Requests</div><div id="saWaiting" class="v">-</div><div class="s">Need agent</div></div>
-            <div class="card stat"><div class="k">Active Chats</div><div id="saActive" class="v">-</div><div class="s">Connected now</div></div>
-            <div class="card stat"><div class="k">Resolved</div><div id="saResolved" class="v">-</div><div class="s">Completed</div></div>
-            <div class="card stat"><div class="k">Avg Rating</div><div id="saRating" class="v">-</div><div class="s">Customer feedback</div></div>
-          </div>
-          <div class="card panel">
-            <div class="panel-head"><div><h2>Incoming Human Support Requests</h2><p>Real user requests from AI Assistant. Accept to connect, reject with reason.</p></div>
+          <div class="card panel" style="margin-bottom:16px;background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
+            <div class="panel-head" style="align-items:flex-start">
+              <div>
+                <div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">BATZILO Live Support</div>
+                <h2 style="margin:0 0 6px">Customer Support Workspace</h2>
+                <p style="margin:0">Manage live human support requests, chat with users, resolve issues, and review ratings. Real data from Supabase.</p>
+              </div>
               <div class="toolbar">
                 <select id="supportReqStatus" class="select"><option value="all">All</option><option value="waiting">Waiting</option><option value="connected">Connected</option><option value="in_conversation">In conversation</option><option value="resolved">Resolved</option><option value="rejected">Rejected</option></select>
-                <button class="btn" onclick="loadSupportQueue()">Refresh</button>
+                <button class="btn sm primary" onclick="loadSupportQueue()">Refresh</button>
               </div>
             </div>
-            <div class="table-wrap"><table><thead><tr><th>Reference</th><th>User</th><th>Category</th><th>Issue</th><th>Status</th><th>Requested</th><th>Action</th></tr></thead><tbody id="supportQueueTbody"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody></table></div>
           </div>
-          <div id="supportChatWrap" class="card detail hidden"></div>
+
+          <div class="grid stats" style="margin-bottom:16px">
+            <div class="card stat" style="background:#EFF6FF;border-color:#DBEAFE"><div class="k">Waiting Requests</div><div id="saWaiting" class="v" style="color:#2563EB">-</div><div class="s">Need agent</div></div>
+            <div class="card stat" style="background:#ECFDF5;border-color:#A7F3D0"><div class="k">Active Chats</div><div id="saActive" class="v" style="color:#059669">-</div><div class="s">Connected now</div></div>
+            <div class="card stat" style="background:#F5F3FF;border-color:#DDD6FE"><div class="k">Resolved</div><div id="saResolved" class="v" style="color:#7C3AED">-</div><div class="s">Completed</div></div>
+            <div class="card stat" style="background:#FFFBEB;border-color:#FDE68A"><div class="k">Avg Rating</div><div id="saRating" class="v" style="color:#D97706">-</div><div class="s">Customer feedback</div></div>
+          </div>
+
+          <div class="support-workspace" style="display:grid;grid-template-columns:300px minmax(0,1.5fr) 320px;gap:16px;align-items:start">
+            <aside class="card panel" style="padding:0;overflow:hidden">
+              <div style="padding:16px 16px 12px;border-bottom:1px solid var(--line);background:#F8FBFF">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                  <div><div style="font-weight:800;font-size:15px;color:#0F2040">Queue</div><div class="muted" style="font-size:12px">Incoming & active requests</div></div>
+                  <span class="badge" id="supportQueueCount" style="background:#EFF6FF;color:#2563EB;border:1px solid #DBEAFE">0</span>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+                  <button class="btn sm" onclick="setPage('supportActive')">Active</button>
+                  <button class="btn sm" onclick="setPage('supportResolved')">Resolved</button>
+                </div>
+              </div>
+              <div id="supportQueueList" style="padding:12px;max-height:620px;overflow:auto">
+                <div class="empty">Loading...</div>
+              </div>
+              <div class="table-wrap" style="display:none"><table><thead><tr><th>Reference</th><th>User</th><th>Status</th><th>Action</th></tr></thead><tbody id="supportQueueTbody"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody></table></div>
+            </aside>
+
+            <section class="card panel" style="padding:0;overflow:hidden;min-height:620px;display:flex;flex-direction:column">
+              <div id="supportChatHead" style="padding:14px 16px;background:#EFF6FF;border-bottom:1px solid #DBEAFE;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                <div><div style="font-weight:800;color:#0F2040" id="supportChatTitle">Live Chat</div><div class="muted" style="font-size:12px" id="supportChatMeta">Select a request from the queue</div></div>
+                <span id="supportChatStatus"></span>
+                <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap" id="supportChatActions"></div>
+              </div>
+              <div id="supportChatWrap" style="flex:1;display:flex;flex-direction:column;min-height:520px">
+                <div class="empty" style="margin:auto">Select a request and click Open to start chatting.</div>
+              </div>
+            </section>
+
+            <aside class="card panel" style="padding:0;overflow:hidden">
+              <div style="padding:16px;border-bottom:1px solid var(--line);background:#F8FBFF">
+                <div style="font-weight:800;font-size:15px;color:#0F2040">User Profile</div>
+                <div class="muted" style="font-size:12px">Request details & internal notes</div>
+              </div>
+              <div id="supportProfileWrap" style="padding:16px">
+                <div class="muted" style="font-size:13px">Select a conversation to see user details.</div>
+              </div>
+              <div style="padding:0 16px 16px">
+                <div style="font-weight:700;font-size:13px;margin-bottom:8px;color:#0F2040">Internal Notes <span class="muted" style="font-weight:500">(staff only)</span></div>
+                <div id="supportNotesList" class="muted" style="font-size:12px;margin-bottom:10px;max-height:180px;overflow:auto">No notes loaded.</div>
+                <textarea id="supportNoteInput" class="input" rows="3" placeholder="Add private note..." style="width:100%;resize:vertical"></textarea>
+                <button class="btn sm" style="margin-top:8px" id="supportNoteBtn" onclick="addSupportNote(window.__supportCurrentReqId||'')" disabled>Add note</button>
+              </div>
+            </aside>
+          </div>
+
           <div class="card panel" style="margin-top:16px">
             <div class="panel-head"><div><h2>Customer Feedback & Ratings</h2><p>Recent support ratings from users (real records).</p></div><div class="toolbar"><button class="btn sm" onclick="loadSupportQueue()">Refresh</button></div></div>
             <div id="supportRatingsList" class="table-wrap"><table><thead><tr><th>User</th><th>Rating</th><th>Feedback</th><th>Date</th></tr></thead><tbody id="supportRatingsTbody"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody></table></div>
@@ -703,7 +758,7 @@ tickets:['Support Tickets','Support ticket queue and replies.'],submissions:['Fo
       suspensions: ['suspTbody',6,'Loading suspensions...'],
       warnings: ['penaltiesTbody',5,'Loading warnings/penalties...'],
       restrictions: ['restrictionsTbody',5,'Loading restrictions...'],
-      supportQueue: ['supportQueueTbody',7,'Loading support requests...'], supportActive:['supportActiveTbody',6,'Loading active conversations...'], supportResolved:['supportResolvedTbody',6,'Loading resolved requests...'],
+      supportQueue: ['supportQueueTbody',4,'Loading support requests...'], supportActive:['supportActiveTbody',6,'Loading active conversations...'], supportResolved:['supportResolvedTbody',6,'Loading resolved requests...'],
 tickets: ['ticketsTbody',6,'Loading support tickets...'],
       submissions: ['submissionsTbody',6,'Loading form submissions...'],
       notifications: ['notificationsTbody',4,'Loading notifications...'],
@@ -1126,7 +1181,7 @@ tickets: ['ticketsTbody',6,'Loading support tickets...'],
       document.getElementById('restrictionsTbody').innerHTML = items.length ? items.map(r=>`<tr><td>${esc(r.display_name||'-')}<div class="muted mono">${esc(r.cricket_user_id||r.user_id||'')}</div></td><td>${esc(r.restriction_type)}</td><td>${r.is_active?badge('active'):badge('inactive')}</td><td>${esc(r.reason||'-')}</td><td>${esc(fmtDate(r.created_at))}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">No restrictions found.</td></tr>';
     }
 
-    async function loadSupportQueue(){
+        async function loadSupportQueue(){
       const status = document.getElementById('supportReqStatus').value;
       const [res, analytics] = await Promise.all([
         rpc('admin_list_support_requests', { p_status: status }),
@@ -1135,6 +1190,7 @@ tickets: ['ticketsTbody',6,'Loading support tickets...'],
       const items = res.items || [];
       const waiting = items.filter(r=>r.status==='waiting' || r.status==='submitted').length;
       const badgeEl = document.getElementById('navSupportReqBadge'); if (badgeEl) badgeEl.textContent = String(waiting);
+      const countEl = document.getElementById('supportQueueCount'); if (countEl) countEl.textContent = String(items.length);
       if (analytics) {
         const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=String(v??'-');};
         set('saWaiting', analytics.waiting_requests ?? waiting);
@@ -1143,24 +1199,45 @@ tickets: ['ticketsTbody',6,'Loading support tickets...'],
         set('saRating', (analytics.avg_rating ?? 0) + (analytics.ratings_count ? ` (${analytics.ratings_count})` : ''));
         const ratings = analytics.recent_ratings || [];
         const rtb = document.getElementById('supportRatingsTbody');
-        if (rtb) rtb.innerHTML = ratings.length ? ratings.map(r=>`<tr><td>${esc(r.user_name||r.user_id||'-')}</td><td>${'★'.repeat(Math.max(0,Math.min(5,Number(r.rating||0))))}${'☆'.repeat(Math.max(0,5-Math.max(0,Math.min(5,Number(r.rating||0)))))} <span class="muted">(${esc(r.rating||0)})</span></td><td>${esc(r.feedback||'-')}</td><td>${esc(fmtDate(r.created_at))}</td></tr>`).join('') : '<tr><td colspan="4" class="empty">No ratings yet.</td></tr>';
+        if (rtb) rtb.innerHTML = ratings.length ? ratings.map(r=>`<tr><td>${esc(r.user_name||r.user_id||'-')}</td><td>${'?'.repeat(Math.max(0,Math.min(5,Number(r.rating||0))))}${'?'.repeat(Math.max(0,5-Math.max(0,Math.min(5,Number(r.rating||0)))))} <span class="muted">(${esc(r.rating||0)})</span></td><td>${esc(r.feedback||'-')}</td><td>${esc(fmtDate(r.created_at))}</td></tr>`).join('') : '<tr><td colspan="4" class="empty">No ratings yet.</td></tr>';
       }
-      document.getElementById('supportQueueTbody').innerHTML = items.length ? items.map(r=>`<tr>
-        <td class="mono">${esc(r.reference_code||r.id)}</td>
-        <td><div style="font-weight:700">${esc(r.display_name||'User')}</div><div class="muted mono">${esc(r.email||r.user_id||'')}</div></td>
-        <td>${esc(r.category||'-')}</td>
-        <td><div style="font-weight:600">${esc(r.subject||'-')}</div><div class="muted" style="font-size:12px">${esc((r.description||'').slice(0,90))}</div></td>
-        <td>${badge(r.status)}</td>
-        <td>${esc(fmtDate(r.requested_at))}</td>
+      // Render queue cards (reference-style)
+      const list = document.getElementById('supportQueueList');
+      if (list) {
+        list.innerHTML = items.length ? items.map(r=>{
+          const active = (window.__supportCurrentReqId === r.id);
+          const statusColor = (r.status==='waiting'||r.status==='submitted') ? '#D97706' : (r.status==='in_conversation'||r.status==='connected') ? '#2563EB' : (r.status==='resolved'||r.status==='closed') ? '#059669' : '#DC2626';
+          const statusLabel = (r.status||'-').replace(/_/g,' ');
+          return `<div class="queue-card" onclick="openSupportChat('${esc(r.id)}')" style="border:1px solid ${active?'#2563EB':'var(--line)'};background:${active?'#EFF6FF':'#fff'};border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer;box-shadow:${active?'0 0 0 2px rgba(37,99,235,.08)':'none'}">
+            <div style="display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:6px">
+              <span class="mono" style="font-size:12px;font-weight:700;color:#0F2040">${esc(r.reference_code||String(r.id).slice(0,8))}</span>
+              <span style="font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:${statusColor}1A;color:${statusColor};border:1px solid ${statusColor}33;text-transform:capitalize">${esc(statusLabel)}</span>
+            </div>
+            <div style="font-weight:700;font-size:13px;color:#0F2040;margin-bottom:2px">${esc(r.category||r.subject||'Support request')}</div>
+            <div class="muted" style="font-size:12px;margin-bottom:8px">${esc(r.display_name||'User')} ? ${esc(fmtDate(r.requested_at))}</div>
+            <div class="muted" style="font-size:12px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(r.description||r.subject||'No description')}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+              ${(r.status==='waiting'||r.status==='submitted') ? `<button class="btn sm ok" onclick="event.stopPropagation();acceptSupportRequest('${esc(r.id)}')">Accept</button><button class="btn sm danger" onclick="event.stopPropagation();rejectSupportRequest('${esc(r.id)}')">Reject</button>` : `<button class="btn sm primary" onclick="event.stopPropagation();openSupportChat('${esc(r.id)}')">Open</button>`}
+              ${(r.status==='in_conversation'||r.status==='connected') ? `<button class="btn sm" onclick="event.stopPropagation();resolveSupportRequest('${esc(r.id)}')">Resolve</button>` : ''}
+            </div>
+          </div>`;
+        }).join('') : '<div class="empty" style="padding:18px;text-align:center">No support requests found.<div class="muted" style="font-size:12px;margin-top:6px">New user requests will appear here.</div></div>';
+      }
+      // keep hidden table for compatibility
+      const tbody = document.getElementById('supportQueueTbody');
+      if (tbody) tbody.innerHTML = items.length ? items.map(r=>`<tr>
+        <td class="mono">${esc(r.reference_code||r.id)}<div class="muted" style="font-size:11px">${esc(r.category||'-')}</div></td>
+        <td><div style="font-weight:700">${esc(r.display_name||'User')}</div><div class="muted mono" style="font-size:11px">${esc(r.email||r.user_id||'')}</div><div class="muted" style="font-size:11px">${esc((r.description||'').slice(0,60))}</div></td>
+        <td>${badge(r.status)}<div class="muted" style="font-size:11px;margin-top:4px">${esc(fmtDate(r.requested_at))}</div></td>
         <td><div style="display:flex;gap:6px;flex-wrap:wrap">
           ${(r.status==='waiting'||r.status==='submitted') ? `<button class="btn sm ok" onclick="acceptSupportRequest('${esc(r.id)}')">Accept</button><button class="btn sm danger" onclick="rejectSupportRequest('${esc(r.id)}')">Reject</button>` : ''}
-          ${(r.status==='connected'||r.status==='in_conversation'||r.status==='resolved') ? `<button class="btn sm primary" onclick="openSupportChat('${esc(r.id)}')">Open Chat</button>` : ''}
+          ${(r.status==='connected'||r.status==='in_conversation'||r.status==='resolved') ? `<button class="btn sm primary" onclick="openSupportChat('${esc(r.id)}')">Open</button>` : ''}
           ${r.status==='in_conversation' ? `<button class="btn sm" onclick="resolveSupportRequest('${esc(r.id)}')">Resolve</button>` : ''}
         </div></td>
-      </tr>`).join('') : '<tr><td colspan="7" class="empty">No support requests found.</td></tr>';
+      </tr>`).join('') : '<tr><td colspan="4" class="empty">No support requests found.</td></tr>';
     }
     async function acceptSupportRequest(id){
-      try { await rpc('admin_accept_support_request', { p_request_id: id }); showGlobal('Request accepted. Chat is ready.', 'ok'); loadSupportQueue(); openSupportChat(id); }
+      try { await rpc('admin_accept_support_request', { p_request_id: id }); showGlobal('Request accepted. Chat is ready.', 'ok'); await loadSupportQueue(); openSupportChat(id); }
       catch(e){ showGlobal(e.message||'Failed to accept request.'); }
     }
     async function rejectSupportRequest(id){
@@ -1171,38 +1248,68 @@ tickets: ['ticketsTbody',6,'Loading support tickets...'],
     }
     let supportChatChannel = null;
     async function openSupportChat(requestId){
+      window.__supportCurrentReqId = requestId;
       const wrap = document.getElementById('supportChatWrap');
-      wrap.classList.remove('hidden');
-      wrap.innerHTML = '<div class="loading-wrap"><span class="spinner"></span><span>Loading conversation...</span></div>';
+      const headTitle = document.getElementById('supportChatTitle');
+      const headMeta = document.getElementById('supportChatMeta');
+      const headStatus = document.getElementById('supportChatStatus');
+      const headActions = document.getElementById('supportChatActions');
+      const profileWrap = document.getElementById('supportProfileWrap');
+      const noteBtn = document.getElementById('supportNoteBtn');
+      if(noteBtn) { noteBtn.disabled = false; noteBtn.onclick = () => addSupportNote(requestId); }
+      if (wrap) wrap.innerHTML = '<div class="loading-wrap" style="margin:auto;padding:40px"><span class="spinner"></span><span>Loading conversation...</span></div>';
       try {
         const data = await rpc('get_support_conversation', { p_request_id: requestId });
         const req = data.request || {};
         const msgs = data.messages || [];
+        const statusColor = (req.status==='waiting'||req.status==='submitted') ? '#D97706' : (req.status==='in_conversation'||req.status==='connected') ? '#2563EB' : (req.status==='resolved'||req.status==='closed') ? '#059669' : '#DC2626';
+        const statusLabel = (req.status||'-').replace(/_/g,' ');
+        if(headTitle) headTitle.textContent = (req.reference_code || 'Support Chat');
+        if(headMeta) headMeta.textContent = `${req.display_name||'User'} ? ${req.category||req.subject||'Support'}`;
+        if(headStatus) headStatus.innerHTML = `<span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:${statusColor}1A;color:${statusColor};border:1px solid ${statusColor}33;text-transform:capitalize">${esc(statusLabel)}</span>`;
+        if(headActions) headActions.innerHTML = `
+          <button class="btn sm" onclick="openSupportChat('${esc(requestId)}')">Refresh</button>
+          ${(req.status==='waiting'||req.status==='submitted') ? `<button class="btn sm ok" onclick="acceptSupportRequest('${esc(requestId)}')">Accept</button><button class="btn sm danger" onclick="rejectSupportRequest('${esc(requestId)}')">Reject</button>`:''}
+          ${(req.status==='connected'||req.status==='in_conversation') ? `<button class="btn sm ok" onclick="resolveSupportRequest('${esc(requestId)}')">Resolve</button>`:''}
+        `;
+        if(profileWrap) profileWrap.innerHTML = `
+          <div style="display:grid;grid-template-columns:100px 1fr;gap:8px 12px;font-size:13px">
+            <div class="muted" style="font-weight:700">User</div><div style="font-weight:600;color:#0F2040">${esc(req.display_name||'-')}</div>
+            <div class="muted" style="font-weight:700">Email</div><div style="word-break:break-word">${esc(req.email||'-')}</div>
+            <div class="muted" style="font-weight:700">Category</div><div>${esc(req.category||'-')}</div>
+            <div class="muted" style="font-weight:700">Priority</div><div>${esc(req.priority||'normal')}</div>
+            <div class="muted" style="font-weight:700">Status</div><div style="text-transform:capitalize">${esc(statusLabel)}</div>
+            <div class="muted" style="font-weight:700">Created</div><div>${esc(fmtDate(req.requested_at||req.created_at))}</div>
+            <div class="muted" style="font-weight:700">Ref</div><div class="mono" style="font-size:11px;word-break:break-all">${esc(req.reference_code||req.id||'-')}</div>
+          </div>
+          <div style="margin-top:12px;padding:12px;background:#F8FAFC;border:1px solid var(--line);border-radius:10px">
+            <div class="muted" style="font-size:11px;font-weight:700;margin-bottom:4px;letter-spacing:.03em">ISSUE / DESCRIPTION</div>
+            <div style="font-size:13px;white-space:pre-wrap;line-height:1.5;color:#0F2040">${esc(req.description||req.subject||'-')}</div>
+          </div>`;
+
         wrap.innerHTML = `
-          <div class="panel-head"><div><h2>Support Chat ${esc(req.reference_code||'')}</h2><p>${esc(req.display_name||'User')} • ${badge(req.status||'')} • ${esc(req.subject||'')}</p></div>
-          <div class="toolbar"><button class="btn sm" onclick="openSupportChat('${esc(requestId)}')">Refresh</button>${req.status!=='resolved'&&req.status!=='closed'?`<button class="btn sm ok" onclick="resolveSupportRequest('${esc(requestId)}')">Resolve</button>`:''}</div></div>
-          <div style="display:grid;grid-template-columns:2fr 1fr;gap:14px" class="support-chat-grid">
-            <div>
-              <div id="supportChatMsgs" style="max-height:360px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:8px 0;margin-bottom:12px">
-                ${msgs.length ? msgs.map(m=>`<div style="max-width:85%;padding:10px 12px;border-radius:14px;${m.sender_role==='agent'?'align-self:flex-end;background:#DBEAFE;color:#1E3A8A':m.sender_role==='system'?'align-self:center;background:#F1F5F9;color:#475569':'align-self:flex-start;background:#F8FAFC;border:1px solid var(--line)'}"><div style="font-size:11px;opacity:.8;margin-bottom:4px">${esc(m.sender_role)} • ${esc(fmtDate(m.created_at))}</div><div style="white-space:pre-wrap">${esc(m.message)}</div></div>`).join('') : '<div class="empty">No messages yet.</div>'}
-              </div>
-              <div style="display:flex;gap:10px;flex-wrap:wrap">
-                <input id="supportChatInput" class="input" style="flex:1;min-width:220px" placeholder="Type a reply to the user..." onkeydown="if(event.key==='Enter'){event.preventDefault(); sendSupportChatMessage('${esc(requestId)}');}" />
-                <button class="btn primary" onclick="sendSupportChatMessage('${esc(requestId)}')">Send</button>
-              </div>
-            </div>
-            <div style="border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface2)">
-              <div style="font-weight:700;margin-bottom:8px">Internal Notes</div>
-              <div id="supportNotesList" class="muted" style="font-size:12px;margin-bottom:10px">Loading notes...</div>
-              <textarea id="supportNoteInput" class="input" rows="3" placeholder="Private note (staff only)"></textarea>
-              <button class="btn sm" style="margin-top:8px" onclick="addSupportNote('${esc(requestId)}')">Add Note</button>
-            </div>
+          <div id="supportChatMsgs" style="flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#F8FBFF;min-height:360px;max-height:440px">
+            ${msgs.length ? msgs.map(m=>{
+              const isAgent = m.sender_role==='agent' || m.sender_role==='admin';
+              const isSystem = m.sender_role==='system';
+              if(isSystem) return `<div style="align-self:center;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;padding:8px 14px;border-radius:999px;font-size:12px;max-width:92%;text-align:center">${esc(m.message)} <span style="opacity:.7">${esc(fmtDate(m.created_at))}</span></div>`;
+              return `<div style="max-width:78%;padding:10px 13px;border-radius:14px;${isAgent?'align-self:flex-end;background:#2563EB;color:#fff;border-bottom-right-radius:4px':'align-self:flex-start;background:#fff;border:1px solid #DCE6F5;color:#0F2040;border-bottom-left-radius:4px'};box-shadow:0 1px 2px rgba(15,32,64,.04)">
+                <div style="font-size:11px;opacity:.78;margin-bottom:4px;font-weight:600">${esc(isAgent?'Agent':'User')} ? ${esc(fmtDate(m.created_at))}</div>
+                <div style="white-space:pre-wrap;line-height:1.5;word-break:break-word">${esc(m.message)}</div>
+              </div>`;
+            }).join('') : '<div class="empty" style="margin:auto;text-align:center;padding:24px">No messages yet.<div class="muted" style="font-size:12px;margin-top:6px">Send a reply to start the conversation.</div></div>'}
+          </div>
+          <div style="padding:12px 14px;border-top:1px solid #DCE6F5;background:#fff;display:flex;gap:10px;align-items:flex-end">
+            <textarea id="supportChatInput" class="input" rows="2" style="flex:1;min-width:0;resize:vertical;border:1px solid #DCE6F5;border-radius:10px" placeholder="Type a reply to the user..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault(); sendSupportChatMessage('${esc(requestId)}');}"></textarea>
+            <button class="btn primary" style="min-height:44px;padding:10px 18px" onclick="sendSupportChatMessage('${esc(requestId)}')"><span class="material-symbols-outlined" style="font-size:18px">send</span>Send</button>
           </div>`;
         const box = document.getElementById('supportChatMsgs'); if(box) box.scrollTop = box.scrollHeight;
         loadSupportNotes(requestId).catch(()=>{});
         setupSupportChatRealtime(requestId);
+        // refresh queue highlighting (no await to avoid blocking)
+        loadSupportQueue().catch(()=>{});
       } catch(e) {
-        wrap.innerHTML = `<div class="err-box"><span>${esc(e.message||'Failed to load conversation.')}</span><button class="btn sm" onclick="openSupportChat('${esc(requestId)}')">Retry</button></div>`;
+        if (wrap) wrap.innerHTML = `<div class="err-box" style="margin:16px"><span>${esc(e.message||'Failed to load conversation.')}</span><button class="btn sm" onclick="openSupportChat('${esc(requestId)}')">Retry</button></div>`;
       }
     }
     function setupSupportChatRealtime(requestId){
@@ -1564,7 +1671,7 @@ tickets: ['ticketsTbody',6,'Loading support tickets...'],
       const map = {
         key: ['Welcome to Super Admin Setup','Verify the initial setup key to continue. This is required only once.','Secure First-Time Setup'],
         create: ['Create Super Admin Account','Set up the single authorized Super Admin account.','Secure First-Time Setup'],
-        login: ['Admin Panel','Sign in with the authorized Super Admin account.','Secure Admin Access']
+        login: ['Super Admin Control Center','Sign in with the authorized Super Admin account.','Secure Admin Access']
       };
       const m = map[step] || map.login;
       document.getElementById('authTitle').textContent = m[0];
