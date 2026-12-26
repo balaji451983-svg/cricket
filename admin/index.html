@@ -401,7 +401,7 @@
 
         <section id="page-suspensions" class="section">
           <div class="card panel" style="background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
-            <div class="panel-head"><div><h2>Suspensions</h2><p>Active and historical suspensions.</p></div>
+            <div class="panel-head"><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">Moderation</div><h2 style="margin:0">Suspensions</h2><p class="muted" style="margin:0;font-size:13px">Active and historical suspensions.</p></div>
               <div class="toolbar"><select id="suspStatus" class="select"><option value="all">All</option><option value="active">Active</option><option value="expired">Expired</option><option value="revoked">Revoked</option></select><input id="suspSearch" class="input" placeholder="Search ref/user/reason" /><button class="btn" onclick="loadSuspensions()">Filter</button></div>
             </div>
             <div class="table-wrap"><table><thead><tr><th>Reference</th><th>User</th><th>Reason</th><th>Duration</th><th>Status</th><th>Ends</th></tr></thead><tbody id="suspTbody"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody></table></div>
