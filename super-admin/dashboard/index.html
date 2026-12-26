@@ -17,24 +17,27 @@
     button,input,select,textarea{font:inherit} button{cursor:pointer}
     .hidden{display:none!important}
     .app{display:flex;min-height:100vh}
-    .sidebar{width:280px;background:#0F2347;color:#EAF1FF;display:flex;flex-direction:column;padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+    .sidebar{width:280px;background:#0F2347;color:#EAF1FF;display:flex;flex-direction:column;padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto;z-index:40;transition:transform .2s ease}
     .brand{display:flex;align-items:center;gap:12px;padding:8px 10px 18px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:14px}
-    .brand-badge{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#2E7BFF,#123B7A);display:grid;place-items:center;font-weight:800}
+    .brand-badge{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#2E7BFF,#123B7A);display:grid;place-items:center;font-weight:800;flex:0 0 auto}
     .brand h1{margin:0;font-size:18px;line-height:1.1}.brand p{margin:2px 0 0;font-size:12px;color:#B8CAE8}
     .nav-group{margin:10px 0 4px;padding:0 10px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#8FA8CC;text-transform:uppercase}
-    .nav-btn{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#D7E6FF;text-align:left;font-size:14px;font-weight:600}
+    .nav-btn{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#D7E6FF;text-align:left;font-size:14px;font-weight:600;min-height:44px}
     .nav-btn:hover{background:rgba(255,255,255,.08)} .nav-btn.active{background:rgba(96,165,250,.18);color:#fff}
     .nav-btn .material-symbols-outlined{font-size:20px;color:#9FC1FF}.nav-btn.active .material-symbols-outlined{color:#fff}
     .sidebar-foot{margin-top:auto;padding:14px 10px 0;border-top:1px solid rgba(255,255,255,.12);font-size:12px;color:#B8CAE8}
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:35}
+    .sidebar-overlay.show{display:block}
+    .mobile-nav-btn{display:none !important}
     .main{flex:1;min-width:0;display:flex;flex-direction:column}
-    .topbar{height:72px;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:10}
-    .topbar-left{display:flex;align-items:center;gap:14px}.page-title{font-size:22px;font-weight:800;margin:0}
-    .topbar-right{display:flex;align-items:center;gap:12px}
-    .pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#EEF4FF;color:var(--primary);font-size:12px;font-weight:700}
-    .admin-chip{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}
-    .avatar{width:34px;height:34px;border-radius:10px;background:#DBEAFE;color:var(--primary);display:grid;place-items:center;font-weight:800;font-size:13px}
-    .admin-meta{line-height:1.2}.admin-meta strong{display:block;font-size:13px}.admin-meta span{font-size:11px;color:var(--muted);text-transform:capitalize}
-    .content{padding:24px;display:flex;flex-direction:column;gap:20px}
+    .topbar{min-height:72px;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:10px 24px;position:sticky;top:0;z-index:10;gap:12px;flex-wrap:wrap}
+    .topbar-left{display:flex;align-items:center;gap:14px;min-width:0;flex:1}.page-title{font-size:22px;font-weight:800;margin:0;line-height:1.2}
+    .topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#EEF4FF;color:var(--primary);font-size:12px;font-weight:700;white-space:nowrap}
+    .admin-chip{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);min-width:0}
+    .avatar{width:34px;height:34px;border-radius:10px;background:#DBEAFE;color:var(--primary);display:grid;place-items:center;font-weight:800;font-size:13px;flex:0 0 auto}
+    .admin-meta{line-height:1.2;min-width:0}.admin-meta strong{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}.admin-meta span{font-size:11px;color:var(--muted);text-transform:capitalize}
+    .content{padding:24px;display:flex;flex-direction:column;gap:20px;min-width:0}
     .grid{display:grid;gap:16px}.grid.stats{grid-template-columns:repeat(5,minmax(0,1fr))}
     .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
     .stat{padding:18px}.stat .label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}.stat .value{margin-top:8px;font-size:30px;font-weight:800}.stat .sub{margin-top:6px;font-size:12px;color:var(--muted)}
@@ -51,8 +54,8 @@
     .btn:hover{background:#F8FAFC}.btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}.btn.primary:hover{background:#0F3368}
     .btn.danger{background:#FEF2F2;color:#B91C1C;border-color:#FECACA}.btn.ok{background:#ECFDF5;color:#047857;border-color:#A7F3D0}.btn.warn{background:#FFFBEB;color:#B45309;border-color:#FDE68A}
     .btn.sm{padding:7px 10px;font-size:12px}.btn:disabled{opacity:.6;cursor:not-allowed}
-    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
-    table{width:100%;border-collapse:collapse;min-width:760px;background:#fff}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch;max-width:100%}
+    table{width:100%;border-collapse:collapse;min-width:720px;background:#fff}
     th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;vertical-align:top}
     th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:#F8FAFC;font-weight:800}
     tr:hover td{background:#FAFCFF}
@@ -90,16 +93,49 @@
     .field{display:flex;flex-direction:column;gap:6px;margin-top:14px}.field label{font-size:13px;font-weight:700;color:#334155}
     .login-actions{margin-top:18px;display:flex;gap:10px;align-items:center}
     .section{display:none}.section.active{display:block}
-    .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:50;overflow:auto}
     .modal-backdrop.show{display:flex}
     .modal{width:min(760px,100%);max-height:calc(100vh - 40px);overflow:auto;background:#fff;border-radius:20px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(15,23,42,.2)}
     .modal-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
     .modal-head h3{margin:0;font-size:18px}.modal-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
     .modal-body{padding:20px}.modal-foot{padding:16px 20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
     .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    @media (max-width:1100px){.grid.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.split{grid-template-columns:1fr}}
-    @media (max-width:800px){.app{flex-direction:column}.sidebar{width:100%;height:auto;position:relative}.topbar{padding:0 16px}.content{padding:16px}.grid.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.kv{grid-template-columns:1fr}}
-    @media (max-width:520px){.grid.stats{grid-template-columns:1fr}}
+        @media (max-width:1100px){.grid.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.split{grid-template-columns:1fr}}
+    @media (max-width:900px){
+      .mobile-nav-btn{display:inline-flex !important}
+      .sidebar{position:fixed;left:0;top:0;bottom:0;height:100vh;width:min(290px,86vw);transform:translateX(-105%);box-shadow:0 20px 40px rgba(0,0,0,.25)}
+      .sidebar.open{transform:translateX(0)}
+      .main{width:100%}
+      .topbar{padding:10px 16px}
+      .content{padding:16px}
+      .grid.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .page-title{font-size:20px}
+      .admin-meta strong{max-width:120px}
+    }
+    @media (max-width:640px){
+      .grid.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .two{grid-template-columns:1fr}
+      .stat .value{font-size:24px}
+      .topbar-right{width:100%;justify-content:space-between}
+      .topbar-left{width:100%}
+      .panel{padding:14px}
+      .chart-card{padding:14px}
+      .donut{width:120px;height:120px}
+      .bar-chart{height:150px}
+      .bar-stack{height:120px}
+    }
+    @media (max-width:430px){
+      .grid.stats{grid-template-columns:1fr}
+      .content{padding:12px}
+      .topbar{padding:10px 12px}
+      .page-title{font-size:18px}
+      .btn{width:auto}
+      .toolbar{flex-direction:column;align-items:stretch}
+      .toolbar .input,.toolbar .select,.toolbar .btn{width:100%}
+      .admin-meta strong{max-width:100px}
+      .pill{font-size:11px}
+      table{min-width:640px}
+    }
   </style>
 </head>
 <body>
@@ -149,7 +185,8 @@
   </div>
 
   <div id="appView" class="app hidden">
-    <aside class="sidebar">
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
+  <aside class="sidebar" id="adminSidebar">
       <div class="brand">
         <div class="brand-badge">B</div>
         <div><h1>BATZILO</h1><p>Admin Control Center</p></div>
@@ -181,7 +218,7 @@
     <main class="main">
       <div class="topbar">
         <div class="topbar-left">
-          <button id="mobileNavBtn" class="btn sm hidden" type="button" onclick="toggleSidebar()"><span class="material-symbols-outlined">menu</span></button>
+          <button id="mobileNavBtn" class="btn sm mobile-nav-btn" type="button" onclick="toggleSidebar()" aria-label="Open menu"><span class="material-symbols-outlined">menu</span></button>
           <div><h2 id="pageTitle" class="page-title">Dashboard</h2><div id="pageSub" class="muted" style="font-size:13px">Real-time moderation and operations overview.</div></div>
         </div>
         <div class="topbar-right">
@@ -454,7 +491,7 @@
       const t=titles[page]||[page,'']; document.getElementById('pageTitle').textContent=t[0]; document.getElementById('pageSub').textContent=t[1];
       loadPage(page);
     }
-    document.querySelectorAll('.nav-btn[data-page]').forEach(btn=>btn.addEventListener('click', ()=>setPage(btn.dataset.page)));
+    document.querySelectorAll('.nav-btn[data-page]').forEach(btn=>btn.addEventListener('click', ()=>{ setPage(btn.dataset.page); closeSidebar(); }));
 
     const pageLoaders = {
       dashboard: loadDashboard, users: loadUsers, teams: loadTeams, reports: loadReports, appeals: loadAppeals,
@@ -906,7 +943,9 @@
 
     function openModal(title, sub){ document.getElementById('modalTitle').textContent=title; document.getElementById('modalSub').textContent=sub||''; document.getElementById('modalBackdrop').classList.add('show'); }
     function closeModal(){ document.getElementById('modalBackdrop').classList.remove('show'); }
-    function toggleSidebar(){ document.querySelector('.sidebar').classList.toggle('hidden'); }
+    function toggleSidebar(){ const sb=document.getElementById('adminSidebar'); const ov=document.getElementById('sidebarOverlay'); const open=!sb.classList.contains('open'); sb.classList.toggle('open', open); ov.classList.toggle('show', open); }
+    function closeSidebar(){ const sb=document.getElementById('adminSidebar'); const ov=document.getElementById('sidebarOverlay'); if(sb) sb.classList.remove('open'); if(ov) ov.classList.remove('show'); }
+    window.addEventListener('resize', ()=>{ if(window.innerWidth>900) closeSidebar(); });
 
     async function aiStatus(){
       const el = document.getElementById('aiResult');
