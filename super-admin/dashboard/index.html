@@ -238,6 +238,7 @@
       <button class="nav-btn" data-page="audit"><span class="material-symbols-outlined">receipt_long</span>Audit Logs</button>
       <button class="nav-btn" data-page="admins"><span class="material-symbols-outlined">admin_panel_settings</span>Roles & Admins</button>
       <button class="nav-btn" data-page="settings"><span class="material-symbols-outlined">settings</span>System / API Config</button>
+      <button class="nav-btn" data-page="security"><span class="material-symbols-outlined">shield</span>Security & Backend</button>
       <div class="sidebar-foot">
         <div id="sidebarAdminLabel">Not signed in</div>
         <button id="logoutBtn" class="btn sm" style="margin-top:10px;width:100%;justify-content:center;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff"><span class="material-symbols-outlined" style="font-size:16px">logout</span>Sign out</button>
@@ -610,6 +611,25 @@
           </div>
         </section>
 
+        <section id="page-security" class="section">
+          <div class="card panel" style="margin-bottom:16px;background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
+            <div class="panel-head" style="margin-bottom:0"><div><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">System</div><h2>Security & Backend</h2><p>Read-only overview of how the admin panel is secured. No secrets are exposed.</p></div></div>
+          </div>
+          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+            <div class="card panel"><div class="panel-head"><div><h2>Authentication</h2><p>Admin access control</p></div></div>
+              <div class="kv"><div class="k">Auth provider</div><div>Supabase Auth (email/password session)</div><div class="k">Admin gate</div><div>Server-side admin RPC/profile checks (`admin_get_my_profile`)</div><div class="k">Role model</div><div>Single super_admin + limited support roles (RBAC)</div><div class="k">Frontend secrets</div><div>Only public Supabase anon key/config in frontend</div></div>
+            </div>
+            <div class="card panel"><div class="panel-head"><div><h2>Database & RLS</h2><p>Data protection</p></div></div>
+              <div class="kv"><div class="k">Database</div><div>Supabase Postgres</div><div class="k">RLS</div><div>Enabled on admin/support tables; policies restrict access</div><div class="k">Sensitive ops</div><div>Handled via SQL RPC/functions (SECURITY DEFINER where required)</div><div class="k">Audit</div><div>Admin actions recorded in audit log tables/RPCs</div></div>
+            </div>
+            <div class="card panel"><div class="panel-head"><div><h2>Live Support Backend</h2><p>Real support flow</p></div></div>
+              <div class="kv"><div class="k">Requests</div><div>`create_support_request` / `get_my_support_requests` / `admin_list_support_requests`</div><div class="k">Chat</div><div>`get_support_conversation` / `post_support_chat_message` + realtime/polling</div><div class="k">Resolution</div><div>`admin_accept_support_request` / `admin_reject_support_request` / `resolve_support_request`</div><div class="k">Feedback</div><div>`submit_support_rating` + analytics RPC</div></div>
+            </div>
+            <div class="card panel"><div class="panel-head"><div><h2>Deployment</h2><p>Production delivery</p></div></div>
+              <div class="kv"><div class="k">Frontend host</div><div>Vercel (auto-deploy from GitHub main)</div><div class="k">Admin URL</div><div><span class="mono">/super-admin/dashboard/</span></div><div class="k">Config</div><div>Public env/config only; service-role keys never in frontend</div><div class="k">DB changes</div><div>Migrations in <span class="mono">supabase/migrations/</span></div></div>
+            </div>
+          </div>
+        </section>
         <section id="page-settings" class="section">
           <div class="card panel" style="margin-bottom:16px;background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
             <div class="panel-head" style="margin-bottom:0"><div><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">System</div><h2>System / API Config</h2><p>System configuration and integrations.</p></div></div>
@@ -721,7 +741,7 @@
       document.querySelectorAll('.nav-btn[data-page]').forEach(b=>b.classList.toggle('active', b.dataset.page===page));
       document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active', s.id==='page-'+page));
       const titles = {dashboard:['Dashboard','Live operations & moderation command center.'],users:['User Management','Search users, inspect status, and take audited moderation actions.'],teams:['Teams','Review and archive teams.'],reports:['Reports','Player/team reports and moderation records.'],appeals:['Appeals','Review and decide appeals.'],suspensions:['Suspensions','Active and historical suspensions.'],warnings:['Warnings / Penalties','Warnings and penalty records.'],restrictions:['Restrictions','Account restrictions.'],supportQueue:['Incoming Requests','Real human support requests from users.'], supportActive:['Active Conversations','Connected and in-conversation support requests.'], supportResolved:['Resolved Support','Resolved support requests and ratings.'],
-tickets:['Support Tickets','Support ticket queue and replies.'],submissions:['Form Submissions','Website form submissions stored in DB.'],notifications:['Notifications','Notification records.'],audit:['Audit Logs','Server-recorded admin activity.'],admins:['Roles & Admins','Admin role assignments.'],ai:['AI Assistant','Search users and view real database records. AI analysis is optional when a server provider is configured.'],supportQueue:['Incoming Requests','Real human support requests from users.'], settings:['System / API Config','Non-secret settings and API metadata.']};
+tickets:['Support Tickets','Support ticket queue and replies.'],submissions:['Form Submissions','Website form submissions stored in DB.'],notifications:['Notifications','Notification records.'],audit:['Audit Logs','Server-recorded admin activity.'],admins:['Roles & Admins','Admin role assignments.'],ai:['AI Assistant','Search users and view real database records. AI analysis is optional when a server provider is configured.'],supportQueue:['Incoming Requests','Real human support requests from users.'], settings:['System / API Config','Non-secret settings and API metadata.'],security:['Security & Backend','Backend, auth, and RLS security overview (read-only).']};
       const t=titles[page]||[page,'']; document.getElementById('pageTitle').textContent=t[0]; document.getElementById('pageSub').textContent=t[1];
       const robot = document.getElementById('aiRobotBtn');
       if (robot) { const show = page === 'dashboard'; robot.classList.toggle('hidden', !show); robot.style.display = show ? 'inline-flex' : 'none'; }
