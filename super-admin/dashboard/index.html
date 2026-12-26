@@ -207,7 +207,7 @@
       <button class="nav-btn" data-page="submissions"><span class="material-symbols-outlined">inbox</span>Form Submissions</button>
       <button class="nav-btn" data-page="notifications"><span class="material-symbols-outlined">notifications</span>Notifications</button>
       <div class="nav-group">System</div>
-      <button class="nav-btn" data-page="ai"><span class="material-symbols-outlined">smart_toy</span>Gemini AI Assistant</button>
+      <button class="nav-btn" data-page="ai"><span class="material-symbols-outlined">smart_toy</span>AI Assistant</button>
       <button class="nav-btn" data-page="audit"><span class="material-symbols-outlined">receipt_long</span>Audit Logs</button>
       <button class="nav-btn" data-page="admins"><span class="material-symbols-outlined">admin_panel_settings</span>Roles & Admins</button>
       <button class="nav-btn" data-page="settings"><span class="material-symbols-outlined">settings</span>System / API Config</button>
@@ -427,14 +427,14 @@
               <div class="panel-head" style="margin-bottom:10px">
                 <div>
                   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                    <h2 style="margin:0">Gemini AI Assistant</h2>
-                    <span id="aiOnlinePill" class="pill" style="background:#ECFDF5;color:#047857"><span style="width:8px;height:8px;border-radius:50%;background:#10B981;display:inline-block"></span>AI Online</span>
+                    <h2 style="margin:0">AI Assistant</h2>
+                    <span id="aiOnlinePill" class="pill" style="background:#ECFDF5;color:#047857"><span style="width:8px;height:8px;border-radius:50%;background:#10B981;display:inline-block"></span>Assistant Ready</span>
                   </div>
-                  <p>Ask questions about users, appeals, moderation, and support using real admin data.</p>
+                  <p>Search users by ID or email, run database lookup, and view readable summaries from real records.</p>
                 </div>
                 <div class="toolbar"><button class="btn sm" onclick="aiStatus()">Check Status</button></div>
               </div>
-              <div id="aiStatusMsg" class="msg info" style="margin-bottom:14px">Server-side Gemini integration. No API keys are exposed in the browser.</div>
+              <div id="aiStatusMsg" class="msg info" style="margin-bottom:14px">AI Assistant uses real Supabase admin data. AI-generated analysis is optional and only works when a secure server-side provider is configured.</div>
             </div>
 
             <div style="padding:0 20px 20px;display:grid;gap:16px">
@@ -445,24 +445,25 @@
                     <div id="aiModeHelp" class="muted" style="font-size:12px;margin-top:4px">AI Smart Analysis uses Gemini for summaries and insights from your prompt.</div>
                   </div>
                   <div id="aiModeSwitch" style="display:inline-flex;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap">
-                    <button type="button" class="ai-mode-btn active" data-mode="gemini" onclick="setAiMode('gemini')" style="border:0;background:#fff;padding:9px 12px;border-radius:9px;font:inherit;font-size:12px;font-weight:800;color:var(--text);box-shadow:0 1px 2px rgba(15,23,42,.06);cursor:pointer">? AI Smart Analysis</button>
-                    <button type="button" class="ai-mode-btn" data-mode="local" onclick="setAiMode('local')" style="border:0;background:transparent;padding:9px 12px;border-radius:9px;font:inherit;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer">? Quick Database Lookup</button>
+                    <button type="button" class="ai-mode-btn active" data-mode="local" onclick="setAiMode('local')" style="border:0;background:#fff;padding:9px 12px;border-radius:9px;font:inherit;font-size:12px;font-weight:800;color:var(--text);box-shadow:0 1px 2px rgba(15,23,42,.06);cursor:pointer">? Database Lookup</button>
+                    <button type="button" class="ai-mode-btn" data-mode="ai" onclick="setAiMode('ai')" style="border:0;background:transparent;padding:9px 12px;border-radius:9px;font:inherit;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer">? AI Summary (Optional)</button>
                   </div>
                 </div>
 
                 <div class="field" style="margin:0">
                   <label for="aiPrompt" style="font-size:12px;color:var(--muted)">Ask a question</label>
-                  <textarea id="aiPrompt" class="input" rows="5" style="min-height:130px;resize:vertical" placeholder="Ask anything about users, pending appeals, or moderation activity..."></textarea>
+                  <textarea id="aiPrompt" class="input" rows="5" style="min-height:130px;resize:vertical" placeholder="Enter User ID, email address, or a question (e.g. pending appeals, recent moderation logs)..."></textarea>
                 </div>
 
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-                  <button type="button" class="btn sm" onclick="setAiPrompt('Summarize pending appeals and what needs review.')">Summarize pending appeals</button>
-                  <button type="button" class="btn sm" onclick="setAiPrompt('Check user by ID / Email: ')">Check user by ID / Email</button>
+                  <button type="button" class="btn sm" onclick="setAiPrompt('Search user by ID or email: ')">Search user by ID / Email</button>
+                  <button type="button" class="btn sm" onclick="setAiPrompt('Summarize pending appeals and what needs review.')">Pending appeals</button>
                   <button type="button" class="btn sm" onclick="setAiPrompt('Show recent moderation logs and important actions.')">Recent moderation logs</button>
+                  <button type="button" class="btn sm" onclick="setAiPrompt('Show recent support tickets and form submissions.')">Support & submissions</button>
                 </div>
 
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px">
-                  <div class="muted" style="font-size:12px">Uses real backend data. Sensitive actions still require confirmation.</div>
+                  <div class="muted" style="font-size:12px">Database Lookup uses real Supabase records. AI Summary is optional and depends on server configuration.</div>
                   <button id="aiAskBtn" class="btn primary" onclick="runAiSelected()"><span class="material-symbols-outlined" style="font-size:18px">auto_awesome</span>Ask Assistant</button>
                 </div>
               </div>
@@ -506,6 +507,25 @@
     </main>
   </div>
 
+  <button id="aiRobotBtn" onclick="toggleAiPanel()" title="Open AI Assistant" style="position:fixed;right:20px;bottom:20px;width:58px;height:58px;border-radius:18px;border:0;background:linear-gradient(135deg,#123B7A,#4F46E5);color:#fff;box-shadow:0 14px 30px rgba(18,59,122,.28);z-index:30;display:inline-flex;align-items:center;justify-content:center;cursor:pointer">
+    <span class="material-symbols-outlined" style="font-size:28px">smart_toy</span>
+  </button>
+  <div id="aiPanelBackdrop" class="hidden" onclick="if(event.target===this) closeAiPanel()" style="position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:45;display:none;justify-content:flex-end">
+    <div style="width:min(520px,100vw);height:100%;background:var(--surface);border-left:1px solid var(--line);box-shadow:-20px 0 50px rgba(15,23,42,.18);display:flex;flex-direction:column">
+      <div style="padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div><div style="font-weight:800;font-size:18px">AI Assistant</div><div class="muted" style="font-size:12px">Dashboard quick lookup</div></div>
+        <button class="btn sm" onclick="closeAiPanel()">Close</button>
+      </div>
+      <div style="padding:16px;overflow:auto;display:flex;flex-direction:column;gap:12px">
+        <div class="field" style="margin:0"><label>Enter User ID or Email Address</label><input id="aiPanelInput" class="input" placeholder="UUID or email..." /></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn primary" onclick="runAiPanelLookup()">Search</button>
+          <button class="btn" onclick="openAiFromPanel()">Open Full AI Assistant</button>
+        </div>
+        <div id="aiPanelResult" style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:180px;font-size:13px;color:var(--text)"><div class="muted">Search for a user to see real database details.</div></div>
+      </div>
+    </div>
+  </div>
   <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
     <div class="modal">
       <div class="modal-head"><div><h3 id="modalTitle">Modal</h3><p id="modalSub"></p></div><button class="btn sm" onclick="closeModal()">Close</button></div>
@@ -552,9 +572,37 @@
       state.page = page;
       document.querySelectorAll('.nav-btn[data-page]').forEach(b=>b.classList.toggle('active', b.dataset.page===page));
       document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active', s.id==='page-'+page));
-      const titles = {dashboard:['Dashboard','Live operations & moderation command center.'],users:['User Management','Search users, inspect status, and take audited moderation actions.'],teams:['Teams','Review and archive teams.'],reports:['Reports','Player/team reports and AI moderation records.'],appeals:['Appeals','Review and decide appeals.'],suspensions:['Suspensions','Active and historical suspensions.'],warnings:['Warnings / Penalties','Warnings and penalty records.'],restrictions:['Restrictions','Account restrictions.'],tickets:['Support Tickets','Support ticket queue and replies.'],submissions:['Form Submissions','Website form submissions stored in DB.'],notifications:['Notifications','Notification records.'],audit:['Audit Logs','Server-recorded admin activity.'],admins:['Roles & Admins','Admin role assignments.'],ai:['Gemini AI Assistant','Server-side Gemini integration (existing) + real DB summaries.'],settings:['System / API Config','Non-secret settings and API metadata.']};
+      const titles = {dashboard:['Dashboard','Live operations & moderation command center.'],users:['User Management','Search users, inspect status, and take audited moderation actions.'],teams:['Teams','Review and archive teams.'],reports:['Reports','Player/team reports and moderation records.'],appeals:['Appeals','Review and decide appeals.'],suspensions:['Suspensions','Active and historical suspensions.'],warnings:['Warnings / Penalties','Warnings and penalty records.'],restrictions:['Restrictions','Account restrictions.'],tickets:['Support Tickets','Support ticket queue and replies.'],submissions:['Form Submissions','Website form submissions stored in DB.'],notifications:['Notifications','Notification records.'],audit:['Audit Logs','Server-recorded admin activity.'],admins:['Roles & Admins','Admin role assignments.'],ai:['AI Assistant','Search users and view real database records. AI analysis is optional when a server provider is configured.'],settings:['System / API Config','Non-secret settings and API metadata.']};
       const t=titles[page]||[page,'']; document.getElementById('pageTitle').textContent=t[0]; document.getElementById('pageSub').textContent=t[1];
+      const robot = document.getElementById('aiRobotBtn');
+      if (robot) { const show = page === 'dashboard'; robot.classList.toggle('hidden', !show); robot.style.display = show ? 'inline-flex' : 'none'; }
+      if (page !== 'dashboard') closeAiPanel();
       loadPage(page);
+    }
+    function toggleAiPanel(){ const el=document.getElementById('aiPanelBackdrop'); if(!el) return; const show = el.classList.contains('hidden'); el.classList.toggle('hidden', !show); el.style.display = show ? 'flex' : 'none'; }
+    function closeAiPanel(){ const el=document.getElementById('aiPanelBackdrop'); if(!el) return; el.classList.add('hidden'); el.style.display='none'; }
+    function openAiFromPanel(){ closeAiPanel(); setPage('ai'); }
+    async function runAiPanelLookup(){
+      const q = (document.getElementById('aiPanelInput')?.value || '').trim();
+      const out = document.getElementById('aiPanelResult');
+      if(!q){ out.innerHTML = '<div class="muted">Enter a User ID or email address.</div>'; return; }
+      out.innerHTML = '<div class="loading-wrap"><span class="spinner"></span><span>Searching real database records...</span></div>';
+      try {
+        const result = await lookupUserByQuery(q);
+        if (result?.notFound) { out.innerHTML = '<div style="font-weight:700">User not found</div><div class="muted" style="margin-top:6px">No user matched: '+esc(q)+'</div>'; return; }
+        const u = (result.detail && result.detail.user) || result.user || {};
+        const susp = (result.detail && result.detail.active_suspension) || u.active_suspension || null;
+        out.innerHTML = aiCard('User Search Result', aiKV([
+          ['User ID', esc(u.user_id || 'Not available')],
+          ['Name', esc(u.display_name || 'Not available')],
+          ['Email', esc(u.email || 'Not available')],
+          ['Status', badge(u.status || 'unknown')],
+          ['Warnings', esc(String(u.warning_count ?? '0'))],
+          ['Active Suspension', susp ? esc(susp.reason || 'Yes') : 'None']
+        ])) + '<button class="btn sm" onclick="openAiFromPanel(); setTimeout(()=>{document.getElementById(\'aiPrompt\').value=\''+esc(q)+'\'; runAiLocal();},300)">View full details</button>';
+      } catch(e) {
+        out.innerHTML = '<div style="font-weight:700">Lookup failed</div><div class="muted" style="margin-top:6px">'+esc(e.message||String(e))+'</div><button class="btn sm" style="margin-top:10px" onclick="runAiPanelLookup()">Retry</button>';
+      }
     }
     document.querySelectorAll('.nav-btn[data-page]').forEach(btn=>btn.addEventListener('click', ()=>{ setPage(btn.dataset.page); closeSidebar(); }));
 
@@ -1108,9 +1156,9 @@
     function closeSidebar(){ const sb=document.getElementById('adminSidebar'); const ov=document.getElementById('sidebarOverlay'); if(sb) sb.classList.remove('open'); if(ov) ov.classList.remove('show'); }
     window.addEventListener('resize', ()=>{ if(window.innerWidth>900) closeSidebar(); });
 
-    let aiMode = 'gemini';
+    let aiMode = 'local';
     function setAiMode(mode){
-      aiMode = mode === 'local' ? 'local' : 'gemini';
+      aiMode = mode === 'ai' ? 'ai' : 'local';
       document.querySelectorAll('.ai-mode-btn').forEach(btn=>{
         const active = btn.dataset.mode === aiMode;
         btn.style.background = active ? '#FFFFFF' : 'transparent';
@@ -1119,59 +1167,138 @@
         btn.style.boxShadow = active ? '0 1px 2px rgba(15,23,42,.06)' : 'none';
       });
       const help = document.getElementById('aiModeHelp');
-      if (help) help.textContent = aiMode === 'gemini'
-        ? 'AI Smart Analysis uses Gemini for summaries and insights from your prompt.'
-        : 'Quick Database Lookup uses real admin RPC data directly (no Gemini).';
+      if (help) help.textContent = aiMode === 'ai'
+        ? 'AI Summary uses a secure server-side provider (if configured) to explain real records in plain language.'
+        : 'Database Lookup searches real Supabase records directly. No AI provider required.';
       const btn = document.getElementById('aiAskBtn');
-      if (btn) btn.innerHTML = aiMode === 'gemini'
+      if (btn) btn.innerHTML = aiMode === 'ai'
         ? '<span class="material-symbols-outlined" style="font-size:18px">auto_awesome</span>Ask Assistant'
         : '<span class="material-symbols-outlined" style="font-size:18px">database</span>Run Lookup';
     }
     function setAiPrompt(text){ const el=document.getElementById('aiPrompt'); if(!el) return; el.value=text; el.focus(); }
     function clearAiResult(){ const el=document.getElementById('aiResult'); if(el) el.innerHTML='<div style="color:var(--muted)">No query yet. Choose a mode, ask a question, or use a quick action.</div>'; }
-    async function runAiSelected(){ return aiMode === 'local' ? runAiLocal() : runAiAssistant(); }
+    function renderAiHtml(html){ const el=document.getElementById('aiResult'); if(el) el.innerHTML = html; }
+    function aiCard(title, body){ return `<div style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px"><div style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">${esc(title)}</div>${body}</div>`; }
+    function aiKV(rows){ return `<div style="display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:8px 12px;font-size:13px">${rows.map(([k,v])=>`<div style="color:var(--muted);font-weight:700">${esc(k)}</div><div style="color:var(--text);word-break:break-word">${v}</div>`).join('')}</div>`; }
+    function looksLikeUuid(v){ return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(v||'').trim()); }
+    function looksLikeEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v||'').trim()); }
+    async function runAiSelected(){ return aiMode === 'ai' ? runAiAssistant() : runAiLocal(); }
     async function aiStatus(){
       const el = document.getElementById('aiResult');
       const pill = document.getElementById('aiOnlinePill');
-      el.textContent = 'Checking existing Gemini integration...';
+      el.innerHTML = '<div class="loading-wrap"><span class="spinner"></span><span>Checking assistant status...</span></div>';
       try {
         const { data, error } = await sb.functions.invoke('cricket-ai', { body: { action: 'status' } });
         if (error) throw error;
-        el.textContent = JSON.stringify(data, null, 2);
-        if (pill) pill.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:#10B981;display:inline-block"></span>AI Online';
+        renderAiHtml(aiCard('Assistant Status', `<div style="font-size:13px;color:var(--text)">Database lookup: <strong>Available</strong><br>AI summary provider: <strong>${esc((data && (data.provider||data.status)) || 'Configured (status response received)')}</strong></div><pre style="margin-top:10px;white-space:pre-wrap;font-size:12px;color:var(--muted)">${esc(JSON.stringify(data,null,2))}</pre>`));
+        if (pill) pill.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:#10B981;display:inline-block"></span>Assistant Ready';
       } catch (e) {
-        el.textContent = 'Status check failed: ' + (e.message || String(e));
-        if (pill) pill.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:#EF4444;display:inline-block"></span>AI Unavailable';
+        renderAiHtml(aiCard('Assistant Status', `<div style="font-size:13px">Database lookup: <strong>Available</strong><br>AI summary provider: <strong>Not available / not configured</strong><div class="muted" style="margin-top:8px">${esc((e && e.message) || 'Status check failed.')}</div></div>`));
+        if (pill) pill.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:#F59E0B;display:inline-block"></span>DB Lookup Ready';
       }
     }
     async function runAiAssistant(){
       const prompt = document.getElementById('aiPrompt').value.trim();
-      const el = document.getElementById('aiResult');
-      if(!prompt){ el.textContent = 'Enter a question.'; return; }
-      el.textContent = 'Running Gemini request via existing server-side function...';
+      if(!prompt){ renderAiHtml(aiCard('Input needed', '<div class="muted">Enter a user ID/email or a question.</div>')); return; }
+      renderAiHtml('<div class="loading-wrap"><span class="spinner"></span><span>Generating AI summary...</span></div>');
       try {
         const { data, error } = await sb.functions.invoke('cricket-ai', { body: { action:'chat', text: prompt, requestId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())), language:'en', history: [] } });
         if (error) throw error;
-        el.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+        const text = typeof data === 'string' ? data : (data?.reply || data?.text || data?.message || JSON.stringify(data, null, 2));
+        renderAiHtml(aiCard('AI Summary (Optional)', `<div style="white-space:pre-wrap;font-size:13px;line-height:1.7">${esc(text)}</div><div class="muted" style="margin-top:10px;font-size:12px">AI output is assistive. Database records remain the source of truth.</div>`));
       } catch (e) {
         console.error(e);
-        el.textContent = 'Gemini call failed: ' + (e.message || String(e)) + '\n\nUse "Run Local DB Summary" for real DB-backed admin data, or deploy/update the cricket-ai function for admin-specific prompts.';
+        renderAiHtml(aiCard('AI Summary Unavailable', `<div style="font-size:13px">The AI summary service is not available right now.</div><div class="muted" style="margin-top:8px">${esc((e && e.message) || 'Request failed.')}</div><div style="margin-top:10px;font-size:13px">You can still use <strong>Database Lookup</strong> for real user and admin records.</div>`));
       }
     }
+
+    async function lookupUserByQuery(query){
+      const q = String(query||'').trim();
+      if(!q) return null;
+      if (looksLikeUuid(q)) {
+        const detail = await rpc('admin_get_user_detail', { p_user_id: q });
+        return { detail, user: detail?.user || null };
+      }
+      const res = await rpc('admin_list_users', { p_search: q, p_status: 'all', p_page: 1, p_page_size: 10 });
+      const items = res?.items || [];
+      if (!items.length) return { notFound:true, query:q };
+      const exact = items.find(u => String(u.email||'').toLowerCase() === q.toLowerCase() || String(u.user_id||'').toLowerCase() === q.toLowerCase() || String(u.cricket_user_id||'').toLowerCase() === q.toLowerCase());
+      const picked = exact || items[0];
+      const detail = await rpc('admin_get_user_detail', { p_user_id: picked.user_id });
+      return { detail, user: detail?.user || picked, matches: items };
+    }
+
+    function renderUserLookup(result, query){
+      if (result?.notFound) {
+        renderAiHtml(aiCard('User Search Result', `<div style="font-weight:700;margin-bottom:6px">User not found</div><div class="muted">No user matched: ${esc(query)}</div>`));
+        return;
+      }
+      const d = result.detail || {};
+      const u = d.user || result.user || {};
+      const susp = d.active_suspension || u.active_suspension || null;
+      const appeals = d.recent_appeals || [];
+      const reports = d.recent_reports || [];
+      const matches = result.matches || [];
+      renderAiHtml(`
+        ${aiCard('User Overview', aiKV([
+          ['User ID', esc(u.user_id || 'Not available')],
+          ['Name', esc(u.display_name || 'Not available')],
+          ['Email', esc(u.email || 'Not available')],
+          ['Cricket ID', esc(u.cricket_user_id || 'Not available')],
+          ['Phone', esc(u.phone || 'Not available')],
+          ['Account Status', badge(u.status || 'unknown')],
+          ['Created', esc(fmtDate(u.created_at) || 'Not available')],
+          ['Last Violation', esc(fmtDate(u.last_violation_at) || 'Not available')],
+          ['Warnings', esc(String(u.warning_count ?? '0'))],
+          ['Violations', esc(String(u.violation_count ?? '0'))]
+        ]))}
+        ${aiCard('Moderation Summary', susp ? aiKV([
+          ['Active Suspension', badge(susp.status || 'active')],
+          ['Reason', esc(susp.reason || 'Not available')],
+          ['Ends', esc(fmtDate(susp.expires_at) || 'Not available')],
+          ['Reference', esc(susp.reference_code || 'Not available')]
+        ]) : '<div class="muted">No active suspension.</div>')}
+        ${aiCard('Recent Appeals', appeals.length ? `<div class="table-wrap"><table style="min-width:520px"><thead><tr><th>Reference</th><th>Status</th><th>Reason</th><th>Submitted</th></tr></thead><tbody>${appeals.slice(0,5).map(a=>`<tr><td class="mono">${esc(a.reference_code||a.id||'-')}</td><td>${badge(a.status||'unknown')}</td><td>${esc(a.reason_category||a.message||'-')}</td><td>${esc(fmtDate(a.submitted_at))}</td></tr>`).join('')}</tbody></table></div>` : '<div class="muted">No appeals found.</div>')}
+        ${aiCard('Recent Reports', reports.length ? `<div class="table-wrap"><table style="min-width:520px"><thead><tr><th>Kind</th><th>Status</th><th>Reason</th><th>Created</th></tr></thead><tbody>${reports.slice(0,5).map(r=>`<tr><td>${esc(r.kind||'-')}</td><td>${badge(r.status||'pending')}</td><td>${esc(r.reason||'-')}</td><td>${esc(fmtDate(r.created_at))}</td></tr>`).join('')}</tbody></table></div>` : '<div class="muted">No reports found.</div>')}
+        ${matches.length > 1 ? aiCard('Other Matches', `<div class="muted" style="margin-bottom:8px">Multiple users matched. Showing the best match. Refine by UUID/email for exact result.</div>` + matches.slice(0,5).map(m=>`<div style="padding:8px 0;border-top:1px solid var(--line);font-size:12px"><span class="mono">${esc(m.user_id)}</span> ? ${esc(m.display_name||'Unnamed')} (${esc(m.email||'no email')})</div>`).join('')) : ''}
+      `);
+    }
+
     async function runAiLocal(){
-      const el = document.getElementById('aiResult');
-      el.textContent = 'Loading real DB summary...';
+      const prompt = document.getElementById('aiPrompt').value.trim();
+      if(!prompt){ renderAiHtml(aiCard('Input needed', '<div class="muted">Enter a user ID/email or a question.</div>')); return; }
+      renderAiHtml('<div class="loading-wrap"><span class="spinner"></span><span>Searching real database records...</span></div>');
       try {
+        const uuidMatch = prompt.match(/[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/i);
+        const emailMatch = prompt.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+        const query = (uuidMatch && uuidMatch[0]) || (emailMatch && emailMatch[0]) || prompt.replace(/^search user by id \/ email:\s*/i,'').trim();
+        if (looksLikeUuid(query) || looksLikeEmail(query) || /^search user/i.test(prompt) || prompt.toLowerCase().includes('user by id')) {
+          const result = await lookupUserByQuery(query);
+          renderUserLookup(result, query);
+          return;
+        }
         const [stats, appeals, submissions, tickets] = await Promise.all([
           rpc('admin_dashboard_stats', {}),
           rpc('admin_list_appeals', { p_status:'Submitted', p_search:'', p_page:1, p_page_size:10 }),
           rpc('admin_list_form_submissions', { p_form_type:'all', p_status:'all', p_search:'', p_page:1, p_page_size:10 }),
           rpc('admin_list_support_tickets', { p_status:'all', p_search:'', p_page:1, p_page_size:10 })
         ]);
-        el.textContent = JSON.stringify({ dashboard: stats, pending_appeals: appeals.items || [], recent_submissions: submissions.items || [], recent_tickets: tickets.items || [] }, null, 2);
+        renderAiHtml(`
+          ${aiCard('Database Summary', aiKV([
+            ['Total users', esc(String(stats.total_users ?? 0))],
+            ['Active users', esc(String(stats.active_users ?? 0))],
+            ['Pending appeals', esc(String(stats.pending_appeals ?? 0))],
+            ['Open support tickets', esc(String(stats.open_support_tickets ?? 0))],
+            ['Pending form submissions', esc(String(stats.pending_form_submissions ?? 0))],
+            ['Pending reports', esc(String(stats.pending_reports ?? 0))]
+          ]))}
+          ${aiCard('Pending Appeals', (appeals.items||[]).length ? `<div class="table-wrap"><table style="min-width:520px"><thead><tr><th>Reference</th><th>User</th><th>Status</th><th>Submitted</th></tr></thead><tbody>${(appeals.items||[]).slice(0,8).map(a=>`<tr><td class="mono">${esc(a.reference_code||a.id)}</td><td>${esc(a.display_name||'-')}</td><td>${badge(a.status)}</td><td>${esc(fmtDate(a.submitted_at))}</td></tr>`).join('')}</tbody></table></div>` : '<div class="muted">No pending appeals.</div>')}
+          ${aiCard('Recent Form Submissions', (submissions.items||[]).length ? `<div class="table-wrap"><table style="min-width:520px"><thead><tr><th>Reference</th><th>Type</th><th>Status</th><th>Created</th></tr></thead><tbody>${(submissions.items||[]).slice(0,8).map(s=>`<tr><td class="mono">${esc(s.reference_code||s.id)}</td><td>${esc(s.form_type||'-')}</td><td>${badge(s.status||'unknown')}</td><td>${esc(fmtDate(s.created_at))}</td></tr>`).join('')}</tbody></table></div>` : '<div class="muted">No form submissions.</div>')}
+          ${aiCard('Recent Support Tickets', (tickets.items||[]).length ? `<div class="table-wrap"><table style="min-width:520px"><thead><tr><th>Reference</th><th>Subject</th><th>Status</th><th>Updated</th></tr></thead><tbody>${(tickets.items||[]).slice(0,8).map(t=>`<tr><td class="mono">${esc(t.reference_code||t.id)}</td><td>${esc(t.subject||'-')}</td><td>${badge(t.status||'unknown')}</td><td>${esc(fmtDate(t.updated_at||t.created_at))}</td></tr>`).join('')}</tbody></table></div>` : '<div class="muted">No support tickets.</div>')}
+        `);
       } catch (e) {
         console.error(e);
-        el.textContent = 'Local DB summary failed: ' + (e.message || String(e));
+        renderAiHtml(aiCard('Lookup Failed', `<div style="font-size:13px">Could not load database records.</div><div class="muted" style="margin-top:8px">${esc((e && e.message) || 'Unknown error')}</div><button class="btn sm" style="margin-top:10px" onclick="runAiLocal()">Retry</button>`));
       }
     }
 
