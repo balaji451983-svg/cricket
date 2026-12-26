@@ -410,7 +410,7 @@
 
         <section id="page-warnings" class="section">
           <div class="card panel" style="background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
-            <div class="panel-head"><div><h2>Warnings & Penalties</h2><p>Warning/penalty records (including legacy warnings/suspensions).</p></div>
+            <div class="panel-head"><div class="muted" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#2563EB">Warnings & Penalties</div><h2 style="margin:0">Warnings & Penalties</h2><p class="muted" style="margin:0;font-size:13px">Warning/penalty records (including legacy warnings/suspensions).</p></div>
               <div class="toolbar"><select id="penaltyType" class="select"><option value="all">All</option><option value="warning">Warning</option><option value="suspension">Suspension</option><option value="permanent_ban">Permanent ban</option></select><input id="penaltySearch" class="input" placeholder="Search user/reason" /><button class="btn" onclick="loadPenalties()">Filter</button></div>
             </div>
             <div class="table-wrap"><table><thead><tr><th>User</th><th>Type</th><th>Status</th><th>Reason</th><th>Created</th></tr></thead><tbody id="penaltiesTbody"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody></table></div>
