@@ -126,7 +126,7 @@
       .bar-stack{height:120px}
     }
     @media (max-width:430px){
-      .grid.stats{grid-template-columns:1fr}
+      .grid.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
       .content{padding:12px}
       .topbar{padding:10px 12px}
       .page-title{font-size:18px}
@@ -237,23 +237,49 @@
 
         <section id="page-dashboard" class="section active">
           <div class="grid stats" id="statsGrid"></div>
-          <div class="chart-grid">
-            <div class="card chart-card">
-              <h3>User Analytics</h3>
-              <p>Real account status distribution from database.</p>
-              <div id="chartUsers" class="donut-wrap"><div class="loading-wrap"><span class="spinner"></span><span>Loading chart...</span></div></div>
+
+          <div id="kpiDrilldown" class="card panel hidden" style="margin-top:-2px">
+            <div class="panel-head">
+              <div>
+                <h2 id="kpiDrillTitle">User Status & Analytics</h2>
+                <p id="kpiDrillSub">Inline view. No page redirect.</p>
+              </div>
+              <div class="toolbar">
+                <input id="kpiDrillSearch" class="input" placeholder="Search user..." oninput="renderKpiDrilldown()" />
+                <button class="btn sm" onclick="closeKpiDrilldown()">Close</button>
+              </div>
             </div>
-            <div class="card chart-card">
-              <h3>Reports & Moderation</h3>
-              <p>Real report/appeal/suspension counts.</p>
-              <div id="chartModeration" class="donut-wrap"><div class="loading-wrap"><span class="spinner"></span><span>Loading chart...</span></div></div>
-            </div>
-            <div class="card chart-card">
-              <h3>30-Day Activity Trend</h3>
-              <p>Registrations, submissions, reports, tickets (real daily data).</p>
-              <div id="chartTrend" style="min-height:190px"><div class="loading-wrap"><span class="spinner"></span><span>Loading chart...</span></div></div>
-            </div>
+            <div id="kpiDrillPills" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
+            <div class="table-wrap"><table><thead><tr><th>User</th><th>Cricket ID</th><th>Status</th><th>Warnings</th><th>Created</th><th>Action</th></tr></thead><tbody id="kpiDrillTbody"><tr><td colspan="6" class="empty">Select a KPI card to view users.</td></tr></tbody></table></div>
           </div>
+
+          <div class="card chart-card" style="margin-bottom:0">
+            <div class="panel-head" style="margin-bottom:10px">
+              <div>
+                <h3 id="chartCardTitle" style="margin:0;font-size:16px">User Status</h3>
+                <p id="chartCardSub" style="margin:4px 0 0">Real-time data from database. Switch tabs to view different analytics.</p>
+              </div>
+              <div class="toolbar">
+                <button class="btn sm" onclick="toggleChartEditor()"><span class="material-symbols-outlined" style="font-size:16px">tune</span>Edit Chart</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px" id="chartTabs">
+              <button class="btn sm primary chart-tab" data-chart="users" onclick="setChartTab('users')">User Status</button>
+              <button class="btn sm chart-tab" data-chart="moderation" onclick="setChartTab('moderation')">Reports & Moderation</button>
+              <button class="btn sm chart-tab" data-chart="activity" onclick="setChartTab('activity')">30-Day Activity</button>
+            </div>
+            <div id="chartEditor" class="hidden" style="padding:12px;border:1px dashed var(--line);border-radius:12px;margin-bottom:14px;background:var(--surface2)">
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                <label style="font-size:12px;font-weight:700">Chart type</label>
+                <select id="chartTypeSelect" class="select" style="min-height:36px" onchange="renderActiveChart()"><option value="donut">Donut</option><option value="pie">Pie</option><option value="bars">Bars</option></select>
+                <label style="font-size:12px;font-weight:700">Show legend</label>
+                <select id="chartLegendSelect" class="select" style="min-height:36px" onchange="renderActiveChart()"><option value="yes">Yes</option><option value="no">No</option></select>
+                <span class="muted" style="font-size:12px">Applies to current chart tab (same page, no reload).</span>
+              </div>
+            </div>
+            <div id="chartActive" class="donut-wrap" style="min-height:190px"><div class="loading-wrap"><span class="spinner"></span><span>Loading chart...</span></div></div>
+          </div>
+
           <div class="split">
             <div class="card panel">
               <div class="panel-head"><div><h2>Recent Form Submissions</h2><p>Latest website/support submissions stored in the database.</p></div><button class="btn sm" onclick="loadDashboard()">Refresh</button></div>
@@ -580,9 +606,11 @@
       }
     }
 
-    function statCard(label,value,sub,onclick=''){ const click = onclick ? `onclick="${onclick}" style="cursor:pointer"` : ''; return `<div class="card stat" ${click}><div class="label">${esc(label)}</div><div class="value">${esc(value)}</div><div class="sub">${esc(sub||'')}</div></div>`; }
-    function renderDonut(containerId, parts, title){
-      const el = document.getElementById(containerId); if(!el) return;
+    function statCard(label,value,sub,onclick='',accent='#4F46E5'){
+      const click = onclick ? `onclick="${onclick}"` : '';
+      return `<div class="card stat" ${click} style="cursor:pointer;border-top:3px solid ${accent}"><div class="label">${esc(label)}</div><div class="value" style="color:${accent}">${esc(value)}</div><div class="sub">${esc(sub||'')}</div></div>`;
+    }
+    function donutHtml(parts, title, type='donut', showLegend=true){
       const total = parts.reduce((s,p)=>s + (Number(p.value)||0), 0);
       let acc = 0;
       const stops = parts.map(p=>{
@@ -590,11 +618,19 @@
         return `${p.color} ${start}deg ${end}deg`;
       }).join(', ');
       const gradient = total > 0 ? `conic-gradient(${stops})` : 'conic-gradient(#CBD5E1 0deg 360deg)';
-      el.innerHTML = `
-        <div class="donut" style="background:${gradient}"><div class="donut-center"><strong>${esc(total)}</strong><span>${esc(title||'Total')}</span></div></div>
-        <div style="min-width:160px;flex:1">
-          ${parts.map(p=>`<div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;margin:6px 0"><span class="legend"><span><span class="dot" style="background:${p.color}"></span>${esc(p.label)}</span></span><strong>${esc(p.value||0)}</strong></div>`).join('')}
-        </div>`;
+      if (type === 'bars') {
+        const max = Math.max(1, ...parts.map(p=>Number(p.value)||0));
+        return `<div style="width:100%"><div style="display:flex;align-items:flex-end;gap:14px;height:190px;padding:10px 0">${parts.map(p=>{ const v=Number(p.value)||0; const h=Math.max(4,Math.round((v/max)*150)); return `<div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px"><div style="font-size:12px;font-weight:800;color:var(--text)">${esc(v)}</div><div style="width:100%;max-width:56px;height:${h}px;background:${p.color};border-radius:10px 10px 4px 4px"></div><div style="font-size:11px;color:var(--muted);text-align:center;line-height:1.2">${esc(p.label)}</div></div>`; }).join('')}</div></div>`;
+      }
+      const inner = type === 'pie' ? 'inset:0;background:transparent' : 'inset:22px;background:var(--surface)';
+      const center = type === 'pie' ? '' : `<div class="donut-center"><strong>${esc(total)}</strong><span>${esc(title||'Total')}</span></div>`;
+      return `
+        <div class="donut" style="background:${gradient}">${type==='pie' ? '' : `<div style="position:absolute;${inner};border-radius:50%"></div>`}${center}</div>
+        ${showLegend ? `<div style="min-width:160px;flex:1">${parts.map(p=>`<div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;margin:6px 0"><span class="legend"><span><span class="dot" style="background:${p.color}"></span>${esc(p.label)}</span></span><strong>${esc(p.value||0)}</strong></div>`).join('')}</div>` : ''}`;
+    }
+    function renderDonut(containerId, parts, title){
+      const el = document.getElementById(containerId); if(!el) return;
+      el.innerHTML = donutHtml(parts, title, 'donut', true);
     }
     function renderTrend(containerId, series){
       const el = document.getElementById(containerId); if(!el) return;
@@ -618,37 +654,120 @@
         </div>
         <div class="legend">${keys.map(k=>`<span><span class="dot" style="background:${k.color}"></span>${esc(k.label)}</span>`).join('')}</div>`;
     }
-    async function loadDashboard(){
-      const d = await rpc('admin_dashboard_stats', {});
-      const cards = [
-        ['Total Users', d.total_users, 'All profiles', "setPage('users')"],
-        ['Active Users', d.active_users, 'No active suspension/deactivation', "setPage('users')"],
-        ['Suspended', d.suspended_users, 'Active temporary suspensions', "setPage('suspensions')"],
-        ['Permanent Bans', d.permanently_banned_users, 'Permanent restrictions', "setPage('suspensions')"],
-        ['Deactivated', d.deactivated_users, 'Admin deactivated accounts', "setPage('users')"],
-        ['Pending Appeals', d.pending_appeals, 'Need review', "setPage('appeals')"],
-        ['Open Tickets', d.open_support_tickets, 'Support queue', "setPage('tickets')"],
-        ['Pending Reports', d.pending_reports, 'Player/team reports pending', "setPage('reports')"],
-        ['Total Teams', d.total_teams, 'Not archived', "setPage('teams')"],
-        ['Form Submissions', d.pending_form_submissions, 'Submitted / pending review', "setPage('submissions')"]
-      ];
-      document.getElementById('statsGrid').innerHTML = cards.map((c,i)=>statCard(c[0],c[1],c[2],c[3]).replace('class="card stat"','class="card stat'+(i===0?' active-kpi':'')+'"')).join('');
-      const tBadge=document.getElementById('navTicketsBadge'); if(tBadge) tBadge.textContent = String(d.open_support_tickets||0);
-      const sBadge=document.getElementById('navSubsBadge'); if(sBadge) sBadge.textContent = String(d.pending_form_submissions||0);
 
-      renderDonut('chartUsers', [
-        {label:'Active', value:Number(d.active_users||0), color:'#4F46E5'},
-        {label:'Suspended', value:Number(d.suspended_users||0), color:'#F59E0B'},
-        {label:'Permanent bans', value:Number(d.permanently_banned_users||0), color:'#F43F5E'},
-        {label:'Deactivated', value:Number(d.deactivated_users||0), color:'#64748B'}
-      ], 'Users');
-      renderDonut('chartModeration', [
+    state.dashboard = null;
+    state.chartTab = 'users';
+    state.kpiFilter = 'all';
+    state.kpiUsers = [];
+
+    function setChartTab(tab){
+      state.chartTab = tab;
+      document.querySelectorAll('.chart-tab').forEach(btn=>{
+        const active = btn.dataset.chart === tab;
+        btn.classList.toggle('primary', active);
+      });
+      const titles = {users:['User Status','Real account status distribution from database.'], moderation:['Reports & Moderation','Real reports, appeals, tickets, and submissions.'], activity:['30-Day Activity','Registrations, submissions, reports, tickets (real daily data).']};
+      const t = titles[tab] || titles.users;
+      document.getElementById('chartCardTitle').textContent = t[0];
+      document.getElementById('chartCardSub').textContent = t[1];
+      renderActiveChart();
+    }
+    function toggleChartEditor(){ document.getElementById('chartEditor').classList.toggle('hidden'); }
+    function chartPartsFor(tab){
+      const d = state.dashboard || {};
+      if (tab === 'moderation') return [
         {label:'Pending reports', value:Number(d.pending_reports||0), color:'#F59E0B'},
         {label:'Pending appeals', value:Number(d.pending_appeals||0), color:'#06B6D4'},
         {label:'Open tickets', value:Number(d.open_support_tickets||0), color:'#8B5CF6'},
         {label:'Pending forms', value:Number(d.pending_form_submissions||0), color:'#4F46E5'}
-      ], 'Items');
-      renderTrend('chartTrend', d.series || []);
+      ];
+      return [
+        {label:'Active', value:Number(d.active_users||0), color:'#4F46E5'},
+        {label:'Suspended', value:Number(d.suspended_users||0), color:'#F59E0B'},
+        {label:'Permanent bans', value:Number(d.permanently_banned_users||0), color:'#F43F5E'},
+        {label:'Deactivated', value:Number(d.deactivated_users||0), color:'#64748B'}
+      ];
+    }
+    function renderActiveChart(){
+      const el = document.getElementById('chartActive'); if(!el) return;
+      const tab = state.chartTab || 'users';
+      const type = document.getElementById('chartTypeSelect')?.value || 'donut';
+      const showLegend = (document.getElementById('chartLegendSelect')?.value || 'yes') === 'yes';
+      if (tab === 'activity') { renderTrend('chartActive', (state.dashboard||{}).series || []); return; }
+      el.innerHTML = donutHtml(chartPartsFor(tab), tab==='users' ? 'Users' : 'Items', type, showLegend);
+      el.style.display = 'flex'; el.style.alignItems = 'center'; el.style.gap = '16px'; el.style.flexWrap = 'wrap';
+    }
+
+    async function openKpiDrilldown(filter){
+      state.kpiFilter = filter || 'all';
+      document.getElementById('kpiDrilldown').classList.remove('hidden');
+      const labels = {all:'All Users', active:'Active Users', suspended:'Suspended Users', permanent:'Permanently Banned Users', deactivated:'Deactivated Users', appeals:'Pending Appeals', tickets:'Open Tickets', reports:'Pending Reports', teams:'Teams', submissions:'Form Submissions'};
+      document.getElementById('kpiDrillTitle').textContent = labels[filter] || 'User Status & Analytics';
+      document.getElementById('kpiDrillSub').textContent = 'Inline view on the same page (no redirect). Search and filter in real time.';
+      const pills = [
+        ['all','All'],['active','Active'],['suspended','Suspended'],['permanent','Banned'],['deactivated','Deactivated']
+      ];
+      document.getElementById('kpiDrillPills').innerHTML = pills.map(([k,l])=>`<button class="btn sm ${state.kpiFilter===k?'primary':''}" onclick="setKpiFilter('${k}')">${l}</button>`).join('');
+      const userFilters = ['all','active','suspended','permanent','deactivated'];
+      if (userFilters.includes(filter)) {
+        if (!state.kpiUsers.length) {
+          setLoading('kpiDrillTbody',6,'Loading users...');
+          try {
+            const res = await rpc('admin_list_users', { p_search:'', p_status:'all', p_page:1, p_page_size:100 });
+            state.kpiUsers = res.items || [];
+          } catch(e) {
+            document.getElementById('kpiDrillTbody').innerHTML = errorRow(6, e.message || 'Failed to load users', "(()=>openKpiDrilldown(state.kpiFilter))");
+            return;
+          }
+        }
+        renderKpiDrilldown();
+      } else {
+        const map = {appeals:['Appeals','Open Appeals page section for full review.'], tickets:['Support Tickets','Open Support Tickets section for full queue.'], reports:['Reports','Open Reports section for full moderation review.'], teams:['Teams','Open Teams section for full team management.'], submissions:['Form Submissions','Open Form Submissions section for full review.']};
+        const m = map[filter] || ['Details','Open the related section for full details.'];
+        document.getElementById('kpiDrillPills').innerHTML = '';
+        document.getElementById('kpiDrillTbody').innerHTML = `<tr><td colspan="6" class="empty">${esc(m[1])} <button class="btn sm" style="margin-left:8px" onclick="setPage('${esc(filter==='tickets'?'tickets':filter==='reports'?'reports':filter==='teams'?'teams':filter==='submissions'?'submissions':filter==='appeals'?'appeals':'users')}')">Open ${esc(m[0])}</button></td></tr>`;
+      }
+      document.getElementById('kpiDrilldown').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+    function setKpiFilter(k){ state.kpiFilter = k; openKpiDrilldown(k); }
+    function closeKpiDrilldown(){ document.getElementById('kpiDrilldown').classList.add('hidden'); }
+    function renderKpiDrilldown(){
+      const q = (document.getElementById('kpiDrillSearch')?.value || '').trim().toLowerCase();
+      const filter = state.kpiFilter || 'all';
+      let rows = (state.kpiUsers || []).slice();
+      if (filter !== 'all' && ['active','suspended','permanent','deactivated'].includes(filter)) rows = rows.filter(u => String(u.status||'').toLowerCase() === filter);
+      if (q) rows = rows.filter(u => [u.display_name,u.email,u.cricket_user_id,u.user_id,u.phone].some(v => String(v||'').toLowerCase().includes(q)));
+      const el = document.getElementById('kpiDrillTbody');
+      el.innerHTML = rows.length ? rows.slice(0,25).map(u=>`<tr>
+        <td><div style="font-weight:700">${esc(u.display_name||'Unnamed')}</div><div class="muted mono">${esc(u.user_id)}</div></td>
+        <td class="mono">${esc(u.cricket_user_id||'-')}</td>
+        <td>${badge(u.status)}</td>
+        <td>${esc(u.warning_count||0)}</td>
+        <td>${esc(fmtDate(u.created_at))}</td>
+        <td><button class="btn sm" onclick="setPage('users'); openUser('${esc(u.user_id)}')">Open</button></td>
+      </tr>`).join('') : '<tr><td colspan="6" class="empty">No matching users found.</td></tr>';
+      document.querySelectorAll('#kpiDrillPills .btn').forEach(b=>{ b.classList.toggle('primary', b.textContent.toLowerCase().includes(({all:'all',active:'active',suspended:'suspended',permanent:'banned',deactivated:'deactivated'})[filter]||'___')); });
+    }
+
+    async function loadDashboard(){
+      const d = await rpc('admin_dashboard_stats', {});
+      state.dashboard = d;
+      const cards = [
+        ['Total Users', d.total_users, 'All profiles', "openKpiDrilldown('all')", '#2563EB'],
+        ['Active Users', d.active_users, 'No active suspension/deactivation', "openKpiDrilldown('active')", '#10B981'],
+        ['Suspended', d.suspended_users, 'Active temporary suspensions', "openKpiDrilldown('suspended')", '#F59E0B'],
+        ['Permanent Bans', d.permanently_banned_users, 'Permanent restrictions', "openKpiDrilldown('permanent')", '#EF4444'],
+        ['Deactivated', d.deactivated_users, 'Admin deactivated accounts', "openKpiDrilldown('deactivated')", '#64748B'],
+        ['Pending Appeals', d.pending_appeals, 'Need review', "openKpiDrilldown('appeals')", '#F97316'],
+        ['Open Tickets', d.open_support_tickets, 'Support queue', "openKpiDrilldown('tickets')", '#8B5CF6'],
+        ['Pending Reports', d.pending_reports, 'Player/team reports pending', "openKpiDrilldown('reports')", '#F43F5E'],
+        ['Total Teams', d.total_teams, 'Not archived', "openKpiDrilldown('teams')", '#06B6D4'],
+        ['Form Submissions', d.pending_form_submissions, 'Submitted / pending review', "openKpiDrilldown('submissions')", '#4F46E5']
+      ];
+      document.getElementById('statsGrid').innerHTML = cards.map((c,i)=>statCard(c[0],c[1],c[2],c[3],c[4]).replace('class="card stat"','class="card stat'+(i===0?' active-kpi':'')+'"')).join('');
+      const tBadge=document.getElementById('navTicketsBadge'); if(tBadge) tBadge.textContent = String(d.open_support_tickets||0);
+      const sBadge=document.getElementById('navSubsBadge'); if(sBadge) sBadge.textContent = String(d.pending_form_submissions||0);
+      setChartTab(state.chartTab || 'users');
 
       const subs = Array.isArray(d.recent_submissions)?d.recent_submissions:[];
       document.getElementById('dashSubmissions').innerHTML = subs.length ? subs.map(s=>`<tr><td class="mono">${esc(s.reference_code)}</td><td>${esc(s.form_type)}</td><td>${esc(s.subject)}</td><td>${badge(s.status)}</td><td>${esc(fmtDate(s.created_at))}</td><td><button class="btn sm primary" onclick="setPage('submissions')">Open</button></td></tr>`).join('') : '<tr><td colspan="6" class="empty">No submissions yet.</td></tr>';
