@@ -320,7 +320,7 @@
         </section>
 
         <section id="page-users" class="section">
-          <div class="card panel">
+          <div class="card panel" style="background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
             <div class="panel-head">
               <div><p class="muted" style="margin:0;font-size:13px">Search and manage real users from Supabase. Filter by status and open a user for actions.</p></div>
               <div class="toolbar users-toolbar" style="width:100%;justify-content:space-between">
@@ -338,7 +338,7 @@
         </section>
 
         <section id="page-teams" class="section">
-          <div class="card panel">
+          <div class="card panel" style="background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
             <div class="panel-head"><div><h2>Teams</h2><p>Review teams and archive abusive/invalid teams (soft archive).</p></div>
               <div class="toolbar"><input id="teamSearch" class="input" placeholder="Search team / owner" /><label style="font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center"><input type="checkbox" id="teamArchived"/> Archived</label><button class="btn" onclick="loadTeams()">Search</button></div>
             </div>
@@ -347,7 +347,7 @@
         </section>
 
         <section id="page-reports" class="section">
-          <div class="card panel">
+          <div class="card panel" style="background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
             <div class="panel-head"><div><h2>Reports & AI Moderation</h2><p>Player/team reports and chat moderation records.</p></div>
               <div class="toolbar">
                 <select id="reportKind" class="select"><option value="all">All kinds</option><option value="player">Player</option><option value="team">Team</option><option value="chat_violation">Chat violation</option></select>
@@ -361,7 +361,7 @@
         </section>
 
         <section id="page-appeals" class="section">
-          <div class="card panel">
+          <div class="card panel" style="background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
             <div class="panel-head"><div><h2>Appeals</h2><p>Review and decide user appeals. Decisions are audited.</p></div>
               <div class="toolbar"><select id="appealStatus" class="select"><option value="all">All</option><option value="Submitted">Submitted</option><option value="Under Review">Under Review</option><option value="Approved">Approved</option><option value="Rejected">Rejected</option></select><input id="appealSearch" class="input" placeholder="Search ref/user" /><button class="btn" onclick="loadAppeals()">Filter</button></div>
             </div>
@@ -370,7 +370,7 @@
         </section>
 
         <section id="page-suspensions" class="section">
-          <div class="card panel">
+          <div class="card panel" style="background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
             <div class="panel-head"><div><h2>Suspensions</h2><p>Active and historical suspensions.</p></div>
               <div class="toolbar"><select id="suspStatus" class="select"><option value="all">All</option><option value="active">Active</option><option value="expired">Expired</option><option value="revoked">Revoked</option></select><input id="suspSearch" class="input" placeholder="Search ref/user/reason" /><button class="btn" onclick="loadSuspensions()">Filter</button></div>
             </div>
@@ -379,7 +379,7 @@
         </section>
 
         <section id="page-warnings" class="section">
-          <div class="card panel">
+          <div class="card panel" style="background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
             <div class="panel-head"><div><h2>Warnings & Penalties</h2><p>Warning/penalty records (including legacy warnings/suspensions).</p></div>
               <div class="toolbar"><select id="penaltyType" class="select"><option value="all">All</option><option value="warning">Warning</option><option value="suspension">Suspension</option><option value="permanent_ban">Permanent ban</option></select><input id="penaltySearch" class="input" placeholder="Search user/reason" /><button class="btn" onclick="loadPenalties()">Filter</button></div>
             </div>
@@ -388,7 +388,7 @@
         </section>
 
         <section id="page-restrictions" class="section">
-          <div class="card panel">
+          <div class="card panel" style="background:linear-gradient(135deg,#EFF6FF,#FFFFFF);border:1px solid #DBEAFE">
             <div class="panel-head"><div><h2>Account Restrictions</h2><p>Granular account restrictions and blocks.</p></div>
               <div class="toolbar"><select id="restrictionActive" class="select"><option value="">All</option><option value="true">Active</option><option value="false">Inactive</option></select><input id="restrictionSearch" class="input" placeholder="Search user/type/reason" /><button class="btn" onclick="loadRestrictions()">Filter</button></div>
             </div>
