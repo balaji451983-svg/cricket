@@ -1,0 +1,29 @@
+/* BATZILO pie charts — matches original white/blue design tokens */
+.pie-wrap{margin-top:22px;background:#fff;border:1px solid #dbe4f0;border-radius:14px;padding:18px;box-shadow:0 1px 2px rgba(15,32,64,.05),0 8px 24px -12px rgba(37,99,235,.18)}
+.pie-title{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.pie-title h2{color:#0f2040;margin:0;font-size:20px}
+.pie-sample{color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:999px;padding:4px 10px;font-size:12px}
+.pie-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.pie-card{border:1px solid #dbe4f0;border-radius:14px;padding:16px;background:#f8fbff;text-align:center;min-width:0}
+.pie-card canvas{max-width:100%;height:auto}
+.pie-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pie-head h3{color:#0f2040;margin:0;font-size:16px;text-align:left}
+.pie-btn{background:#2563eb;color:#fff;border:0;border-radius:10px;padding:7px 14px;cursor:pointer;font-weight:600}
+.pie-btn.ghost{background:#eff6ff;color:#1d4ed8}
+.pie-legend{list-style:none;padding:0;margin:10px 0 0;text-align:left;color:#5b6b82;font-size:13px}
+.pie-legend li{padding:3px 0}.pie-legend .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.pie-editor{margin-top:12px;text-align:left;display:grid;gap:8px}
+.pie-editor label{font-size:12px;color:#5b6b82;display:grid;gap:4px}
+.pie-editor input{border:1px solid #dbe4f0;border-radius:8px;padding:7px 9px;min-width:0;width:100%;box-sizing:border-box}
+.pie-row{display:grid;grid-template-columns:1fr 70px 44px 32px;gap:6px}
+.pie-row input[type=color]{padding:2px;height:36px}
+.pie-actions{display:flex;flex-wrap:wrap;gap:8px}
+.pie-actions button{border:1px solid #dbe4f0;background:#fff;color:#1d4ed8;border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:600}
+.pie-actions button.primary{background:#2563eb;color:#fff;border-color:#2563eb}
+.pie-navlinks{margin:14px 10px;padding-top:12px;border-top:1px solid #dbe4f0}
+.pie-navlinks p{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#5b6b82;margin:0 6px 6px}
+.pie-navlinks a{display:block;padding:9px 12px;border-radius:10px;color:#0f2040;text-decoration:none;font-weight:600;font-size:14px}
+.pie-navlinks a:hover{background:#eff6ff;color:#1d4ed8}
+/* 5 charts: 3 + 2 on desktop, 2-col tablet, 1-col mobile */
+@media(max-width:1100px){.pie-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){.pie-grid{grid-template-columns:1fr}.pie-row{grid-template-columns:1fr 64px 40px 30px}}

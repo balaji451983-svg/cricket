@@ -1,0 +1,319 @@
+/* BATZILO enhancement v13 — preserves pink bg + cloud blue design.
+   Analytics glow, status animations, honest system indicators, dark mode. */
+:root{color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark}
+
+/* ---------- status badges: one semantic system everywhere ---------- */
+.badge[data-status]{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.badge[data-status]::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.badge[data-status="under-review"],.badge[data-status="pending"],.badge[data-status="changes-requested"],
+.badge[data-status="info-requested"],.badge[data-status="waiting-for-user"]{
+  background:#fef3c7!important;color:#92400e!important;border:1px solid #fcd34d!important;
+  box-shadow:0 0 0 3px rgba(245,158,11,.14),0 0 14px rgba(245,158,11,.35)}
+.badge[data-status="resolved"],.badge[data-status="accepted"],.badge[data-status="approved"],
+.badge[data-status="active"],.badge[data-status="success"],.badge[data-status="connected"],
+.badge[data-status="operational"],.badge[data-status="online"],.badge[data-status="healthy"],.badge[data-status="working-this-browser"]{
+  background:#d1fae5!important;color:#065f46!important;border:1px solid #6ee7b7!important;
+  box-shadow:0 0 0 3px rgba(16,185,129,.12),0 0 14px rgba(16,185,129,.32);
+  animation:bz-status-glow 2.6s ease-in-out infinite}
+.badge[data-status="suspended"],.badge[data-status="suspension"],.badge[data-status="banned"]{
+  background:#fee2e2!important;color:#991b1b!important;border:1px solid #fca5a5!important}
+.badge[data-status="rejected"]{background:#ffe4e6!important;color:#9f1239!important;border:1px solid #fda4af!important}
+.badge[data-status="open"]{background:#dbeafe!important;color:#1d4ed8!important;border:1px solid #93c5fd!important}
+.badge[data-status="warning"]{background:#ffedd5!important;color:#9a3412!important;border:1px solid #fdba74!important}
+.badge[data-status="in-progress"]{background:#ede9fe!important;color:#5b21b6!important;border:1px solid #c4b5fd!important}
+.badge[data-status="in-progress"]::before{background:#7c3aed;animation:bz-running-dot 1.1s ease-in-out infinite}
+.badge[data-status="not-connected"],.badge[data-status="disconnected"],.badge[data-status="offline"]{
+  background:#fef3c7!important;color:#92400e!important;border:1px solid #fcd34d!important}
+.badge[data-status="unknown"],.badge[data-status="unable-to-verify"],.badge[data-status="not-checked-yet"]{
+  background:#e5e7eb!important;color:#374151!important;border:1px solid #cbd5e1!important}
+.badge[data-status="checking"]{
+  background:#fef3c7!important;color:#92400e!important;border:1px solid #f59e0b!important}
+.badge[data-status="checking"]::before{animation:bz-running-dot .8s ease-in-out infinite}
+.badge[data-status="not-connected"]::before{animation:bz-running-dot 1.4s ease-in-out infinite}
+.badge[data-status="error"],.badge[data-status="failed"]{
+  background:#fee2e2!important;color:#991b1b!important;border:1px solid #f87171!important}
+@keyframes bz-status-glow{0%,100%{box-shadow:0 0 0 3px rgba(16,185,129,.10),0 0 10px rgba(16,185,129,.25)}
+  50%{box-shadow:0 0 0 4px rgba(16,185,129,.16),0 0 18px rgba(16,185,129,.45)}}
+@keyframes bz-running-dot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.55);opacity:.55}}
+
+/* ---------- system status dots: green=verified, amber=not connected, red=error ---------- */
+.status-dot,.health-card .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none;
+  background:#f59e0b;box-shadow:0 0 0 0 rgba(245,158,11,.55);animation:bz-dot-pulse 2s infinite;vertical-align:middle}
+.status-dot.ok,.health-card .dot.ok{background:#10b981;box-shadow:0 0 0 0 rgba(16,185,129,.55)}
+.status-dot.err,.health-card .dot.err{background:#ef4444;box-shadow:0 0 0 0 rgba(239,68,68,.55)}
+.status-dot.warn,.health-card .dot.warn{background:#f59e0b}
+.status-dot.unknown{background:#9ca3af;box-shadow:none;animation:none}
+.status-dot.checking{background:#f59e0b;animation:bz-running-dot .8s ease-in-out infinite}
+@keyframes bz-dot-pulse{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+/* ---------- Analytics glow / bubbles (dashboard + analytics page) ---------- */
+.pie-wrap,#pieCharts .pie-wrap{position:relative;overflow:hidden}
+.pie-wrap::before,.pie-card::before,body[data-page="analytics"] .card::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(220px 140px at 12% 0%,rgba(147,197,253,.45),transparent 65%),
+    radial-gradient(240px 150px at 88% 8%,rgba(249,168,212,.42),transparent 65%),
+    radial-gradient(260px 160px at 50% 112%,rgba(253,186,116,.40),transparent 65%);
+  animation:bz-analytics-light 9s ease-in-out infinite alternate}
+.pie-card,body[data-page="analytics"] .card{position:relative;overflow:hidden;isolation:isolate;
+  transition:transform .25s ease,box-shadow .25s ease}
+.pie-card:hover,body[data-page="analytics"] .card:hover{transform:translateY(-3px);
+  box-shadow:0 20px 38px -18px rgba(37,99,235,.45),0 0 24px rgba(249,168,212,.35)}
+.pie-card::after,body[data-page="analytics"] .card::after{
+  content:"";position:absolute;left:8%;right:8%;bottom:-34px;height:64px;pointer-events:none;z-index:0;
+  background:radial-gradient(50% 100% at 50% 100%,rgba(251,191,36,.38),rgba(147,197,253,.22) 55%,transparent 75%);
+  filter:blur(6px);animation:bz-analytics-light 7s ease-in-out infinite alternate-reverse}
+.pie-card>*,body[data-page="analytics"] .card>*,.pie-wrap>*{position:relative;z-index:1}
+@keyframes bz-analytics-light{from{opacity:.55;transform:translateY(0)}to{opacity:1;transform:translateY(-6px)}}
+
+/* notifications swipe affordance */
+.notif{touch-action:pan-y;will-change:transform}
+.notif .acts{flex-wrap:wrap}
+
+/* theme toggle */
+#themeToggle{font-size:17px;line-height:1}
+
+/* ================= DARK / BLACK MODE ================= */
+html[data-theme="dark"] body{
+  background:
+    radial-gradient(900px 520px at 88% -10%,rgba(59,130,246,.20),transparent 60%),
+    radial-gradient(760px 460px at -12% 18%,rgba(236,72,153,.16),transparent 62%),
+    radial-gradient(700px 440px at 105% 85%,rgba(249,115,22,.12),transparent 62%),
+    linear-gradient(125deg,#07090f 0%,#0b1020 45%,#120a18 78%,#07090f 100%)!important;
+  color:#e8eefc!important}
+html[data-theme="dark"] .sidebar,html[data-theme="dark"] aside{
+  background:linear-gradient(180deg,#0d1526,#0a1120 60%,#0d1024)!important;border-color:#24365c!important;color:#e8eefc!important}
+html[data-theme="dark"] .topbar,html[data-theme="dark"] header{
+  background:linear-gradient(90deg,rgba(13,21,38,.97),rgba(16,18,40,.95))!important;border-color:#24365c!important;color:#e8eefc!important}
+html[data-theme="dark"] .card,html[data-theme="dark"] .panel,html[data-theme="dark"] .stat,html[data-theme="dark"] .role-card,
+html[data-theme="dark"] .table-card,html[data-theme="dark"] .chart-card,html[data-theme="dark"] .queue-item,
+html[data-theme="dark"] .dialog,html[data-theme="dark"] .modal-card,html[data-theme="dark"] section.card,
+html[data-theme="dark"] .box,html[data-theme="dark"] .pie-wrap,html[data-theme="dark"] .pie-card,
+html[data-theme="dark"] .hero,html[data-theme="dark"] .banner,html[data-theme="dark"] .chat-shell,
+html[data-theme="dark"] .empty,html[data-theme="dark"] .notif,html[data-theme="dark"] .health-card,
+html[data-theme="dark"] .choice button{
+  background:linear-gradient(160deg,#121c33 0%,#0e1730 58%,#141233 100%)!important;
+  border:1px solid #2b4470!important;color:#e8eefc!important;box-shadow:0 16px 34px -18px rgba(0,0,0,.8)}
+html[data-theme="dark"] .card.light{background:#101a30!important}
+html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] h4,
+html[data-theme="dark"] b,html[data-theme="dark"] strong,html[data-theme="dark"] .brand,html[data-theme="dark"] .brand b,
+html[data-theme="dark"] .pie-title h2,html[data-theme="dark"] .pie-head h3,html[data-theme="dark"] .stat-num,
+html[data-theme="dark"] .health-card h3,html[data-theme="dark"] .logo{color:#f2f6ff!important}
+html[data-theme="dark"] .muted,html[data-theme="dark"] .sub,html[data-theme="dark"] small,html[data-theme="dark"] p,
+html[data-theme="dark"] td,html[data-theme="dark"] li,html[data-theme="dark"] dt,html[data-theme="dark"] dd,
+html[data-theme="dark"] label,html[data-theme="dark"] .pie-legend,html[data-theme="dark"] .pie-editor label,
+html[data-theme="dark"] .health-card p,html[data-theme="dark"] .brand small,html[data-theme="dark"] footer{color:#b9c8e4!important}
+html[data-theme="dark"] a{color:#7cc4ff}
+html[data-theme="dark"] .nav-label{color:#8fb4e8!important}
+html[data-theme="dark"] .nav-item,html[data-theme="dark"] .nav a,html[data-theme="dark"] .pie-navlinks a{color:#d7e5fb!important}
+html[data-theme="dark"] .nav-item:hover,html[data-theme="dark"] .nav a:hover,html[data-theme="dark"] .pie-navlinks a:hover{
+  background:rgba(59,130,246,.18)!important;color:#fff!important}
+html[data-theme="dark"] .nav-item.active,html[data-theme="dark"] .nav a.active{
+  background:linear-gradient(90deg,#1f7fe0,#7c3aed)!important;color:#fff!important}
+html[data-theme="dark"] table{color:#e8eefc}
+html[data-theme="dark"] th{background:#16264a!important;color:#cfe2ff!important}
+html[data-theme="dark"] td{border-color:#24365c!important;color:#dbe7fb!important}
+html[data-theme="dark"] tr:hover td{background:rgba(59,130,246,.12)}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{
+  background:#0a1326!important;border:1px solid #2b4470!important;color:#eef4ff!important}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#7d94b8}
+html[data-theme="dark"] .btn.ghost,html[data-theme="dark"] .btn.soft,html[data-theme="dark"] .btn.secondary,
+html[data-theme="dark"] .pie-btn.ghost,html[data-theme="dark"] .pie-actions button,html[data-theme="dark"] .icon-btn,
+html[data-theme="dark"] .sys-tab,html[data-theme="dark"] .tabs button,html[data-theme="dark"] .choice{
+  background:#16264a!important;color:#bfe0ff!important;border:1px solid #33548c!important}
+html[data-theme="dark"] .btn.ghost:hover,html[data-theme="dark"] .icon-btn:hover,html[data-theme="dark"] .sys-tab:hover{
+  background:#1d3564!important;color:#fff!important}
+html[data-theme="dark"] .sys-tab.active,html[data-theme="dark"] .tabs .active,html[data-theme="dark"] .choice.selected{
+  background:linear-gradient(90deg,#1f7fe0,#7c3aed)!important;color:#fff!important;border-color:transparent!important}
+html[data-theme="dark"] .badge{background:#16264a;color:#bfe0ff;border-color:#33548c}
+html[data-theme="dark"] .msg,html[data-theme="dark"] .bubble{background:#16264a!important;border-color:#2b4470!important;color:#e8eefc!important}
+html[data-theme="dark"] .msg.admin,html[data-theme="dark"] .msg.me,html[data-theme="dark"] .bubble.me,
+html[data-theme="dark"] .msg.user{background:linear-gradient(90deg,#1f7fe0,#7c3aed)!important;color:#fff!important}
+html[data-theme="dark"] .msg.agent,html[data-theme="dark"] .msg.them{background:#16264a!important;color:#e8eefc!important}
+html[data-theme="dark"] .msg.system,html[data-theme="dark"] .msg.note{background:#3a2c07!important;border-color:#92600a!important;color:#fde68a!important}
+html[data-theme="dark"] .chat-body{background:#0a1120!important}
+html[data-theme="dark"] .chat-head,html[data-theme="dark"] .chat-input{background:#0d1526!important;border-color:#24365c!important}
+html[data-theme="dark"] .overlay{background:rgba(2,6,16,.72)}
+html[data-theme="dark"] .toast{background:#16264a;color:#eef4ff;border:1px solid #33548c}
+html[data-theme="dark"] .banner{color:#fde8d7!important}
+html[data-theme="dark"] .route{background:#16264a;color:#bfe0ff}
+html[data-theme="dark"] .bar{background:#24365c}
+html[data-theme="dark"] .timeline .tic,html[data-theme="dark"] .health-status .ic{background:#16264a!important;color:#7cc4ff!important}
+html[data-theme="dark"] details.tech pre{background:#0a1326;color:#cfe2ff}
+html[data-theme="dark"] .readonly-note{background:#3a2c07;border-color:#92600a;color:#fde68a}
+html[data-theme="dark"] .err{color:#fca5a5}
+html[data-theme="dark"] .health-card .health-row{border-top-color:rgba(147,197,253,.3)}
+html[data-theme="dark"] .health-card a.btn,html[data-theme="dark"] .health-card .btn{background:#16264a!important;color:#bfe0ff!important;border-color:#33548c!important}
+html[data-theme="dark"] .notif.unread{border-left:4px solid #38bdf8}
+html[data-theme="dark"] .pie-card:hover,html[data-theme="dark"] body[data-page="analytics"] .card:hover{
+  box-shadow:0 20px 38px -18px rgba(0,0,0,.9),0 0 26px rgba(56,189,248,.30)}
+
+@media(prefers-reduced-motion:reduce){
+  .badge[data-status],.badge[data-status]::before,.status-dot,.health-card .dot,
+  .pie-wrap::before,.pie-card::before,.pie-card::after,
+  body[data-page="analytics"] .card::before,body[data-page="analytics"] .card::after{
+    animation:none!important;transition:none!important}
+}
+
+/* ================= v14 STRONGER BUBBLE EFFECT =================
+   Floating pink/blue/white bubbles (DOM layer from enhance.js) +
+   stronger card bubble glow. Design + dark mode preserved. */
+
+/* content sits above the bubble layer */
+.app,.wrap,main,.box{position:relative;z-index:1}
+
+/* existing tiled background bubbles: stronger + faster */
+body::before{opacity:.9;animation-duration:17s}
+body::after{opacity:.95;animation-duration:16s}
+html[data-theme="dark"] body::before{opacity:.5}
+html[data-theme="dark"] body::after{opacity:.55}
+
+/* floating bubble layer */
+.bz-bubbles{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.bz-bubble{position:absolute;bottom:-16vh;left:var(--x,50%);
+  width:var(--s,28px);height:var(--s,28px);border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.75);
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 14%,rgba(255,255,255,.35) 34%,rgba(255,255,255,.06) 62%,transparent 78%);
+  box-shadow:inset -4px -6px 12px rgba(255,255,255,.45),inset 3px 4px 8px rgba(255,255,255,.5),
+    0 6px 18px -6px rgba(236,72,153,.45);
+  opacity:0;will-change:transform,opacity;
+  animation:bz-bubble-rise var(--d,18s) linear var(--delay,0s) infinite}
+.bz-bubble.pink{background-color:rgba(249,168,212,.34);
+  box-shadow:inset -4px -6px 12px rgba(236,72,153,.35),inset 3px 4px 8px rgba(255,255,255,.55),
+    0 6px 20px -6px rgba(236,72,153,.6)}
+.bz-bubble.blue{background-color:rgba(125,211,252,.34);border-color:rgba(224,242,254,.85);
+  box-shadow:inset -4px -6px 12px rgba(56,189,248,.38),inset 3px 4px 8px rgba(255,255,255,.55),
+    0 6px 20px -6px rgba(56,189,248,.6)}
+.bz-bubble.white{background-color:rgba(255,255,255,.28)}
+html[data-theme="dark"] .bz-bubble{border-color:rgba(191,219,254,.55)}
+html[data-theme="dark"] .bz-bubble.pink{background-color:rgba(236,72,153,.26);
+  box-shadow:inset -4px -6px 12px rgba(236,72,153,.4),0 0 18px -2px rgba(236,72,153,.55)}
+html[data-theme="dark"] .bz-bubble.blue{background-color:rgba(56,189,248,.26);
+  box-shadow:inset -4px -6px 12px rgba(56,189,248,.42),0 0 18px -2px rgba(56,189,248,.55)}
+@keyframes bz-bubble-rise{
+  0%{transform:translate3d(0,0,0) scale(.82);opacity:0}
+  7%{opacity:var(--o,.85)}
+  25%{transform:translate3d(calc(var(--drift,18px) * -1),-30vh,0) scale(.96)}
+  50%{transform:translate3d(var(--drift,18px),-58vh,0) scale(1.02);opacity:var(--o,.85)}
+  75%{transform:translate3d(calc(var(--drift,18px) * -.7),-86vh,0) scale(1.06)}
+  93%{opacity:calc(var(--o,.85) * .75)}
+  100%{transform:translate3d(calc(var(--drift,18px) * .5),-120vh,0) scale(1.1);opacity:0}}
+
+/* card bubble glow — all cards, stronger pink/blue bubble highlights */
+.card,.stat,.panel,.role-card,.queue-item,.health-card,.pie-card{
+  position:relative;overflow:hidden;isolation:isolate}
+.card::before,.stat::before,.panel::before,.role-card::before,.queue-item::before,
+.health-card::before,.pie-card::before,body[data-page="analytics"] .card::before{
+  content:"";position:absolute;inset:-12% -4%;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(circle 34px at 88% 14%,rgba(255,255,255,.9) 0 18%,rgba(249,168,212,.5) 52%,transparent 72%),
+    radial-gradient(circle 20px at 78% 30%,rgba(255,255,255,.9) 0 18%,rgba(125,211,252,.55) 52%,transparent 72%),
+    radial-gradient(circle 13px at 94% 38%,rgba(255,255,255,.95) 0 20%,rgba(244,114,182,.5) 55%,transparent 75%),
+    radial-gradient(circle 16px at 6% 88%,rgba(255,255,255,.9) 0 18%,rgba(147,197,253,.5) 52%,transparent 72%),
+    radial-gradient(240px 150px at 12% 0%,rgba(147,197,253,.5),transparent 65%),
+    radial-gradient(260px 160px at 90% 4%,rgba(249,168,212,.48),transparent 65%);
+  animation:bz-card-bubbles 8s ease-in-out infinite alternate}
+.card::after,.panel::after,.role-card::after,.queue-item::after,.health-card::after,
+.pie-card::after,body[data-page="analytics"] .card::after{
+  content:"";position:absolute;left:4%;right:4%;bottom:-40px;height:76px;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(circle 22px at 14% 62%,rgba(255,255,255,.9) 0 18%,rgba(249,168,212,.5) 52%,transparent 72%),
+    radial-gradient(circle 15px at 84% 55%,rgba(255,255,255,.9) 0 18%,rgba(125,211,252,.55) 52%,transparent 72%),
+    radial-gradient(50% 100% at 50% 100%,rgba(244,114,182,.4),rgba(125,211,252,.28) 55%,transparent 78%);
+  filter:blur(2px);animation:bz-card-bubbles 6.5s ease-in-out infinite alternate-reverse}
+.card>*,.stat>*,.panel>*,.role-card>*,.queue-item>*,.health-card>*,.pie-card>*{
+  position:relative;z-index:1}
+.card,.stat,.panel,.role-card,.queue-item,.health-card,.pie-card{
+  box-shadow:0 16px 34px -16px rgba(37,99,235,.4),0 0 22px -4px rgba(249,168,212,.45),
+    inset 0 1px 0 rgba(255,255,255,.75)}
+.card:hover,.stat:hover,.panel:hover,.role-card:hover,.queue-item:hover,.health-card:hover,.pie-card:hover{
+  box-shadow:0 22px 42px -16px rgba(37,99,235,.5),0 0 34px -2px rgba(244,114,182,.55),
+    0 0 20px -2px rgba(125,211,252,.5),inset 0 1px 0 rgba(255,255,255,.85)}
+@keyframes bz-card-bubbles{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(-7px)}}
+
+/* dark mode: bubble glow stays pink/blue, softer on dark cards */
+html[data-theme="dark"] .card,html[data-theme="dark"] .stat,html[data-theme="dark"] .panel,
+html[data-theme="dark"] .role-card,html[data-theme="dark"] .queue-item,
+html[data-theme="dark"] .health-card,html[data-theme="dark"] .pie-card{
+  box-shadow:0 16px 34px -16px rgba(0,0,0,.85),0 0 22px -6px rgba(236,72,153,.4),
+    0 0 18px -6px rgba(56,189,248,.4)}
+html[data-theme="dark"] .card:hover,html[data-theme="dark"] .stat:hover,
+html[data-theme="dark"] .pie-card:hover,html[data-theme="dark"] body[data-page="analytics"] .card:hover{
+  box-shadow:0 22px 42px -16px rgba(0,0,0,.9),0 0 32px -2px rgba(236,72,153,.5),
+    0 0 24px -2px rgba(56,189,248,.45)}
+
+/* bubble buttons: stronger glossy bubble pop */
+.btn,.pie-btn,.sys-tab{position:relative;overflow:hidden}
+.btn::after,.pie-btn::after,.sys-tab::after{content:"";position:absolute;left:10%;top:8%;
+  width:38%;height:42%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(255,255,255,.65),transparent 75%)}
+.btn:hover,.pie-btn:hover,.sys-tab:hover{transform:translateY(-1px) scale(1.03)}
+.btn:active,.pie-btn:active,.sys-tab:active{transform:scale(.97)}
+
+/* mobile: fewer, softer bubbles for performance */
+@media(max-width:680px){
+  .bz-bubble:nth-child(n+17){display:none}
+  .bz-bubble{opacity:0}
+  body::before{opacity:.65}body::after{opacity:.7}
+}
+@media(prefers-reduced-motion:reduce){
+  .bz-bubbles{display:none!important}
+  .bz-bubble,.card::before,.card::after,.stat::before,.panel::before,.panel::after,
+  .role-card::before,.role-card::after,.queue-item::before,.queue-item::after,
+  .health-card::before,.health-card::after,.pie-card::before,.pie-card::after,
+  .btn:hover,.pie-btn:hover,.sys-tab:hover{animation:none!important;transition:none!important;transform:none!important}
+}
+
+/* ================= v15 PERFORMANCE / 120fps =================
+   Compositor-only motion (transform/opacity). No animated box-shadow,
+   filter, backdrop-filter, or background-position. Adaptive classes
+   (.bz-low-fps/.bz-min-fps/.bz-paused) are set by enhance.js FPS monitor. */
+html{scroll-behavior:smooth}
+body{text-rendering:optimizeSpeed}
+/* static card glow: keep look, stop per-card infinite paint */
+.card::before,.stat::before,.panel::before,.role-card::before,.queue-item::before,
+.health-card::before,.pie-card::before,.pie-wrap::before,
+body[data-page="analytics"] .card::before,
+.card::after,.panel::after,.role-card::after,.queue-item::after,.health-card::after,
+.pie-card::after,body[data-page="analytics"] .card::after{
+  animation:none!important;filter:none!important;transform:none!important;opacity:.8}
+/* status glow: static shadow, dot pulses via transform/opacity only */
+.badge[data-status="resolved"],.badge[data-status="accepted"],.badge[data-status="approved"],
+.badge[data-status="active"],.badge[data-status="connected"],.badge[data-status="operational"],
+.badge[data-status="online"],.badge[data-status="healthy"]{animation:none!important}
+.status-dot,.health-card .dot{animation:bz-running-dot 2s ease-in-out infinite}
+.status-dot.unknown{animation:none}
+/* bubbles: one cheap shadow, transform-only layer promotion */
+.bz-bubble{will-change:transform;contain:strict;
+  box-shadow:inset -3px -5px 10px rgba(255,255,255,.45)}
+.bz-bubble.pink,.bz-bubble.blue,.bz-bubble.white{box-shadow:inset -3px -5px 10px rgba(255,255,255,.45)}
+html[data-theme="dark"] .bz-bubble.pink,html[data-theme="dark"] .bz-bubble.blue{
+  box-shadow:inset -3px -5px 10px rgba(255,255,255,.25)}
+/* hover: transform only, no shadow/filter repaint */
+.card,.stat,.panel,.role-card,.queue-item,.health-card,.pie-card{
+  transition:transform .18s ease}
+.card:hover,.stat:hover,.panel:hover,.role-card:hover,.queue-item:hover,
+.health-card:hover,.pie-card:hover{transform:translateY(-2px)}
+.btn,.pie-btn,.sys-tab{transition:transform .15s ease,background-color .15s ease,color .15s ease}
+.notif{will-change:auto}
+/* off-screen sections: skip rendering until near viewport */
+.content>section,.content>.card,main>section{content-visibility:auto;contain-intrinsic-size:auto 320px}
+/* adaptive degradation from FPS monitor */
+html.bz-low-fps .bz-bubble:nth-child(n+11){display:none}
+html.bz-low-fps body::before,html.bz-low-fps body::after{animation:none!important}
+html.bz-min-fps .bz-bubbles{display:none!important}
+html.bz-min-fps body::before,html.bz-min-fps body::after{display:none!important}
+html.bz-min-fps .card::before,html.bz-min-fps .card::after,
+html.bz-min-fps .pie-card::before,html.bz-min-fps .pie-card::after{display:none!important}
+/* pause everything when tab hidden (set by enhance.js) */
+html.bz-paused *,html.bz-paused *::before,html.bz-paused *::after{
+  animation-play-state:paused!important}
+@media(max-width:680px){
+  .bz-bubble:nth-child(n+11){display:none}
+  body::before,body::after{animation:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .bz-bubbles{display:none!important}
+}

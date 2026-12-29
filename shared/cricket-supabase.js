@@ -1199,6 +1199,88 @@
       if (!data) throw new Error("Your preferences were not saved.");
       return true;
     },
+    async createSupportRequest({ topic, priority, description, aiContext } = {}) {
+      const user = await requireUser();
+      if (!user) return null;
+      const { data, error } = await client.rpc('create_support_request_v2', {
+        p_category: String(topic || ''),
+        p_subject: String(topic || ''),
+        p_description: String(description || ''),
+        p_priority: String(priority || 'Normal').toLowerCase(),
+        p_ai_context: Object.assign({ source: 'lux_ai_assistant' }, aiContext || {}),
+      });
+      if (error) throw error;
+      return data;
+    },
+    async getMySupportRequests() {
+      const user = await requireUser();
+      if (!user) return [];
+      const { data, error } = await client.rpc('get_my_support_requests_v2', {});
+      if (error) throw error;
+      return Array.isArray(data && data.items) ? data.items : [];
+    },
+    async getSupportConversation(requestId) {
+      const user = await requireUser();
+      if (!user) return null;
+      const { data, error } = await client.rpc('get_support_conversation', { p_request_id: requestId });
+      if (error) throw error;
+      return data;
+    },
+    async postSupportMessage(requestId, message, clientMessageId) {
+      const user = await requireUser();
+      if (!user) return null;
+      const stableId = clientMessageId || (window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : null);
+      const { data, error } = await client.rpc('post_support_chat_message_v2', {
+        p_request_id: requestId,
+        p_message: String(message || ''),
+        p_client_message_id: stableId,
+      });
+      if (error) throw error;
+      return data;
+    },
+    async markSupportMessagesRead(requestId) {
+      const user = await requireUser();
+      if (!user) return null;
+      const { data, error } = await client.rpc('mark_support_messages_read_v2', { p_request_id: requestId });
+      if (error) throw error;
+      return data;
+    },
+    async closeMySupportRequest(requestId) {
+      const user = await requireUser();
+      if (!user) return null;
+      const { data, error } = await client.rpc('close_support_request_v2', { p_request_id: requestId });
+      if (error) throw error;
+      return data;
+    },
+    async submitSupportRating(requestId, rating, feedback) {
+      const user = await requireUser();
+      if (!user) return null;
+      const { data, error } = await client.rpc('submit_support_rating_v2', {
+        p_request_id: requestId,
+        p_rating: Number(rating),
+        p_feedback: String(feedback || ''),
+      });
+      if (error) throw error;
+      return data;
+    },
+    subscribeMySupportRequests(userId, onChange) {
+      if (!userId || typeof onChange !== 'function') return () => {};
+      const channel = client.channel('human-support-user-' + userId + '-' + Math.random().toString(36).slice(2));
+      channel.on('postgres_changes', {
+        event: '*', schema: 'public', table: 'support_requests', filter: 'user_id=eq.' + userId,
+      }, onChange);
+      channel.subscribe();
+      return () => { try { client.removeChannel(channel); } catch (_) {} };
+    },
+    subscribeSupportConversation(requestId, onChange) {
+      if (!requestId || typeof onChange !== 'function') return () => {};
+      const channel = client.channel('human-support-chat-' + requestId + '-' + Math.random().toString(36).slice(2));
+      channel.on('postgres_changes', {
+        event: '*', schema: 'public', table: 'support_chat_messages', filter: 'request_id=eq.' + requestId,
+      }, onChange);
+      channel.subscribe();
+      return () => { try { client.removeChannel(channel); } catch (_) {} };
+    },
     async sendMessage(text, conversationId, requestId, language, options = {}) {
       const user = await requireUser();
       if (!user) return null;

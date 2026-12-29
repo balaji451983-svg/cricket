@@ -1,0 +1,70 @@
+/* BATZILO human support UI, adapted from the Live Support reference without changing Lux AI styles. */
+:root {
+  --wg-support-bg:#FFFFFF; --wg-support-blue:#2563EB; --wg-support-blue2:#1D4ED8;
+  --wg-support-light:#EFF6FF; --wg-support-light2:#DBEAFE; --wg-support-navy:#0F2040;
+  --wg-support-muted:#5B6B85; --wg-support-border:#DCE6F5; --wg-support-green:#059669;
+  --wg-support-amber:#D97706; --wg-support-red:#DC2626; --wg-support-radius:14px;
+}
+.wg-support-entry{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:40px;padding:8px 14px;border:1px solid var(--wg-support-border);border-radius:999px;background:var(--wg-support-light);color:var(--wg-support-navy);font:700 13px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.wg-support-entry:hover{background:var(--wg-support-light2);border-color:#bcd3f7;transform:translateY(-1px)}
+.wg-support-entry .material-symbols-outlined{font-size:18px;color:var(--wg-support-blue)}
+.wg-human-support-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px;background:rgba(15,32,64,.55);overscroll-behavior:contain}
+.wg-human-support-overlay.hidden{display:none!important}
+.wg-human-support-dialog{box-sizing:border-box;width:min(760px,100%);max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--wg-support-border);border-radius:20px;background:var(--wg-support-bg);color:var(--wg-support-navy);padding:20px;box-shadow:0 24px 60px -12px rgba(15,32,64,.35);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wg-human-support-dialog *{box-sizing:border-box}
+.wg-human-support-head,.wg-human-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.wg-human-support-head{padding-bottom:14px;border-bottom:1px solid var(--wg-support-border);margin-bottom:14px}
+.wg-human-support-head h2{margin:0 0 5px;font-size:23px;line-height:1.2;color:var(--wg-support-navy)}
+.wg-human-breadcrumb{margin:0 0 8px;color:var(--wg-support-muted);font-size:12px}
+.wg-human-muted{margin:4px 0 0;color:var(--wg-support-muted);font-size:13px;line-height:1.45}
+.wg-human-close{flex:none;width:40px;height:40px;border:1px solid var(--wg-support-border);border-radius:999px;background:white;color:var(--wg-support-navy);font-size:25px;line-height:1;cursor:pointer}
+.wg-human-close:hover{background:var(--wg-support-light)}
+.wg-human-card{min-width:0;margin:14px 0 0;padding:16px;border:1px solid var(--wg-support-border);border-radius:var(--wg-support-radius);background:#fff;box-shadow:0 4px 18px rgba(37,99,235,.06)}
+.wg-human-card h3,.wg-human-rating h3{margin:0 0 9px;font-size:16px;line-height:1.3;color:var(--wg-support-navy)}
+.wg-human-choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.wg-human-choice button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:82px;padding:14px;border:2px solid var(--wg-support-border);border-radius:16px;background:white;text-align:left;color:var(--wg-support-navy);font:inherit;cursor:pointer}
+.wg-human-choice button b{font-size:14px}
+.wg-human-choice button span{font-size:12px;color:var(--wg-support-muted)}
+.wg-human-choice button.is-selected{border-color:var(--wg-support-blue);background:var(--wg-support-light)}
+.wg-human-support-dialog label{display:block;margin:11px 0 5px;font-size:13px;font-weight:700;color:var(--wg-support-navy)}
+.wg-human-support-dialog input,.wg-human-support-dialog select,.wg-human-support-dialog textarea{display:block;width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--wg-support-border);border-radius:10px;background:#fff;color:var(--wg-support-navy);font:inherit}
+.wg-human-support-dialog textarea{min-height:84px;resize:vertical}
+.wg-human-support-dialog input:focus,.wg-human-support-dialog select:focus,.wg-human-support-dialog textarea:focus{outline:3px solid rgba(37,99,235,.15);border-color:var(--wg-support-blue)}
+.wg-human-support-dialog input[readonly]{background:#f8fbff;color:var(--wg-support-muted)}
+.wg-human-form-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px}
+.wg-human-form-actions>span{font-size:12px;color:var(--wg-support-muted)}
+.wg-human-primary,.wg-human-secondary{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:9px 15px;border:1px solid var(--wg-support-blue);border-radius:10px;background:var(--wg-support-blue);color:#fff;font:700 13px/1.2 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;cursor:pointer}
+.wg-human-primary:hover{background:var(--wg-support-blue2)}
+.wg-human-primary:disabled,.wg-human-secondary:disabled{opacity:.55;cursor:not-allowed}
+.wg-human-secondary{border-color:var(--wg-support-border);background:#fff;color:var(--wg-support-blue)}
+.wg-human-secondary:hover{background:var(--wg-support-light)}
+.wg-human-danger{border-color:#fecaca;color:var(--wg-support-red)}
+.wg-human-message{display:none;margin:10px 0 0;padding:9px 11px;border:1px solid transparent;border-radius:10px;font-size:13px;overflow-wrap:anywhere}
+.wg-human-message:not(:empty){display:block}
+.wg-human-message[data-kind="error"]{background:#FEF2F2;border-color:#FECACA;color:#991B1B}
+.wg-human-message[data-kind="success"]{background:#ECFDF5;border-color:#A7F3D0;color:#065F46}
+.wg-human-message[data-kind="info"]{background:var(--wg-support-light);border-color:var(--wg-support-light2);color:var(--wg-support-navy)}
+.wg-human-request-list{display:flex;flex-direction:column;gap:9px}
+.wg-human-request{padding:12px;border:1px solid var(--wg-support-border);border-radius:12px;background:#fff}
+.wg-human-request.is-active{border-color:var(--wg-support-blue);background:var(--wg-support-light)}
+.wg-human-request-top{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.wg-human-request-title{font-weight:750;color:var(--wg-support-navy)}
+.wg-human-badge{display:inline-flex;align-items:center;padding:3px 9px;border:1px solid var(--wg-support-light2);border-radius:999px;background:var(--wg-support-light);color:var(--wg-support-blue2);font-size:11px;font-weight:700;text-transform:capitalize}
+.wg-human-badge.waiting,.wg-human-badge.submitted{background:#FFFBEB;border-color:#FDE68A;color:var(--wg-support-amber)}
+.wg-human-badge.resolved,.wg-human-badge.connected,.wg-human-badge.in_conversation{background:#ECFDF5;border-color:#A7F3D0;color:var(--wg-support-green)}
+.wg-human-badge.rejected,.wg-human-badge.closed,.wg-human-badge.cancelled{background:#FEF2F2;border-color:#FECACA;color:var(--wg-support-red)}
+.wg-human-request-detail{margin:6px 0 0;color:#34465d;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.wg-human-chat-body{display:flex;flex-direction:column;gap:10px;max-height:min(42dvh,380px);min-height:100px;overflow-y:auto;padding:12px;border:1px solid var(--wg-support-border);border-radius:12px;background:#F8FBFF}
+.wg-human-chat-msg{max-width:84%;padding:9px 12px;border:1px solid var(--wg-support-border);border-radius:14px;background:#fff;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}
+.wg-human-chat-msg.user{align-self:flex-end;background:var(--wg-support-blue);border-color:var(--wg-support-blue);color:white;border-bottom-right-radius:4px}
+.wg-human-chat-msg.system{align-self:center;max-width:96%;background:#FFFBEB;border-color:#FDE68A;text-align:center;font-size:12px}
+.wg-human-chat-msg small{display:block;margin-top:4px;opacity:.76;font-size:10px}
+.wg-human-chat-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px;align-items:end}
+.wg-human-chat-form textarea{min-height:44px;max-height:120px}
+.wg-human-rating{margin-top:12px;padding:14px;border:1px solid var(--wg-support-light2);border-radius:12px;background:var(--wg-support-light)}
+.wg-human-stars{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.wg-human-stars button{width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#CBD5E1;font-size:28px;cursor:pointer}
+.wg-human-stars button.is-on{color:#F59E0B}
+.wg-human-rating.hidden,.wg-human-chat-card.hidden{display:none!important}
+@media(max-width:640px){.wg-human-support-overlay{padding:8px}.wg-human-support-dialog{max-height:calc(100dvh - 16px);padding:14px;border-radius:16px}.wg-human-choice{grid-template-columns:1fr}.wg-human-support-head h2{font-size:21px}.wg-human-chat-form{grid-template-columns:1fr}.wg-human-chat-form button{width:100%}.wg-human-chat-msg{max-width:92%}}
+@media(prefers-reduced-motion:reduce){.wg-support-entry{transition:none}}

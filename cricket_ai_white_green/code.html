@@ -2,6 +2,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI Assistant — BATZILO</title>
+  <link rel="stylesheet" href="../shared/live-support-ui.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../shared/supabase-config.js"></script>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -1180,6 +1181,7 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
 
     <!-- Sticky White & Green Chat Composer -->
     <footer class="sticky bottom-0 z-30 bg-surface/95 backdrop-blur-md border-t border-outline-variant/80 px-gutter-md sm:px-gutter-lg py-gutter-sm flex flex-col gap-gutter-xs">
+      <button id="wg-human-support-open" type="button" class="wg-support-entry" aria-haspopup="dialog" aria-controls="wg-human-support-overlay"><span aria-hidden="true">🧑</span><span>Talk to Human Support</span><span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button>
       <div id="wg-searching-pill" class="hidden items-center gap-gutter-xs px-gutter-sm py-1 rounded-full bg-primary-container/90 border border-primary/30 w-fit mx-auto animate-msg-enter">
         <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
         <span class="font-label text-label-md text-on-primary-container">Searching cricket insights...</span>
@@ -4787,7 +4789,51 @@ body.wg-sunset main.wg-central-bg { background: linear-gradient(180deg, #251A1A 
     </section>
   </div>
 
+<div id="wg-human-support-overlay" class="wg-human-support-overlay hidden" aria-hidden="true">
+   <section class="wg-human-support-dialog" role="dialog" aria-modal="true" aria-labelledby="wg-human-support-title">
+    <header class="wg-human-support-head">
+     <div><p class="wg-human-breadcrumb">Home / Support / AI Assistant</p><h2 id="wg-human-support-title">AI Assistant</h2><p class="wg-human-muted">Keep using Lux AI or open a real human support request. Requests are saved to your BATZILO account.</p></div>
+     <button id="wg-human-support-close" type="button" class="wg-human-close" aria-label="Close human support">×</button>
+    </header>
+    <section class="wg-human-card">
+     <h3>Who do you want to talk to?</h3>
+     <div class="wg-human-choice">
+      <button id="wg-human-choice-ai" type="button" aria-pressed="false"><b>🤖 Chat with AI Assistant</b><span>Instant answers about matches, teams, tournaments.</span></button>
+      <button id="wg-human-choice-human" type="button" class="is-selected" aria-pressed="true"><b>🧑 Talk to Human Support</b><span>Join the agent queue. We’ll show the honest waiting/assignment status.</span></button>
+     </div>
+    </section>
+    <div id="wg-human-support-content" class="wg-human-support-content">
+     <section class="wg-human-card">
+      <h3>Request Human Support</h3>
+      <p class="wg-human-muted">Your signed-in profile identifies the request. Do not include passwords, verification codes, or another user’s private information.</p>
+      <form id="wg-human-support-form" novalidate>
+       <label for="wg-human-name">Your name</label><input id="wg-human-name" type="text" readonly autocomplete="name">
+       <label for="wg-human-topic">Topic</label><select id="wg-human-topic" required><option>Match request help</option><option>Report abusive chat</option><option>Tournament registration</option><option>Account / login</option><option>Other</option></select>
+       <label for="wg-human-priority">Priority</label><select id="wg-human-priority" required><option>Normal</option><option>High</option><option>Urgent</option></select>
+       <label for="wg-human-description">Describe your problem</label><textarea id="wg-human-description" maxlength="4000" minlength="10" required placeholder="Write your problem here…"></textarea>
+       <div class="wg-human-form-actions"><button id="wg-human-submit" class="wg-human-primary" type="submit">Request Human Support →</button><span>It will appear in the Agent Dashboard incoming queue.</span></div>
+       <p id="wg-human-form-message" class="wg-human-message" role="status" aria-live="polite"></p>
+      </form>
+     </section>
+     <section class="wg-human-card">
+      <div class="wg-human-section-head"><h3>My support requests</h3><button id="wg-human-refresh" type="button" class="wg-human-secondary">Refresh</button></div>
+      <div id="wg-human-requests" class="wg-human-request-list"><p class="wg-human-muted">Loading your requests…</p></div>
+     </section>
+     <section id="wg-human-chat-card" class="wg-human-card hidden">
+      <div class="wg-human-section-head"><div><h3 id="wg-human-chat-title">Live chat</h3><p id="wg-human-chat-status" class="wg-human-muted"></p></div><button id="wg-human-close-request" type="button" class="wg-human-secondary wg-human-danger">Close request</button></div>
+      <div id="wg-human-chat-messages" class="wg-human-chat-body" aria-live="polite"></div>
+      <form id="wg-human-chat-form" class="wg-human-chat-form">
+       <label class="sr-only" for="wg-human-chat-input">Message</label><textarea id="wg-human-chat-input" maxlength="4000" rows="2" required placeholder="Type a message…"></textarea><button id="wg-human-chat-send" class="wg-human-primary" type="submit">Send</button>
+      </form>
+      <div id="wg-human-rating" class="wg-human-rating hidden"><h3>⭐ Rate your support experience</h3><p class="wg-human-muted">Your rating updates support feedback and analytics.</p><div id="wg-human-stars" class="wg-human-stars" role="group" aria-label="Rate your support"></div><label for="wg-human-feedback">Feedback (optional)</label><textarea id="wg-human-feedback" maxlength="2000" rows="2" placeholder="How was the support?"></textarea><button id="wg-human-rating-submit" type="button" class="wg-human-primary">Submit rating</button></div>
+      <p id="wg-human-chat-message" class="wg-human-message" role="status" aria-live="polite"></p>
+     </section>
+    </div>
+   </section>
+  </div>
+
 <script src="../shared/cricket-supabase.js"></script>
+<script src="../shared/live-support-ui.js"></script>
 
   <script>
   (function () {

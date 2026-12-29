@@ -1,0 +1,146 @@
+/* Cloud blue theme v12 — black/dark removed.
+   Background: ONLY light pink shade (animated, pink/white bubbles).
+   Cards / sidebar / topbar: cloud blue, slightly increased blue intensity.
+   Text: dark navy, readable everywhere. Functionality preserved. */
+:root{
+  --blue:#1f7fe0;--blue-dark:#1668c4;--blue-deep:#0f4f9e;
+  --sky:#d9ecff;--sky2:#bcdfff;--ink:#0d2a4d;--muted:#33587f;
+  --line:#9fcdf5;--bg:#ffe4ee;--panel:#e3f1ff;
+  --green:#047857;--green-bg:#d1fae5;--amber:#92400e;--amber-bg:#fef3c7;
+  --red:#b91c1c;--red-bg:#fee2e2;--violet:#6d28d9;--violet-bg:#ede9fe;
+  --shadow:0 14px 32px -16px rgba(22,104,196,.45);--r:16px;color-scheme:light;
+}
+html{background:#ffe9f2}
+body{
+  background:
+    radial-gradient(900px 520px at 88% -10%,rgba(255,255,255,.8),transparent 60%),
+    radial-gradient(760px 460px at -12% 18%,rgba(251,207,232,.6),transparent 62%),
+    radial-gradient(700px 440px at 105% 85%,rgba(249,168,212,.5),transparent 62%),
+    linear-gradient(125deg,#fff5f8 0%,#ffe4ee 30%,#ffd3e4 55%,#ffc2da 78%,#ffe9f2 100%)!important;
+  background-size:100% 100%,100% 100%,100% 100%,100% 100%!important;
+  /* perf: no background-position animation / fixed attachment (full-screen repaint) */
+  color:#2b1220!important;min-height:100vh;
+}
+/* bg flow removed for 120fps: gradient is static, motion comes from transform-only bubbles */
+body::before,body::after{content:"";position:fixed;inset:-6% 0;z-index:-1;pointer-events:none;background-repeat:repeat;contain:strict;will-change:transform}
+body::before{
+  background-image:
+    radial-gradient(circle at 50% 50%,rgba(255,255,255,.85) 0 34%,rgba(249,168,212,.38) 55%,rgba(249,168,212,0) 72%),
+    radial-gradient(circle at 50% 50%,rgba(255,255,255,.8) 0 34%,rgba(244,114,182,.32) 55%,rgba(244,114,182,0) 72%),
+    radial-gradient(circle at 50% 50%,rgba(255,255,255,.75) 0 34%,rgba(251,207,232,.45) 55%,rgba(251,207,232,0) 72%),
+    radial-gradient(circle at 50% 50%,rgba(255,255,255,.8) 0 34%,rgba(236,72,153,.26) 55%,rgba(236,72,153,0) 72%);
+  background-size:120px 120px,84px 84px,64px 64px,150px 150px;
+  background-position:6% 108%,78% 118%,42% 128%,92% 96%;
+  opacity:.55;animation:batzilo-bubbles-rise 26s linear infinite;
+}
+body::after{
+  background-image:
+    radial-gradient(circle at 50% 50%,rgba(255,214,232,.55),rgba(255,214,232,0) 68%),
+    radial-gradient(circle at 50% 50%,rgba(251,207,232,.6),rgba(251,207,232,0) 68%),
+    radial-gradient(circle at 50% 50%,rgba(255,255,255,.65),rgba(255,255,255,0) 66%);
+  background-size:420px 420px,520px 520px,300px 300px;
+  background-position:12% 88%,86% 14%,55% 108%;
+  opacity:.7;animation:batzilo-orbs-drift 24s ease-in-out infinite alternate;
+}
+@keyframes batzilo-bubbles-rise{from{transform:translate3d(0,4%,0)}to{transform:translate3d(0,-4%,0)}}
+@keyframes batzilo-orbs-drift{from{transform:translate3d(-1.5%,1%,0)}to{transform:translate3d(1.5%,-1%,0)}}
+
+/* Cloud blue surfaces — a little stronger blue intensity */
+.sidebar,aside{
+  background:linear-gradient(180deg,#d6ebff 0%,#b9ddff 55%,#a5d2ff 100%)!important;
+  border-color:#8fc3f2!important;color:#0d2a4d!important;/* perf: no backdrop-filter over animated bg */
+}
+.topbar,header{
+  background:linear-gradient(90deg,rgba(214,235,255,.96),rgba(176,216,255,.94))!important;
+  border-color:#8fc3f2!important;color:#0d2a4d!important;/* perf: no backdrop-filter over animated bg */
+}
+.card,.panel,.stat,.role-card,.table-card,.chart-card,.queue-item,.dialog,.modal-card,section.card,
+.box,.pie-wrap,.pie-card,.hero,.banner,.chat-shell,.toast,.empty{
+  background:linear-gradient(160deg,#eaf5ff 0%,#cfe7ff 58%,#bcdfff 100%)!important;
+  border:1px solid #8fc3f2!important;color:#0d2a4d!important;
+  box-shadow:var(--shadow);border-radius:16px;transition:transform .2s,border-color .2s;
+}
+.card:hover,.panel:hover,.stat:hover{border-color:#5ea9ec}
+.msg,.bubble{background:#eaf5ff!important;border:1px solid #9fcdf5!important;color:#0d2a4d!important}
+.msg.admin,.msg.me,.bubble.me{background:linear-gradient(90deg,#1f7fe0,#1299d6)!important;color:#fff!important;border-color:transparent!important}
+.msg.admin .who,.msg.admin .when,.msg.me .who,.msg.me .when{color:#eaf5ff!important}
+.msg.note{background:#fff7e0!important;border-color:#f5d67a!important;color:#5c4300!important}
+
+/* Dark readable text everywhere */
+h1,h2,h3,h4,b,strong{color:#0a2547}
+.muted,.sub,small,p,td,th,li,dt,dd,label{color:#2c4f78}
+body>h1,body>h2,body>h3,.content>h1,.content>h2,.content>h3,main>h1,main>h2,main>h3{color:#2b1220}
+.content>.muted,.content>.sub,main>.muted,main>.sub{color:#5b2a44}
+a{color:#0f63b8}
+.brand,.brand b{color:#0a2547!important}.brand small{color:#33587f!important}
+.brand-mark{background:linear-gradient(135deg,#1f7fe0,#0f9bd8)!important;color:#fff!important}
+.nav-label{color:#2c5a8f!important}
+.nav-item{color:#123a66!important;border-radius:12px}
+.nav-item:hover{background:rgba(255,255,255,.75)!important;color:#0a3d75!important}
+.nav-item.active{background:linear-gradient(90deg,#1f7fe0,#1299d6)!important;color:#fff!important;box-shadow:0 10px 24px -10px rgba(31,127,224,.85)}
+.nav-badge{background:#1f7fe0!important;color:#fff!important}
+.pie-navlinks a{color:#0d2a4d!important}.pie-navlinks a:hover{background:rgba(255,255,255,.8)!important;color:#0f63b8!important}
+.pie-title h2,.pie-head h3{color:#0a2547!important}.pie-legend,.pie-editor label{color:#2c4f78!important}
+
+/* Tables / inputs */
+table{color:#0d2a4d}
+th{background:#a9d4ff!important;color:#0a2f57!important}
+td{border-color:#a9d0f2!important;color:#14365e}
+tr:hover td{background:rgba(255,255,255,.55)}
+input,select,textarea{background:#f4faff!important;border:1px solid #8fc3f2!important;color:#0d2a4d!important;border-radius:12px}
+input::placeholder,textarea::placeholder{color:#5b7fa3}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#1f7fe0!important;box-shadow:0 0 0 3px rgba(31,127,224,.25)}
+
+/* Buttons — bubble shape kept */
+.btn,button.btn,.pie-btn{
+  background:linear-gradient(90deg,#1f7fe0,#1299d6)!important;color:#fff!important;border:0!important;
+  border-radius:999px!important;font-weight:700;box-shadow:0 10px 22px -10px rgba(31,127,224,.9);
+}
+.btn:hover,.pie-btn:hover{transform:translateY(-1px)}
+.btn.ghost,.btn.soft,.pie-btn.ghost,.pie-actions button{background:#ffffff!important;color:#0f63b8!important;border:1px solid #8fc3f2!important;box-shadow:none}
+.pie-actions button.primary{background:linear-gradient(90deg,#1f7fe0,#1299d6)!important;color:#fff!important;border-color:transparent!important}
+.btn.danger{background:linear-gradient(90deg,#dc2626,#e11d48)!important;color:#fff!important}
+.btn.green{background:linear-gradient(90deg,#059669,#0d9488)!important;color:#fff!important}
+.btn.amber{background:linear-gradient(90deg,#f59e0b,#fbbf24)!important;color:#3a2700!important}
+.icon-btn{background:#ffffff!important;border:1px solid #8fc3f2!important;color:#0f63b8!important}
+.icon-btn:hover{background:#d9ecff!important;color:#0a4d8f!important}
+.badge{border:1px solid #8fc3f2;background:#ffffff;color:#0f4f9e}
+.tag-sample{background:#fef3c7!important;color:#92400e!important}
+.avatar{background:linear-gradient(135deg,#1f7fe0,#7c5cf0)!important;color:#fff!important}
+.choice{background:#ffffff!important;color:#0d2a4d!important;border:1px solid #8fc3f2!important}
+.choice.selected,.tabs .active{background:linear-gradient(90deg,#1f7fe0,#1299d6)!important;color:#fff!important}
+
+/* System Health card — cloud blue, dark text */
+.health-card{background:linear-gradient(160deg,#cfe7ff,#a5d2ff)!important;color:#0d2a4d!important;border:1px solid #7fb8ee;box-shadow:var(--shadow)}
+.health-card h3{color:#0a2547!important}
+.health-card p{color:#2c4f78!important}
+.health-card .health-row{border-top:1px solid rgba(15,79,158,.25)}
+.health-card a.btn,.health-card .btn{background:#ffffff!important;color:#0f63b8!important;border:1px solid #8fc3f2!important}
+.health-status .ic{background:#ffffff!important;color:#1f7fe0!important}
+.status-dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:#f59e0b;box-shadow:0 0 0 0 rgba(245,158,11,.5);animation:pulse 2s infinite}
+.status-dot.ok{background:#10b981}.status-dot.err{background:#ef4444}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.35)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.content>*,main>*{animation:rise .35s ease both}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+
+/* System Health internal tabs — cloud blue */
+.sys-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.sys-tab{border:1px solid #8fc3f2;background:#eaf5ff;color:#0f4f9e;border-radius:999px;
+  padding:9px 16px;min-height:42px;font-weight:700;cursor:pointer;transition:transform .15s ease,background-color .15s ease,color .15s ease}
+.sys-tab:hover{border-color:#1f7fe0;background:#ffffff;color:#0a4d8f}
+.sys-tab.active{background:linear-gradient(90deg,#1f7fe0,#1299d6);color:#fff;border-color:transparent;
+  box-shadow:0 10px 22px -10px rgba(31,127,224,.9)}
+.sys-panel[hidden]{display:none}
+
+/* Collapsed sidebar: icon rail, labels hidden, native title tooltips on hover */
+.nav-ic{flex:none;width:20px;text-align:center;font-size:16px}
+body.sidebar-collapsed .app{grid-template-columns:76px minmax(0,1fr)}
+body.sidebar-collapsed .sidebar .lbl,body.sidebar-collapsed .nav-label,
+body.sidebar-collapsed .brand-text,body.sidebar-collapsed .brand>div:not(.brand-mark),
+body.sidebar-collapsed .nav-badge,body.sidebar-collapsed .role-card{display:none!important}
+body.sidebar-collapsed .nav-item{justify-content:center;padding:11px 0}
+body.sidebar-collapsed .brand{justify-content:center}
+@media(max-width:980px){body.sidebar-collapsed .app{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){body{background-attachment:scroll}body::before{opacity:.4}body::after{opacity:.5}.content{padding:14px!important}table{display:block;overflow-x:auto}}
+@media(prefers-reduced-motion:reduce){*,body,body::before,body::after{animation:none!important;transition:none!important}}
