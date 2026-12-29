@@ -1,15 +1,48 @@
-﻿{
+{
   "rewrites": [
-    { "source": "/", "destination": "/cricket_team_connect/code.html" },
-    { "source": "/ai", "destination": "/cricket_ai_white_green/code.html" },
-    { "source": "/account-suspended", "destination": "/cricket_team_connect/code.html" },
-    { "source": "/admin", "destination": "/admin/index.html" },
-    { "source": "/admin/", "destination": "/admin/index.html" },
-    { "source": "/admin/:path*", "destination": "/admin/index.html" },
-    { "source": "/super-admin/login", "destination": "/super-admin/login/index.html" },
-    { "source": "/super-admin/login/", "destination": "/super-admin/login/index.html" },
-    { "source": "/super-admin/dashboard", "destination": "/super-admin/dashboard/index.html" },
-    { "source": "/super-admin/dashboard/", "destination": "/super-admin/dashboard/index.html" },
-    { "source": "/super-admin/:path*", "destination": "/super-admin/dashboard/index.html" }
+    {
+      "source": "/",
+      "destination": "/cricket_team_connect/code.html"
+    },
+    {
+      "source": "/ai",
+      "destination": "/cricket_ai_white_green/code.html"
+    },
+    {
+      "source": "/account-suspended",
+      "destination": "/cricket_team_connect/code.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/admin/",
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/super-admin/login",
+      "destination": "/super-admin/login/index.html"
+    },
+    {
+      "source": "/super-admin/login/",
+      "destination": "/super-admin/login/index.html"
+    },
+    {
+      "source": "/super-admin/dashboard",
+      "destination": "/super-admin/dashboard/index.html"
+    },
+    {
+      "source": "/super-admin/dashboard/",
+      "destination": "/super-admin/dashboard/index.html"
+    },
+    {
+      "source": "/super-admin/:path*",
+      "destination": "/super-admin/dashboard/index.html"
+    }
   ]
 }
